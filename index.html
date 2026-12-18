@@ -2,7 +2,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Lombard Drugie Życie</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#060a08">
-<meta name="claude:search" content="Gra przeglądarkowa o prowadzeniu lombardu w europejskim mieście. Oglądasz przedmioty klientów, negocjujesz ceny taktykami, kupujesz, naprawiasz i sprzedajesz towar z drewnianych półek i witryny, łamiesz szyfry sejfów, odbierasz codzienne nagrody, zdobywasz gwiazdki prestiżu, po każdym zakupie przeżywasz dramatyczną wycenę eksperta z werdyktem jackpot albo podróbka, licytujesz na aukcjach, oglądasz przedmioty przez lupę, przeżywasz historie stałych klientów, rywalizujesz w rankingu lombardów, urządzasz własny lokal, otwierasz skrzynie niespodzianki, kręcisz codziennym kołem fortuny i budujesz passę zysków, rozbudowując sklep w sieć salonów. Styl premium: nocna zieleń, kość słoniowa i złoto, z ekranem startowym, wysuwanymi panelami i dolnym menu jak w aplikacji mobilnej. Przypomina symulatory handlu, takie jak Pawn Stars lub Antique Store.">
+<meta name="claude:search" content="Gra przeglądarkowa o prowadzeniu lombardu w europejskim mieście. Oglądasz przedmioty klientów, negocjujesz ceny taktykami, kupujesz, naprawiasz i sprzedajesz towar z drewnianych półek i witryny, łamiesz szyfry sejfów, odbierasz codzienne nagrody, zdobywasz gwiazdki prestiżu, po każdym zakupie przeżywasz dramatyczną wycenę eksperta z werdyktem jackpot albo podróbka, obsługujesz klientów, którzy chcą kupić od Ciebie, decydujesz pod presją czasu, licytujesz na aukcjach, oglądasz przedmioty przez lupę, przeżywasz historie stałych klientów, rywalizujesz w rankingu lombardów, urządzasz własny lokal, otwierasz skrzynie niespodzianki, kręcisz codziennym kołem fortuny i budujesz passę zysków, rozbudowując sklep w sieć salonów. Styl premium: nocna zieleń, kość słoniowa i złoto, z ekranem startowym, wysuwanymi panelami i dolnym menu jak w aplikacji mobilnej. Przypomina symulatory handlu, takie jak Pawn Stars lub Antique Store.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
@@ -927,8 +927,99 @@ body.tut-dim::after { content: ""; position: fixed; inset: 0; z-index: 140; back
 .buffchip .ic { color: #a8d0ff; }
 @media (max-width: 420px) { .buffchip .bx { display: none; } .buffchip:not([hidden]) ~ .daychip { display: none; } }
 
+.cashsos { margin-bottom: 14px; padding: 14px 16px; border-radius: 18px; background: linear-gradient(135deg, rgba(239,115,102,.16), rgba(232,169,68,.08)); border: 1px solid rgba(239,115,102,.4); box-shadow: 0 0 24px rgba(239,115,102,.12); animation: enter .4s both; }
+.cs-h { display: flex; gap: 12px; align-items: flex-start; }
+.cs-h > .ic { width: 28px; height: 28px; color: #ffb2a8; flex: none; }
+.cs-h b { display: block; font: 600 1.1rem var(--fd); color: #ffd2cc; }
+.cs-h span { font-size: .85rem; color: #e8cfc9; }
+.cs-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.cs-acts .btn { flex: 1 1 auto; }
+
+.qchip .qm.buy { color: #8de0b6; } .qchip .qm.rush { color: #ffa79c; }
+.dock.buy { border-color: rgba(82,196,141,.45); background: radial-gradient(120% 90% at 50% 0%, rgba(82,196,141,.12), transparent 60%), linear-gradient(180deg, #19241f, #0f1613); }
+.dock.buy .dk-ask b { color: #8de0b6; }
+.rush { font-size: .7rem; font-weight: 800; color: #fff; background: #c2452f; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+.rush.hot { animation: blink .5s infinite; background: #ef3b2c; }
+
+/* ===== nowa scena: lada-gablota ===== */
+.ctr { background: none !important; box-shadow: 0 -12px 28px rgba(0,0,0,.4); }
+.ctr::before { display: none; }
+.ctrsvg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cust > svg { filter: drop-shadow(0 8px 10px rgba(0,0,0,.35)); }
+
+/* ===== lada v5: kolejka nad sceną, nic nie nachodzi ===== */
+.lcol { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.qbar { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 12px; border-radius: 18px; background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)); border: 1px solid var(--line); min-height: 64px; }
+.qlbl { flex: none; display: flex; flex-direction: column; font-size: .7rem; font-weight: 700; color: var(--muted); line-height: 1.2; }
+.qlbl b { font: 700 1rem var(--fd); color: var(--gold3); }
+.qbar .qstrip { position: static; flex: 1; min-width: 0; display: flex; gap: 10px; padding: 6px 4px 8px; margin: 0; background: none; overflow-x: auto; scrollbar-width: none; }
+.qbar .qchip { position: relative; flex: none; width: 46px; height: 46px; padding: 0; border-radius: 50%; border: 2px solid rgba(255,255,255,.16); background: radial-gradient(circle at 50% 35%, #2f4238, #121a16); overflow: visible; backdrop-filter: none; transform: none; }
+.qbar .qchip svg.avatar { width: 100%; height: 100%; border-radius: 50%; background: none; display: block; }
+.qbar .qchip.on { border-color: var(--gold2); box-shadow: 0 0 0 3px rgba(220,183,102,.22), 0 0 16px rgba(220,183,102,.35); transform: none; }
+.qbar .qchip > i { position: absolute; left: 18%; right: 18%; bottom: -7px; height: 3px; margin: 0; border-radius: 2px; background: rgba(255,255,255,.12); overflow: hidden; }
+.qbar .qchip > i b { background: var(--gold2); }
+.qb { position: absolute; top: -5px; right: -6px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--g8); color: #fff; }
+.qb .ic { width: 11px; height: 11px; }
+.qb.buy { background: #2f9a6c; } .qb.rush { background: #d2432f; animation: blink .8s infinite; } .qb.rare { background: #b88a2e; }
+.qbar .qtxt { padding: 0 4px; font-size: .8rem; color: var(--muted); }
+.qbell { flex: none; width: 44px; height: 44px; border-radius: 14px; border: 1px solid var(--goldline); background: rgba(220,183,102,.08); color: var(--gold3); display: grid; place-items: center; }
+.qbell:hover { background: rgba(220,183,102,.18); }
+.scene-bell { display: none; }
+.scene { height: 470px; }
+.cust { left: 4%; bottom: 19%; width: 40%; max-width: 230px; }
+.onctr { right: 6%; bottom: 27%; width: 36%; max-width: 210px; }
+@media (max-width: 720px) {
+  .scene { height: clamp(230px, calc(100dvh - 64px - 300px - var(--bnh) - 52px - 74px - env(safe-area-inset-bottom, 0px)), 470px); }
+  .cust { width: 42%; bottom: 19%; }
+  .onctr { width: 36%; bottom: 27%; }
+  .lomb { gap: 10px; }
+}
+
+.dk-say { display: none; font-size: .86rem; line-height: 1.35; color: #1b1a15; background: rgba(250,244,228,.97); border-radius: 12px; padding: 8px 12px; }
+.dk-say b { color: #6b5a38; }
+@media (max-width: 720px) and (max-height: 760px) { .scene .bubble { display: none; } .dk-say { display: block; } .cust { bottom: 20%; } }
+
+.onctr .art { -webkit-box-reflect: below -4px linear-gradient(transparent 62%, rgba(255,255,255,.16)); }
+
+.scene .tint { position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: multiply; transition: background 2s; }
+.daycard { position: fixed; left: 50%; bottom: calc(var(--bnh) + 30px + env(safe-area-inset-bottom, 0px)); z-index: 125; width: min(380px, calc(100vw - 28px)); transform: translateX(-50%); padding: 14px 16px; border-radius: 20px; background: linear-gradient(180deg, #213229, #121a16); border: 1px solid var(--gold2); box-shadow: 0 20px 50px rgba(0,0,0,.6), 0 0 30px rgba(220,183,102,.2); animation: dcIn .5s cubic-bezier(.2,1.2,.3,1) both; cursor: pointer; }
+.daycard.out { animation: dcOut .45s both; }
+@keyframes dcIn { from { opacity: 0; transform: translate(-50%, 30px) scale(.94); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes dcOut { to { opacity: 0; transform: translate(-50%, 20px); } }
+.dc-t { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.dc-t b { font: 600 1.1rem var(--fd); color: var(--gold3); }
+.dc-st { display: flex; gap: 2px; }
+.dc-st i .ic { width: 20px; height: 20px; color: rgba(255,255,255,.18); }
+.dc-st i.on .ic { color: var(--gold3); fill: var(--gold2); filter: drop-shadow(0 0 6px rgba(242,217,149,.6)); }
+.dc-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.dc-row span { display: flex; flex-direction: column; background: rgba(255,255,255,.05); border-radius: 10px; padding: 6px 8px; }
+.dc-row small { font-size: .66rem; color: var(--muted); }
+.dc-row b { font: 700 .95rem var(--fb); font-variant-numeric: tabular-nums; }
+.daycard p { font-size: .82rem; color: #cfe3d9; margin-top: 8px; }
+@media (min-width: 721px) { .daycard { bottom: 30px; left: auto; right: 30px; transform: none; } @keyframes dcIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } } .daycard.out { animation: none; opacity: 0; transition: opacity .4s; } }
+
+.ord { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 14px; background: rgba(255,255,255,.03); border: 1px solid var(--line); }
+.ord.ready { border-color: var(--goldline); background: linear-gradient(90deg, rgba(220,183,102,.14), rgba(220,183,102,.03)); }
+.ord-av { width: 46px; height: 46px; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 35%, #2f4238, #121a16); border: 1px solid var(--line); }
+.ord-b { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+.ord-b b { font-size: .9rem; }
+.ord-b span { font-size: .8rem; color: #cdd6d0; }
+.ord-b em { font-style: normal; color: var(--gold3); font-weight: 700; }
+.ord-b small { font-size: .72rem; color: var(--muted); }
+@media (max-width: 420px) { .ord { grid-template-columns: 40px minmax(0, 1fr); } .ord-av { width: 40px; height: 40px; } .ord > .btn, .ord > .chip { grid-column: 1 / -1; justify-self: stretch; } }
+
 </style>
 </head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<filter id="matF" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+<feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="bl"/>
+<feSpecularLighting in="bl" surfaceScale="3.2" specularConstant=".75" specularExponent="18" lighting-color="#fff6e0" result="sp"><fePointLight x="-40" y="-70" z="140"/></feSpecularLighting>
+<feComposite in="sp" in2="SourceAlpha" operator="in" result="spi"/>
+<feDiffuseLighting in="bl" surfaceScale="2.4" diffuseConstant="1" lighting-color="#fff" result="df"><feDistantLight azimuth="235" elevation="52"/></feDiffuseLighting>
+<feComposite in="SourceGraphic" in2="df" operator="arithmetic" k1=".9" k2=".22" k3="0" k4="0" result="lit"/>
+<feComposite in="lit" in2="spi" operator="arithmetic" k1="0" k2="1" k3=".5" k4="0" result="gl"/>
+<feComposite in="gl" in2="SourceAlpha" operator="in"/>
+</filter></defs></svg>
 <div id="splash"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lgs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4d98a"/><stop offset="1" stop-color="#b88a2e"/></linearGradient></defs><path d="M24 3l19 14-19 28L5 17z" fill="none" stroke="url(#lgs)" stroke-width="2.4" stroke-linejoin="round"/><path d="M5 17h38M16 17l8 28 8-28M24 3l-8 14M24 3l8 14" stroke="url(#lgs)" stroke-width="1.4" fill="none" opacity=".7"/></svg><b>Lombard</b><small>Drugie Życie</small></div>
 <div id="app"><aside id="side"></aside><div id="content"><header id="top"></header><main id="main" class="enter"></main></div></div>
 <div id="dockHost"></div><nav id="bottom" aria-label="Nawigacja dolna"></nav><div id="toasts" aria-live="polite"></div><div id="modal"></div>
@@ -1002,14 +1093,15 @@ const RG = (id, a, b) => `<radialGradient id="${id}" cx=".35" cy=".3" r=".85"><s
 const SH = (cx, cy, rx, ry) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#000" opacity=".2"/>`;
 
 const ART = {
-  phones: (u, p) => `<defs>${LG(u + 'a', p[2], p[0])}${LG(u + 's', '#5aa3e8', '#1d2f6b')}</defs>${SH(100, 184, 42, 6)}
-<rect x="64" y="22" width="72" height="156" rx="14" fill="url(#${u}a)"/>
-<rect x="68" y="26" width="64" height="148" rx="11" fill="#0d1118"/>
-<rect x="70" y="29" width="60" height="142" rx="9" fill="url(#${u}s)"/>
-<rect x="90" y="32" width="20" height="5" rx="2.5" fill="#0d1118"/>
-${[0, 1, 2].map(r => [0, 1, 2].map(c => `<rect x="${76 + c * 17}" y="${52 + r * 20}" width="13" height="13" rx="4" fill="#fff" opacity="${.22 + .1 * ((r + c) % 3)}"/>`).join('')).join('')}
-<rect x="78" y="140" width="44" height="18" rx="9" fill="#fff" opacity=".18"/>
-<path d="M72 30L104 170" stroke="#fff" opacity=".08" stroke-width="14"/>`,
+  phones: (u, p) => { const ic = ['#34c759', '#0a84ff', '#ff9f0a', '#ff375f', '#5e5ce6', '#64d2ff', '#ffd60a', '#bf5af2', '#30d158', '#ff6b3d', '#0a84ff', '#ffd60a']; return `<defs>${LG(u + 'a', p[2], p[0])}<linearGradient id="${u}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9a6a"/><stop offset=".5" stop-color="#7a5af0"/><stop offset="1" stop-color="#1d2f6b"/></linearGradient></defs>${SH(100, 186, 40, 5)}
+<rect x="58" y="18" width="84" height="164" rx="18" fill="url(#${u}a)"/>
+<rect x="55" y="54" width="3.5" height="16" rx="1.5" fill="${p[1]}"/><rect x="55" y="76" width="3.5" height="16" rx="1.5" fill="${p[1]}"/><rect x="141.5" y="62" width="3.5" height="28" rx="1.5" fill="${p[1]}"/>
+<rect x="62" y="22" width="76" height="156" rx="15" fill="#05070b"/><rect x="65" y="25" width="70" height="150" rx="13" fill="url(#${u}s)"/>
+<rect x="88" y="30" width="24" height="7" rx="3.5" fill="#05070b"/>
+<text x="100" y="58" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="700" font-size="13" fill="#fff" opacity=".95">12:30</text>
+${ic.map((c, k) => `<rect x="${71 + (k % 4) * 16}" y="${70 + Math.floor(k / 4) * 18}" width="11" height="11" rx="3.2" fill="${c}"/>`).join('')}
+<rect x="69" y="151" width="62" height="18" rx="8" fill="#fff" opacity=".22"/>${[0, 1, 2, 3].map(k => `<rect x="${73 + k * 14.5}" y="154.5" width="11" height="11" rx="3.2" fill="${ic[k * 2]}"/>`).join('')}
+<path d="M65 25h45L65 110z" fill="#fff" opacity=".08"/>`; },
   laptops: (u, p) => `<defs>${LG(u + 'a', p[2], p[1])}${LG(u + 's', '#7dd3c0', '#1f4a6e')}</defs>${SH(100, 168, 72, 7)}
 <rect x="42" y="40" width="116" height="82" rx="6" fill="${p[0]}"/>
 <rect x="47" y="45" width="106" height="72" rx="3" fill="url(#${u}s)"/>
@@ -1135,46 +1227,135 @@ function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h
 function itemArt(it, opts = {}) {
   const u = 'g' + (opts.pfx || '') + it.uid.replace(/\W/g, '');
   const p = PAL[it.ci % PAL.length].c;
-  const fn = ART[it.cat] || ART.vintage;
+  const fn = it.cat === 'consoles' && it.model ? (uu => consoleArt(it, uu)) : (ART[it.cat] || ART.vintage);
   const r = seeded(hashStr(it.uid));
   let wear = '';
   const n = Math.round(Math.max(0, 80 - it.vis) / 11);
   for (let i = 0; i < n; i++) { const x = 50 + r() * 100, y = 40 + r() * 120; wear += `<path d="M${x.toFixed(0)} ${y.toFixed(0)}l${(8 + r() * 16).toFixed(0)} ${(-4 - r() * 10).toFixed(0)}" stroke="#fff" stroke-width="1.4" opacity=".55" stroke-linecap="round"/>`; }
   if (it.vis < 40) for (let i = 0; i < 3; i++) wear += `<circle cx="${(60 + r() * 80).toFixed(0)}" cy="${(60 + r() * 80).toFixed(0)}" r="${(4 + r() * 8).toFixed(0)}" fill="#3a2a14" opacity=".22"/>`;
-  return `<svg class="art" viewBox="0 0 200 200" role="img" aria-label="${it.brand} ${it.model}">${fn(u, p)}${wear}</svg>`;
+  return `<svg class="art" viewBox="0 0 200 200" role="img" aria-label="${esc(it.brand + ' ' + it.model)}"><g filter="url(#matF)">${fn(u, p)}</g>${wear}</svg>`;
 }
 
 /* ---------- awatary klientów ---------- */
 const SKIN = ['#f3d6bd', '#e5b994', '#c99169', '#9a6643', '#f7e0cb'];
 const HAIR = ['#2a2018', '#5a3a22', '#a9772f', '#cfc8bd', '#151515', '#7c3b1e'];
 const SHIRT = { urgent: '#6c7a8c', trader: '#5a3a22', collector: '#2a4a6a', ignorant: '#7a9a6a', cheater: '#2a2a2e', regular: '#8a4a3a', demanding: '#4a2a5a' };
+function sceneSVG(light, decor) {
+  const C = (S && S.custom) || { wall: 0, deco: {}, name: '' }; const W = WALLS[C.wall || 0] || WALLS[0];
+  const wall = decor >= 3 ? W.c[1] : W.c[0]; const D = id => C.deco && C.deco[id];
+  const glow = .16 + light * .06; const nm = (C.name || 'Lombard').toUpperCase(); const fs = nm.length > 18 ? 13 : nm.length > 12 ? 16 : 20;
+  const lamp = x => `<path d="M${x} 0v44" stroke="#1a140c" stroke-width="2"/><path d="M${x - 24} 72q2-30 24-30t24 30z" fill="url(#lmp)"/><path d="M${x - 24} 72q24 6 48 0" stroke="#5e4214" stroke-width="2" fill="none"/><ellipse cx="${x}" cy="72" rx="22" ry="4.5" fill="#fff6d2"/><ellipse cx="${x}" cy="74" rx="40" ry="10" fill="#ffe7a8" opacity=".25"/>`;
+  const cone = (x, w) => `<path d="M${x - 20} 74L${x - w} 420h${w * 2}L${x + 20} 74z" fill="url(#cone)"/>`;
+  const lamps = D('chand')
+    ? `<path d="M400 0v40" stroke="#d4a94a" stroke-width="3"/><path d="M350 56q50 36 100 0" stroke="#d4a94a" stroke-width="3" fill="none"/><path d="M368 48q32 26 64 0" stroke="#d4a94a" stroke-width="2" fill="none"/>${[350, 375, 400, 425, 450].map((x, i) => { const y = 56 + (i % 2 ? 14 : 0); return `<path d="M${x} ${y}l-5 18h10z" fill="#e8f4ff" opacity=".9"/><circle cx="${x}" cy="${y - 3}" r="5" fill="#fff7d6"/>`; }).join('')}<ellipse cx="400" cy="74" rx="70" ry="14" fill="#ffe7a8" opacity=".35"/>${cone(400, 210)}`
+    : `${cone(300, 120)}${cone(500, 120)}${cone(400, 150)}${lamp(300)}${lamp(500)}${lamp(400)}`;
+  const cab = `<g><rect x="16" y="30" width="176" height="186" rx="6" fill="url(#wd)"/><rect x="16" y="30" width="176" height="6" fill="url(#brass)" opacity=".7"/>
+<rect x="26" y="42" width="156" height="166" fill="#140d06"/><rect x="26" y="42" width="156" height="166" fill="url(#cabl)"/>
+${[96, 152].map(y => `<rect x="26" y="${y}" width="156" height="3" fill="#cfe8ff" opacity=".35"/>`).join('')}
+<circle cx="50" cy="80" r="11" fill="none" stroke="url(#brass)" stroke-width="4"/><circle cx="50" cy="80" r="7" fill="#f4efe2"/><rect x="47" y="66" width="6" height="6" fill="#c49a45"/>
+<path d="M78 92c-6-10-2-26 8-28 10 2 14 18 8 28z" fill="#3a6aa0"/><path d="M84 64h4v-4h-4z" fill="#3a6aa0"/>
+<rect x="108" y="70" width="22" height="24" rx="3" fill="url(#brass)"/><rect x="140" y="76" width="30" height="18" rx="2" fill="#8c2a40"/><circle cx="155" cy="85" r="4" fill="#f2d995"/>
+<path d="M40 148c0-16 18-16 18 0z" fill="#f4efe2"/><rect x="66" y="128" width="14" height="22" rx="2" fill="#d4a94a"/><rect x="90" y="132" width="34" height="18" rx="2" fill="#2a2a2e"/><circle cx="107" cy="141" r="6" fill="#5a6470"/><path d="M134 150l10-22 10 22z" fill="#9fd3b9"/><circle cx="168" cy="140" r="9" fill="#c9d3df"/>
+<rect x="36" y="184" width="26" height="22" rx="3" fill="#6d4a2e"/><circle cx="84" cy="196" r="10" fill="#b88a2e"/><circle cx="84" cy="196" r="5" fill="#f2d995"/><rect x="104" y="180" width="18" height="26" rx="2" fill="#4a1420"/><rect x="132" y="190" width="40" height="16" rx="3" fill="#cfc8bd"/>
+<rect x="26" y="42" width="156" height="166" fill="url(#gls)"/><path d="M40 42l60 166M120 42l40 166" stroke="#fff" stroke-opacity=".07" stroke-width="10"/><rect x="102" y="42" width="4" height="166" fill="url(#wd)"/></g>`;
+  const wallL = D('paint')
+    ? `<g><rect x="232" y="88" width="80" height="96" rx="3" fill="url(#brass)"/><rect x="240" y="96" width="64" height="80" fill="#e8b08a"/><circle cx="288" cy="116" r="9" fill="#fff3c4"/><path d="M240 156l18-24 14 14 12-9 20 19v20h-64z" fill="#2a6450"/></g>`
+    : `<g transform="rotate(-12 268 140)"><rect x="264" y="60" width="8" height="70" rx="2" fill="#3a2410"/><rect x="261" y="52" width="14" height="14" rx="3" fill="#1a1008"/><path d="M268 122c-22 0-30 12-26 26-8 8-8 26 4 34 8 6 16 8 22 8s14-2 22-8c12-8 12-26 4-34 4-14-4-26-26-26z" fill="#b5651d"/><path d="M268 122c-22 0-30 12-26 26-8 8-8 26 4 34" fill="none" stroke="#7a3e10" stroke-width="3"/><circle cx="268" cy="152" r="8" fill="#1a1008"/><rect x="258" y="170" width="20" height="4" fill="#2a1a0a"/></g>`;
+  const clock = D('clock')
+    ? `<g><rect x="520" y="86" width="40" height="214" rx="6" fill="url(#wd)"/><rect x="524" y="90" width="32" height="44" rx="16" fill="#2a1a0a"/><circle cx="540" cy="112" r="13" fill="#f4efe2" stroke="url(#brass)" stroke-width="2.5"/><path d="M540 112v-8M540 112l6 3" stroke="#222" stroke-width="1.6"/><rect x="530" y="148" width="20" height="100" rx="3" fill="#140c05"/><path d="M540 152v66" stroke="#d4a94a" stroke-width="1.5"/><circle cx="540" cy="224" r="7" fill="url(#brass)"/></g>`
+    : `<g><circle cx="540" cy="124" r="30" fill="url(#wd)"/><circle cx="540" cy="124" r="25" fill="#f4efe2"/><circle cx="540" cy="124" r="25" fill="none" stroke="url(#brass)" stroke-width="3"/>${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<line x1="${540 + Math.sin(a) * 19}" y1="${124 - Math.cos(a) * 19}" x2="${540 + Math.sin(a) * 22}" y2="${124 - Math.cos(a) * 22}" stroke="#3a2a14" stroke-width="${i % 3 ? 1 : 2}"/>`; }).join('')}<path d="M540 124v-14M540 124l9 5" stroke="#1a1008" stroke-width="2.2" stroke-linecap="round"/><circle cx="540" cy="124" r="2.5" fill="#b88a2e"/></g>`;
+  const shelf = `<g><rect x="590" y="40" width="98" height="176" rx="4" fill="url(#wd)"/><rect x="596" y="46" width="86" height="164" fill="#1c120a"/>${[96, 154, 210].map(y => `<rect x="592" y="${y}" width="94" height="6" fill="url(#wdh)"/>`).join('')}
+<rect x="602" y="60" width="38" height="34" rx="5" fill="#3a3a3e"/><rect x="606" y="64" width="26" height="24" rx="4" fill="#6fa3b8" opacity=".7"/><circle cx="636" cy="70" r="2" fill="#d4a94a"/><path d="M612 60l-6-10M628 60l6-10" stroke="#888" stroke-width="1.5"/>
+<circle cx="664" cy="80" r="14" fill="#3a6a8a"/><path d="M652 76q12-6 24 4M654 88q10 4 20-2" stroke="#9fd3b9" stroke-width="2" fill="none"/><rect x="662" y="92" width="4" height="4" fill="#b88a2e"/>
+<rect x="602" y="122" width="46" height="30" rx="4" fill="#8a6034"/><circle cx="636" cy="137" r="9" fill="#2a1a0a"/><rect x="606" y="128" width="20" height="18" fill="#cfc8bd" opacity=".8"/>
+<rect x="654" y="118" width="8" height="34" fill="#8c2a40"/><rect x="663" y="122" width="7" height="30" fill="#2a4a6a"/><rect x="671" y="116" width="8" height="36" fill="#3a5a2a"/>
+<rect x="604" y="180" width="30" height="26" rx="3" fill="#2a2a2e"/><circle cx="619" cy="193" r="8" fill="#111"/><circle cx="619" cy="193" r="5" fill="#3a5a8a"/><path d="M650 208h28l-4-24h-20z" fill="url(#brass)"/><path d="M656 184q8-14 16 0" stroke="url(#brass)" stroke-width="3" fill="none"/></g>`;
+  const safe = `<g><rect x="700" y="132" width="92" height="170" rx="8" fill="url(#steel)"/><rect x="708" y="140" width="76" height="154" rx="5" fill="none" stroke="#1a1f24" stroke-width="2"/><circle cx="746" cy="196" r="20" fill="#3a434c" stroke="#cfd6df" stroke-width="2.5"/><circle cx="746" cy="196" r="13" fill="#59636e"/>${Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4; return `<line x1="${746 + Math.sin(a) * 15}" y1="${196 - Math.cos(a) * 15}" x2="${746 + Math.sin(a) * 18}" y2="${196 - Math.cos(a) * 18}" stroke="#e6e9ee" stroke-width="1.5"/>`; }).join('')}<circle cx="746" cy="196" r="4" fill="url(#brass)"/><rect x="772" y="186" width="7" height="22" rx="3" fill="#cfd6df"/>${[[712, 146], [780, 146], [712, 288], [780, 288]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="2.5" fill="#dfe5ec"/>`).join('')}</g>`;
+  const sign = D('neon')
+    ? `<text x="400" y="112" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-style="italic" font-weight="600" font-size="${fs + 6}" fill="#ffe0ee" style="filter:drop-shadow(0 0 3px #ff4f9a) drop-shadow(0 0 10px #ff4f9a)">${esc(C.name || 'Lombard')}</text>`
+    : `<g><rect x="${400 - Math.max(80, nm.length * fs * .42)}" y="88" width="${Math.max(160, nm.length * fs * .84)}" height="30" rx="4" fill="#1a120a" stroke="url(#brass)" stroke-width="2.5"/><text x="400" y="${103 + fs * .36}" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="700" font-size="${fs}" letter-spacing="2" fill="url(#brass)">${esc(nm)}</text></g>`;
+  let extra = '';
+  if (D('plant')) extra += `<g><rect x="216" y="262" width="34" height="40" rx="4" fill="#8a4a2a"/><path d="M233 262c-8-30-30-40-36-64 20 6 30 26 34 48 2-32-6-52 2-76 12 22 10 50 2 76 8-24 24-38 44-40-12 20-28 34-38 56z" fill="#2f8a4f"/><path d="M233 262c-4-26 4-44 12-56" stroke="#1d5c34" stroke-width="3" fill="none"/></g>`;
+  const cat = D('cat') ? `<g transform="translate(374 258)"><ellipse cx="28" cy="44" rx="30" ry="4" fill="#000" opacity=".25"/><path d="M4 44c-4-16 4-28 16-32l-3-13 10 9h10l10-9-3 13c12 4 18 16 14 32z" fill="#3a3330"/><path d="M54 40q18 4 12-14" stroke="#3a3330" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M19 20q3-3 6 0M33 20q3-3 6 0" stroke="#e8c35a" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M27 26l2 2 2-2" stroke="#e8a0a0" stroke-width="1.3" fill="none"/></g>` : '';
+  return `<svg class="scene-svg" viewBox="0 0 800 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="sw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${wall}"/><stop offset="1" stop-color="#0a120e"/></linearGradient>
+<pattern id="dmk" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M15 3l7 12-7 12-7-12z" fill="none" stroke="#fff" stroke-opacity=".06"/><circle cx="15" cy="15" r="1.5" fill="#fff" fill-opacity=".05"/></pattern>
+<linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#714a28"/><stop offset="1" stop-color="#3a2210"/></linearGradient>
+<linearGradient id="wdh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a2e16"/><stop offset=".5" stop-color="#8a5c34"/><stop offset="1" stop-color="#4a2e16"/></linearGradient>
+<linearGradient id="gls" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfe8ff" stop-opacity=".2"/><stop offset=".5" stop-color="#cfe8ff" stop-opacity=".03"/><stop offset="1" stop-color="#cfe8ff" stop-opacity=".12"/></linearGradient>
+<radialGradient id="cabl" cx=".5" cy=".2" r=".9"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".45"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/></radialGradient>
+<linearGradient id="lmp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3a32"/><stop offset="1" stop-color="#0e1812"/></linearGradient>
+<radialGradient id="cone" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#ffe7a8" stop-opacity="${(glow + .22).toFixed(2)}"/><stop offset=".55" stop-color="#ffe7a8" stop-opacity="${(glow * .35).toFixed(2)}"/><stop offset="1" stop-color="#ffe7a8" stop-opacity="0"/></radialGradient>
+<linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dd8a"/><stop offset=".5" stop-color="#c49a45"/><stop offset="1" stop-color="#7a5a1c"/></linearGradient>
+<linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8994a0"/><stop offset="1" stop-color="#2e353d"/></linearGradient>
+<radialGradient id="vig" cx=".5" cy=".42" r=".78"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient></defs>
+<rect width="800" height="420" fill="url(#sw)"/><rect width="800" height="214" fill="url(#dmk)"/>
+<rect width="800" height="12" fill="url(#wd)"/><rect y="12" width="800" height="3" fill="url(#brass)" opacity=".7"/>
+<rect y="214" width="800" height="100" fill="url(#wd)"/><rect y="210" width="800" height="6" fill="url(#brass)" opacity=".9"/>
+${Array.from({ length: 10 }, (_, i) => `<rect x="${i * 84 + 8}" y="226" width="72" height="66" rx="3" fill="none" stroke="#24140a" stroke-width="2.5"/><rect x="${i * 84 + 10}" y="228" width="68" height="2" fill="#fff" opacity=".08"/>`).join('')}
+${cab}${wallL}${clock}${shelf}${safe}${sign}${extra}${lamps}
+<rect width="800" height="420" fill="url(#vig)"/>${cat}</svg>`;
+}
+function counterSVG() {
+  const items = Array.from({ length: 16 }, (_, i) => {
+    const x = 26 + i * 50, k = i % 4;
+    if (k === 0) return `<ellipse cx="${x}" cy="372" rx="14" ry="5" fill="#000" opacity=".3"/><circle cx="${x}" cy="360" r="8" fill="none" stroke="#e8c35a" stroke-width="3"/><path d="M${x - 4} 351l4-6 4 6z" fill="#cfe8ff"/>`;
+    if (k === 1) return `<path d="M${x - 16} 340q16 32 32 0" stroke="#e8c35a" stroke-width="2" fill="none" stroke-dasharray="2 2"/><circle cx="${x}" cy="356" r="4" fill="#8c2a40" stroke="#f2d995"/>`;
+    if (k === 2) return `<rect x="${x - 4}" y="340" width="8" height="34" rx="2" fill="#3a2a1a"/><circle cx="${x}" cy="357" r="9" fill="url(#ctb)"/><circle cx="${x}" cy="357" r="6" fill="#f4efe2"/>`;
+    return `${[0, 1, 2].map(j => `<ellipse cx="${x}" cy="${370 - j * 5}" rx="10" ry="3.5" fill="#c49a45" stroke="#7a5a1c" stroke-width=".8"/>`).join('')}`;
+  }).join('');
+  return `<svg class="ctrsvg" viewBox="0 298 800 122" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><defs>
+<linearGradient id="cttop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d79a"/><stop offset=".3" stop-color="#b07c48"/><stop offset="1" stop-color="#5e3b1c"/></linearGradient>
+<linearGradient id="ctvel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a1420"/><stop offset="1" stop-color="#1a060a"/></linearGradient>
+<linearGradient id="ctgl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".4" stop-color="#fff" stop-opacity=".02"/><stop offset=".7" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#fff" stop-opacity=".02"/></linearGradient>
+<linearGradient id="ctbase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5e3b1c"/><stop offset="1" stop-color="#24140a"/></linearGradient>
+<linearGradient id="ctb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dd8a"/><stop offset="1" stop-color="#8a6420"/></linearGradient>
+<radialGradient id="ctlt" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#ffe7a8" stop-opacity=".35"/><stop offset="1" stop-color="#ffe7a8" stop-opacity="0"/></radialGradient></defs>
+<rect x="0" y="298" width="800" height="16" fill="url(#cttop)"/><rect x="0" y="298" width="800" height="2" fill="#ffecc0"/>
+<rect x="0" y="314" width="800" height="78" fill="url(#ctvel)"/><rect x="0" y="314" width="800" height="78" fill="url(#ctlt)"/>${items}
+${[200, 400, 600].map(x => `<rect x="${x - 2}" y="314" width="4" height="78" fill="url(#ctb)"/>`).join('')}
+<rect x="0" y="314" width="800" height="78" fill="url(#ctgl)"/><path d="M60 314l40 78M300 314l30 78M520 314l40 78M700 314l30 78" stroke="#fff" stroke-opacity=".07" stroke-width="14"/>
+<rect x="0" y="392" width="800" height="28" fill="url(#ctbase)"/><rect x="0" y="392" width="800" height="3" fill="url(#ctb)" opacity=".7"/></svg>`;
+}
+let avSeq = 0, SDB = 0;
+function avatarMale(seed) { const r = seeded(seed); r(); r(); r(); return r() < .5; }
+const EYES = ['#5a3a22', '#3a6aa0', '#3e7a4a', '#2a2a2a'];
 function avatar(seed, type, mood) {
   const r = seeded(seed);
   const skin = SKIN[Math.floor(r() * SKIN.length)], hair = HAIR[Math.floor(r() * HAIR.length)], shirt = SHIRT[type] || '#556';
-  const style = Math.floor(r() * 4), male = r() < .5;
-  const eyeY = 74;
-  const brows = mood < 0 ? `<path d="M80 ${eyeY - 9}l12 4M120 ${eyeY - 9}l-12 4" stroke="${hair}" stroke-width="3" stroke-linecap="round"/>` : mood > 0 ? `<path d="M80 ${eyeY - 10}q6-4 12 0M108 ${eyeY - 10}q6-4 12 0" stroke="${hair}" stroke-width="3" fill="none" stroke-linecap="round"/>` : `<path d="M80 ${eyeY - 9}h12M108 ${eyeY - 9}h12" stroke="${hair}" stroke-width="3" stroke-linecap="round"/>`;
-  const mouth = mood < 0 ? `<path d="M90 98q10-7 20 0" stroke="#7a2a2a" stroke-width="3" fill="none" stroke-linecap="round"/>` : mood > 0 ? `<path d="M88 94q12 12 24 0" stroke="#7a2a2a" stroke-width="3" fill="#fff" stroke-linecap="round"/>` : `<path d="M91 96h18" stroke="#7a2a2a" stroke-width="3" stroke-linecap="round"/>`;
-  let hairBack = '', hairFront = '';
-  if (style === 0) hairFront = `<path d="M68 70a32 32 0 0164 0c-8-10-20-14-32-14s-24 4-32 14z" fill="${hair}"/>`;
-  if (style === 1) { hairBack = `<path d="M66 70c-2 40 6 60 12 68h44c6-8 14-28 12-68a34 34 0 00-68 0z" fill="${hair}"/>`; hairFront = `<path d="M68 72a32 32 0 0164 0c-12-6-20-12-32-12s-20 6-32 12z" fill="${hair}"/>`; }
-  if (style === 2) hairFront = `<path d="M70 66a30 30 0 0160 0c-10-4-18-8-30-8s-20 4-30 8z" fill="${hair}"/><path d="M68 68c-4 10 0 22 2 24-2-14 2-20 6-24z" fill="${hair}"/>`;
+  const style0 = Math.floor(r() * 4), male = r() < .5, beard = male && r() < .3, eye = EYES[Math.floor(r() * EYES.length)];
+  const style = male ? (style0 === 1 ? 0 : style0) : (style0 === 3 ? 1 : style0);
+  const u = 'av' + (++avSeq), ey = 78;
+  const face = 'M67 78c0-25 15-40 33-40s33 15 33 40c0 23-11 42-33 42s-33-19-33-42z';
+  const brows = mood < 0 ? `<path d="M78 ${ey - 12}l15 5M122 ${ey - 12}l-15 5"/>` : mood > 0 ? `<path d="M78 ${ey - 11}q7-6 15-1M107 ${ey - 12}q8-5 15 1"/>` : `<path d="M78 ${ey - 11}q7-3 15 0M107 ${ey - 11}q8-3 15 0"/>`;
+  const eyes = type === 'cheater' ? '' : [86, 114].map(x => `<ellipse cx="${x}" cy="${ey}" rx="6.5" ry="${mood < 0 ? 3.4 : 4.6}" fill="#fff"/><circle cx="${x + .5}" cy="${ey + .4}" r="3.5" fill="${eye}"/><circle cx="${x + .5}" cy="${ey + .4}" r="1.7" fill="#0c0c0c"/><circle cx="${x + 1.8}" cy="${ey - 1}" r="1.1" fill="#fff"/><path d="M${x - 7} ${ey - 2}q7-6 14 0" stroke="rgba(40,20,10,.55)" stroke-width="1.6" fill="none"/>`).join('');
+  const mouth = mood < 0 ? `<path d="M89 106q11-7 22 0" stroke="#7a2a2a" stroke-width="3" fill="none" stroke-linecap="round"/>` : mood > 0 ? `<path d="M87 101q13 14 26 0z" fill="#6a2020"/><path d="M90 102q10 4 20 0" stroke="#fff" stroke-width="2.6"/>` : `<path d="M91 104q9 3 18 0" stroke="#7a2a2a" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  let back = '', front = '';
+  if (style === 0) front = `<path d="M66 74c-2-27 14-42 34-42s37 15 34 42c-4-13-14-21-34-21s-30 8-34 21z" fill="${hair}"/>`;
+  if (style === 1) { back = `<path d="M63 76c-4 42 4 68 15 76h44c11-8 19-34 15-76-2-27-16-42-37-42s-35 15-37 42z" fill="${hair}"/>`; front = `<path d="M66 76c2-27 16-40 34-40s33 13 34 40c-14-9-22-17-34-17s-20 8-34 17z" fill="${hair}"/>`; }
+  if (style === 2) front = `<path d="M66 72c0-25 16-38 34-38s34 13 34 38c-8-7-15-15-31-17 4 6 2 10 0 12-10-8-24-6-37 5z" fill="${hair}"/>`;
+  if (style === 3) front = `<path d="M67 82c-1-12 3-22 8-26l3 26zM133 82c1-12-3-22-8-26l-3 26z" fill="${hair}"/><path d="M84 46q16-8 32 0" stroke="#fff" stroke-opacity=".25" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  const shine = style !== 3 ? `<path d="M80 46q18-9 36 1" stroke="#fff" stroke-opacity=".16" stroke-width="4" fill="none" stroke-linecap="round"/>` : '';
+  const strands = !male && style !== 1 ? `<path d="M68 78c-5 18-3 36 4 46M132 78c5 18 3 36-4 46" stroke="${hair}" stroke-width="10" stroke-linecap="round" fill="none"/>` : '';
   let acc = '', hat = '';
-  if (type === 'urgent') acc = `<path d="M134 60q6 10 0 16q-6-6 0-16z" fill="#7fc8ff" opacity=".9"/>`;
-  if (type === 'trader') hat = `<path d="M64 62a36 30 0 0172 0z" fill="#5a3a22"/><rect x="60" y="60" width="80" height="7" rx="3" fill="#3a2410"/>`;
-  if (type === 'collector') acc = `<circle cx="114" cy="${eyeY}" r="12" fill="none" stroke="#b88a2e" stroke-width="2.5"/><path d="M122 80q8 22 4 44" stroke="#b88a2e" stroke-width="1.5" fill="none"/>`;
-  if (type === 'ignorant') acc = `<text x="136" y="52" font-size="22" font-weight="800" fill="#b88a2e" font-family="Playfair Display,serif">?</text>`;
-  if (type === 'cheater') { hat = `<path d="M62 64a38 28 0 0176 0z" fill="#202024"/><rect x="56" y="62" width="88" height="6" rx="3" fill="#101014"/>`; acc = `<rect x="76" y="${eyeY - 7}" width="48" height="14" rx="6" fill="#0a0a0c" opacity=".9"/>`; }
-  if (type === 'regular') acc = `<path d="M74 118q26 14 52 0l4 14q-30 14-60 0z" fill="#d4a94a"/>`;
-  if (type === 'demanding') acc = `<path d="M96 108h8M92 122v-6M108 122v-6" stroke="#2a1a1a" stroke-width="0"/><rect x="70" y="${eyeY - 6}" width="24" height="12" rx="4" fill="none" stroke="#222" stroke-width="2.2"/><rect x="106" y="${eyeY - 6}" width="24" height="12" rx="4" fill="none" stroke="#222" stroke-width="2.2"/><path d="M94 ${eyeY}h12" stroke="#222" stroke-width="2.2"/>`;
-  const eyes = type === 'cheater' ? '' : `<circle cx="86" cy="${eyeY}" r="3.6" fill="#1a1a1a"/><circle cx="114" cy="${eyeY}" r="3.6" fill="#1a1a1a"/>`;
-  return `<svg class="avatar" viewBox="0 0 200 190" aria-hidden="true">
-<path d="M28 190c0-34 30-52 72-52s72 18 72 52z" fill="${shirt}"/><path d="M82 138l18 20 18-20z" fill="#f4efe2"/><path d="M92 138l8 8 8-8" fill="${shirt}" opacity=".5"/>
-<rect x="88" y="104" width="24" height="32" rx="8" fill="${skin}"/>${hairBack}
-<ellipse cx="100" cy="76" rx="32" ry="36" fill="${skin}"/><ellipse cx="68" cy="80" rx="5" ry="8" fill="${skin}"/><ellipse cx="132" cy="80" rx="5" ry="8" fill="${skin}"/>
-${hairFront}${hat}${eyes}${brows}${mouth}${acc}
-${!male && style !== 1 ? `<path d="M68 76c-4 16-2 34 4 44M132 76c4 16 2 34-4 44" stroke="${hair}" stroke-width="9" stroke-linecap="round" fill="none"/>` : ''}
-<circle cx="76" cy="92" r="6" fill="#e07a6a" opacity=".18"/><circle cx="124" cy="92" r="6" fill="#e07a6a" opacity=".18"/></svg>`;
+  if (type === 'urgent') acc = `<path d="M136 60q7 11 0 18q-7-7 0-18z" fill="#8fd0ff" opacity=".9"/>`;
+  if (type === 'trader') hat = `<path d="M62 62q38-36 76 0z" fill="#4a2e18"/><path d="M52 64q48-12 96 0q-48 8-96 0z" fill="#2e1c0c"/><rect x="66" y="56" width="68" height="5" fill="#8a2a2a" opacity=".85"/>`;
+  if (type === 'collector') acc = `<circle cx="114" cy="${ey}" r="11" fill="rgba(200,230,255,.15)" stroke="#d4a94a" stroke-width="2.5"/><path d="M123 84q8 22 4 44" stroke="#d4a94a" stroke-width="1.5" fill="none"/>`;
+  if (type === 'ignorant') acc = `<text x="138" y="50" font-size="22" font-weight="800" fill="#e0b341" font-family="Fraunces,Georgia,serif">?</text>`;
+  if (type === 'cheater') { hat = `<path d="M60 64q40-32 80 0z" fill="#1c1c20"/><path d="M50 66q50-12 100 0q-50 8-100 0z" fill="#0e0e10"/>`; acc = `<path d="M75 ${ey - 7}h50v6q-2 8-12 8h-6q-6 0-7-6q-1 6-7 6h-6q-10 0-12-8z" fill="#0a0a0c"/><path d="M80 ${ey - 4}h12" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>`; }
+  if (type === 'regular') acc = `<path d="M70 132q30 16 60 0l5 14q-35 16-70 0z" fill="#c8963a"/><path d="M84 140l-6 26 12-4z" fill="#a87a28"/>`;
+  if (type === 'demanding') acc = `<rect x="76" y="${ey - 7}" width="20" height="14" rx="4" fill="rgba(200,230,255,.12)" stroke="#1a1a1a" stroke-width="2.4"/><rect x="104" y="${ey - 7}" width="20" height="14" rx="4" fill="rgba(200,230,255,.12)" stroke="#1a1a1a" stroke-width="2.4"/><path d="M96 ${ey}h8" stroke="#1a1a1a" stroke-width="2.4"/>`;
+  const tie = ['trader', 'demanding', 'collector'].includes(type) ? `<path d="M96 152l4-5 4 5-4 30z" fill="${type === 'collector' ? '#b88a2e' : '#8c2a40'}"/>` : '';
+  return `<svg class="avatar" viewBox="0 0 200 190" aria-hidden="true"><defs><linearGradient id="${u}j" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient><radialGradient id="${u}f" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#4a2410" stop-opacity=".22"/></radialGradient></defs>
+${back}<path d="M20 190c4-35 34-54 80-54s76 19 80 54z" fill="${shirt}"/><path d="M20 190c4-35 34-54 80-54s76 19 80 54z" fill="url(#${u}j)"/>
+<path d="M82 140l18 38 18-38 16 6-34 44-34-44z" fill="rgba(0,0,0,.24)"/><path d="M85 138l15 18 15-18" fill="#f4efe2"/>${tie}
+<path d="M88 108h24v32q-12 9-24 0z" fill="${skin}"/><path d="M88 116q12 12 24 0v8q-12 9-24 0z" fill="rgba(60,25,10,.18)"/>
+<ellipse cx="67" cy="84" rx="6" ry="9.5" fill="${skin}"/><ellipse cx="133" cy="84" rx="6" ry="9.5" fill="${skin}"/><ellipse cx="67" cy="84" rx="2.8" ry="5" fill="rgba(60,25,10,.18)"/><ellipse cx="133" cy="84" rx="2.8" ry="5" fill="rgba(60,25,10,.18)"/>
+<path d="${face}" fill="${skin}"/><path d="${face}" fill="url(#${u}f)"/>
+${beard ? `<path d="M67 86c1 30 16 38 33 38s32-8 33-38c-3 7-7 11-11 12-4-6-12-9-22-9s-18 3-22 9c-4-1-8-5-11-12z" fill="${hair}"/><path d="M84 99q16-9 32 0q-7 5-16 2q-9 3-16-2z" fill="${hair}"/>` : ''}
+${front}${shine}${hat}${eyes}<g stroke="${hair === '#cfc8bd' ? '#9a948a' : hair}" stroke-width="3.4" stroke-linecap="round" fill="none">${brows}</g>
+<path d="M100 ${ey + 5}q-5 12-1 15q4 1 7-1" stroke="rgba(90,45,25,.38)" stroke-width="2.2" fill="none" stroke-linecap="round"/>${mouth}${acc}${strands}
+<circle cx="78" cy="96" r="7" fill="#e07a6a" opacity=".16"/><circle cx="122" cy="96" r="7" fill="#e07a6a" opacity=".16"/></svg>`;
 }
 
 /* ---------- scena wnętrza lombardu ---------- */
@@ -1774,6 +1955,7 @@ function typeWeights() {
 }
 function spawnCustomer(force) {
   if (!force && S.queue.length >= queueCap()) return null;
+  if (!force && !(S.tut && !S.tut.done) && rnd() < .25) { const b = makeBuyer(); if (b) return b; }
   const type = force && force.type ? force.type : wpick(typeWeights());
   const T = CTYPES[type];
   const o = {};
@@ -1794,13 +1976,14 @@ function spawnCustomer(force) {
   if (mode === 'pawn') { ask = perceived * (.55 + rnd() * .25); reserve = ask * (.55 + rnd() * .15); }
   if (buffOn('kind')) { ask *= .85; reserve *= .85; }
   ask = Math.max(ask, reserve * 1.12);
-  const male = rnd() < .5;
+  const sd = ri(1, 1e9), male = avatarMale(sd);
   const c = {
-    id: S.cid++, type, mode, name: randName(male), seed: ri(1, 1e9), item: it,
+    id: S.cid++, type, mode, name: randName(male), seed: sd, item: it,
     ask: roundNice(ask), reserve, cur: roundNice(ask), pat: T.pat + Math.floor(S.skills.neg / 6) + (hasDeco('cat') ? 1 : 0), patMax: T.pat + Math.floor(S.skills.neg / 6) + (hasDeco('cat') ? 1 : 0),
     wait: ri(70, 110), mood: 0, round: 0, redeem: T.redeem, line: '', fresh: true, priority: !!force
   };
   c.line = mode === 'pawn' ? pick(LINES.pawn) : (rnd() < .5 && GLINES[CAT[it.cat].g] ? pick(GLINES[CAT[it.cat].g]) : pick(LINES.hello[type]));
+  if (mode === 'sell' && !force && !(S.tut && !S.tut.done) && rnd() < .15) { c.rush = 1; c.ask = c.cur = roundNice(c.ask * .75); c.reserve *= .75; c.line = pick(RUSH_LINES); }
   if (force && force.front) S.queue.unshift(c); else S.queue.push(c);
   if (!S.cur) S.cur = c.id;
   H.sfx('bell'); H.soft('queue');
@@ -1975,10 +2158,10 @@ function saleChance(it, ds) {
   const av = Math.max(1, apparentValue(it));
   const r = it.listPrice / av;
   const attr = clamp(Math.exp(-3.2 * (r - .85)), .02, 3);
-  const B = 1500 * (1 + S.up.decor * .35 + S.rep / 200 + S.up.size * .25 + S.branches * .3);
+  const B = 2600 * (1 + S.up.decor * .35 + S.rep / 200 + S.up.size * .25 + S.branches * .3);
   const bud = 1 / (1 + Math.sqrt(it.listPrice / B));
   const boost = 1 + (hasDeco('chand') ? .05 : 0) + .15 * S.up.light + .1 * S.up.decor + .12 * staffLv('sales') + S.rep / 500 + ((ds || displaySet()).has(it.uid) ? .35 : 0);
-  return (buffOn('tourist') ? 1.6 : 1) * (buffOn('hunt') && S.buff.cat === it.cat ? 2 : 1) * (1 + .05 * (S.stars || 0)) * .014 * attr * bud * boost * demandF(it.cat) * it.pop * (S.fair > 0 ? 1.3 : 1) * (S.campaign > 0 ? 1.25 : 1);
+  return (buffOn('tourist') ? 1.6 : 1) * (buffOn('hunt') && S.buff.cat === it.cat ? 2 : 1) * (1 + .05 * (S.stars || 0)) * .02 * attr * bud * boost * demandF(it.cat) * it.pop * (S.fair > 0 ? 1.3 : 1) * (S.campaign > 0 ? 1.25 : 1);
 }
 const BUYERS = ['Anna', 'Piotr', 'Marta', 'Krzysztof', 'Ewa', 'Jakub', 'Alicja', 'Tomasz', 'Julia', 'Robert', 'Oliwia', 'Dariusz'];
 function sellFromShop(it) {
@@ -2179,8 +2362,8 @@ function genCands() {
   const roles = Object.keys(ROLES);
   for (let i = 0; i < 5; i++) {
     const role = roles[i < 4 ? ri(0, roles.length - 1) : 0]; const lv = clamp(ri(1, 2) + (rnd() < .3 ? 1 : 0) + Math.floor(S.level / 8), 1, 5);
-    const male = rnd() < .5;
-    S.cands.push({ id: S.cid++, name: (male ? pick(NAMES_M) : pick(NAMES_F)) + ' ' + pick(SURN), role, lv, wage: Math.round((35 + lv * 30) * ROLES[role].wage), seed: ri(1, 1e9) });
+    const sd = ri(1, 1e9), male = avatarMale(sd);
+    S.cands.push({ id: S.cid++, name: (male ? pick(NAMES_M) : pick(NAMES_F)) + ' ' + pick(SURN), role, lv, wage: Math.round((35 + lv * 30) * ROLES[role].wage), seed: sd });
   }
 }
 const staffCap = () => 2 + S.up.size + S.branches;
@@ -2381,7 +2564,7 @@ function endDay() {
   genMarket(); if (S.day - S.candDay >= 7) genCands();
   while (S.quests.length < 3) S.quests.push(genQuest());
   S.inv.forEach(i => { if (i.status === 'shop') { /* utrzymanie ceny */ } });
-  storyTick(); weekTick(); rivalTick(); zenekTick();
+  storyTick(); weekTick(); rivalTick(); zenekTick(); ordersTick();
   if (rnd() < .55) rollEvent();
   checkAch(); saveGame();
   H.sfx('day'); H.soft('day', dc);
@@ -2547,7 +2730,7 @@ H.soft = (k, d) => {
   if (k === 'tick') {
     updateHud();
     if (ui.screen === 'aukcje') liveAuctions();
-    if (ui.screen === 'lombard') liveQueue();
+    if (ui.screen === 'lombard') { liveQueue(); if (S.tick % 4 === 0) updateTint(); }
     if (ui.screen === 'pulpit' && S.totalTicks % 5 === 0) softRender();
     if (ui.screen === 'sklep' && S.totalTicks % 10 === 0) softRender();
     return;
@@ -2556,7 +2739,7 @@ H.soft = (k, d) => {
   if (k === 'sale') { if (['sklep', 'magazyn', 'pulpit', 'statystyki'].includes(ui.screen)) softRender(); if (ui.modal && ui.modal.refresh) ui.modal.refresh(); return; }
   if (k === 'auc') { if (ui.screen === 'aukcje') liveAuctions(); return; }
   if (k === 'day') {
-    H.toast(`Dzień ${S.day - 1} zakończony. Koszty: ${fmt(d ? d.total : 0)}`, 'info'); softRender(); showNextEvent(); return;
+    dayCard(); softRender(); showNextEvent(); return;
   }
   softRender();
 };
@@ -2607,6 +2790,7 @@ function knownChips(it) {
   if (it.gemKnown && it.gem) o.push('<span class="chip gold">Skarb</span>');
   if (it.stolenHint) o.push('<span class="chip bad">Podejrzane</span>');
   if (it.lupaFake && !it.knownFake) o.push('<span class="chip warn">Wątpliwa</span>');
+  if (S.orders && !it.knownFake && orderFor(it)) o.push('<span class="chip gold">Zamówienie!</span>');
   return o.join('');
 }
 function statusChip(it) {
@@ -2642,7 +2826,7 @@ SCREENS.pulpit = () => {
   if (S.tokens) st.push(`<span class="chip gold">${icon('scale')} Darmowe ekspertyzy: ${S.tokens}</span>`);
   if (pawns.length) st.push(`<span class="chip info">${icon('key')} Zastawy: ${pawns.length}</span>`);
   return `<section class="hero"><div class="hero-bg">${sceneSVG(S.up.light, S.up.decor)}</div><div class="hero-in"><div class="hero-t"><span class="tier">${icon('shield')} ${repTier().n} · dzień ${S.day}${S.stars ? ' · ' + '★'.repeat(Math.min(5, S.stars)) : ''}</span><h1>${esc(S.custom.name)}</h1><p>${S.queue.length ? 'Klienci w kolejce: ' + S.queue.length + '. Każdy przynosi inną historię i inną okazję.' : 'Lada jest wolna. Za chwilę ktoś zajrzy z czymś ciekawym.'}</p></div><div class="acts">${canSpin() ? `<button class="btn green" data-a="wheel">${icon('gift')} Koło fortuny</button>` : ''}<button class="btn gold" data-a="nav" data-v="lombard">${icon('store')} Obsłuż klientów${S.queue.length ? ` (${S.queue.length})` : ''}</button></div></div></section>
-${nextHTML()}${goalHTML()}
+${cashHTML()}${nextHTML()}${goalHTML()}${ordersHTML()}
 ${!S.seen.tip1 ? `<div class="tip">${icon('info')}<div style="flex:1"><h3>Jak zacząć</h3><p>Idź do <b>Lombardu</b>, oglądaj przedmioty klientów i negocjuj cenę. Kupuj poniżej wartości, a w <b>Magazynie</b> wystawiaj je w sklepie z marżą. Pamiętaj o kosztach dziennych i o podróbkach. Gdy masz wątpliwości, zleć ekspertyzę.</p><button class="btn gold sm" style="margin-top:10px" data-a="seen" data-v="tip1">Rozumiem</button></div></div>` : ''}
 <div class="kpis"><div class="kpi"><div class="lbl">Gotówka</div><div class="v ${S.money < 0 ? 'neg' : ''}">${fmt(S.money)}</div><div class="s">Kredyt: ${fmt(S.loan)}</div></div>
 <div class="kpi"><div class="lbl">Majątek netto</div><div class="v">${fmt(nw)}</div><div class="s">gotówka + towar − kredyt</div></div>
@@ -2650,7 +2834,7 @@ ${!S.seen.tip1 ? `<div class="tip">${icon('info')}<div style="flex:1"><h3>Jak za
 <div class="kpi"><div class="lbl">Koszty dzienne</div><div class="v">${fmt(dc.total)}</div><div class="s">czynsz ${fmt(dc.rent + dc.util + dc.brRent)} · pensje ${fmt(dc.wages)}</div></div></div>
 ${st.length ? `<div class="row wrap" style="margin-bottom:14px">${st.join('')}</div>` : ''}
 <div class="split"><div class="stack">
-<div class="card"><h3>${icon('users')} Klienci przy ladzie</h3>${S.queue.length ? `<div class="stack">${S.queue.map(c => `<div class="row" style="gap:12px"><div style="width:48px;height:48px;border-radius:12px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#2a3a32,#121a16);border:1px solid var(--line);flex:none">${avatar(c.seed, c.type, 0)}</div><div style="flex:1;min-width:0"><b>${esc(c.name)}</b><div class="muted small">${CTYPES[c.type].n} · ${c.mode === 'pawn' ? 'zastaw' : 'sprzedaż'}</div></div><span class="chip">${RAR[c.item.rar].n}</span><button class="btn sm" data-a="selCust" data-v="${c.id}">Obsłuż</button></div>`).join('')}</div>` : `<div class="empty" style="padding:18px"><b>Brak klientów</b>Poczekaj na kolejnych lub poproś o przyspieszenie.</div>`}</div>
+<div class="card"><h3>${icon('users')} Klienci przy ladzie</h3>${S.queue.length ? `<div class="stack">${S.queue.map(c => `<div class="row" style="gap:12px"><div style="width:48px;height:48px;border-radius:12px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#2a3a32,#121a16);border:1px solid var(--line);flex:none">${avatar(c.seed, c.type, 0)}</div><div style="flex:1;min-width:0"><b>${esc(c.name)}</b><div class="muted small">${CTYPES[c.type].n} · ${({ pawn: 'zastaw', buy: 'chce kupić' }[c.mode] || 'sprzedaż')}</div></div><span class="chip">${RAR[c.item.rar].n}</span><button class="btn sm" data-a="selCust" data-v="${c.id}">Obsłuż</button></div>`).join('')}</div>` : `<div class="empty" style="padding:18px"><b>Brak klientów</b>Poczekaj na kolejnych lub poproś o przyspieszenie.</div>`}</div>
 <div class="card"><h3>${icon('trophy')} Zadania</h3>${questsHTML()}</div>
 <div class="card"><h3>${icon('scale')} Umiejętności ${S.skillPts ? `<span class="chip gold sp">${S.skillPts} pkt do wydania</span>` : ''}</h3>${skillsHTML()}</div>
 </div><div class="stack">
@@ -2669,8 +2853,8 @@ function skillsHTML() {
 
 /* ---------- LOMBARD ---------- */
 function qstripHTML() {
-  if (!S.queue.length) return '<div class="qtxt">Brak klientów w kolejce. Poczekaj na kolejnego.</div>';
-  return S.queue.map(c => `<button class="qchip ${c.id === S.cur ? 'on' : ''}" data-a="selCust" data-v="${c.id}" aria-label="${esc(c.name)}">${avatar(c.seed, c.type, 0)}<i><b data-w="${c.id}" style="width:${c.id === S.cur ? 100 : clamp(c.wait / 110 * 100, 0, 100)}%"></b></i>${c.priority ? '<div class="qm">RZADKI</div>' : ''}</button>`).join('');
+  if (!S.queue.length) return '<div class="qtxt">Pusto. Klienci zaraz przyjdą.</div>';
+  return S.queue.map(c => `<button class="qchip ${c.id === S.cur ? 'on' : ''}" data-a="selCust" data-v="${c.id}" aria-label="${esc(c.name)}">${avatar(c.seed, c.type, 0)}<i><b data-w="${c.id}" style="width:${c.id === S.cur ? 100 : clamp(c.wait / 110 * 100, 0, 100)}%"></b></i>${c.mode === 'buy' ? `<span class="qb buy" title="Chce kupić">${icon('tag')}</span>` : c.rush ? `<span class="qb rush" title="W pośpiechu">${icon('clock')}</span>` : c.priority ? `<span class="qb rare" title="Rzadki przedmiot">${icon('star')}</span>` : ''}</button>`).join('');
 }
 function liveQueue(structural) {
   const s = $('#qstrip'); if (!s) return;
@@ -2680,10 +2864,10 @@ function liveQueue(structural) {
 }
 function stageHTML(c) {
   const it = c.item; const rare = it.rar >= 3; const e = estimate(it); const pat = Math.max(0, c.pat);
-  return `<div class="stagearea"><div class="dust">${DUST}</div>
-<div class="bubble" id="bubble"><div class="bh"><b>${esc(c.name)}</b>${c.lastOffer ? `<span class="said">Ty: ${fmt(c.lastOffer)}</span>` : ''}<span class="pips ${pat <= 1 ? 'bad' : pat <= 2 ? 'warn' : ''}" title="Cierpliwość">${Array.from({ length: c.patMax }, (_, i) => `<i class="${i < pat ? 'on' : ''}"></i>`).join('')}</span></div>${esc(c.line)}</div>
+  return `<div class="stagearea"><div class="tint" style="background:${tintCSS()}"></div><div class="dust">${DUST}</div>
+<div class="bubble" id="bubble"><div class="bh"><b>${esc(c.name)}</b>${c.rush ? `<span class="rush" id="rushT">15 s</span>` : ''}${c.lastOffer ? `<span class="said">Ty: ${fmt(c.lastOffer)}</span>` : ''}<span class="pips ${pat <= 1 ? 'bad' : pat <= 2 ? 'warn' : ''}" title="Cierpliwość">${Array.from({ length: c.patMax }, (_, i) => `<i class="${i < pat ? 'on' : ''}"></i>`).join('')}</span></div>${esc(c.line)}</div>
 <div class="cust ${c.fresh ? 'in' : ''} ${c.shake ? 'shake' : ''}" id="custav">${avatar(c.seed, c.type, c.mood)}</div>
-<div class="ctr"></div>
+<div class="ctr">${counterSVG()}</div>
 <div class="onctr ${c.itemShown ? '' : 'pop'} ${rare ? 'rare' : ''}" style="--rc:${RAR[it.rar].c}">${itemArt(it, { pfx: 'l' })}</div>
 </div>`;
 }
@@ -2720,6 +2904,7 @@ ${pawn ? `<div class="alert info">${icon('key')}<span>Zastaw na 7 dni, odsetki 1
 <div class="quick"><button data-a="quick" data-v="${Math.round(e.mid * .5)}">50% wyceny</button><button data-a="quick" data-v="${Math.round(e.mid * .7)}">70% wyceny</button><button data-a="quick" data-v="${Math.round(mid * .85)}">85% żądania</button></div>
 ${(c.hist && c.hist.length) ? `<div class="hist">${c.hist.slice(-3).map(h => `<div><span>Ty: <b>${fmt(h.you)}</b></span><span>${esc(h.they)}</span></div>`).join('')}</div>` : ''}
 <div class="dock">
+<div class="dk-say"><b>${esc(c.name)}:</b> ${esc(c.line)}</div>
 <div class="dk-item" style="--rc:${RAR[it.rar].c}"><b>${esc(itemName(it))}</b><span>${RAR[it.rar].n} · wycena ${e.exact ? fmt(e.mid) : fmt(e.lo) + '–' + fmt(e.hi)}</span></div>
 <div class="dk-head"><span class="dk-ask">${pawn ? 'Klient prosi o' : 'Klient żąda'} <b>${fmt(mid)}</b></span><span class="temp" id="offTemp"></span></div>
 <div class="dk-amt"><button class="step" data-a="nudge" data-v="-1" aria-label="Obniż ofertę">${icon('minus')}</button><label class="dk-val" id="dkVal"><span class="dk-lbl">Twoja oferta</span><span class="dk-num"><input type="number" id="offNum" min="0" max="${max}" value="${ui.offer}" data-in="offer" inputmode="numeric" aria-label="Twoja oferta w złotych"><em>zł</em></span></label><button class="step" data-a="nudge" data-v="1" aria-label="Podnieś ofertę">${icon('plus')}</button></div>
@@ -2730,10 +2915,11 @@ ${(c.hist && c.hist.length) ? `<div class="hist">${c.hist.slice(-3).map(h => `<d
 }
 function emptyDeal() { return `<div class="card"><div class="empty"><b>Czekamy na klienta</b>Gdy klient podejdzie do lady, zobaczysz tu jego przedmiot, wycenę i panel negocjacji.<div style="margin-top:14px"><button class="btn gold" data-a="callNext">${icon('bell')} Zawołaj klienta</button></div></div></div>`; }
 SCREENS.lombard = () => {
+  relinkBuyers();
   if (!curCust() && S.queue.length) S.cur = S.queue[0].id;
   const c = curCust(); ui.lombCur = c ? c.id : null;
-  return `<div class="ph"><div><h1>Lombard</h1><p>Oceń przedmiot, sprawdź go i wynegocjuj cenę. Pamiętaj, że klient może wyjść, gdy zabraknie mu cierpliwości.</p></div><div class="acts"><button class="btn" data-a="callNext">${icon('bell')} Przyspiesz kolejnego klienta</button></div></div>
-<div class="lomb"><div class="scene">${sceneSVG(S.up.light, S.up.decor)}<button class="scene-bell" data-a="callNext" aria-label="Przyspiesz kolejnego klienta" title="Przyspiesz kolejnego klienta">${icon('bell')}</button><div class="qstrip" id="qstrip" data-ids="${S.queue.map(c => c.id).join(',')}">${qstripHTML()}</div>${c ? stageHTML(c) : emptyStage()}</div><div id="dockSlot"></div><div id="dealcol">${c ? dealHTML(c) : emptyDeal()}</div></div>`;
+  return `<div class="ph"><div><h1>Lombard</h1><p>Oceń przedmiot, sprawdź go i wynegocjuj cenę. Pamiętaj, że klient może wyjść, gdy zabraknie mu cierpliwości.</p></div></div>
+${cashHTML()}<div class="lomb"><div class="lcol"><div class="qbar"><span class="qlbl">Kolejka<b>${S.queue.length}/${queueCap()}</b></span><div class="qstrip" id="qstrip" data-ids="${S.queue.map(c => c.id).join(',')}">${qstripHTML()}</div><button class="qbell" data-a="callNext" aria-label="Przyspiesz kolejnego klienta" title="Przyspiesz kolejnego klienta">${icon('bell')}</button></div><div class="scene">${sceneSVG(S.up.light, S.up.decor)}${c ? stageHTML(c) : emptyStage()}</div></div><div id="dockSlot"></div><div id="dealcol">${c ? (c.mode === 'buy' ? buyDealHTML(c) : dealHTML(c)) : emptyDeal()}</div></div>`;
 };
 SCREEN_AFTER.lombard = () => {
   const c = curCust(); if (c) {
@@ -2748,8 +2934,8 @@ function updateOfferInfo() {
   const c = curCust(); if (!c) return; const e = estimate(c.item);
   const p = $('#offPct'); if (p) { const v = ui.offer; p.textContent = `${Math.round(v / Math.max(1, c.cur) * 100)}% żądania · ${Math.round(v / Math.max(1, e.mid) * 100)}% wyceny`; }
   const a = $('#offAmt'); if (a) a.textContent = fmt(ui.offer);
-  const tp = $('#offTemp'); if (tp) { const r = ui.offer / Math.max(1, c.cur); const T = r >= 1 ? ['Pewna zgoda', 'good'] : r >= .88 ? ['Bardzo realne', 'good'] : r >= .72 ? ['Do negocjacji', 'gold'] : r >= .55 ? ['Ryzykowne', 'warn'] : ['Obraźliwe', 'bad']; tp.textContent = T[0]; tp.className = 'temp ' + T[1]; const dv = $('#dkVal'); if (dv) dv.dataset.t = T[1]; }
-  const w = $('#offWarn'); if (w) w.innerHTML = S.money < ui.offer ? `<div class="alert warn">${icon('coin')}<span>W kasie masz tylko ${fmt(S.money)}.</span></div>` : '';
+  const tp = $('#offTemp'); if (tp) { const r = c.mode === 'buy' ? c.cur / Math.max(1, ui.offer) : ui.offer / Math.max(1, c.cur); const T = r >= 1 ? ['Pewna zgoda', 'good'] : r >= .88 ? ['Bardzo realne', 'good'] : r >= .72 ? ['Do negocjacji', 'gold'] : r >= .55 ? ['Ryzykowne', 'warn'] : ['Obraźliwe', 'bad']; tp.textContent = T[0]; tp.className = 'temp ' + T[1]; const dv = $('#dkVal'); if (dv) dv.dataset.t = T[1]; }
+  const w = $('#offWarn'); if (w) w.innerHTML = S.money < ui.offer && c.mode !== 'buy' ? `<div class="alert warn">${icon('coin')}<span>W kasie masz tylko ${fmt(S.money)}.</span></div>` : '';
 }
 
 /* ---------- MAGAZYN ---------- */
@@ -2763,7 +2949,7 @@ SCREENS.magazyn = () => {
   const ds = displaySet(); const used = invCount(), cap = storageCap();
   const worth = S.inv.reduce((s, i) => s + apparentValue(i), 0);
   return `<div class="ph"><div><h1>Magazyn</h1><p>Wszystkie zakupione przedmioty. Kliknij kartę, aby zobaczyć szczegóły, naprawić, wystawić w sklepie, na aukcję lub sprzedać handlarzowi.</p></div><div class="acts"><div class="capbar">${icon('box')} ${used}/${cap}<div class="meter ${used >= cap ? 'bad' : used > cap * .85 ? 'warn' : ''}"><i style="width:${used / cap * 100}%"></i></div></div><div class="capbar">${icon('lock')} ${vaultCount()}/${vaultCap()}</div></div></div>
-<div class="kpis"><div class="kpi"><div class="lbl">Przedmiotów</div><div class="v">${S.inv.length}</div><div class="s">w magazynie, sklepie, skarbcu i zastawach</div></div><div class="kpi"><div class="lbl">Szacunkowa wartość</div><div class="v">${fmt(worth)}</div><div class="s">po cenach rynkowych</div></div><div class="kpi"><div class="lbl">Zamrożony kapitał</div><div class="v">${fmt(S.inv.reduce((s, i) => s + (i.boughtFor || 0), 0))}</div><div class="s">suma cen zakupu</div></div></div>
+${cashHTML()}<div class="kpis"><div class="kpi"><div class="lbl">Przedmiotów</div><div class="v">${S.inv.length}</div><div class="s">w magazynie, sklepie, skarbcu i zastawach</div></div><div class="kpi"><div class="lbl">Szacunkowa wartość</div><div class="v">${fmt(worth)}</div><div class="s">po cenach rynkowych</div></div><div class="kpi"><div class="lbl">Zamrożony kapitał</div><div class="v">${fmt(S.inv.reduce((s, i) => s + (i.boughtFor || 0), 0))}</div><div class="s">suma cen zakupu</div></div></div>
 <div class="toolbar"><select data-in="fcat" aria-label="Kategoria"><option value="all">Wszystkie kategorie</option>${cats.map(c => `<option value="${c}" ${f.cat === c ? 'selected' : ''}>${CAT[c].n}</option>`).join('')}</select>
 <select data-in="fst" aria-label="Status"><option value="all">Każdy status</option>${[['storage', 'W magazynie'], ['shop', 'W sklepie'], ['pawn', 'Zastawy'], ['auction', 'Na aukcji'], ['vault', 'Skarbiec']].map(s => `<option value="${s[0]}" ${f.st === s[0] ? 'selected' : ''}>${s[1]}</option>`).join('')}</select>
 <select data-in="fsort" aria-label="Sortowanie">${[['val', 'Najwyższa wartość'], ['new', 'Najnowsze'], ['rar', 'Rzadkość'], ['name', 'Nazwa']].map(s => `<option value="${s[0]}" ${f.sort === s[0] ? 'selected' : ''}>${s[1]}</option>`).join('')}</select></div>
@@ -2971,6 +3157,7 @@ function pickListModal(mode) {
 /* ---------- ustawienia i pomoc ---------- */
 function openSettings() {
   openModal(() => `${mhead('Ustawienia')}<div class="mbody stack" style="gap:16px">
+<div class="row"><b>Muzyka w tle</b><button class="btn sm sp ${S.settings.music ? 'green' : ''}" data-a="setMusic">${S.settings.music ? 'Gra' : 'Wyłączona'}</button></div>
 <div class="row"><b>Dźwięki</b><button class="btn sm sp ${S.settings.sound ? 'green' : ''}" data-a="setSound">${S.settings.sound ? 'Włączone' : 'Wyciszone'}</button></div>
 <div class="row" style="gap:14px"><b>Głośność</b><input type="range" min="0" max="100" value="${Math.round(S.settings.vol * 100)}" data-in="vol" aria-label="Głośność"></div>
 <div class="row"><b>Ogranicz animacje</b><button class="btn sm sp ${S.settings.reduce ? 'green' : ''}" data-a="setReduce">${S.settings.reduce ? 'Włączone' : 'Wyłączone'}</button></div>
@@ -3007,6 +3194,7 @@ function negotiate() {
   if (ui.busy) return; const c = curCust(); if (!c) return;
   const amt = Math.round(+ui.offer);
   if (!(amt >= 1)) { H.toast('Podaj kwotę oferty.', 'warn'); return; }
+  if (c.mode === 'buy') return negotiateBuy(c);
   if (amt > S.money) { H.toast('W kasie masz za mało gotówki.', 'warn'); H.sfx('err'); return; }
   c.lastOffer = amt; const res = negOffer(c, amt); c.hist = c.hist || []; c.hist.push({ you: amt, they: res.r === 'accept' ? 'Zgoda!' : c.line });
   if (res.r === 'accept') { doBuy(c, res.price); }
@@ -3019,7 +3207,7 @@ Object.assign(A, {
   nav: v => { if (ui.modal && !ui.modal.block) closeModal(); go(v); },
   more: () => openModal(() => `${mhead('Menu')}<div class="mbody"><div class="moregrid">${NAV.filter(n => !['pulpit', 'lombard', 'magazyn', 'sklep'].includes(n[0])).map(n => `<button data-a="nav" data-v="${n[0]}">${icon(n[2])}${n[1]}</button>`).join('')}<button data-a="settings">${icon('gear')}Ustawienia</button></div></div>`, { cls: 'sm' }),
   speed: v => { v = +v; if (v === 0) S.paused = !S.paused || false; else { S.paused = false; S.settings.speed = v; } if (v === 0 && !S.paused) { } updateHud(); if (ui.modal && !ui.modal.block) refreshModal(); },
-  sound: () => { S.settings.sound = !S.settings.sound; updateHud(); H.sfx('ok'); },
+  sound: () => { S.settings.sound = !S.settings.sound; if (S.settings.sound) musicStart(); else musicStop(); updateHud(); H.sfx('ok'); },
   settings: () => openSettings(), closeModal: () => closeModal(),
   seen: v => { S.seen[v] = 1; render(false); },
   skill: v => { spendSkill(v); render(false); updateHud(); },
@@ -3035,7 +3223,7 @@ Object.assign(A, {
   nudge: v => { ui.offer = clamp(Math.round(ui.offer + (+v) * (ui.nudgeStep || 10)), 0, ui.offerMax); const r = $('#offRange'), n = $('#offNum'); if (r) r.value = ui.offer; if (n) n.value = ui.offer; updateOfferInfo(); },
   quick: v => { ui.offer = clamp(Math.round(+v), 0, ui.offerMax); const r = $('#offRange'), n = $('#offNum'); if (r) r.value = ui.offer; if (n) n.value = ui.offer; updateOfferInfo(); },
   makeOffer: () => negotiate(),
-  acceptAsk: () => { const c = curCust(); if (!c || ui.busy) return; doBuy(c, c.cur); },
+  acceptAsk: () => { const c = curCust(); if (!c || ui.busy) return; if (c.mode === 'buy') return sellDeal(c, c.cur); doBuy(c, c.cur); },
   reject: () => { const c = curCust(); if (!c || ui.busy) return; ui.busy = true; const av = $('#custav'); if (av) av.classList.add('out'); const b = $('#bubble'); if (b) b.innerHTML = `<b>${esc(c.name)}</b>${esc(pick(LINES.leave))}`; setTimeout(() => { rejectCust(c); ui.busy = false; ui.offerFor = 0; render(false); }, 520); },
   openItem: v => openItemModal(v),
   openOffer: v => openModal(() => offerModalHTML(+v), { cls: 'lg', refresh: () => refreshModal() }),
@@ -3071,7 +3259,7 @@ Object.assign(A, {
   evCollector: v => { const ev = ui.modal && ui.modal.ev; if (ev) { resolveEvent(ev, +v); closeModal(); render(false); } },
   evSusp: () => { const ev = ui.modal && ui.modal.ev; if (ev && resolveEvent(ev, 'buy')) { closeModal(); render(false); } },
   evBundle: () => { const ev = ui.modal && ui.modal.ev; if (ev && resolveEvent(ev, 'buy')) { closeModal(); render(false); } },
-  setSound: () => { S.settings.sound = !S.settings.sound; openSettings(); updateHud(); H.sfx('ok'); },
+  setSound: () => { S.settings.sound = !S.settings.sound; if (S.settings.sound) musicStart(); else musicStop(); openSettings(); updateHud(); H.sfx('ok'); },
   setReduce: () => { S.settings.reduce = !S.settings.reduce; document.body.classList.toggle('reduce', S.settings.reduce); openSettings(); },
   exportSave: () => { $('#saveBox').value = exportSave(); $('#saveMsg').textContent = 'Skopiuj ten kod i zachowaj go w bezpiecznym miejscu.'; },
   importSave: () => { const t = $('#saveBox').value; if (!t.trim()) { $('#saveMsg').textContent = 'Wklej kod zapisu w polu powyżej.'; return; } if (importSave(t)) { closeModal(); render(true); ui.shownMoney = S.money; H.toast('Zapis wczytany.', 'good'); } else $('#saveMsg').textContent = 'Nieprawidłowy kod zapisu.'; },
@@ -3259,38 +3447,6 @@ const DECOS = [
   { id: 'chand', n: 'Kryształowy żyrandol', d: 'Zastępuje zwykłą lampę. +5% szans sprzedaży.', cost: 9000, lv: 5, rep: 6 }
 ];
 const hasDeco = id => !!(S && S.custom && S.custom.deco[id]);
-function sceneSVG(light, decor) {
-  const C = (S && S.custom) || { wall: 0, deco: {}, name: '' }; const W = WALLS[C.wall || 0] || WALLS[0];
-  const wall = decor >= 3 ? W.c[1] : W.c[0];
-  const glow = 0.12 + light * 0.07; const D = id => C.deco && C.deco[id];
-  const lamp = D('chand')
-    ? `<path d="M400 0v44" stroke="#d4a94a" stroke-width="3"/><path d="M356 58q44 34 88 0" stroke="#d4a94a" stroke-width="3" fill="none"/><path d="M372 50q28 22 56 0" stroke="#d4a94a" stroke-width="2" fill="none"/>${[356, 378, 400, 422, 444].map((x, i) => { const y = 58 + (i % 2 ? 12 : 0); return `<path d="M${x} ${y}l-5 16h10z" fill="#e8f4ff" opacity=".9"/><circle cx="${x}" cy="${y - 3}" r="4.5" fill="#fff7d6"/>`; }).join('')}<ellipse cx="400" cy="72" rx="56" ry="10" fill="#ffe7a8" opacity=".45"/>`
-    : `<path d="M400 0v70" stroke="#d4a94a" stroke-width="3"/><path d="M370 100q30-44 60 0z" fill="#d4a94a"/><ellipse cx="400" cy="100" rx="30" ry="5" fill="#ffe7a8"/>`;
-  const cone = D('chand') ? '<path d="M400 76L220 420h360z" fill="url(#lamp)"/>' : '<path d="M400 100L260 420h280z" fill="url(#lamp)"/>';
-  let back = '';
-  if (D('paint')) back += `<g><rect x="250" y="64" width="90" height="108" rx="3" fill="#b88a2e"/><rect x="246" y="60" width="98" height="116" rx="4" fill="none" stroke="#e0b95c" stroke-width="3"/><rect x="258" y="72" width="74" height="92" fill="#e8b08a"/><circle cx="312" cy="96" r="10" fill="#fff3c4"/><path d="M258 140l20-26 16 16 14-10 24 20v24h-74z" fill="#2a6450"/></g>`;
-  if (D('clock')) back += `<g><rect x="508" y="92" width="40" height="210" rx="6" fill="#5e3b1c"/><rect x="512" y="96" width="32" height="44" rx="16" fill="#3a2410"/><circle cx="528" cy="118" r="13" fill="#f4efe2" stroke="#b88a2e" stroke-width="2"/><path d="M528 118v-8M528 118l6 3" stroke="#222" stroke-width="1.6"/><rect x="518" y="152" width="20" height="96" rx="3" fill="#2a1a0a"/><path d="M528 156v64" stroke="#d4a94a" stroke-width="1.5"/><circle cx="528" cy="226" r="7" fill="#d4a94a"/></g>`;
-  if (D('neon')) back += `<text x="400" y="222" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-style="italic" font-weight="600" font-size="24" fill="#ffe0ee" style="filter:drop-shadow(0 0 3px #ff4f9a) drop-shadow(0 0 10px #ff4f9a)">${esc(C.name || '')}</text>`;
-  if (D('plant')) back += `<g><path d="M244 302c-8-30-28-40-34-64 18 6 28 26 32 48 2-32-6-50 2-74 12 22 10 48 2 74 8-24 24-36 42-38-12 20-26 32-36 54z" fill="#2f8a4f"/><path d="M248 302c4-20 14-30 28-36" stroke="#1d5c34" stroke-width="3" fill="none"/></g>`;
-  const cat = D('cat') ? `<g transform="translate(374 258)"><ellipse cx="28" cy="44" rx="30" ry="4" fill="#000" opacity=".25"/><path d="M4 44c-4-16 4-28 16-32l-3-13 10 9h10l10-9-3 13c12 4 18 16 14 32z" fill="#3a3330"/><path d="M54 40q18 4 12-14" stroke="#3a3330" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M19 20q3-3 6 0M33 20q3-3 6 0" stroke="#e8c35a" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M27 26l2 2 2-2" stroke="#e8a0a0" stroke-width="1.3" fill="none"/></g>` : '';
-  return `<svg class="scene-svg" viewBox="0 0 800 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-<defs><linearGradient id="sw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${wall}"/><stop offset="1" stop-color="#0b1510"/></linearGradient>
-<linearGradient id="sf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a6034"/><stop offset="1" stop-color="#4a2f16"/></linearGradient>
-<linearGradient id="sc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a87442"/><stop offset="1" stop-color="#5e3b1c"/></linearGradient>
-<radialGradient id="lamp" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#ffe7a8" stop-opacity="${glow + .45}"/><stop offset="1" stop-color="#ffe7a8" stop-opacity="0"/></radialGradient></defs>
-<rect width="800" height="420" fill="url(#sw)"/>
-<g opacity=".1" stroke="#fff">${Array.from({ length: 20 }, (_, i) => `<path d="M${i * 44} 0v300"/>`).join('')}</g>
-<rect y="236" width="800" height="14" fill="#d4a94a" opacity=".35"/><rect y="250" width="800" height="90" fill="#0b1510" opacity=".55"/>
-<g><rect x="60" y="48" width="170" height="140" rx="6" fill="#0c1c18"/><rect x="68" y="56" width="154" height="124" fill="#9cc7d6" opacity=".5"/><path d="M68 56l154 124M222 56L68 180" stroke="#fff" opacity=".12"/><path d="M145 56v124M68 118h154" stroke="#4a2f16" stroke-width="5"/><rect x="56" y="186" width="178" height="8" fill="#5e3b1c"/></g>
-<g><rect x="560" y="60" width="190" height="8" rx="3" fill="url(#sc)"/><rect x="560" y="124" width="190" height="8" rx="3" fill="url(#sc)"/><rect x="560" y="188" width="190" height="8" rx="3" fill="url(#sc)"/>
-<rect x="578" y="30" width="26" height="30" rx="4" fill="#d4a94a"/><circle cx="650" cy="46" r="14" fill="#f4efe2"/><circle cx="650" cy="46" r="10" fill="#c9d3df"/><rect x="690" y="26" width="24" height="34" rx="3" fill="#8c2a40"/>
-<rect x="576" y="92" width="40" height="32" rx="3" fill="#2a2a2e"/><rect x="632" y="100" width="50" height="24" rx="3" fill="#cfc8bd"/><circle cx="716" cy="110" r="14" fill="#b88a2e"/>
-<ellipse cx="590" cy="170" rx="14" ry="18" fill="#f4efe2"/><rect x="612" y="152" width="22" height="36" rx="3" fill="#3a5a8a"/><rect x="650" y="158" width="60" height="30" rx="3" fill="#6d4a2e"/></g>
-${back}${lamp}${cone}
-<rect y="316" width="800" height="104" fill="url(#sf)"/><rect y="300" width="800" height="26" fill="url(#sc)"/><rect y="300" width="800" height="5" fill="#e0b97c"/>
-<rect y="326" width="800" height="94" fill="#3a2410" opacity=".35"/>${Array.from({ length: 8 }, (_, i) => `<rect x="${i * 100 + 8}" y="336" width="84" height="64" rx="3" fill="#000" opacity=".1"/>`).join('')}
-${cat}</svg>`;
-}
 function customHTML() {
   const C = S.custom;
   return `<div class="card" style="margin-bottom:24px"><h3>${icon('brush')} Wygląd lokalu</h3><div class="cust-grid"><div class="preview">${sceneSVG(S.up.light, S.up.decor)}</div><div class="stack">
@@ -3329,7 +3485,7 @@ const STORIES = {
     { text: () => 'Komisarz Nowak wraca. „Dzięki pana księdze rozbiliśmy gang. Komenda przyznała panu nagrodę.”',
       ch: s => [{ t: 'Odbierz nagrodę', f: () => { const a = roundNice(800 + S.level * 300 + (s.d.n || 0) * 500); addMoney(a, 'quest', 'Nagroda policji'); S.rep += 5; return { end: 1, msg: 'Nagroda: ' + fmt(a) }; } }] }
   ] },
-  bogdan: { who: 'Bogdan „Złoty Ząb”', type: 'cheater', seed: 1313, stages: [
+  bogdan: { who: 'Bogdan „Złoty Ząb”', type: 'cheater', seed: 1314, stages: [
     { init: s => { s.d.loan = roundNice(3000 * (1 + S.level * .5)); },
       text: s => `Mężczyzna w skórzanej kurtce rozkłada plik banknotów. „Bank ci nie da, ja dam od ręki ${fmt(s.d.loan)}. Za sześć dni oddajesz ${fmt(s.d.loan * 1.35)}. Proste.”`,
       ch: s => [
@@ -3478,7 +3634,7 @@ SCREENS.sklep = () => {
   const vitrine = vcap ? `<div class="vitrine"><div class="vlbl">${icon('gem')} Oświetlona witryna · ${vit.length}/${vcap}<span class="sp small" style="font-weight:600;color:#9fc3e0">sprzedaje szybciej</span></div><div class="vrow">${vit.map(cell).join('')}${vit.length ? '' : '<p class="small" style="grid-column:1/-1;color:#9fc3e0;padding:14px 4px">Najcenniejsze przedmioty z lady trafiają tu automatycznie.</p>'}</div></div>`
     : `<button class="vitrine locked" data-a="nav" data-v="rozbudowa">${icon('gem')}<span><b>Witryna ekspozycyjna</b><small>Kup ją w Rozbudowie: najcenniejsze przedmioty sprzedadzą się szybciej.</small></span></button>`;
   return `<div class="ph"><div><h1>Sklep</h1><p>Twoje półki. Cena, popyt, stan i oświetlenie wpływają na czas sprzedaży. Kliknij przedmiot, aby zmienić cenę.</p></div><div class="acts"><button class="btn gold" data-a="pickList" ${free ? '' : 'disabled'}>${icon('plus')} Wystaw z magazynu</button></div></div>
-<div class="kpis"><div class="kpi"><div class="lbl">Na półkach</div><div class="v">${items.length}/${slots}</div><div class="s">wolnych miejsc: ${free}</div></div><div class="kpi"><div class="lbl">Wartość towaru</div><div class="v">${fmt(potential)}</div><div class="s">po cenach z metek</div></div><div class="kpi"><div class="lbl">Sprzedaż dziś</div><div class="v">${S.today.sales || 0}</div><div class="s">przychód ${fmt(S.today.in)}</div></div></div>
+${cashHTML()}<div class="kpis"><div class="kpi"><div class="lbl">Na półkach</div><div class="v">${items.length}/${slots}</div><div class="s">wolnych miejsc: ${free}</div></div><div class="kpi"><div class="lbl">Wartość towaru</div><div class="v">${fmt(potential)}</div><div class="s">po cenach z metek</div></div><div class="kpi"><div class="lbl">Sprzedaż dziś</div><div class="v">${S.today.sales || 0}</div><div class="s">przychód ${fmt(S.today.in)}</div></div></div>
 <div class="split"><div class="shopwall">${vitrine}${items.length || free ? rows.map(r => `<div class="shelfrow">${r.join('')}</div>`).join('') : '<div class="empty" style="margin-bottom:12px"><b>Półki są puste</b>Kup przedmioty w Lombardzie, a potem wystaw je tutaj.</div>'}</div>
 <div class="card"><h3>${icon('coin')} Ostatnie sprzedaże</h3>${sales.length ? `<div class="feed">${sales.map(l => `<div class="sell"><span>Dz. ${l.d}</span><b style="font-weight:600">${esc(l.t)}</b></div>`).join('')}</div>` : '<p class="muted">Jeszcze nic się nie sprzedało. Ceń rozsądnie, aby przyciągnąć kupujących.</p>'}</div></div>`;
 };
@@ -3700,7 +3856,7 @@ function tutCustomer() {
   const m = MODELS['consoles5']; const it = genItem({ model: m, gemP: 0 });
   Object.assign(it, { fake: false, flaw: null, gem: null, stolen: false, vis: 84, tech: 80, age: 1, tut: 1, desc: m.note + ' Znalezione na strychu w pudełku po butach. Wygląda na kompletne.' });
   const ask = roundNice(trueValue(it) * .45);
-  const c = { id: S.cid++, type: 'ignorant', mode: 'sell', name: 'Pan Zbigniew', seed: 31337, item: it, ask, reserve: ask * .5, cur: ask, pat: 6, patMax: 6, wait: 999, mood: 1, round: 0, redeem: .5, line: `Dzień dobry! Znalazłem to na strychu. Stare graty… Za ${fmt(ask)} oddam od ręki.`, fresh: true, priority: true, tut: 1 };
+  const c = { id: S.cid++, type: 'ignorant', mode: 'sell', name: 'Pan Zbigniew', seed: 31338, item: it, ask, reserve: ask * .5, cur: ask, pat: 6, patMax: 6, wait: 999, mood: 1, round: 0, redeem: .5, line: `Dzień dobry! Znalazłem to na strychu. Stare graty… Za ${fmt(ask)} oddam od ręki.`, fresh: true, priority: true, tut: 1 };
   S.queue.unshift(c); S.cur = c.id; return c;
 }
 const TUT = [
@@ -3764,6 +3920,7 @@ function nextHTML() {
   const t = []; const st = S.inv.filter(i => i.status === 'storage').length;
   if (S.queue.length) t.push(['store', 'Obsłuż klientów (' + S.queue.length + ')', 'nav', 'lombard']);
   if (st && shopCount() < shopSlots()) t.push(['tag', 'Wystaw towar z magazynu (' + st + ')', 'pickList', '']);
+  const rdy = (S.orders || []).find(o => orderMatches(o).length); if (rdy) t.push(['trophy', 'Zrealizuj zamówienie: ' + rdy.who, 'scrollTo', '.orders']);
   if (S.quests.some(q => q.done)) t.push(['trophy', 'Odbierz nagrodę za zadanie', 'scrollTo', '.qst']);
   if (S.skillPts) t.push(['star', 'Wydaj punkt umiejętności', 'scrollTo', '.sk']);
   if (canSpin()) t.push(['gift', 'Zakręć kołem fortuny', 'wheel', '']);
@@ -3878,11 +4035,303 @@ function flashTick() {
   H.banner(e.n, ''); H.toast(d, 'good'); H.sfx('bell'); buzz(30);
 }
 
+/* ===== RATUNEK GOTÓWKOWY: gdy kasa pusta, a towar leży ===== */
+function cashLow() { return S.money < Math.max(150, dailyCost().total * 2); }
+function cashHTML() {
+  if (!cashLow() || (S.tut && !S.tut.done)) return '';
+  let best = null;
+  S.inv.filter(i => i.status === 'storage' || i.status === 'shop').forEach(i => { const o = dealerOffers(i).sort((a, b) => b.offer - a.offer)[0]; if (o && (!best || o.offer > best.o.offer)) best = { i, o }; });
+  const shop = S.inv.filter(i => i.status === 'shop').length, room = loanLimit() - S.loan;
+  if (!best && !shop && room <= 0) return '';
+  return `<div class="cashsos"><div class="cs-h">${icon('coin')}<div><b>Mało gotówki!</b><span>Towar czeka na kupców, a kasa jest prawie pusta. Szybki ratunek:</span></div></div><div class="cs-acts">${best ? `<button class="btn gold sm" data-a="sosDealer" data-v="${best.i.uid}|${S.market.dealers.indexOf(best.o.d)}">${icon('hand')} Sprzedaj od ręki: ${esc(best.i.brand)} za ${fmt(best.o.offer)}</button>` : ''}${shop ? `<button class="btn sm" data-a="sosSale">${icon('tag')} Wyprzedaż −15% w sklepie (${shop})</button>` : ''}${room > 0 ? `<button class="btn sm" data-a="sosLoan">${icon('bank')} Kredyt ${fmt(Math.min(2000, room))}</button>` : ''}</div></div>`;
+}
+Object.assign(A, {
+  sosDealer: v => { const [u, i] = v.split('|'); const it = S.inv.find(x => x.uid === u); if (!it) return; const o = dealerOffers(it).find(x => S.market.dealers.indexOf(x.d) === +i) || dealerOffers(it).sort((a, b) => b.offer - a.offer)[0]; sellToDealer(it, o.offer, o.d.n); H.toast('Sprzedano od ręki: ' + itemName(it) + ' za ' + fmt(o.offer), 'good'); render(false); },
+  sosSale: () => { const its = S.inv.filter(i => i.status === 'shop'); its.forEach(i => { i.listPrice = roundNice(i.listPrice * .85); }); H.banner('Wyprzedaż!', 'Ceny w sklepie niższe o 15%'); H.sfx('ok'); render(false); },
+  sosLoan: () => { takeLoan(Math.min(2000, loanLimit() - S.loan)); render(false); }
+});
+
+/* ===== NOWE TYPY KLIENTÓW: kupujący i klienci w pośpiechu ===== */
+const LINES_BUY = ['Widziałem u pana: {n}. Dam {p}, uczciwie?', 'Szukam właśnie czegoś takiego: {n}. Mogę zapłacić {p}.', 'Kolekcjonuję takie rzeczy. Za {n} proponuję {p}.', 'Dzień dobry! Interesuje mnie {n}. {p} gotówką, od ręki.'];
+const BUY_COUNTER = ['Dobrze, mogę dołożyć trochę. Co pan na to?', 'Hmm… podniosę ofertę, ale niewiele.', 'To dużo, ale rozmawiajmy.'];
+const RUSH_LINES = ['Szybko! Za chwilę mam autobus. Bierze pan czy nie?', 'Nie mam czasu na targi. Decyzja teraz albo idę!', 'Taksówka czeka na dworze. Szybko, szybko!'];
+function makeBuyer() {
+  const pool = S.inv.filter(i => (i.status === 'storage' || i.status === 'shop') && !S.queue.some(q => q.item === i));
+  if (!pool.length) return null;
+  const it = pick(pool);
+  const type = wpick([['collector', 3], ['trader', 2], ['regular', S.rep > 8 ? 3 : 1], ['ignorant', 3], ['demanding', 2], ['urgent', 1]]);
+  const tv = Math.max(10, trueValue(it));
+  const k = { collector: 1.3, trader: .95, regular: 1.1, ignorant: .6 + rnd() * 1.1, demanding: 1, urgent: 1.05 }[type];
+  const max = tv * k * (.92 + rnd() * .2), offer = Math.max(5, roundNice(max * (.55 + rnd() * .15)));
+  const T = CTYPES[type], pat = T.pat + Math.floor(S.skills.neg / 6) + (hasDeco('cat') ? 1 : 0);
+  const c = { id: S.cid++, type, mode: 'buy', name: randName(avatarMale(SDB = ri(1, 1e9))), seed: SDB, item: it, ask: offer, reserve: max, cur: offer, pat, patMax: pat, wait: ri(70, 110), mood: 0, round: 0, redeem: 0, fresh: true, priority: false,
+    line: pick(LINES_BUY).replace('{n}', itemName(it)).replace('{p}', fmt(offer)) };
+  S.queue.push(c); if (!S.cur) S.cur = c.id; H.sfx('bell'); H.soft('queue');
+  return c;
+}
+function relinkBuyers() {
+  S.queue.forEach(q => { if (q.mode === 'buy') { const it = S.inv.find(i => i.uid === q.item.uid); if (it) q.item = it; } });
+  S.queue = S.queue.filter(q => q.mode !== 'buy' || (S.inv.includes(q.item) && (q.item.status === 'storage' || q.item.status === 'shop')));
+  if (S.cur && !S.queue.some(q => q.id === S.cur)) S.cur = S.queue.length ? S.queue[0].id : null;
+}
+function negBuy(c, amt) {
+  c.round++; const max = c.reserve * (1 + Math.min(.12, .006 * S.skills.neg + .01 * S.up.decor));
+  if (amt <= c.cur) { c.line = pick(LINES.accept); c.mood = 1; return { r: 'accept', price: amt }; }
+  if (amt <= max) {
+    const p = .5 + .5 * (max - amt) / Math.max(1, max - c.cur);
+    if (rnd() < p) { c.line = pick(LINES.accept); c.mood = 1; return { r: 'accept', price: amt }; }
+    c.pat--; c.mood = 0; if (c.pat <= 0) return negLeave(c);
+    c.cur = Math.min(Math.floor(amt * .99), Math.max(c.cur, roundNice(lerp(c.cur, amt, CTYPES[c.type].conc * 1.2))));
+    c.line = c.pat <= 1 ? 'Ostatnia oferta, potem wychodzę.' : pick(BUY_COUNTER); return { r: 'counter' };
+  }
+  const ratio = amt / max; c.pat -= ratio > 1.5 ? 2 : 1; if (c.pat <= 0) return negLeave(c);
+  c.mood = ratio > 1.5 ? -2 : -1;
+  c.cur = Math.min(Math.floor(max * .97), Math.max(c.cur, roundNice(lerp(c.cur, max, CTYPES[c.type].conc * .8))));
+  c.line = ratio > 1.5 ? pick(['Za tyle? To nie jest muzeum!', 'Pan chyba żartuje z tą ceną.', 'Za tyle to kupię nowy!']) : pick(BUY_COUNTER);
+  return { r: ratio > 1.5 ? 'offended' : 'counter' };
+}
+function sellDeal(c, price) {
+  const it = c.item;
+  if (!S.inv.includes(it)) { H.toast('Ten przedmiot już się sprzedał.', 'warn'); removeCust(c); ui.offerFor = 0; render(false); return; }
+  const profit = price - (it.boughtFor || 0) - it.invested; const el = $('#offBtn');
+  finishSale(it, price, 'Przy ladzie: ', c.name); removeCust(c);
+  if (c.type === 'regular' || c.type === 'collector') S.rep += .5;
+  coinFly(el, 8); buzz([40, 30, 60]);
+  H.banner(profit >= 0 ? 'SPRZEDANE!' : 'Sprzedane ze stratą', (profit >= 0 ? '+' : '−') + fmt(Math.abs(profit)) + (profit >= 0 ? ' zysku' : ''), profit >= 0 ? '' : 'bad');
+  ui.offerFor = 0; render(false);
+}
+function negotiateBuy(c) {
+  const amt = Math.round(+ui.offer); if (!(amt >= 1)) { H.toast('Podaj cenę.', 'warn'); return; }
+  c.lastOffer = amt; const res = negBuy(c, amt); c.hist = c.hist || []; c.hist.push({ you: amt, they: res.r === 'accept' ? 'Zgoda!' : c.line });
+  if (res.r === 'accept') return sellDeal(c, res.price);
+  if (res.r === 'leave') return leaveAnim(c);
+  if (res.r === 'offended') { c.shake = true; H.sfx('err'); } else H.sfx('click');
+  render(false);
+}
+function buyDealHTML(c) {
+  const it = c.item, e = estimate(it), cost = (it.boughtFor || 0) + it.invested;
+  if (ui.offerFor !== c.id) { ui.offerFor = c.id; ui.offer = roundNice(Math.max(c.cur * 1.3, e.mid)); }
+  const mid = c.cur, max = Math.ceil(Math.max(e.hi * 1.6, mid * 2.6)); ui.offerMax = max; ui.offer = clamp(ui.offer, 0, max);
+  const step = Math.max(1, Math.pow(10, Math.floor(Math.log10(max)) - 2)); const pc = v => clamp(v / max * 100, 0, 100);
+  ui.nudgeStep = Math.max(1, roundNice(Math.max(mid, e.mid) * .05)); const pat = Math.max(0, c.pat);
+  return `<div class="card dealbox buybox" id="deal">
+<div class="dealhead"><div class="dav">${avatar(c.seed, c.type, c.mood)}</div><div style="flex:1;min-width:0"><h3 style="margin:0">${esc(c.name)}</h3><div class="muted small">${CTYPES[c.type].n} · chce kupić od Ciebie</div></div><div class="patience"><div class="pips ${pat <= 1 ? 'bad' : pat <= 2 ? 'warn' : ''}">${Array.from({ length: c.patMax }, (_, i) => `<i class="${i < pat ? 'on' : ''}"></i>`).join('')}</div><small>cierpliwość</small></div></div>
+<div class="alert good">${icon('tag')}<span><b>Odwrócona rola!</b> Ten klient chce kupić Twój przedmiot. Podnoś cenę, ile się da, ale nie przesadź, bo wyjdzie. Kolekcjonerzy płacą najwięcej.</span></div>
+<div class="facts"><div><span>Twój koszt</span><span>${fmt(cost)}</span></div><div><span>Wycena</span><span>${e.exact ? fmt(e.mid) : fmt(e.lo) + '–' + fmt(e.hi)}</span></div>${it.status === 'shop' ? `<div><span>Cena na półce</span><span>${fmt(it.listPrice)}</span></div>` : ''}<div><span>Zysk przy ofercie klienta</span><span class="${mid - cost >= 0 ? 'pos' : 'neg'}">${mid - cost >= 0 ? '+' : '−'}${fmt(Math.abs(mid - cost))}</span></div></div>
+<div class="quick"><button data-a="quick" data-v="${Math.round(mid * 1.15)}">+15% oferty</button><button data-a="quick" data-v="${Math.round(mid * 1.35)}">+35% oferty</button><button data-a="quick" data-v="${Math.round(e.mid * 1.1)}">110% wyceny</button></div>
+${(c.hist && c.hist.length) ? `<div class="hist">${c.hist.slice(-3).map(h => `<div><span>Ty: <b>${fmt(h.you)}</b></span><span>${esc(h.they)}</span></div>`).join('')}</div>` : ''}
+<div class="dock buy">
+<div class="dk-say"><b>${esc(c.name)}:</b> ${esc(c.line)}</div>
+<div class="dk-item" style="--rc:${RAR[it.rar].c}"><b>${esc(itemName(it))}</b><span>${RAR[it.rar].n} · Twój koszt ${fmt(cost)}</span></div>
+<div class="dk-head"><span class="dk-ask">Klient oferuje <b>${fmt(mid)}</b></span><span class="temp" id="offTemp"></span></div>
+<div class="dk-amt"><button class="step" data-a="nudge" data-v="-1" aria-label="Obniż cenę">${icon('minus')}</button><label class="dk-val" id="dkVal"><span class="dk-lbl">Twoja cena</span><span class="dk-num"><input type="number" id="offNum" min="0" max="${max}" value="${ui.offer}" data-in="offer" inputmode="numeric" aria-label="Twoja cena w złotych"><em>zł</em></span></label><button class="step" data-a="nudge" data-v="1" aria-label="Podnieś cenę">${icon('plus')}</button></div>
+<div class="zone"><div class="zin"><div class="zrail" style="background:linear-gradient(90deg,#2b6e52 0,#52c48d ${pc(mid)}%,#c9a227 ${pc(mid)}%,#c9a227 ${pc(mid * 1.25)}%,#d9822b ${pc(mid * 1.25)}%,#d9822b ${pc(mid * 1.6)}%,#a8332a ${pc(mid * 1.6)}%,#c2452f 100%)"></div><div class="zband" style="left:${pc(e.lo)}%;width:${Math.max(1, pc(e.hi) - pc(e.lo))}%"><span>wycena</span></div><i class="zask" style="left:${pc(mid)}%"><span>${fmt(mid)}</span></i></div><input type="range" class="offr" id="offRange" min="0" max="${max}" step="${step}" value="${ui.offer}" data-in="offer" aria-label="Suwak ceny"></div>
+<div class="dk-cta"><button class="xbtn" data-a="reject" aria-label="Odmów klientowi" title="Odmów">${icon('x')}</button><button class="btn green" data-a="acceptAsk"><span>Sprzedaj</span><small>${fmt(mid)}</small></button><button class="btn gold" data-a="makeOffer" id="offBtn">${icon('tag')} Zażądaj</button></div>
+<div id="offWarn"></div>
+</div></div>`;
+}
+function rushTick() {
+  if (!S || ui.screen !== 'lombard') return; const c = curCust(); if (!c || !c.rush) return;
+  if (!c.rushEnd) c.rushEnd = Date.now() + 15000;
+  if (ui.modal || ui.busy || S.paused) { c.rushEnd += 250; return; }
+  const left = c.rushEnd - Date.now(); const sec = Math.max(0, Math.ceil(left / 1000));
+  const el = $('#rushT'); if (el) { el.textContent = sec + ' s'; el.classList.toggle('hot', left < 5000); }
+  if (sec !== c.lastSec) { c.lastSec = sec; if (sec <= 5 && sec > 0) tone(880, .05, 'square', .05); }
+  if (left <= 0) { c.rush = 0; c.line = 'Za długo! Uciekam na autobus.'; c.mood = -1; leaveAnim(c); }
+}
+setInterval(rushTick, 250);
+
+/* ===== MUZYKA: spokojny lounge jazz generowany na żywo ===== */
+const MUS = { on: false, n: null, timer: 0, step: 0, next: 0 };
+const CHORDS = [[57, 60, 64, 67], [50, 53, 57, 60], [55, 59, 62, 65], [48, 52, 55, 59], [53, 57, 60, 64], [52, 56, 59, 62], [57, 60, 64, 67], [55, 59, 62, 65]];
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+function mVoice(f, t, d, v, type, dest, att) {
+  const a = AC; const o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + (att || .02)); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g); g.connect(dest); o.start(t); o.stop(t + d + .05);
+}
+function musicLevel() { return .09 * (S ? S.settings.vol : .6) + .0001; }
+function musicStart() {
+  if (MUS.on || !S || !S.settings.music || !S.settings.sound) return; const a = ac(); if (!a) return;
+  MUS.on = true;
+  const master = a.createGain(); master.gain.setValueAtTime(.0001, a.currentTime); master.gain.exponentialRampToValueAtTime(musicLevel(), a.currentTime + 2.5); master.connect(a.destination);
+  const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1600; lp.Q.value = .4; lp.connect(master);
+  const buf = a.createBuffer(1, a.sampleRate * 2, a.sampleRate); const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() < .0007 ? (Math.random() * 2 - 1) * .5 : (Math.random() * 2 - 1) * .01;
+  const ns = a.createBufferSource(); ns.buffer = buf; ns.loop = true; const ng = a.createGain(); ng.gain.value = .45; ns.connect(ng); ng.connect(lp); ns.start();
+  MUS.n = { master, lp, ns }; MUS.step = 0; MUS.next = a.currentTime + .2;
+  MUS.timer = setInterval(musicSched, 200);
+}
+function musicStop() {
+  if (!MUS.on) return; MUS.on = false; clearInterval(MUS.timer);
+  const a = AC, n = MUS.n; if (a && n) { n.master.gain.cancelScheduledValues(a.currentTime); n.master.gain.setValueAtTime(Math.max(.0001, n.master.gain.value), a.currentTime); n.master.gain.exponentialRampToValueAtTime(.0001, a.currentTime + .6); setTimeout(() => { try { n.ns.stop(); n.master.disconnect(); } catch (e) { } }, 800); }
+  MUS.n = null;
+}
+function musicSched() {
+  const a = AC; if (!a || !MUS.on || !MUS.n) return; const dest = MUS.n.lp, beat = .42;
+  while (MUS.next < a.currentTime + 1.2) {
+    const bar = Math.floor(MUS.step / 8), b = MUS.step % 8, ch = CHORDS[bar % CHORDS.length], t = MUS.next;
+    if (b === 0) ch.forEach((n, i) => { mVoice(mtof(n), t + i * .03, beat * 7.6, .028, 'triangle', dest, .35); mVoice(mtof(n) * 1.003, t, beat * 7.6, .016, 'sine', dest, .5); });
+    if (b === 0 || b === 3 || b === 4 || b === 6) mVoice(mtof(ch[b === 6 ? 2 : 0] - 12), t, beat * 1.4, .09, 'sine', dest, .01);
+    if (b % 2 === 1 && Math.random() < .5) mVoice(mtof(ch[Math.floor(Math.random() * 4)] + 12), t + (Math.random() < .3 ? beat / 2 : 0), .55, .035, 'triangle', dest, .005);
+    if (b === 2 || b === 6) { const nb = a.createBuffer(1, a.sampleRate * .08, a.sampleRate), dd = nb.getChannelData(0); for (let i = 0; i < dd.length; i++) dd[i] = (Math.random() * 2 - 1) * (1 - i / dd.length); const s = a.createBufferSource(); s.buffer = nb; const g = a.createGain(); g.gain.value = .05; const hp = a.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 5000; s.connect(hp); hp.connect(g); g.connect(MUS.n.master); s.start(t); }
+    MUS.step++; MUS.next += beat;
+  }
+}
+document.addEventListener('visibilitychange', () => { if (!AC) return; if (document.hidden) AC.suspend(); else AC.resume(); });
+
+/* ===== PORA DNIA ===== */
+function tintCSS() {
+  const h = 8 + (S ? S.tick : 0) / DAY_TICKS * 12;
+  if (h < 10.5) return `linear-gradient(180deg, rgba(190,220,255,${(.14 * (10.5 - h) / 2.5).toFixed(3)}), transparent 70%)`;
+  if (h < 15.5) return 'none';
+  const k = Math.min(1, (h - 15.5) / 4.5);
+  return `linear-gradient(180deg, rgba(255,140,60,${(.16 * k).toFixed(3)}), rgba(20,8,30,${(.32 * k).toFixed(3)}))`;
+}
+function updateTint() { const t = document.querySelector('.scene .tint'); if (t) t.style.background = tintCSS(); }
+
+/* ===== PODSUMOWANIE DNIA ===== */
+function dayCard() {
+  const r = S.daily[S.daily.length - 1]; if (!r) return;
+  const net = r.in - r.out, stars = net > 3000 ? 3 : net > 800 ? 2 : net > 0 ? 1 : 0;
+  const msg = ['Ciężki dzień. Jutro będzie lepiej!', 'Dzień na plusie.', 'Bardzo dobry dzień!', 'Rekordowy dzień w lombardzie!'][stars];
+  document.querySelectorAll('.daycard').forEach(x => x.remove());
+  const el = document.createElement('div'); el.className = 'daycard';
+  el.innerHTML = `<div class="dc-t"><b>Dzień ${r.d} zamknięty</b><span class="dc-st">${[0, 1, 2].map(i => `<i class="${i < stars ? 'on' : ''}">${icon('star')}</i>`).join('')}</span></div><div class="dc-row"><span><small>Wpływy</small><b class="pos">+${fmt(r.in)}</b></span><span><small>Wydatki</small><b class="neg">−${fmt(r.out)}</b></span><span><small>Wynik</small><b class="${net >= 0 ? 'pos' : 'neg'}">${net >= 0 ? '+' : '−'}${fmt(Math.abs(net))}</b></span></div><p>${msg}</p>`;
+  el.addEventListener('click', () => el.remove());
+  document.body.appendChild(el); setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 500); }, 5200);
+  if (stars >= 2) H.sfx('ok');
+}
+Object.assign(A, {
+  setMusic: () => { S.settings.music = !S.settings.music; if (S.settings.music) musicStart(); else musicStop(); openSettings(); }
+});
+
+/* ===== ZAMÓWIENIA KLIENTÓW ===== */
+const ORDER_WHO = [['Pani Krystyna, kolekcjonerka', 'collector'], ['Hotel Bristol', 'demanding'], ['Muzeum Miejskie', 'collector'], ['Teatr Nowy', 'regular'], ['Youtuber Retro Max', 'trader'], ['Antykwariusz z Wiednia', 'collector'], ['Studio filmowe', 'demanding'], ['Pan Edward, emerytowany jubiler', 'regular']];
+const ORDER_WHY = ['potrzebuje rekwizytu do spektaklu', 'kompletuje kolekcję', 'urządza nową restaurację', 'nagrywa odcinek o skarbach', 'szuka prezentu dla żony', 'przygotowuje wystawę czasową'];
+function genOrder() {
+  const [who, type] = pick(ORDER_WHO); const c = pick(CATS);
+  const minR = Math.min(maxRarity(), wpick([[0, 5], [1, 4], [2, 2], [3, 1]]));
+  return { id: S.cid++, who, type, seed: ri(1, 1e9), cat: c.id, minR, mult: +(1.5 + rnd() * .7).toFixed(2), due: S.day + ri(3, 6), why: pick(ORDER_WHY) };
+}
+function ordersTick() {
+  if (!S.orders) S.orders = [];
+  S.orders = S.orders.filter(o => { if (o.due < S.day) { logMsg('Zamówienie wygasło: ' + o.who, 'info'); return false; } return true; });
+  while (S.orders.length < 3) S.orders.push(genOrder());
+}
+function orderMatches(o) { return S.inv.filter(i => (i.status === 'storage' || i.status === 'shop') && i.cat === o.cat && i.rar >= o.minR && !i.knownFake).sort((a, b) => apparentValue(a) - apparentValue(b)); }
+function orderPay(o, it) { return roundNice(Math.max(estimate(it).mid, 20) * o.mult); }
+const orderFor = it => (S.orders || []).find(o => o.cat === it.cat && it.rar >= o.minR);
+function fulfillOrder(id) {
+  const o = (S.orders || []).find(x => x.id === id); if (!o) return; const it = orderMatches(o)[0]; if (!it) return;
+  const pay = orderPay(o, it); finishSale(it, pay, 'Zamówienie: ' + o.who + ' · ', o.who);
+  S.rep += 2 + o.minR; S.orders = S.orders.filter(x => x !== o); S.orders.push(genOrder()); S.cnt.orders = (S.cnt.orders || 0) + 1;
+  H.banner('Zamówienie zrealizowane!', '+' + fmt(pay) + ' od: ' + o.who); H.sfx('cash'); buzz([40, 30, 80]); checkAch(); render(false);
+}
+function ordersHTML() {
+  if (!S.orders || !S.orders.length) return '';
+  return `<div class="card orders"><h3>${icon('trophy')} Zamówienia klientów <span class="chip gold sp">płacą 1,5–2,2× wyceny</span></h3><div class="stack" style="gap:8px">${S.orders.map(o => { const m = orderMatches(o)[0]; const left = o.due - S.day;
+    return `<div class="ord ${m ? 'ready' : ''}"><div class="ord-av">${avatar(o.seed, o.type, 1)}</div><div class="ord-b"><b>${esc(o.who)}</b><span>${esc(o.why)}: <em>${CAT[o.cat].n}</em>${o.minR ? `, min. ${RAR[o.minR].n.toLowerCase()}` : ''}</span><small>×${String(o.mult).replace('.', ',')} wyceny · ${left <= 0 ? 'ostatni dzień!' : 'zostało dni: ' + left}</small></div>${m ? `<button class="btn gold sm" data-a="order" data-v="${o.id}">Oddaj za ${fmt(orderPay(o, m))}</button>` : `<span class="chip">szukasz</span>`}</div>`; }).join('')}</div></div>`;
+}
+ACH.push({ id: 'orders', n: 'Dostawca', d: 'Zrealizuj zamówienia klientów', c: 'orders', t: [1, 5, 20, 60], ic: 'trophy' });
+Object.assign(A, { order: v => fulfillOrder(+v) });
+
+/* ===== Konsole: osobny rysunek dla każdego modelu ===== */
+function padSVG(x, y, s, body, acc) {
+  return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M14 0c-10 0-16 20-14 32 1 6 7 7 11 3l7-8h36l7 8c4 4 10 3 11-3 2-12-4-32-14-32z" fill="${body}"/>
+<rect x="10" y="9" width="5" height="15" rx="1.5" fill="${acc}"/><rect x="5" y="14" width="15" height="5" rx="1.5" fill="${acc}"/>
+<circle cx="60" cy="10" r="3" fill="${acc}"/><circle cx="67" cy="16" r="3" fill="${acc}"/><circle cx="53" cy="16" r="3" fill="${acc}"/><circle cx="60" cy="22" r="3" fill="${acc}"/>
+<circle cx="29" cy="24" r="4" fill="${acc}"/><circle cx="49" cy="24" r="4" fill="${acc}"/></g>`;
+}
+function consoleKind(m) {
+  m = m.toLowerCase();
+  if (m.includes('game boy')) return 'gb'; if (m.includes('switch')) return 'switch'; if (m.includes('steam deck')) return 'deck';
+  if (m.includes('w folii') || m.includes('kartridż')) return 'cart'; if (m.includes('playstation 5')) return 'ps5';
+  if (m.includes('xbox')) return 'xbox'; if (m.includes('playstation 4') || m.includes('playstation 2')) return 'ps';
+  if (m.includes('dreamcast')) return 'dc'; if (m.includes('nes')) return 'nes'; if (m.includes('64')) return 'n64';
+  if (m.includes('2600') || m.includes('atari')) return 'atari'; if (m.includes('prototyp')) return 'proto'; return 'ps';
+}
+function consoleArt(it, u) {
+  const k = consoleKind(it.model);
+  const shine = (x, y, w) => `<path d="M${x} ${y}h${w}" stroke="#fff" opacity=".28" stroke-width="3" stroke-linecap="round"/>`;
+  switch (k) {
+    case 'gb': return `<defs>${LG(u + 'g', '#a68bd6', '#5b3f8c')}</defs>${SH(100, 186, 50, 6)}
+<rect x="52" y="12" width="96" height="168" rx="12" fill="url(#${u}g)" opacity=".92"/><path d="M148 150v18c0 7-5 12-12 12h-40" fill="none" stroke="#3a2563" stroke-width="2"/>
+<rect x="62" y="24" width="76" height="66" rx="6" fill="#3b3a46"/><rect x="72" y="32" width="56" height="48" fill="#9bbc0f"/><rect x="80" y="52" width="10" height="10" fill="#306230"/><rect x="100" y="44" width="16" height="6" fill="#306230"/><rect x="84" y="68" width="34" height="4" fill="#0f380f"/>
+<text x="100" y="102" text-anchor="middle" font-size="9" font-weight="800" fill="#2a1a4a" font-family="Arial">GAME BOY</text>
+<rect x="70" y="118" width="8" height="26" rx="2" fill="#24183a"/><rect x="61" y="127" width="26" height="8" rx="2" fill="#24183a"/>
+<circle cx="132" cy="122" r="8" fill="#8a1f4a"/><circle cx="116" cy="134" r="8" fill="#8a1f4a"/>
+<rect x="84" y="156" width="14" height="4" rx="2" fill="#24183a" transform="rotate(-25 91 158)"/><rect x="104" y="156" width="14" height="4" rx="2" fill="#24183a" transform="rotate(-25 111 158)"/>${shine(60, 18, 40)}`;
+    case 'switch': return `${SH(100, 156, 92, 7)}
+<rect x="6" y="58" width="28" height="92" rx="14" fill="#00a6d6"/><rect x="166" y="58" width="28" height="92" rx="14" fill="#ff5f4f"/>
+<rect x="30" y="58" width="140" height="92" rx="6" fill="#f2f2f0"/><rect x="38" y="65" width="124" height="78" rx="3" fill="#101418"/>
+<rect x="44" y="71" width="112" height="66" fill="url(#${u}s)"/><defs>${LG(u + 's', '#e8524a', '#f7b733')}</defs>
+<circle cx="100" cy="104" r="16" fill="#fff" opacity=".9"/><path d="M93 96l16 8-16 8z" fill="#e8524a"/>
+<circle cx="20" cy="84" r="6" fill="#14323f"/><circle cx="180" cy="122" r="6" fill="#4a1410"/>
+${[0, 1, 2, 3].map(i => `<circle cx="${20 + (i % 2 ? (i - 2) * 6 : 0)}" cy="${120 + (i % 2 ? 0 : (i - 1) * 6)}" r="2.6" fill="#14323f"/><circle cx="${180 + (i % 2 ? (i - 2) * 6 : 0)}" cy="${84 + (i % 2 ? 0 : (i - 1) * 6)}" r="2.6" fill="#4a1410"/>`).join('')}
+<path d="M70 150l-10 16h80l-10-16" fill="#2b2f33"/>${shine(46, 62, 60)}`;
+    case 'deck': return `${SH(100, 150, 94, 7)}
+<path d="M24 62h152c14 0 20 10 20 24v28c0 24-10 34-26 34-12 0-18-10-26-18H56c-8 8-14 18-26 18-16 0-26-10-26-34V86c0-14 6-24 20-24z" fill="#2a2d33"/>
+<rect x="52" y="66" width="96" height="58" rx="4" fill="#0d0f12"/><rect x="56" y="70" width="88" height="50" fill="#1b2a3c"/>
+<circle cx="80" cy="95" r="8" fill="#66c0f4"/><rect x="94" y="90" width="38" height="4" rx="2" fill="#c7d5e0"/><rect x="94" y="99" width="26" height="4" rx="2" fill="#66c0f4"/>
+<circle cx="32" cy="82" r="8" fill="#15171b"/><circle cx="168" cy="82" r="8" fill="#15171b"/>
+<rect x="28" y="102" width="6" height="18" rx="1.5" fill="#15171b"/><rect x="22" y="108" width="18" height="6" rx="1.5" fill="#15171b"/>
+<circle cx="164" cy="104" r="3.5" fill="#15171b"/><circle cx="172" cy="111" r="3.5" fill="#15171b"/><circle cx="156" cy="111" r="3.5" fill="#15171b"/><circle cx="164" cy="118" r="3.5" fill="#15171b"/>
+<rect x="64" y="128" width="20" height="16" rx="3" fill="#1f2226"/><rect x="116" y="128" width="20" height="16" rx="3" fill="#1f2226"/>${shine(30, 66, 30)}`;
+    case 'cart': return `<defs>${LG(u + 'c', '#b9b5ab', '#7c786f')}</defs>${SH(100, 184, 60, 6)}
+<path d="M44 20h112v150c0 6-4 10-10 10H54c-6 0-10-4-10-10z" fill="url(#${u}c)"/>
+<rect x="56" y="34" width="88" height="96" rx="4" fill="#d83a2e"/><rect x="62" y="40" width="76" height="62" fill="#5c94fc"/>
+<rect x="62" y="86" width="76" height="16" fill="#c84c0c"/><rect x="92" y="62" width="14" height="24" fill="#d83a2e"/><rect x="90" y="54" width="18" height="10" fill="#f8b800"/>
+<text x="100" y="118" text-anchor="middle" font-size="9" font-weight="900" fill="#fff" font-family="Arial">SUPER BROS.</text>
+${[0, 1, 2, 3, 4, 5].map(i => `<rect x="${58 + i * 15}" y="148" width="9" height="22" rx="2" fill="#5f5b53"/>`).join('')}
+<path d="M36 12h128v170H36z" fill="#fff" opacity=".1"/><path d="M48 16l30 0-40 60z" fill="#fff" opacity=".22"/><path d="M150 120l10-20v60z" fill="#fff" opacity=".15"/>`;
+    case 'ps5': return `${SH(100, 186, 70, 6)}
+<path d="M58 18c-8 40-8 120 0 162h22V18z" fill="#f4f5f7"/><path d="M142 18c8 40 8 120 0 162h-22V18z" fill="#f4f5f7"/>
+<rect x="80" y="18" width="40" height="162" fill="#16181d"/><rect x="88" y="26" width="24" height="146" rx="3" fill="#24272e"/>
+<path d="M100 40v120" stroke="#3a7bd5" stroke-width="1.5" opacity=".7"/>${shine(62, 26, 10)}
+${padSVG(26, 140, .8, '#f4f5f7', '#2a2d33')}`;
+    case 'xbox': return `${SH(100, 150, 90, 7)}
+<rect x="10" y="62" width="180" height="58" rx="14" fill="#1a1a1c"/><rect x="10" y="62" width="180" height="58" rx="14" fill="none" stroke="#3a3a3e" stroke-width="2"/>
+<path d="M20 108h160" stroke="#2f2f33" stroke-width="2"/><circle cx="160" cy="91" r="12" fill="#26262a"/><circle cx="160" cy="91" r="12" fill="none" stroke="#7bd94b" stroke-width="2.5" stroke-dasharray="14 4"/>
+<rect x="34" y="86" width="80" height="5" rx="2.5" fill="#0c0c0d"/>${shine(26, 68, 70)}
+${padSVG(40, 126, .85, '#2a2a2e', '#7bd94b')}`;
+    case 'dc': return `${SH(100, 150, 84, 7)}
+<path d="M24 70h152c6 0 10 4 10 10v54c0 6-4 10-10 10H24c-6 0-10-4-10-10V80c0-6 4-10 10-10z" fill="#ecebe6"/>
+<ellipse cx="100" cy="98" rx="62" ry="18" fill="#dddcd5"/><path d="M92 86c12-6 22 2 14 10-8 8 4 16 14 10" fill="none" stroke="#f26a1b" stroke-width="5" stroke-linecap="round"/>
+${[0, 1, 2, 3].map(i => `<rect x="${32 + i * 38}" y="126" width="22" height="8" rx="2" fill="#bdbcb5"/>`).join('')}${shine(26, 76, 80)}
+${padSVG(122, 150, .6, '#ecebe6', '#5a5a5a')}`;
+    case 'nes': return `${SH(100, 150, 88, 7)}
+<rect x="14" y="66" width="172" height="76" rx="4" fill="#cfccc3"/><rect x="14" y="66" width="172" height="30" fill="#bdb9ae"/>
+<rect x="44" y="74" width="112" height="14" rx="2" fill="#5e5c57"/><rect x="58" y="44" width="84" height="34" rx="3" fill="#8e8a80"/><rect x="68" y="50" width="64" height="20" fill="#d8b33a"/>
+<rect x="14" y="110" width="172" height="32" fill="#3b3a38"/><rect x="30" y="120" width="18" height="8" fill="#b0262c"/><rect x="56" y="120" width="18" height="8" fill="#b0262c"/>
+<text x="140" y="130" text-anchor="middle" font-size="9" font-weight="800" fill="#b0262c" font-family="Arial">NINTENDO</text>`;
+    case 'n64': return `${SH(100, 150, 84, 7)}
+<path d="M30 80c10-16 130-16 140 0l14 52c2 8-4 14-12 14H28c-8 0-14-6-12-14z" fill="#2e2f34"/>
+<rect x="66" y="44" width="68" height="40" rx="4" fill="#4b4c52"/><rect x="74" y="50" width="52" height="24" fill="#d3352f"/><circle cx="100" cy="62" r="7" fill="#f8d038"/>
+<circle cx="46" cy="118" r="5" fill="#d3352f"/><circle cx="154" cy="118" r="5" fill="#3a8a3a"/>${[0, 1, 2, 3].map(i => `<rect x="${62 + i * 20}" y="128" width="12" height="8" rx="2" fill="#18191c"/>`).join('')}
+${shine(40, 82, 40)}`;
+    case 'atari': return `${SH(100, 150, 90, 7)}
+<path d="M12 84h176l-10 58H22z" fill="#1a1716"/><path d="M12 84h176v14H12z" fill="#262220"/>
+<path d="M24 102h152l-6 30H30z" fill="#7a4a24"/>${[0, 1, 2, 3, 4, 5, 6].map(i => `<path d="M${30 + i * 22} 104c4 8 -2 18 4 26" stroke="#5a3418" stroke-width="1.5" fill="none"/>`).join('')}
+${[0, 1, 2, 3].map(i => `<rect x="${44 + i * 32}" y="88" width="10" height="9" rx="1" fill="#c8c2b8"/>`).join('')}<rect x="76" y="62" width="48" height="24" rx="2" fill="#2c2a28"/>
+<rect x="150" y="40" width="10" height="40" rx="4" fill="#111"/><circle cx="155" cy="40" r="8" fill="#c22"/>`;
+    case 'proto': return `${SH(100, 150, 88, 7)}
+<rect x="14" y="70" width="172" height="70" rx="8" fill="#b8b6b0"/><rect x="14" y="70" width="172" height="22" rx="8" fill="#a5a39c"/>
+<rect x="40" y="76" width="70" height="10" rx="2" fill="#55534e"/><circle cx="150" cy="104" r="22" fill="#9c9a93"/><circle cx="150" cy="104" r="16" fill="#7d7b75"/><circle cx="150" cy="104" r="4" fill="#4a4844"/>
+<text x="62" y="118" text-anchor="middle" font-size="9" font-weight="900" fill="#3a3a3a" font-family="Arial">PlayStation</text><text x="62" y="130" text-anchor="middle" font-size="6" font-weight="700" fill="#b0262c" font-family="Arial">SUPER DISC</text>`;
+    default: return `${SH(100, 150, 88, 7)}
+<rect x="18" y="72" width="164" height="40" rx="6" fill="#1d1f24"/><rect x="18" y="72" width="164" height="12" rx="6" fill="#2a2d33"/>
+<path d="M18 98h164" stroke="#0e0f12" stroke-width="2"/><rect x="130" y="102" width="40" height="4" rx="2" fill="#3a7bd5"/>${shine(24, 77, 80)}
+${padSVG(48, 118, .95, '#202328', '#8a8f99')}`;
+  }
+}
+
 function updatePriceInfo() { const it = ui.modal && S.inv.find(i => i.uid === ui.modal.uid); const e = $('#prInfo'); if (it && e) e.innerHTML = priceInfo(it, ui.price); }
 
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]'); if (!el || el.disabled) return;
-  const f = A[el.dataset.a]; if (!f) return; ac();
+  const f = A[el.dataset.a]; if (!f) return; ac(); musicStart();
   if (!['makeOffer', 'acceptAsk'].includes(el.dataset.a)) H.sfx('click');
   f(el.dataset.v, el, e);
 });
@@ -3891,7 +4340,7 @@ document.addEventListener('input', e => {
   if (k === 'offer') { ui.offer = Math.max(0, Math.round(+t.value || 0)); const r = $('#offRange'), n = $('#offNum'); if (t !== r && r) r.value = ui.offer; if (t !== n && n) n.value = ui.offer; updateOfferInfo(); }
   if (k === 'price') { ui.price = Math.max(1, Math.round(+t.value || 1)); const r = $('#prRange'), n = $('#prNum'); if (t !== r && r) r.value = ui.price; if (t !== n && n) n.value = ui.price; updatePriceInfo(); }
   if (k === 'reserve') ui.reserve = Math.max(0, Math.round(+t.value || 0));
-  if (k === 'vol') { S.settings.vol = +t.value / 100; }
+  if (k === 'vol') { S.settings.vol = +t.value / 100; if (MUS.n && AC) MUS.n.master.gain.setTargetAtTime(musicLevel(), AC.currentTime, .1); }
 });
 document.addEventListener('change', e => {
   const t = e.target, k = t.dataset && t.dataset.in; if (!k) return;
@@ -3911,9 +4360,10 @@ function init() {
   if (!loadGame()) newGame();
   S.streak = S.streak || 0; S.tokens = S.tokens || 0; S.wheelDay = S.wheelDay || ''; S.cnt.bestStreak = S.cnt.bestStreak || 0;
   CATS.forEach(c => { if (!S.demand[c.id]) S.demand[c.id] = { f: 1, tr: 0 }; });
+  ordersTick();
   if (!S.custom) S.custom = { name: 'Lombard Drugie Życie', wall: 0, deco: {} }; if (!S.storyDone) S.storyDone = {}; if (S.story === undefined) S.story = null; if (!S.wk) genWeek(); if (!S.rivals) genRivals();
   if (S.story) S.story.queued = 0;
-  S.paused = false; S.settings = Object.assign({ sound: true, vol: .6, speed: 1, reduce: false }, S.settings);
+  S.paused = false; S.settings = Object.assign({ sound: true, vol: .6, speed: 1, reduce: false, music: true }, S.settings);
   document.body.classList.toggle('reduce', !!S.settings.reduce);
   buildChrome(); ui.shownMoney = S.money; ui.last = performance.now();
   const h = location.hash.replace('#', ''); ui.screen = NAV.find(n => n[0] === h) ? h : 'pulpit';
