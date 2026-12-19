@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="95b245751d">
+<meta name="build" content="0b84e539dc">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -788,6 +788,7 @@ body { background: var(--grain), radial-gradient(130% 70% at 50% -10%, #33291d 0
 .clcmp small { color: var(--mut); font-size: 12px; } .clcmp b { font: 700 24px var(--hd); } .clcmp span { color: var(--brass2); font-weight: 700; } .clcmp em { font-style: normal; color: var(--mut); font-size: 11.5px; margin-bottom: 6px; }
 .clcmp .btn { min-height: 40px; font-size: 14px; }
 .cloudask { position: relative; } .cloudask > .x { position: absolute; top: 10px; right: 10px; } .clhead h2 { padding-right: 36px; }
+.orhello { padding: 8px 12px; border-radius: 8px; background: rgba(255, 240, 210, .06); border: 1px dashed var(--line2); font: 600 19px/1.15 var(--hand); color: #e8dcc0; } .orhello small { display: block; font: 600 11.5px var(--bd); color: var(--mut); margin-bottom: 2px; }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -3653,6 +3654,42 @@ ${_R(120, 132, 26, 8, 3, '#c9ced4')}${_rep(4, i => _C(46 + (i % 2) * 108, 42 + M
 
 /* ===== Pochodzenie towaru: po czym poznać kradzione ===== */
 const OR_TELL = ['Szybko, szefie, nie mam dużo czasu… Ile pan da od ręki?', 'Paragonu nie mam, ale to moje, słowo honoru!', 'Nie musi pan nigdzie zapisywać mojego nazwiska, prawda?', 'Pudełka nie mam… instrukcji też… ale działa jak nowe!', 'Byle szybko i bez papierów, dobra?', 'Wezmę mniej, tylko gotówką i od razu.'];
+
+const OR_ST = {
+  spadek: { hello: ['Dostałem to w spadku. Nie wiem, ile to warte – może pan wyceni?', 'To po dziadku. Leżało w szafie od lat, szkoda, żeby się kurzyło.'],
+    from: ['To po dziadku. Leżało w szafie, odkąd pamiętam.', 'Odziedziczyłem po babci. Całe życie stało u niej w pokoju.'],
+    docs: ['Papierów nie ma, to rodzinna pamiątka. Mogę pokazać zdjęcie dziadka z tym.', 'Jakie papiery? Babcia trzymała to od lat siedemdziesiątych.'],
+    detail: ['Dziadek zawsze to czyścił w niedzielę. Ta mała rysa jest jeszcze od niego.', 'Pamiętam to z dzieciństwa – stało na kredensie u babci.'] },
+  kupil: { hello: ['Kupiłem to kiedyś, ale już nie używam. Chcę sprzedać.', 'Mam to od paru lat, ale teraz potrzebuję gotówki.'],
+    from: ['Kupiłem sam, kilka lat temu w sklepie.', 'Kupiłem nowe, z pierwszej porządnej wypłaty.'],
+    docs: ['Paragon gdzieś mam w szufladzie, mogę jutro przynieść.', 'Pudełko i gwarancja leżą w domu.'],
+    detail: ['Używałem na co dzień. Tu z boku jest rysa – upuściłem raz.', 'Trochę zużyte, ale nigdy mnie nie zawiodło.'] },
+  prezent: { hello: ['Dostałem to w prezencie, ale to nie dla mnie.', 'Prezent od rodziny, a ja i tak tego nie używam.'],
+    from: ['Dostałem na urodziny od żony.', 'To prezent od szwagra, ale to nie mój styl.'],
+    docs: ['Paragonu nie mam, to był prezent. Ale pudełko zostało.', 'Żona pewnie ma paragon, mogę zapytać.'],
+    detail: ['Prawie nieużywane, leżało w pudełku.', 'Raz czy dwa użyłem – nie moja bajka.'] },
+  kolekcja: { hello: ['To z mojej kolekcji. Rozstaję się z tym z żalem.', 'Wyjątkowy egzemplarz. Szukam kogoś, kto to doceni.'],
+    from: ['Z mojej kolekcji. Zbieram od dwudziestu lat.', 'Kupiłem na aukcji, mam to od lat.'],
+    docs: ['Mam fakturę z aukcji i certyfikat.', 'Wszystko udokumentowane – mam teczkę z papierami.'],
+    detail: ['Proszę spojrzeć na sygnaturę. Sprawdzałem u rzeczoznawcy.', 'Przechowywane w gablocie, z dala od słońca.'] },
+  handel: { hello: ['Mam towar z wyprzedaży mieszkania. Uczciwa cena.', 'Kupiłem od klienta, teraz odsprzedaję. Dogadamy się?'],
+    from: ['Kupiłem od klienta, teraz odsprzedaję.', 'Mam to z wyprzedaży mieszkania po starszej pani.'],
+    docs: ['Mam umowę kupna od poprzedniego właściciela.', 'Faktura jest, wszystko legalnie.'],
+    detail: ['Sprawdziłem przed kupnem – działa, jak trzeba.', 'Sam nie używałem, ale towar jest sprawdzony.'] },
+  znalezione: { hello: [],
+    from: ['Znalazłem na złomie, uczciwie! Każdy panu powie.', 'Sąsiad wyrzucał, to wziąłem. Przecież szkoda.'],
+    docs: ['Papiery? Panie, to było w kontenerze. Ale nikt tego nie chciał, słowo!'],
+    detail: ['Było całe brudne, ale wyczyściłem rękawem. Ładne, nie?', 'Trochę obite, ale to przez kontener.'] }
+};
+const OLD_CATS = ['vintage', 'antiques', 'paintings', 'porcelain', 'coins', 'oddities', 'figurines', 'goldsilver', 'jewelry', 'cards'];
+function orPickStory(c) {
+  if (c.type === 'menel') return 'znalezione';
+  if (c.type === 'collector') return 'kolekcja';
+  if (c.type === 'trader') return 'handel';
+  const old = OLD_CATS.includes(c.item.cat) || c.item.rar >= 3;
+  if (c.type === 'ignorant') return old ? 'spadek' : 'prezent';
+  return pick(old ? ['spadek', 'spadek', 'handel'] : ['kupil', 'kupil', 'prezent', 'handel']);
+}
 const OR_Q = [
   { id: 'from', q: 'Skąd pan to ma?',
     ok: ['Kupiłem w sklepie kilka lat temu.', 'Dostałem na urodziny od żony.', 'Po dziadku. Leżało w szafie.', 'Sam kupiłem, z pierwszej wypłaty.'],
@@ -3676,16 +3713,28 @@ const OR_Q = [
     c.orInit = true;
     const it = c.item, g = 1 + S.up.guard;
     if (!it.stolen && !c.pawn && !c.quest) { const p = { urgent: .05, menel: .1, ignorant: .03, regular: .01 }[c.type] || 0; if (rnd() < p / g) it.stolen = true; }
+    c.story = orPickStory(c);
     const tell = it.stolen ? .75 : ({ cheater: .35, urgent: .12, menel: .15 }[c.type] || .04);
+    const st = OR_ST[c.story];
     if (rnd() < tell && !c.pawn) c.said = pick(OR_TELL);
+    else if (!c.pawn && st.hello.length && (rnd() < .5 || /spadku|szafie|kolekcj|egzemplarz/.test(c.said))) c.said = pick(st.hello);
+    c.hello = c.said;
     c.nervous = it.stolen ? rnd() < .8 : rnd() < (c.type === 'cheater' ? .3 : .06);
     render();
   };
 })();
 function orAnswer(c, q) {
-  const bad = c.item.stolen ? rnd() < .8 : rnd() < ({ cheater: .35, menel: .2, urgent: .2 }[c.type] || .1);
-  const pool = bad ? q.bad : (c.type === 'menel' && q.okM ? q.okM : q.ok);
-  return { q: q.q, a: pick(pool), bad };
+  const st = OR_ST[c.story || 'kupil'];
+  if (!c.item.stolen) {
+    // uczciwy klient trzyma się swojej historii; rzadko się zmiesza, ale nie zaprzecza sobie
+    const shy = rnd() < ({ cheater: .2, menel: .1, urgent: .1 }[c.type] || .05);
+    return shy ? { q: q.q, a: pick(q.bad), bad: true } : { q: q.q, a: pick(st[q.id]), bad: false };
+  }
+  // złodziej: kręci, plącze się w zeznaniach albo gładko kłamie
+  const r = rnd();
+  if (r < .45) return { q: q.q, a: pick(q.bad), bad: true };
+  if (r < .8) { const other = pick(Object.keys(OR_ST).filter(k => k !== c.story && k !== 'znalezione' && OR_ST[k][q.id].length)); return { q: q.q, a: pick(OR_ST[other][q.id]), bad: true, lie: true }; }
+  return { q: q.q, a: pick(st[q.id]), bad: false };
 }
 function orState(c) {
   const o = c.checks.origin; if (!o) return ['?', ''];
@@ -3700,8 +3749,8 @@ function orSheetHTML() {
   const st = orState(c);
   return `<div class="ov low" data-a="orClose"><div class="sheet card orsheet">
 <button class="x" data-a="orClose" aria-label="Zamknij">${icon('x')}</button>
-<h3>Wypytaj klienta</h3><p class="hint">Złodziej kręci, plącze się i chce szybko. Każde pytanie kosztuje 1 ♥ cierpliwości.</p>
-<div class="orlog">${o.log.map(x => `<div class="orq">${esc(x.q)}</div><div class="ora">${esc(x.a)}</div>`).join('') || '<div class="orempty">Jeszcze o nic nie pytałeś.</div>'}
+<h3>Wypytaj klienta</h3><p class="hint">Uczciwy klient trzyma się swojej historii. Złodziej kręci albo sam sobie przeczy. Każde pytanie kosztuje 1 ♥.</p>
+<div class="orlog">${c.hello ? `<div class="orhello"><small>Na początku powiedział:</small>„${esc(c.hello)}”</div>` : ''}${o.log.map(x => `<div class="orq">${esc(x.q)}</div><div class="ora">${esc(x.a)}</div>`).join('') || '<div class="orempty">Jeszcze o nic nie pytałeś.</div>'}
 ${o.db != null ? `<div class="ordb ${o.db ? 'bad' : 'ok'}">${o.db ? 'BAZA POLICJI: przedmiot zgłoszony jako skradziony!' : 'BAZA POLICJI: brak zgłoszeń. Towar czysty.'}</div>` : ''}</div>
 ${o.log.length ? `<div class="ornose ${st[1]}">Twój nos mówi: <b>${o.db != null ? (o.db ? 'kradzione, na pewno' : 'czyste') : st[1] === 'bad' ? 'coś tu śmierdzi' : st[1] === 'mid' ? 'trudno powiedzieć' : 'wygląda uczciwie'}</b></div>` : ''}
 <div class="orbtns">${qs.map(q => `<button class="btn ghost" data-a="orAsk" data-v="${q.id}" ${c.pat > 0 && ui.phase === 'talk' ? '' : 'disabled'}>„${esc(q.q)}”</button>`).join('')}
@@ -4264,7 +4313,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '95b245751d';
+const BUILD = '0b84e539dc';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
