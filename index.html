@@ -252,11 +252,13 @@ input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 
 .row span { flex: 1; } .row b { color: var(--mut); font-weight: 500; font-size: 13px; }
 .row.danger { color: #ff8f7c; }
 
-#toast { position: fixed; left: 50%; top: 66px; z-index: 60; transform: translate(-50%, -20px); opacity: 0; pointer-events: none; max-width: calc(100% - 32px); padding: 10px 16px; border-radius: 14px; background: #2f2a22; border: 1px solid var(--line2); font-weight: 600; font-size: 14px; text-align: center; transition: .25s; box-shadow: 0 8px 24px rgba(0, 0, 0, .5); }
-#toast.show { opacity: 1; transform: translate(-50%, 0); }
-#toast.bad { background: #4a1f18; border-color: rgba(255, 120, 100, .4); }
-#toast.good { background: #1f3a26; border-color: rgba(140, 220, 160, .4); }
-#toast.gold { background: #4a3a14; border-color: rgba(241, 207, 124, .5); color: #fff2cc; }
+#toast { position: fixed; left: 50%; top: calc(64px + env(safe-area-inset-top, 0px)); z-index: 80; transform: translateX(-50%); width: min(420px, calc(100% - 24px)); display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+.tst { pointer-events: auto; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px; background: rgba(47, 42, 34, .97); border: 1px solid var(--line2); font-weight: 600; font-size: 14px; line-height: 1.3; box-shadow: 0 8px 24px rgba(0, 0, 0, .5); backdrop-filter: blur(8px); opacity: 0; transform: translateY(-12px) scale(.97); transition: opacity .25s, transform .3s cubic-bezier(.2, 1.3, .4, 1); }
+.tst.show { opacity: 1; transform: none; } .tst.out { opacity: 0; transform: translateY(-8px) scale(.97); }
+.tst > span:last-child { flex: 1; text-align: center; } .tst .av + span { text-align: left; font-weight: 500; } .tst b { font-weight: 700; }
+.tst.bad { background: rgba(74, 31, 24, .97); border-color: rgba(255, 120, 100, .4); }
+.tst.good { background: rgba(31, 58, 38, .97); border-color: rgba(140, 220, 160, .4); }
+.tst.gold { background: rgba(74, 58, 20, .97); border-color: rgba(241, 207, 124, .5); color: #fff2cc; }
 
 @media (max-height: 700px) {
   .scene { aspect-ratio: 16 / 8.6; }
@@ -413,6 +415,142 @@ input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 
 .spin { width: 34px; height: 34px; margin: 10px auto; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .1); border-top-color: var(--brass); animation: spin 1s linear infinite; }
 
 .day small { max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.has-over #toast { top: auto; bottom: calc(16px + var(--safe-b)); flex-direction: column-reverse; }
+
+/* ===== Ekipa v2 ===== */
+.fld input, .adm textarea, .adm-search input { -webkit-appearance: none; appearance: none; }
+.pw { position: relative; }
+.pw input { padding-right: 78px; }
+.eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); height: 36px; padding: 0 12px; border-radius: 9px; font-size: 13px; font-weight: 700; color: var(--brass2); background: rgba(255, 255, 255, .05); }
+.eye .ic { width: 18px; height: 18px; }
+.auth .fmsg { display: flex; gap: 8px; align-items: flex-start; margin: 14px 0 0; }
+.fmsg .ic { width: 18px; height: 18px; flex: none; margin-top: 1px; }
+.fmsg.shake { animation: shakeX .45s; }
+.auth .btn.lg { margin-top: 16px; }
+.auth .btn.wide { margin-top: 10px; }
+.alinks { display: flex; justify-content: center; margin-top: 12px; }
+.alinks button { font-size: 13.5px; color: var(--brass2); font-weight: 600; padding: 6px 8px; }
+.bspin { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(0, 0, 0, .25); border-top-color: #1d1408; animation: spin .8s linear infinite; }
+.joinnote { display: flex; gap: 8px; align-items: flex-start; text-align: left; margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(214, 169, 74, .12); border: 1px solid rgba(214, 169, 74, .4); font-size: 13.5px; }
+.joinnote .ic { color: var(--brass2); flex: none; }
+.feat3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+.feat3 > div { padding: 12px 8px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); text-align: center; animation: rise .4s both; }
+.feat3 > div:nth-child(2) { animation-delay: .08s; } .feat3 > div:nth-child(3) { animation-delay: .16s; }
+.feat3 .ic { color: var(--brass2); width: 22px; height: 22px; } .feat3 b { display: block; font-size: 12.5px; margin-top: 4px; } .feat3 small { display: block; color: var(--mut); font-size: 11px; }
+.nbox.me { cursor: pointer; } .chev { color: var(--mut); font-size: 13px; white-space: nowrap; }
+.adm-open { margin-top: 10px; width: 100%; }
+.shoprow > .ic { color: var(--brass2); width: 26px; height: 26px; flex: none; }
+.shtop { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; text-align: left; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+.kpis > div { padding: 8px 6px; border-radius: 12px; background: rgba(0, 0, 0, .25); }
+.kpis small { display: block; font-size: 11px; color: var(--mut); } .kpis b { font: 700 16px var(--hd); letter-spacing: .3px; white-space: nowrap; }
+.prow { width: 100%; text-align: left; animation: rise .35s both; }
+.prow.add .pb b { color: var(--brass2); }
+.ghostav { background: transparent !important; border: 2px dashed var(--line2); color: var(--brass2); box-shadow: none; } .ghostav .ic { width: 18px; height: 18px; }
+.av.lg { width: 76px; height: 76px; font-size: 34px; } .av.lg i { width: 18px; height: 18px; }
+.pprev { display: flex; justify-content: center; margin: 4px 0 6px; }
+.cols { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; }
+.cols button { aspect-ratio: 1; border-radius: 50%; border: 3px solid transparent; transition: transform .15s; }
+.cols button.on { border-color: #fff; transform: scale(1.12); }
+.sepl { height: 1px; background: var(--line2); margin: 16px 0 4px; }
+.rank { padding: 6px 12px; }
+.rk { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.rk:last-child { border-bottom: 0; }
+.rk .pos { width: 20px; font: 800 18px var(--hd); color: var(--mut); text-align: center; }
+.rk:first-child .pos { color: var(--brass2); }
+.rkb { position: relative; flex: 1; min-width: 0; padding-bottom: 6px; } .rkb b { display: block; font-size: 14.5px; } .rkb small { color: var(--mut); font-size: 11.5px; }
+.rkb i { position: absolute; left: 0; bottom: 0; height: 3px; border-radius: 3px; background: linear-gradient(90deg, #b98629, #f2d27f); transition: width .6s; } .rkb i.neg { background: #e0533f; }
+.rk em { font: 700 16px var(--hd); font-style: normal; white-space: nowrap; }
+.chat { padding: 10px; }
+.qr { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; } .qr::-webkit-scrollbar { display: none; }
+.qr button { flex: none; padding: 7px 11px; border-radius: 99px; background: rgba(255, 255, 255, .05); border: 1px solid var(--line2); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.cin { display: flex; gap: 6px; margin: 4px 0 8px; }
+.cin input { flex: 1; min-width: 0; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line2); background: rgba(0, 0, 0, .3); color: var(--tx); font: 500 16px var(--bd); outline: none; }
+.cin input:focus { border-color: var(--brass); }
+.cin .btn { min-width: 48px; }
+.chat .feed { padding: 0 2px; max-height: 380px; }
+.msg { display: flex; gap: 8px; align-items: flex-end; margin: 8px 0; animation: pop .3s; }
+.msg.me { justify-content: flex-end; }
+.bub { max-width: 78%; padding: 7px 11px; border-radius: 14px 14px 14px 4px; background: #3a3226; }
+.msg.me .bub { border-radius: 14px 14px 4px 14px; background: linear-gradient(180deg, #6a5222, #4d3b18); }
+.bub b { display: block; font-size: 12px; color: var(--brass2); } .bub p { margin: 1px 0 0; font-size: 14.5px; overflow-wrap: anywhere; } .bub time { display: block; font-size: 10.5px; color: var(--mut); text-align: right; }
+.fl { animation: fadeIn .3s; }
+.teamrow { display: flex; gap: 6px; overflow-x: auto; margin: 0 0 10px; scrollbar-width: none; } .teamrow::-webkit-scrollbar { display: none; }
+.teamrow .tm { flex: none; display: flex; align-items: center; gap: 6px; max-width: 240px; padding: 5px 10px 5px 5px; border-radius: 99px; background: rgba(0, 0, 0, .28); border: 1px solid var(--line); font-size: 12px; animation: rise .3s both; }
+.teamrow .tm span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--mut); } .teamrow .tm b { color: var(--tx); }
+.teamrow.solo { align-items: center; gap: 8px; padding: 6px 10px; border-radius: 12px; background: rgba(0, 0, 0, .2); font-size: 12.5px; color: var(--mut); }
+.teamrow.solo .ic { width: 16px; height: 16px; color: var(--brass); }
+.teamrow .av.xs i { width: 9px; height: 9px; border-width: 1.5px; }
+.ann { display: flex; align-items: center; gap: 10px; margin: 10px 10px 0; padding: 10px 12px; border-radius: 14px; background: linear-gradient(90deg, rgba(214, 169, 74, .22), rgba(214, 169, 74, .08)); border: 1px solid rgba(214, 169, 74, .45); animation: rise .4s both; }
+.ann > .ic { color: var(--brass2); flex: none; } .ann p { flex: 1; margin: 0; font-size: 14px; font-weight: 500; }
+.ann .x { position: static; width: 32px; height: 32px; flex: none; }
+.ann.static { margin: 8px 0 0; }
+
+/* ===== Panel administratora ===== */
+#admin:empty { display: none; }
+body.admin-on { overflow: hidden; }
+.adm { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; background: #12100d; }
+.adm.enter { animation: admIn .25s ease-out; }
+@keyframes admIn { from { transform: translateY(14px); opacity: .6; } }
+.adm-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px; border-bottom: 1px solid var(--line); background: #1a1713; }
+.adm-t { display: flex; align-items: center; gap: 10px; } .adm-t > .ic { width: 28px; height: 28px; color: var(--brass2); }
+.adm-t b { display: block; font: 700 20px var(--hd); letter-spacing: .3px; } .adm-t small { color: var(--mut); font-size: 12px; }
+.adm-act { display: flex; gap: 6px; }
+.adm-tabs { display: flex; gap: 4px; padding: 8px 10px; overflow-x: auto; border-bottom: 1px solid var(--line); scrollbar-width: none; } .adm-tabs::-webkit-scrollbar { display: none; }
+.adm-tabs button { flex: none; display: flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 12px; font-weight: 600; font-size: 14px; color: var(--mut); }
+.adm-tabs button.on { background: rgba(214, 169, 74, .14); color: var(--brass2); }
+.adm-tabs .ic { width: 18px; height: 18px; }
+.adm-body { flex: 1; overflow-y: auto; padding: 14px 12px calc(24px + var(--safe-b)); }
+.adm-body > * { max-width: 1100px; margin-left: auto; margin-right: auto; }
+.adm-h { font: 700 14px var(--hd); letter-spacing: 1.4px; text-transform: uppercase; color: var(--mut); margin: 6px 2px 8px; }
+.kgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+.kpi { position: relative; padding: 12px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
+.kpi .ic { position: absolute; right: 10px; top: 10px; width: 18px; height: 18px; color: var(--brass); opacity: .7; }
+.kpi small { display: block; color: var(--mut); font-size: 12px; padding-right: 22px; } .kpi b { display: block; font: 700 28px var(--hd); letter-spacing: .3px; margin-top: 2px; }
+.kpi em { display: block; font-style: normal; font-size: 11.5px; color: #9fdcb2; }
+.kpi.hi { background: linear-gradient(160deg, #3a2f1e, #231d15 70%); border-color: rgba(214, 169, 74, .35); } .kpi.hi b { color: var(--brass2); }
+.adm-card { padding: 14px; margin-bottom: 14px; } .adm-card h3 { margin: 0 0 8px; font: 700 18px var(--hd); letter-spacing: .3px; } .adm-card h3.mt { margin-top: 16px; }
+.chart { width: 100%; height: auto; display: block; }
+.chart .gl { stroke: rgba(255, 255, 255, .07); } .chart .ax { fill: var(--mut); font: 10px var(--bd); }
+.chart .bar { fill: rgba(214, 169, 74, .75); } .chart .bar:hover { fill: var(--brass2); }
+.chart .ln { fill: none; stroke: #6fd09a; stroke-width: 2.5; } .chart .dot { fill: #6fd09a; }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--mut); margin-top: 4px; } .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.legend .lb { background: var(--brass); } .legend .ll { background: #6fd09a; border-radius: 50%; }
+.adm-search { display: flex; gap: 6px; margin-bottom: 8px; }
+.adm-search input { flex: 1; min-width: 0; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line2); background: rgba(0, 0, 0, .3); color: var(--tx); font: 500 16px var(--bd); outline: none; }
+.adm-cnt { color: var(--mut); font-size: 12.5px; margin: 0 2px 8px; }
+.alist { display: grid; gap: 8px; }
+.arow2 { padding: 12px; } .arow2.ban { border-color: rgba(224, 83, 63, .4); }
+.ar-h { display: flex; align-items: center; gap: 10px; } .ar-m { min-width: 0; flex: 1; } .ar-m b { display: block; font-size: 15px; } .ar-m small { display: block; color: var(--mut); font-size: 12.5px; overflow-wrap: anywhere; }
+.tag { font-style: normal; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; padding: 1px 6px; border-radius: 99px; border: 1px solid var(--line2); color: var(--mut); }
+.tag.gold { color: var(--brass2); border-color: rgba(214, 169, 74, .5); } .tag.red { color: #ff8f7c; border-color: rgba(224, 83, 63, .5); }
+.ar-f { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; margin-top: 8px; font-size: 12px; color: var(--mut); }
+.ar-k { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+.ar-k > div { padding: 6px 8px; border-radius: 10px; background: rgba(0, 0, 0, .22); } .ar-k small { display: block; font-size: 11px; color: var(--mut); } .ar-k b { font: 700 15px var(--hd); white-space: nowrap; }
+.chips2 { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.mch { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; border-radius: 99px; background: rgba(255, 255, 255, .05); border: 1px solid var(--line2); font-size: 12.5px; }
+.mch button { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; color: #ff8f7c; } .mch .ic { width: 13px; height: 13px; }
+.ar-b { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.adm textarea { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line2); background: rgba(0, 0, 0, .3); color: var(--tx); font: 500 16px/1.4 var(--bd); resize: vertical; outline: none; }
+.tgl { display: flex; align-items: center; gap: 10px; margin: 12px 0; font-weight: 600; cursor: pointer; }
+.tgl input { display: none; }
+.tgl span { position: relative; width: 46px; height: 26px; border-radius: 99px; background: rgba(255, 255, 255, .12); transition: .2s; }
+.tgl span::after { content: ''; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: .2s; }
+.tgl input:checked + span { background: var(--green); } .tgl input:checked + span::after { left: 23px; }
+.feed.big { max-height: none; }
+@media (min-width: 760px) {
+  .kgrid { grid-template-columns: repeat(4, 1fr); }
+  .alist { grid-template-columns: 1fr 1fr; }
+  .adm-tabs { justify-content: center; }
+}
+@media (min-width: 1100px) { .alist { grid-template-columns: 1fr 1fr 1fr; } }
+.day { min-width: 0; overflow: hidden; }
+.day span { white-space: nowrap; }
+.day small { max-width: 100%; display: block; }
+#hud .cash { flex: none; } #hud .lvl, #hud .ico { flex: none; }
+.adm-h { margin: 6px auto 8px !important; padding-left: 2px; }
+.btn .av { line-height: 1; display: inline-grid; }
+.btn.danger { background: rgba(224, 83, 63, .1); border: 1px solid rgba(224, 83, 63, .45); color: #ff8f7c; }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -425,8 +563,8 @@ input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 
 <feComposite in="lit" in2="spi" operator="arithmetic" k1="0" k2="1" k3=".5" k4="0" result="gl"/>
 <feComposite in="gl" in2="SourceAlpha" operator="in"/>
 </filter></defs></svg>
-<div id="app"><header id="hud"></header><main id="main"></main></div>
-<nav id="nav" aria-label="Nawigacja"></nav><div id="over"></div><div id="toast" aria-live="polite"></div>
+<div id="app"><header id="hud"></header><div id="annbar"></div><main id="main"></main></div>
+<nav id="nav" aria-label="Nawigacja"></nav><div id="over"></div><div id="admin"></div><div id="toast" aria-live="polite"></div>
 <script>
 const ICON_PATHS = {
   dash: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
@@ -1564,7 +1702,7 @@ function check(kind) {
     const zone = .14 + S.up.laptop * .05, speed = 1.25 - S.up.laptop * .2;
     ui.mini = { kind, zone, speed, pos: 0, t0: Date.now(), stopped: false };
   }
-  const tt = $('#toast'); if (tt) tt.className = '';
+  clearToasts();
   sfx('check'); render(); startMiniLoop();
 }
 function startMiniLoop() {
@@ -1850,6 +1988,7 @@ const TYPE_N = { urgent: 'Pilnie potrzebuje gotówki', trader: 'Handlarz', colle
 
 let lastOver = null;
 function render() {
+  const ae = document.activeElement, fid = ae && ae.id && /INPUT|TEXTAREA/.test(ae.tagName) ? ae.id : null; let sel = null; try { sel = fid ? [ae.selectionStart, ae.selectionEnd] : null; } catch (e) { }
   $('#hud').innerHTML = hudHTML();
   $('#nav').innerHTML = navHTML();
   const m = $('#main');
@@ -1857,9 +1996,13 @@ function render() {
   m.className = 'tab-' + ui.tab + (tabChanged ? ' fade' : '');
   m.innerHTML = ui.tab === 'lada' ? ladaHTML() : ui.tab === 'polki' ? polkiHTML() : ui.tab === 'ekipa' ? ekipaHTML() : upHTML();
   if (NET.on) netTrackSoon();
+  const an = annHTML(); let ab = $('#annbar'); if (ab) ab.innerHTML = an;
+  renderAdmin();
   const oh = overlayHTML(); if (oh !== lastOver) { $('#over').innerHTML = oh; lastOver = oh; }
   document.body.classList.toggle('has-over', !!oh.trim());
   ui.anim = '';
+  if (fid) { const n = document.getElementById(fid); if (n && n !== document.activeElement) { n.focus({ preventScroll: true }); try { if (sel) n.setSelectionRange(sel[0], sel[1]); } catch (e) { } } }
+  if (NET.form.shake) setTimeout(() => { NET.form.shake = false; }, 500);
 }
 let lastMoney = null;
 function hudHTML() {
@@ -1903,7 +2046,7 @@ function ladaHTML() {
   if (!c) {
     const first = S.day === 1 && S.visit === 0;
     return `${sceneHTML()}<div class="idle card">
-${goalHTML()}<h2>${first ? 'Twój lombard jest gotowy' : ui.phase === 'closed' ? 'Lombard zamknięty' : 'Dzień ' + S.day}</h2>
+${goalHTML()}${teamRowHTML()}<h2>${first ? 'Twój lombard jest gotowy' : ui.phase === 'closed' ? 'Lombard zamknięty' : 'Dzień ' + S.day}</h2>
 <p>${first ? 'Klienci przyniosą swoje rzeczy. Kupuj tanio, sprawdzaj podróbki i sprzedawaj z zyskiem.' : 'Dziś odwiedzi Cię ' + visitorsPerDay() + ' klientów. Czynsz na koniec dnia: ' + fmt(rent()) + '.'}</p>
 ${S.event ? `<div class="evbox ${S.event.bad ? 'bad' : ''}">${icon(S.event.ic)}<div><b>${esc(S.event.t)}</b><span>${esc(S.event.d)}</span></div></div>` : ''}
 <button class="btn main lg" data-a="open">${icon('bell')} Wpuść klienta</button></div>`;
@@ -1927,7 +2070,7 @@ ${S.event ? `<div class="evbox ${S.event.bad ? 'bad' : ''}">${icon(S.event.ic)}<
   const btn = (k, ic, n) => `<button class="chk ${ch[k] ? 'done' : ''} ${S.tut === 0 ? 'pulse' : ''}" data-a="check" data-v="${k}" ${ch[k] || ui.phase !== 'talk' ? 'disabled' : ''}>${icon(ch[k] ? 'check' : ic)}<span>${n}</span></button>`;
   return `${sceneHTML()}
 <div class="talk card">
-  ${goalHTML()}
+  ${goalHTML()}${teamRowHTML()}
   <div class="who"><div><b>${esc(c.name)}</b><small>${sell ? TYPE_N[c.type] : 'Chce kupić'}</small></div>${dots(c)}</div>
   <div class="say m${c.mood}">${esc(c.said)}</div>
   ${tutHint()}
@@ -2029,6 +2172,7 @@ ${catalogHTML()}
 }
 /* ---------- nakładki ---------- */
 function overlayHTML() {
+  if (NET.sheet) return netSheetHTML();
   if (ui.mini && S.cust) return miniHTML();
   if (ui.intro) return `<div class="ov"><div class="card modal intro"><div class="sign">LOMBARD</div><h2>Witaj za ladą</h2>
 <ul><li>${icon('hand')}<span>Klienci przynoszą rzeczy – <b>targuj się</b> o cenę.</span></li><li>${icon('shield')}<span><b>Sprawdzaj towar</b>: podróbki i kradzione rzeczy to strata.</span></li><li>${icon('tag')}<span>Wystaw na półkę i <b>sprzedaj drożej</b> kolejnym klientom.</span></li><li>${icon('build')}<span>Za zysk <b>rozwijaj lombard</b> i odblokuj cenniejszy towar.</span></li></ul>
@@ -2075,7 +2219,18 @@ let trackT = 0;
 function netTrackSoon() { clearTimeout(trackT); trackT = setTimeout(netTrack, 400); }
 /* ---------- zdarzenia ---------- */
 let toastT;
-function toast(t, k = '') { const el = $('#toast'); el.className = 'show ' + k; el.textContent = t; clearTimeout(toastT); toastT = setTimeout(() => el.className = '', 2200); }
+function toast(t, k = '', o = {}) {
+  const box = $('#toast'); if (!box) return;
+  const last = box.lastElementChild; if (last && last.dataset.t === t) return;
+  const el = document.createElement('div'); el.className = 'tst ' + k; el.dataset.t = t;
+  el.innerHTML = (o.nick ? `<span class="av xs" style="background:${o.color || '#c9942f'}">${esc(o.nick.slice(0, 1).toUpperCase())}</span>` : '') + `<span>${o.nick ? '<b>' + esc(o.nick) + '</b> ' : ''}${esc(t)}</span>`;
+  el.addEventListener('click', () => drop());
+  box.appendChild(el); while (box.children.length > 3) box.firstElementChild.remove();
+  requestAnimationFrame(() => el.classList.add('show'));
+  const drop = () => { el.classList.remove('show'); el.classList.add('out'); setTimeout(() => el.remove(), 300); };
+  setTimeout(drop, o.ms || (o.nick ? 3800 : 2400));
+}
+function clearToasts() { const b = $('#toast'); if (b) b.innerHTML = ''; }
 const ACT = {
   tab: v => { ui.tab = v; ui.sheet = null; ui.confirmLeave = false; if (v === 'ekipa') netInit(); render(); window.scrollTo(0, 0); },
   open: () => nextVisitor(),
@@ -2134,21 +2289,23 @@ function boot() {
 }
 
 /* ===== GRA ZE ZNAJOMYMI (Supabase) ===== */
-// Wpisz tu dane swojego projektu: Supabase → Project Settings → API
 const SB_URL = 'https://uqnplsqlvjltuxjrleza.supabase.co';
 const SB_KEY = 'sb_publishable_ZgXWQtYc56YIbrozDVGDRQ_jwHorPVa'; // klucz publishable (bezpieczny w kodzie strony)
 
-const SHARED = ['money', 'xp', 'level', 'rep', 'debt', 'up', 'shelf', 'stats', 'day', 'market', 'event', 'goal', 'seen', 'catDone', 'best'];
+const SHARED = ['money', 'xp', 'level', 'rep', 'debt', 'up', 'shelf', 'stats', 'day', 'market', 'event', 'goal', 'seen', 'catDone', 'best', 'contrib'];
 const MODE_KEY = 'lombard-v2-mode';
+const PCOL = ['#c9942f', '#3a8fb7', '#5fb37a', '#c25a7a', '#8a6ad1', '#d0703a', '#4bb3a8', '#b8b04a', '#e06b5b', '#7d8fa3'];
 const NET = {
-  on: false, sb: null, ready: false, loading: false, err: '', user: null, nick: '', shops: null,
+  on: false, sb: null, ready: false, loading: false, err: '', user: null, nick: '', color: 0, isAdmin: false, adminExists: true, shops: null,
   shop: null, base: null, ver: 0, pending: [], snap: null, busy: false, status: 'ok', ch: null, pres: {}, members: [], log: [],
-  form: { mode: 'login', msg: '', bad: false, busy: false }
+  form: { mode: 'login', msg: '', bad: false, busy: false, f: {}, showPw: false, recovery: false, unconfirmed: false },
+  sheet: null, joinCode: ''
 };
 const clone = o => o == null ? o : JSON.parse(JSON.stringify(o));
 const netConfigured = () => !!(SB_URL && SB_KEY) || !!window.__SB_MOCK__;
+const fv = k => NET.form.f[k] || '';
 
-/* ---------- ładowanie biblioteki ---------- */
+/* ---------- start: biblioteka, sesja, link z zaproszeniem ---------- */
 function sbLoadLib() {
   if (window.supabase && window.supabase.createClient) return Promise.resolve();
   return new Promise((ok, no) => {
@@ -2167,8 +2324,9 @@ async function netInit() {
     const { data } = await NET.sb.auth.getSession();
     NET.user = data && data.session ? data.session.user : null;
     NET.sb.auth.onAuthStateChange((ev, session) => {
+      if (ev === 'PASSWORD_RECOVERY') { NET.form.recovery = true; NET.user = session && session.user; ui.tab = 'ekipa'; render(); return; }
       const u = session ? session.user : null;
-      if ((u && u.id) !== (NET.user && NET.user.id)) { NET.user = u; NET.shops = null; if (!u && NET.on) netExit(true); if (u) netLoadShops(); render(); }
+      if ((u && u.id) !== (NET.user && NET.user.id)) { NET.user = u; NET.shops = null; if (!u && NET.on) netExit(true); if (u) netLoadShops().then(render); render(); }
     });
     NET.ready = true;
     if (NET.user) {
@@ -2181,66 +2339,132 @@ async function netInit() {
 }
 function readMode() { try { return JSON.parse(localStorage.getItem(MODE_KEY)); } catch (e) { return null; } }
 function writeMode(m) { try { if (m) localStorage.setItem(MODE_KEY, JSON.stringify(m)); else localStorage.removeItem(MODE_KEY); } catch (e) { } }
+function netBoot() {
+  const q = new URLSearchParams(location.search), code = (q.get('join') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  if (code.length === 6) { NET.joinCode = code; NET.form.f.nCode = code; ui.tab = 'ekipa'; ui.intro = false; }
+  if (location.hash === '#admin') ui.tab = 'ekipa';
+  if (netConfigured() && (readMode() || NET.joinCode || location.hash === '#admin' || /type=recovery|access_token/.test(location.hash))) netInit();
+  trackVisit(); loadAnnouncement();
+}
 
+/* ---------- wejścia na stronę i ogłoszenie (bez logowania) ---------- */
+async function restRpc(name, body) {
+  if (window.__SB_MOCK__ || !SB_URL) return null;
+  const r = await fetch(SB_URL + '/rest/v1/rpc/' + name, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  if (!r.ok) return null; const t = await r.text(); return t ? JSON.parse(t) : null;
+}
+function trackVisit() {
+  try {
+    let v = localStorage.getItem('lombard-visitor'); if (!v) { v = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); localStorage.setItem('lombard-visitor', v); }
+    const today = new Date().toISOString().slice(0, 10), last = sessionStorage.getItem('lombard-visit');
+    if (last === today) return; sessionStorage.setItem('lombard-visit', today);
+    restRpc('track_visit', { p_visitor: v, p_path: location.pathname }).catch(() => { });
+  } catch (e) { }
+}
+let ANN = null;
+async function loadAnnouncement() {
+  try { const a = window.__SB_MOCK__ ? (window.__MOCK_ANN__ || null) : await restRpc('get_announcement'); if (a && a.active && a.text) { ANN = a; render(); } } catch (e) { }
+}
+function annHTML() {
+  if (!ANN) return ''; const key = 'ann:' + hashStr(ANN.text + ANN.at);
+  try { if (localStorage.getItem('lombard-ann') === key) return ''; } catch (e) { }
+  return `<div class="ann" data-k="${key}">${icon('mega')}<p>${esc(ANN.text)}</p><button class="x" data-a="annClose" data-v="${key}" aria-label="Zamknij">${icon('x')}</button></div>`;
+}
+
+/* ---------- błędy po polsku ---------- */
 const ERR_PL = {
   'Invalid login credentials': 'Zły e-mail lub hasło.', 'User already registered': 'Konto z tym e-mailem już istnieje. Zaloguj się.',
   'Email not confirmed': 'Najpierw potwierdź e-mail – kliknij link w wiadomości od nas.', 'shop_full': 'Ten lombard ma już komplet: 4 graczy.',
   'not_found': 'Nie ma lombardu z takim kodem. Sprawdź, czy dobrze przepisałeś.', 'too_many_shops': 'Możesz należeć najwyżej do 5 lombardów.',
-  'not_member': 'Nie należysz już do tego lombardu.', 'not_authenticated': 'Zaloguj się ponownie.', 'state_too_big': 'Za dużo danych w lombardzie.'
+  'not_member': 'Nie należysz już do tego lombardu.', 'not_authenticated': 'Zaloguj się ponownie.', 'state_too_big': 'Za dużo danych w lombardzie.',
+  'banned': 'Twoje konto zostało zablokowane przez administratora.', 'not_owner': 'Tylko szef lombardu może to zrobić.', 'not_admin': 'Brak uprawnień administratora.',
+  'bad_nick': 'Nick musi mieć od 2 do 20 znaków.', 'bad_name': 'Nazwa musi mieć od 2 do 32 znaków.', 'cannot_self': 'Nie możesz tego zrobić na własnym koncie.',
+  'same_password': 'Nowe hasło musi być inne niż stare.'
 };
 function plErr(e) {
   const m = (e && (e.message || e.error_description || e)) + '';
   for (const k in ERR_PL) if (m.includes(k)) return ERR_PL[k];
-  if (/password/i.test(m) && /6/.test(m)) return 'Hasło musi mieć co najmniej 6 znaków.';
-  if (/rate limit|too many/i.test(m)) return 'Za dużo prób. Odczekaj chwilę i spróbuj ponownie.';
+  if (/password/i.test(m) && /6|short|weak/i.test(m)) return 'Hasło musi mieć co najmniej 6 znaków.';
+  if (/rate limit|too many|security purposes/i.test(m)) return 'Za dużo prób. Odczekaj minutę i spróbuj ponownie.';
   if (/valid email|invalid email|email address/i.test(m)) return 'Podaj poprawny adres e-mail.';
-  if (/fetch|network|Failed/i.test(m)) return 'Brak połączenia z internetem.';
+  if (/fetch|network|Failed|Load failed/i.test(m)) return 'Brak połączenia z internetem.';
   return 'Coś poszło nie tak: ' + m.slice(0, 80);
 }
 async function rpc(name, args) { const { data, error } = await NET.sb.rpc(name, args || {}); if (error) throw error; return data; }
 
 /* ---------- konto ---------- */
+function formMsg(msg, bad = true) { NET.form.msg = msg; NET.form.bad = bad; NET.form.shake = bad; render(); }
 async function netAuth() {
-  const f = NET.form, g = id => ($(id) || {}).value || '';
-  const email = g('#nEmail').trim(), pass = g('#nPass'), nick = g('#nNick').trim();
-  f.msg = ''; f.bad = false;
-  if (f.mode === 'register' && (nick.length < 2 || nick.length > 20)) { f.msg = 'Nick musi mieć od 2 do 20 znaków.'; f.bad = true; return render(); }
-  if (!email || !pass) { f.msg = 'Wpisz e-mail i hasło.'; f.bad = true; return render(); }
-  f.busy = true; render();
+  const f = NET.form, email = fv('nEmail').trim(), pass = fv('nPass'), nick = fv('nNick').trim();
+  f.unconfirmed = false;
+  if (f.mode === 'register' && (nick.length < 2 || nick.length > 20)) return formMsg('Nick musi mieć od 2 do 20 znaków.');
+  if (!email) return formMsg('Wpisz adres e-mail.');
+  if (f.mode === 'forgot') return netForgot(email);
+  if (!pass) return formMsg('Wpisz hasło.');
+  if (f.mode === 'register' && pass.length < 6) return formMsg('Hasło musi mieć co najmniej 6 znaków.');
+  f.busy = true; f.msg = ''; render();
   try {
     if (f.mode === 'register') {
-      const { data, error } = await NET.sb.auth.signUp({ email, password: pass, options: { data: { nick }, emailRedirectTo: location.href.split('#')[0] } });
+      const { data, error } = await NET.sb.auth.signUp({ email, password: pass, options: { data: { nick }, emailRedirectTo: location.origin + location.pathname } });
       if (error) throw error;
-      if (!data.session) { f.msg = 'Konto utworzone! Wysłaliśmy link na ' + email + '. Kliknij go, a potem zaloguj się tutaj.'; f.mode = 'login'; }
-      else NET.user = data.session.user;
+      if (!data.session) { f.mode = 'login'; f.busy = false; f.f.nPass = ''; return formMsg('Konto utworzone! Wysłaliśmy link na ' + email + '. Kliknij go, a potem zaloguj się tutaj.', false); }
+      NET.user = data.session.user;
     } else {
       const { data, error } = await NET.sb.auth.signInWithPassword({ email, password: pass });
       if (error) throw error; NET.user = data.user;
     }
+    f.f.nPass = ''; f.msg = '';
     if (NET.user) await netLoadShops();
-  } catch (e) { f.msg = plErr(e); f.bad = true; }
+    if (NET.joinCode && NET.user) { f.busy = false; await netJoin(NET.joinCode); }
+  } catch (e) { f.busy = false; f.unconfirmed = /Email not confirmed/.test(e.message || ''); return formMsg(plErr(e)); }
   f.busy = false; render();
 }
-async function netLogout() { if (NET.on) netExit(); try { await NET.sb.auth.signOut(); } catch (e) { } NET.user = null; NET.shops = null; writeMode(null); render(); }
+async function netForgot(email) {
+  NET.form.busy = true; render();
+  try { const { error } = await NET.sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }); if (error) throw error; NET.form.busy = false; NET.form.mode = 'login'; formMsg('Jeśli konto istnieje, wysłaliśmy link do zmiany hasła na ' + email + '.', false); }
+  catch (e) { NET.form.busy = false; formMsg(plErr(e)); }
+}
+async function netResend() {
+  const email = fv('nEmail').trim(); if (!email) return formMsg('Wpisz adres e-mail.');
+  try { const { error } = await NET.sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: location.origin + location.pathname } }); if (error) throw error; NET.form.unconfirmed = false; formMsg('Wysłaliśmy nowy link potwierdzający na ' + email + '.', false); }
+  catch (e) { formMsg(plErr(e)); }
+}
+async function netNewPass() {
+  const p = fv('nNewPass'); if (p.length < 6) return formMsg('Hasło musi mieć co najmniej 6 znaków.');
+  NET.form.busy = true; render();
+  try { const { error } = await NET.sb.auth.updateUser({ password: p }); if (error) throw error; NET.form.recovery = false; NET.form.busy = false; NET.form.f.nNewPass = ''; history.replaceState(null, '', location.pathname); await netLoadShops(); formMsg('Hasło zmienione. Jesteś zalogowany.', false); }
+  catch (e) { NET.form.busy = false; formMsg(plErr(e)); }
+}
+async function netLogout() { if (NET.on) netExit(); try { await NET.sb.auth.signOut(); } catch (e) { } NET.user = null; NET.shops = null; NET.isAdmin = false; writeMode(null); ui.admin = false; render(); }
 async function netLoadShops() {
-  try { NET.shops = await rpc('my_shops'); } catch (e) { NET.shops = []; NET.err = plErr(e); }
-  try { const p = await NET.sb.from('profiles').select('nick').eq('id', NET.user.id).maybeSingle(); NET.nick = (p.data && p.data.nick) || (NET.user.user_metadata && NET.user.user_metadata.nick) || 'Gracz'; } catch (e) { NET.nick = 'Gracz'; }
+  try { NET.shops = await rpc('my_shops'); } catch (e) { NET.shops = []; if (/banned/.test(e.message || '')) { NET.err = ''; NET.form.msg = plErr(e); NET.form.bad = true; } }
+  try {
+    const p = await NET.sb.from('profiles').select('nick,color,is_admin,banned').eq('id', NET.user.id).maybeSingle();
+    const d = p.data || {}; NET.nick = d.nick || (NET.user.user_metadata && NET.user.user_metadata.nick) || 'Gracz'; NET.color = d.color || 0; NET.isAdmin = !!d.is_admin; NET.banned = !!d.banned;
+  } catch (e) { NET.nick = NET.nick || 'Gracz'; }
+  if (!NET.isAdmin) { try { NET.adminExists = await rpc('admin_exists'); } catch (e) { NET.adminExists = true; } }
+  if (location.hash === '#admin' && NET.isAdmin) { ui.admin = true; admOpen(); }
+}
+async function netSaveProfile() {
+  const nick = fv('pNick').trim(), color = +(NET.form.f.pColor ?? NET.color);
+  try { await rpc('update_profile', { p_nick: nick, p_color: color }); NET.nick = nick; NET.color = color; NET.sheet = null; toast('Profil zapisany', 'good'); if (NET.on) { NET.lastTrack = ''; netTrack(); netMembers(); } render(); }
+  catch (e) { toast(plErr(e), 'bad'); }
 }
 function sharedOf(st) { const o = {}; SHARED.forEach(k => { o[k] = clone(st[k]); }); return o; }
-function freshShared() { const keep = S; S = fresh(); rollMarket(); newGoal(); const o = sharedOf(S); S = keep; return o; }
+function freshShared() { const keep = S; S = fresh(); rollMarket(); newGoal(); const o = sharedOf(S); S = keep; o.contrib = {}; return o; }
 async function netCreate() {
-  const name = (($('#nShop') || {}).value || '').trim();
+  const name = fv('nShop').trim();
   if (name.length < 2) { toast('Nazwa lombardu musi mieć min. 2 znaki', 'bad'); return; }
   NET.form.busy = true; render();
-  try { const r = await rpc('create_shop', { p_name: name, p_state: freshShared() }); await netLoadShops(); await netEnter(r.id); toast('Lombard założony! Kod dla znajomych: ' + r.code, 'gold'); }
+  try { const r = await rpc('create_shop', { p_name: name, p_state: freshShared() }); NET.form.f.nShop = ''; await netLoadShops(); await netEnter(r.id, true); ui.tab = 'ekipa'; toast('Lombard założony! Zaproś znajomych kodem ' + r.code, 'gold'); }
   catch (e) { toast(plErr(e), 'bad'); }
   NET.form.busy = false; render();
 }
-async function netJoin() {
-  const code = (($('#nCode') || {}).value || '').trim().toUpperCase();
+async function netJoin(codeArg) {
+  const code = (codeArg || fv('nCode')).trim().toUpperCase();
   if (code.length !== 6) { toast('Kod ma 6 znaków', 'bad'); return; }
   NET.form.busy = true; render();
-  try { const id = await rpc('join_shop', { p_code: code }); await netLoadShops(); await netEnter(id); toast('Dołączyłeś do lombardu!', 'gold'); }
+  try { const id = await rpc('join_shop', { p_code: code }); NET.joinCode = ''; NET.form.f.nCode = ''; history.replaceState(null, '', location.pathname); await netLoadShops(); await netEnter(id); toast('Dołączyłeś do lombardu!', 'gold'); }
   catch (e) { toast(plErr(e), 'bad'); }
   NET.form.busy = false; render();
 }
@@ -2248,31 +2472,32 @@ async function netJoin() {
 /* ---------- wejście / wyjście ze wspólnego lombardu ---------- */
 async function netEnter(id, quiet) {
   if (NET.on && NET.shop && NET.shop.id === id) return;
-  if (NET.on) netExit();
+  if (NET.on) netExit(true);
   const sh = await rpc('get_shop', { p_shop: id });
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { } // zapisz grę solo
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { }
   let base = sh.state || {};
   if (base.money == null) base = freshShared();
   let mine = {}; try { mine = JSON.parse(localStorage.getItem('lombard-v2-coop-' + id)) || {}; } catch (e) { }
   NET.shop = { id: sh.id, name: sh.name, code: sh.code, owner: sh.owner }; NET.base = base; NET.ver = sh.version; NET.pending = [];
   S = Object.assign(fresh(), mine, clone(base));
-  S.up = Object.assign(fresh().up, S.up || {}); S.stats = Object.assign(fresh().stats, S.stats || {});
+  S.up = Object.assign(fresh().up, S.up || {}); S.stats = Object.assign(fresh().stats, S.stats || {}); S.contrib = S.contrib || {};
   if (!S.pday) S.pday = S.day;
   if (S.cust && S.cust.kind === 'buy') { const it = S.shelf.find(x => x.uid === S.cust.item.uid); if (it) S.cust.item = it; else S.cust = null; }
   if (S.cust && S.cust.done) S.cust = null;
   S.tut = 3; ui.intro = false; ui.summary = S.summ || null; ui.phase = S.summ ? 'closed' : S.cust ? 'talk' : 'open';
-  NET.snap = sharedOf(S); NET.snapDL = clone(S.dayLog); NET.on = true; NET.log = []; NET.pres = {}; NET.lastTrack = '';
+  NET.snap = sharedOf(S); NET.snapDL = clone(S.dayLog); NET.on = true; NET.log = []; NET.pres = {}; NET.lastTrack = ''; NET.members = [];
   writeMode({ shop: id });
   netSubscribe(); netMembers(); netLoadLog();
-  if (!quiet) { ui.tab = 'lada'; }
+  if (!quiet) ui.tab = 'lada';
   render();
 }
 function netExit(silent) {
   if (NET.ch) { try { NET.sb.removeChannel(NET.ch); } catch (e) { } NET.ch = null; }
   if (NET.on) { try { localStorage.setItem('lombard-v2-coop-' + NET.shop.id, JSON.stringify(S)); } catch (e) { } }
   NET.on = false; NET.shop = null; NET.pending = []; writeMode(null);
-  S = load() || (() => { const f = fresh(); return f; })(); if (!S.market || !Object.keys(S.market).length) rollMarket(); if (!S.goal) newGoal();
-  ui.summary = S.summ || null; ui.phase = S.summ ? 'closed' : S.cust && !S.cust.done ? 'talk' : 'open'; if (S.cust && S.cust.done) S.cust = null;
+  S = load() || fresh(); if (!S.market || !Object.keys(S.market).length) rollMarket(); if (!S.goal) newGoal();
+  if (S.cust && S.cust.done) S.cust = null;
+  ui.summary = S.summ || null; ui.phase = S.summ ? 'closed' : S.cust ? 'talk' : 'open';
   if (!silent) render();
 }
 async function netLeave() {
@@ -2282,7 +2507,10 @@ async function netLeave() {
   try { await rpc('leave_shop', { p_shop: id }); localStorage.removeItem('lombard-v2-coop-' + id); } catch (e) { toast(plErr(e), 'bad'); return; }
   netExit(); await netLoadShops(); toast('Opuściłeś lombard'); render();
 }
-async function netKick(uid) { try { await rpc('kick_member', { p_shop: NET.shop.id, p_user: uid }); netMembers(); } catch (e) { toast(plErr(e), 'bad'); } }
+async function netKick(uid) { try { await rpc('kick_member', { p_shop: NET.shop.id, p_user: uid }); NET.sheet = null; netMembers(); toast('Gracz usunięty z lombardu'); } catch (e) { toast(plErr(e), 'bad'); } }
+async function netTransfer(uid) { try { await rpc('transfer_owner', { p_shop: NET.shop.id, p_user: uid }); NET.shop.owner = uid; NET.sheet = null; netMembers(); toast('Przekazano rolę szefa', 'good'); } catch (e) { toast(plErr(e), 'bad'); } }
+async function netRename() { const n = fv('sName').trim(); try { await rpc('rename_shop', { p_shop: NET.shop.id, p_name: n }); NET.shop.name = n; NET.sheet = null; toast('Nazwa zmieniona', 'good'); render(); } catch (e) { toast(plErr(e), 'bad'); } }
+async function netRegen() { try { const c = await rpc('regen_code', { p_shop: NET.shop.id }); NET.shop.code = c; NET.sheet = null; toast('Nowy kod: ' + c + '. Stary już nie działa.', 'gold'); render(); } catch (e) { toast(plErr(e), 'bad'); } }
 
 /* ---------- operacje i synchronizacja ---------- */
 function diffShared(a, b) {
@@ -2325,6 +2553,10 @@ function applyOp(st0, op) {
     else if (st.goal && st.goal.t + st.goal.txt === op.goal.key) { st.goal.p = Math.min(st.goal.n, Math.max(0, st.goal.p + op.goal.dp)); if (op.goal.done) st.goal.done = true; }
   }
   st.best = Math.max(st.best || 0, op.best || 0);
+  if (op.by && op.pdl && Object.keys(op.pdl).length) {
+    st.contrib = st.contrib || {}; const c = st.contrib[op.by] = st.contrib[op.by] || {};
+    ['buy', 'sell', 'earned', 'profit', 'spent'].forEach(k => { if (op.pdl[k]) c[k] = (c[k] || 0) + op.pdl[k]; });
+  }
   st.level = levelOf(st.xp || 0);
   return st;
 }
@@ -2381,105 +2613,314 @@ function netRebase() {
 }
 function setNetStatus(s) { if (NET.status === s) return; NET.status = s; const d = $('.netdot'); if (d) d.className = 'netdot ' + s; }
 
-/* ---------- na żywo: zmiany, obecność, dziennik ---------- */
+
+/* ---------- na żywo: zmiany, obecność, dziennik, czat ---------- */
+const NOTIFY = ['jackpot', 'level', 'day', 'up', 'goal', 'cat', 'join', 'leave', 'chat', 'info'];
 function netSubscribe() {
   const id = NET.shop.id;
   const ch = NET.sb.channel('shop-' + id, { config: { presence: { key: NET.user.id } } });
   ch.on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'shops', filter: 'id=eq.' + id }, p => {
     const v = p.new && p.new.version; if (v && v > NET.ver && !NET.busy) netPull().catch(() => { });
+    if (p.new && p.new.name && NET.shop && p.new.name !== NET.shop.name) { NET.shop.name = p.new.name; render(); }
+    if (p.new && p.new.code && NET.shop) NET.shop.code = p.new.code;
+    if (p.new && p.new.owner && NET.shop && p.new.owner !== NET.shop.owner) { NET.shop.owner = p.new.owner; netMembers(); }
   });
   ch.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'shop_log', filter: 'shop_id=eq.' + id }, p => {
     const r = p.new; if (!r || NET.log.some(x => x.id === r.id)) return;
-    NET.log.unshift(r); NET.log = NET.log.slice(0, 40);
-    if (r.user_id !== NET.user.id && ['jackpot', 'level', 'day', 'up', 'goal', 'cat', 'join', 'leave'].includes(r.kind)) toast((r.nick || 'Ktoś') + ' ' + r.text, 'gold');
+    NET.log.unshift(r); NET.log = NET.log.slice(0, 60);
+    if (r.user_id !== NET.user.id && NOTIFY.includes(r.kind)) { toast(r.text, r.kind === 'chat' ? '' : 'gold', { nick: r.nick || 'Ktoś', color: memberColor(r.user_id) }); if (r.kind === 'chat') sfx('tick'); }
     if (r.kind === 'join' || r.kind === 'leave') netMembers();
-    if (ui.tab === 'ekipa') render();
+    if (ui.tab === 'ekipa') renderFeed();
   });
-  ch.on('presence', { event: 'sync' }, () => { NET.pres = ch.presenceState() || {}; if (ui.tab === 'ekipa' || ui.summary) render(); else { const h = $('#hud'); if (h) h.innerHTML = hudHTML(); } });
-  ch.subscribe(st => { if (st === 'SUBSCRIBED') { NET.lastTrack = ''; netTrack(); setNetStatus('ok'); } if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') setNetStatus('off'); });
+  ch.on('presence', { event: 'sync' }, () => {
+    NET.pres = ch.presenceState() || {};
+    if (ui.tab === 'ekipa') render(); else { const h = $('#hud'); if (h) h.innerHTML = hudHTML(); const n = $('#nav'); if (n) n.innerHTML = navHTML(); const t = $('.teamrow'); if (t) t.outerHTML = teamRowHTML(); }
+  });
+  ch.subscribe(st => {
+    if (st === 'SUBSCRIBED') { NET.lastTrack = ''; netTrack(); setNetStatus('ok'); netPull().catch(() => { }); }
+    if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') setNetStatus('off');
+  });
   NET.ch = ch;
 }
 function netTrack() {
   if (!NET.ch || !NET.on) return;
   const c = S.cust;
-  const status = S.shiftDone ? 'zakończył(a) zmianę' : c && !c.done ? (c.kind === 'sell' ? 'kupuje: ' : 'sprzedaje: ') + itemName(c.item) : 'czeka na klienta';
-  const pl = { nick: NET.nick, status, done: !!S.shiftDone, day: S.pday || S.day, visit: S.visit, max: visitorsPerDay() };
+  const status = S.shiftDone ? 'skończył(a) zmianę' : c && !c.done ? (c.kind === 'sell' ? 'kupuje: ' : 'sprzedaje: ') + itemName(c.item) : 'czeka na klienta';
+  const pl = { nick: NET.nick, color: NET.color, status, done: !!S.shiftDone, day: S.pday || S.day, visit: S.visit, max: visitorsPerDay() };
   const key = JSON.stringify(pl); if (key === NET.lastTrack) return; NET.lastTrack = key;
   try { NET.ch.track(pl); } catch (e) { }
 }
 function online() { const out = {}; Object.entries(NET.pres || {}).forEach(([k, arr]) => { if (arr && arr.length) out[k] = arr[arr.length - 1]; }); return out; }
-async function netMembers() { try { NET.members = await rpc('shop_members_list', { p_shop: NET.shop.id }); } catch (e) { } if (ui.tab === 'ekipa') render(); }
+function memberColor(uid) { const m = NET.members.find(x => x.user_id === uid); const p = online()[uid]; return PCOL[(p && p.color) ?? (m && m.color) ?? (hashStr(uid || 'x') % PCOL.length)] || PCOL[0]; }
+async function netMembers() { try { NET.members = await rpc('shop_members_list', { p_shop: NET.shop.id }); } catch (e) { } render(); }
 async function netLoadLog() { try { NET.log = await rpc('get_log', { p_shop: NET.shop.id }); } catch (e) { } if (ui.tab === 'ekipa') render(); }
 function netLog(kind, text) { if (!NET.on) return; rpc('add_log', { p_shop: NET.shop.id, p_kind: kind, p_text: text }).catch(() => { }); }
+async function netChat(txt) {
+  txt = (txt || fv('chat')).trim().slice(0, 140); if (!txt) return;
+  NET.form.f.chat = ''; const i = $('#chatIn'); if (i) i.value = '';
+  try { await rpc('add_log', { p_shop: NET.shop.id, p_kind: 'chat', p_text: txt }); sfx('tick'); } catch (e) { toast(plErr(e), 'bad'); }
+}
 
-/* ---------- widok: zakładka Ekipa ---------- */
-const AVC = ['#c9942f', '#3a8fb7', '#5fb37a', '#c25a7a', '#8a6ad1', '#d0703a'];
-function avColor(id) { return AVC[hashStr(id || 'x') % AVC.length]; }
+/* ---------- widoki ---------- */
 function ini(n) { return esc((n || '?').trim().slice(0, 1).toUpperCase()); }
+function avHTML(uid, nick, cls = '', dot) { return `<span class="av ${cls}" style="background:${memberColor(uid)}">${ini(nick)}${dot != null ? `<i class="${dot ? 'on' : ''}"></i>` : ''}</span>`; }
+function timeAgo(t) { const s = Math.max(0, (Date.now() - new Date(t).getTime()) / 1000); return s < 60 ? 'teraz' : s < 3600 ? Math.floor(s / 60) + ' min' : s < 86400 ? Math.floor(s / 3600) + ' godz.' : Math.floor(s / 86400) + ' d.'; }
+function teamRowHTML() {
+  if (!NET.on) return '';
+  const on = online(), others = Object.entries(on).filter(([k]) => k !== NET.user.id);
+  if (!others.length) return `<div class="teamrow solo">${icon('users')}<span>Nikt z ekipy nie jest teraz online · kod <b>${esc(NET.shop.code)}</b></span></div>`;
+  return `<div class="teamrow">${others.map(([k, p]) => `<div class="tm">${avHTML(k, p.nick, 'xs', true)}<span><b>${esc(p.nick)}</b> ${esc(p.status)}</span></div>`).join('')}</div>`;
+}
+function feedHTML() {
+  if (!NET.log.length) return '<p class="hint">Tu pojawią się wiadomości, zakupy, sprzedaże i awanse całej ekipy.</p>';
+  return NET.log.slice(0, 40).map(l => {
+    const mine = l.user_id === NET.user.id;
+    if (l.kind === 'chat') return `<div class="msg ${mine ? 'me' : ''}">${mine ? '' : avHTML(l.user_id, l.nick, 'xs')}<div class="bub">${mine ? '' : `<b>${esc(l.nick || '?')}</b>`}<p>${esc(l.text)}</p><time>${timeAgo(l.created_at)}</time></div></div>`;
+    return `<div class="fl k-${esc(l.kind)}">${avHTML(l.user_id, l.nick, 'xs')}<p><b>${esc(l.nick || '?')}</b> ${esc(l.text)}</p><time>${timeAgo(l.created_at)}</time></div>`;
+  }).join('');
+}
+function renderFeed() { const f = $('#feed'); if (f) f.innerHTML = feedHTML(); }
+function rankHTML() {
+  const c = S.contrib || {}, rows = NET.members.map(m => ({ m, d: c[m.user_id] || {} })).sort((a, b) => (b.d.profit || 0) - (a.d.profit || 0));
+  const max = Math.max(1, ...rows.map(r => Math.abs(r.d.profit || 0)));
+  return rows.map((r, i) => `<div class="rk"><span class="pos">${i + 1}</span>${avHTML(r.m.user_id, r.m.nick, 'xs')}<div class="rkb"><b>${esc(r.m.nick || 'Gracz')}</b><small>sprzedane: ${r.d.sell || 0} · kupione: ${r.d.buy || 0}</small><i style="width:${Math.max(4, Math.abs(r.d.profit || 0) / max * 100)}%" class="${(r.d.profit || 0) < 0 ? 'neg' : ''}"></i></div><em class="${(r.d.profit || 0) < 0 ? 'bad' : 'good'}">${(r.d.profit || 0) >= 0 ? '+' : '−'}${fmt(Math.abs(r.d.profit || 0))}</em></div>`).join('');
+}
+const inp = (id, attrs = '') => `<input id="${id}" data-f="${id}" value="${esc(fv(id))}" ${attrs}>`;
+function authHTML() {
+  const f = NET.form, reg = f.mode === 'register', forgot = f.mode === 'forgot';
+  if (f.recovery) return `<div class="card nbox auth"><div class="nhero">${icon('key')}</div><h3>Ustaw nowe hasło</h3>
+<label class="fld"><span>Nowe hasło</span><div class="pw">${inp('nNewPass', `type="${f.showPw ? 'text' : 'password'}" autocomplete="new-password" placeholder="min. 6 znaków"`)}<button class="eye" data-a="pwShow" aria-label="Pokaż hasło">${icon(f.showPw ? 'x' : 'search')}</button></div></label>
+${f.msg ? `<div class="fmsg ${f.bad ? 'bad' : 'good'} ${f.shake ? 'shake' : ''}">${icon(f.bad ? 'info' : 'check')}<span>${esc(f.msg)}</span></div>` : ''}
+<button class="btn main lg" data-a="netNewPass" ${f.busy ? 'disabled' : ''}>${f.busy ? '<i class="bspin"></i>' : 'Zapisz hasło'}</button></div>`;
+  return `<div class="card nbox auth"><div class="nhero">${icon('users')}</div><h3>${forgot ? 'Przypomnij hasło' : reg ? 'Załóż konto' : 'Zaloguj się'}</h3>
+<p>${forgot ? 'Wyślemy Ci link do ustawienia nowego hasła.' : 'Graj wspólnie z maksymalnie 3 znajomymi w jednym lombardzie.'}</p>
+${NET.joinCode ? `<div class="joinnote">${icon('mega')}<span>Zaproszenie do lombardu z kodem <b>${esc(NET.joinCode)}</b>. Zaloguj się albo załóż konto, a dołączysz automatycznie.</span></div>` : ''}
+${forgot ? '' : `<div class="seg"><button class="${reg ? '' : 'on'}" data-a="netMode" data-v="login">Logowanie</button><button class="${reg ? 'on' : ''}" data-a="netMode" data-v="register">Rejestracja</button></div>`}
+${reg ? `<label class="fld"><span>Nick w grze</span>${inp('nNick', 'maxlength="20" autocomplete="nickname" placeholder="np. Szef_Lombardu"')}</label>` : ''}
+<label class="fld"><span>E-mail</span>${inp('nEmail', 'type="email" autocomplete="email" inputmode="email" autocapitalize="off" placeholder="twoj@email.pl"')}</label>
+${forgot ? '' : `<label class="fld"><span>Hasło</span><div class="pw">${inp('nPass', `type="${f.showPw ? 'text' : 'password'}" autocomplete="${reg ? 'new-password' : 'current-password'}" placeholder="min. 6 znaków"`)}<button class="eye" data-a="pwShow" aria-label="${f.showPw ? 'Ukryj' : 'Pokaż'} hasło">${f.showPw ? 'Ukryj' : 'Pokaż'}</button></div></label>`}
+${f.msg ? `<div class="fmsg ${f.bad ? 'bad' : 'good'} ${f.shake ? 'shake' : ''}">${icon(f.bad ? 'info' : 'check')}<span>${esc(f.msg)}</span></div>` : ''}
+${f.unconfirmed ? `<button class="btn ghost wide" data-a="netResend">Wyślij link potwierdzający ponownie</button>` : ''}
+<button class="btn main lg" data-a="netAuth" ${f.busy ? 'disabled' : ''}>${f.busy ? '<i class="bspin"></i> Chwileczkę…' : forgot ? 'Wyślij link' : reg ? 'Załóż konto' : 'Zaloguj się'}</button>
+<div class="alinks">${forgot ? `<button data-a="netMode" data-v="login">← Wróć do logowania</button>` : reg ? '' : `<button data-a="netMode" data-v="forgot">Nie pamiętasz hasła?</button>`}</div></div>`;
+}
 function ekipaHTML() {
-  const head = `<header class="ph"><h1>Ekipa</h1><span>Lombard dla 2–4 graczy</span></header>`;
-  if (!netConfigured()) return `<div class="page">${head}<div class="card nbox"><div class="nhero">${icon('users')}</div><h3>Gra ze znajomymi</h3>
-<p>Wspólna kasa, wspólne półki i wspólny rozwój. Każdy obsługuje klientów przy swojej ladzie, a wszystko widzicie na żywo.</p>
-<p class="hint">Tryb wymaga podłączenia serwera gry (Supabase). Właściciel gry wpisuje adres i klucz projektu na górze pliku, w sekcji „GRA ZE ZNAJOMYMI”.</p></div></div>`;
-  if (!NET.ready) return `<div class="page">${head}<div class="card nbox">${NET.err ? `<p class="bad">${esc(NET.err)}</p><button class="btn main lg" data-a="netRetry">Spróbuj ponownie</button>` : `<div class="spin"></div><p>Łączenie z serwerem gry…</p>`}</div></div>`;
-  if (!NET.user) {
-    const f = NET.form, reg = f.mode === 'register';
-    return `<div class="page">${head}<div class="card nbox auth">
-<div class="nhero">${icon('users')}</div><h3>${reg ? 'Załóż konto' : 'Zaloguj się'}</h3><p>Graj wspólnie z maksymalnie 3 znajomymi w jednym lombardzie.</p>
-<div class="seg"><button class="${reg ? '' : 'on'}" data-a="netMode" data-v="login">Logowanie</button><button class="${reg ? 'on' : ''}" data-a="netMode" data-v="register">Rejestracja</button></div>
-${reg ? `<label class="fld"><span>Nick w grze</span><input id="nNick" maxlength="20" autocomplete="nickname" placeholder="np. Szef_Lombardu"></label>` : ''}
-<label class="fld"><span>E-mail</span><input id="nEmail" type="email" autocomplete="email" inputmode="email" placeholder="twoj@email.pl"></label>
-<label class="fld"><span>Hasło</span><input id="nPass" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" placeholder="min. 6 znaków"></label>
-${f.msg ? `<p class="fmsg ${f.bad ? 'bad' : 'good'}">${esc(f.msg)}</p>` : ''}
-<button class="btn main lg" data-a="netAuth" ${f.busy ? 'disabled' : ''}>${f.busy ? 'Chwileczkę…' : reg ? 'Załóż konto' : 'Zaloguj się'}</button></div></div>`;
-  }
+  const head = `<header class="ph"><h1>Ekipa</h1><span>${NET.on ? esc(NET.shop.name) : 'Lombard dla 2–4 graczy'}</span></header>`;
+  if (!netConfigured()) return `<div class="page">${head}<div class="card nbox"><div class="nhero">${icon('users')}</div><h3>Gra ze znajomymi</h3><p>Tryb wymaga podłączenia serwera gry.</p></div></div>`;
+  if (!NET.ready) return `<div class="page">${head}<div class="card nbox">${NET.err ? `<div class="fmsg bad">${icon('info')}<span>${esc(NET.err)}</span></div><button class="btn main lg" data-a="netRetry">Spróbuj ponownie</button>` : `<div class="spin"></div><p>Łączenie z serwerem gry…</p>`}</div></div>`;
+  if (!NET.user || NET.form.recovery) return `<div class="page">${head}${authHTML()}${!NET.user ? `<div class="feat3"><div>${icon('coin')}<b>Wspólna kasa</b><small>i półki dla całej ekipy</small></div><div>${icon('hand')}<b>Każdy przy swojej ladzie</b><small>klienci przychodzą do każdego</small></div><div>${icon('mega')}<b>Czat i ranking</b><small>kto zarobił najwięcej?</small></div></div>` : ''}</div>`;
+  const me = `<div class="card nbox me" data-a="sheetProfile">${avHTML(NET.user.id, NET.nick)}<div><b>${esc(NET.nick)}</b><small>${esc(NET.user.email || '')}</small></div><span class="chev">Profil ›</span></div>`;
+  const adminBtn = NET.isAdmin ? `<button class="btn alt wide adm-open" data-a="admOpen">${icon('shield')} Panel administratora</button>` : !NET.adminExists ? `<button class="btn ghost wide" data-a="admClaim">${icon('shield')} Zostań administratorem gry</button>` : '';
   if (!NET.on) {
     const list = NET.shops || [];
-    return `<div class="page">${head}
-<div class="card nbox me"><div class="av" style="background:${avColor(NET.user.id)}">${ini(NET.nick)}</div><div><b>${esc(NET.nick)}</b><small>${esc(NET.user.email || '')}</small></div><button class="btn ghost sm" data-a="netLogout">Wyloguj</button></div>
-${list.length ? `<h2 class="sec">Twoje lombardy</h2><div class="ups">${list.map(s => `<div class="card shoprow"><div class="upi">${icon('store')}</div><div class="upb"><b>${esc(s.name)}</b><small>${s.members}/4 graczy · dzień ${s.day} · kod ${esc(s.code)}</small></div><button class="btn main sm" data-a="netEnter" data-v="${s.id}">Graj</button></div>`).join('')}</div>` : ''}
-<h2 class="sec">Nowy wspólny lombard</h2>
-<div class="card nbox"><label class="fld"><span>Nazwa lombardu</span><input id="nShop" maxlength="32" placeholder="np. Lombard Pod Złotym Zegarem"></label>
+    return `<div class="page">${head}${me}${adminBtn}
+${list.length ? `<h2 class="sec">Twoje lombardy</h2><div class="ups">${list.map(s => `<div class="card shoprow">${icon('store')}<div class="upb"><b>${esc(s.name)}</b><small>${s.members}/4 graczy · dzień ${s.day} · ${fmt(s.money || 0)}</small></div><button class="btn main sm" data-a="netEnter" data-v="${s.id}">Graj</button></div>`).join('')}</div>` : ''}
+<h2 class="sec">Dołącz do znajomych</h2>
+<div class="card nbox"><label class="fld"><span>Kod zaproszenia od znajomego</span>${inp('nCode', 'class="code" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="ABC123"')}</label>
+<button class="btn alt lg" data-a="netJoin" ${NET.form.busy ? 'disabled' : ''}>Dołącz</button></div>
+<h2 class="sec">Załóż wspólny lombard</h2>
+<div class="card nbox"><label class="fld"><span>Nazwa lombardu</span>${inp('nShop', 'maxlength="32" placeholder="np. Lombard Pod Złotym Zegarem"')}</label>
 <button class="btn main lg" data-a="netCreate" ${NET.form.busy ? 'disabled' : ''}>${icon('plus')} Załóż i zaproś znajomych</button>
 <p class="hint">Wspólny lombard zaczyna od zera. Twoja gra solo zostaje nietknięta.</p></div>
-<h2 class="sec">Dołącz do znajomych</h2>
-<div class="card nbox"><label class="fld"><span>Kod zaproszenia</span><input id="nCode" class="code" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="ABC123"></label>
-<button class="btn alt lg" data-a="netJoin" ${NET.form.busy ? 'disabled' : ''}>Dołącz</button></div></div>`;
+<div class="btns col"><button class="btn ghost" data-a="netLogout">Wyloguj</button></div></div>`;
   }
-  const on = online(), me = NET.user.id, isOwner = NET.shop.owner === me;
-  const working = Object.entries(on).filter(([k, p]) => !p.done && p.day === S.day);
+  const on = online(), myId = NET.user.id, isOwner = NET.shop.owner === myId;
   return `<div class="page">${head}
-<div class="card nbox shophead"><small class="kick">Wspólny lombard</small><h3>${esc(NET.shop.name)}</h3>
+<div class="card nbox shophead"><div class="shtop"><div><small class="kick">Wspólny lombard</small><h3>${esc(NET.shop.name)}</h3></div>${isOwner ? `<button class="ico" data-a="sheetShop" aria-label="Ustawienia lombardu">${icon('gear')}</button>` : ''}</div>
 <div class="invite"><div><small>Kod zaproszenia</small><b>${esc(NET.shop.code)}</b></div><button class="btn main sm" data-a="netShare">${icon('mega')} Zaproś</button></div>
-<p class="hint">Znajomi wpisują ten kod w zakładce Ekipa → „Dołącz do znajomych”. Maksymalnie 4 osoby.</p></div>
+<div class="kpis"><div><small>Kasa</small><b>${fmt(S.money)}</b></div><div><small>Dzień</small><b>${S.day}</b></div><div><small>Poziom</small><b>${S.level}</b></div><div><small>Online</small><b>${Object.keys(on).length}/${NET.members.length || 1}</b></div></div></div>
 <h2 class="sec">Gracze (${NET.members.length}/4)</h2>
 <div class="card plist">${NET.members.map(m => { const p = on[m.user_id];
-    return `<div class="prow"><div class="av" style="background:${avColor(m.user_id)}">${ini(m.nick)}<i class="${p ? 'on' : ''}"></i></div><div class="pb"><b>${esc(m.nick || 'Gracz')}${m.user_id === me ? ' (Ty)' : ''}${m.role === 'owner' ? ` <em>szef</em>` : ''}</b>
-<small>${p ? esc(p.status) + (p.done ? '' : ' · klient ' + Math.max(1, p.visit) + '/' + p.max) : 'offline'}</small></div>${isOwner && m.user_id !== me ? `<button class="x sm" data-a="netKick" data-v="${m.user_id}" aria-label="Usuń gracza">${icon('x')}</button>` : ''}</div>`;
-  }).join('')}</div>
-${working.length && S.shiftDone ? `<p class="hint left">Czekacie na: ${working.map(([, p]) => esc(p.nick)).join(', ')}</p>` : ''}
-<h2 class="sec">Co się dzieje</h2>
-<div class="card feed">${NET.log.length ? NET.log.slice(0, 25).map(l => `<div class="fl k-${esc(l.kind)}"><span class="av xs" style="background:${avColor(l.user_id)}">${ini(l.nick)}</span><p><b>${esc(l.nick || '?')}</b> ${esc(l.text)}</p><time>${timeAgo(l.created_at)}</time></div>`).join('') : '<p class="hint">Tu pojawią się zakupy, sprzedaże i awanse całej ekipy.</p>'}</div>
-<div class="btns col"><button class="btn ghost" data-a="netSolo">${icon('user')} Wróć do gry solo</button>
+    return `<button class="prow" data-a="sheetMember" data-v="${m.user_id}">${avHTML(m.user_id, m.nick, '', !!p)}<div class="pb"><b>${esc(m.nick || 'Gracz')}${m.user_id === myId ? ' (Ty)' : ''}${m.role === 'owner' ? ` <em>szef</em>` : ''}</b>
+<small>${p ? esc(p.status) + (p.done ? '' : ' · klient ' + Math.max(1, p.visit) + '/' + p.max) : 'offline'}</small></div><span class="chev">›</span></button>`;
+  }).join('')}${NET.members.length < 4 ? `<button class="prow add" data-a="netShare"><span class="av ghostav">${icon('plus')}</span><div class="pb"><b>Zaproś znajomego</b><small>wolne miejsca: ${4 - NET.members.length}</small></div></button>` : ''}</div>
+<h2 class="sec">Ranking ekipy</h2>
+<div class="card rank">${rankHTML()}</div>
+<h2 class="sec">Czat i wydarzenia</h2>
+<div class="card chat"><div class="qr">${['👍 Dobra robota!', '💰 Kasa!', '🔥 Jackpot!', '⏰ Otwieram dzień', '🙏 Pomocy!'].map(t => `<button data-a="chatQuick" data-v="${esc(t)}">${t}</button>`).join('')}</div>
+<div class="cin"><input id="chatIn" data-f="chat" maxlength="140" placeholder="Napisz do ekipy…" value="${esc(fv('chat'))}" enterkeyhint="send"><button class="btn main sm" data-a="chatSend" aria-label="Wyślij">${icon('play')}</button></div>
+<div id="feed" class="feed">${feedHTML()}</div></div>
+${adminBtn}
+<div class="btns col"><button class="btn ghost" data-a="sheetProfile">${avHTML(NET.user.id, NET.nick, 'xs')} Mój profil: ${esc(NET.nick)}</button><button class="btn ghost" data-a="netSolo">${icon('user')} Wróć do gry solo</button>
 <button class="btn ghost danger" data-a="netLeave">${ui.confirmLeave ? 'Na pewno? Stuknij ponownie' : 'Opuść ten lombard'}</button>
 <button class="btn ghost" data-a="netLogout">Wyloguj (${esc(NET.nick)})</button></div></div>`;
 }
-function timeAgo(t) { const s = Math.max(0, (Date.now() - new Date(t).getTime()) / 1000); return s < 60 ? 'teraz' : s < 3600 ? Math.floor(s / 60) + ' min' : s < 86400 ? Math.floor(s / 3600) + ' godz.' : Math.floor(s / 86400) + ' d.'; }
+function netSheetHTML() {
+  const s = NET.sheet; if (!s) return '';
+  const close = `<button class="x" data-a="closeNetSheet" aria-label="Zamknij">${icon('x')}</button>`;
+  if (s.t === 'profile') {
+    const col = +(NET.form.f.pColor ?? NET.color); if (NET.form.f.pNick == null) NET.form.f.pNick = NET.nick;
+    return `<div class="ov low" data-a="closeNetSheet"><div class="sheet card">${close}<h3>Twój profil</h3>
+<div class="pprev"><span class="av lg" style="background:${PCOL[col]}">${ini(fv('pNick') || NET.nick)}</span></div>
+<label class="fld"><span>Nick</span>${inp('pNick', 'maxlength="20"')}</label>
+<div class="fld"><span>Kolor</span><div class="cols">${PCOL.map((c, i) => `<button class="${i === col ? 'on' : ''}" style="background:${c}" data-a="pColor" data-v="${i}" aria-label="Kolor ${i + 1}"></button>`).join('')}</div></div>
+<button class="btn main lg" data-a="netSaveProfile">Zapisz profil</button></div></div>`;
+  }
+  if (s.t === 'shop') {
+    if (NET.form.f.sName == null) NET.form.f.sName = NET.shop.name;
+    return `<div class="ov low" data-a="closeNetSheet"><div class="sheet card">${close}<h3>Ustawienia lombardu</h3>
+<label class="fld"><span>Nazwa</span>${inp('sName', 'maxlength="32"')}</label><button class="btn main wide" data-a="netRename">Zmień nazwę</button>
+<div class="sepl"></div><p class="hint left">Nowy kod unieważnia stary – przydaje się, gdy kod trafił do obcych.</p><button class="btn ghost wide" data-a="netRegen">${icon('repeat')} Wygeneruj nowy kod</button></div></div>`;
+  }
+  if (s.t === 'member') {
+    const m = NET.members.find(x => x.user_id === s.v); if (!m) return '';
+    const p = online()[m.user_id], d = (S.contrib || {})[m.user_id] || {}, isOwner = NET.shop.owner === NET.user.id, self = m.user_id === NET.user.id;
+    return `<div class="ov low" data-a="closeNetSheet"><div class="sheet card">${close}<div class="pprev">${avHTML(m.user_id, m.nick, 'lg', !!p)}</div><h3>${esc(m.nick || 'Gracz')}</h3>
+<p class="hint">${m.role === 'owner' ? 'Szef lombardu' : 'Członek ekipy'} · ${p ? 'online – ' + esc(p.status) : 'offline'}</p>
+<div class="facts"><div><small>Zysk dla ekipy</small><b class="${(d.profit || 0) < 0 ? 'bad' : 'good'}">${fmt(d.profit || 0)}</b></div><div><small>Utarg</small><b>${fmt(d.earned || 0)}</b></div><div><small>Sprzedane</small><b>${d.sell || 0}</b></div><div><small>Kupione</small><b>${d.buy || 0}</b></div></div>
+${self ? `<button class="btn main wide" data-a="sheetProfile">Edytuj profil</button>` : isOwner ? `<button class="btn alt wide" data-a="netTransfer" data-v="${m.user_id}">Przekaż rolę szefa</button><button class="btn ghost danger wide" data-a="netKick" data-v="${m.user_id}">${ui.confirmKick === m.user_id ? 'Na pewno usunąć? Stuknij ponownie' : 'Usuń z lombardu'}</button>` : ''}</div></div>`;
+  }
+  return '';
+}
 async function netShare() {
-  const txt = 'Graj ze mną w Lombard Drugie Życie! Wejdź na ' + location.href.split('#')[0] + ', zakładka Ekipa, kod: ' + NET.shop.code;
+  const link = location.origin + location.pathname + '?join=' + NET.shop.code;
+  const txt = 'Graj ze mną w Lombard Drugie Życie! Dołącz do mojego lombardu: ' + link + ' (kod: ' + NET.shop.code + ')';
   try { if (navigator.share) { await navigator.share({ title: 'Lombard Drugie Życie', text: txt }); return; } } catch (e) { return; }
-  try { await navigator.clipboard.writeText(txt); toast('Skopiowano zaproszenie z kodem ' + NET.shop.code, 'good'); } catch (e) { toast('Kod: ' + NET.shop.code, 'gold'); }
+  try { await navigator.clipboard.writeText(txt); toast('Skopiowano zaproszenie z linkiem', 'good'); } catch (e) { toast('Kod: ' + NET.shop.code, 'gold'); }
 }
 Object.assign(ACT, {
-  netMode: v => { NET.form.mode = v; NET.form.msg = ''; render(); },
-  netAuth: () => netAuth(), netLogout: () => netLogout(), netCreate: () => netCreate(), netJoin: () => netJoin(),
+  netMode: v => { NET.form.mode = v; NET.form.msg = ''; NET.form.unconfirmed = false; render(); },
+  netAuth: () => netAuth(), netResend: () => netResend(), netNewPass: () => netNewPass(), pwShow: () => { NET.form.showPw = !NET.form.showPw; render(); },
+  netLogout: () => netLogout(), netCreate: () => netCreate(), netJoin: () => netJoin(),
   netEnter: v => { netEnter(v).catch(e => toast(plErr(e), 'bad')); },
   netSolo: () => { netExit(); ui.tab = 'lada'; render(); toast('Grasz solo. Wspólny lombard czeka w zakładce Ekipa.'); },
-  netLeave: () => netLeave(), netKick: v => netKick(v), netShare: () => netShare(), netRetry: () => { NET.err = ''; netInit(); }
+  netLeave: () => netLeave(), netShare: () => netShare(), netRetry: () => { NET.err = ''; netInit(); },
+  netKick: v => { if (ui.confirmKick !== v) { ui.confirmKick = v; render(); return; } ui.confirmKick = null; netKick(v); },
+  netTransfer: v => netTransfer(v), netRename: () => netRename(), netRegen: () => netRegen(), netSaveProfile: () => netSaveProfile(),
+  sheetProfile: () => { NET.form.f.pNick = NET.nick; NET.form.f.pColor = NET.color; NET.sheet = { t: 'profile' }; render(); },
+  sheetShop: () => { NET.form.f.sName = NET.shop.name; NET.sheet = { t: 'shop' }; render(); },
+  sheetMember: v => { ui.confirmKick = null; NET.sheet = { t: 'member', v }; render(); },
+  closeNetSheet: (v, e) => { if (e && e.target.closest('.sheet') && !e.target.closest('.x')) return; NET.sheet = null; ui.confirmKick = null; render(); },
+  pColor: v => { NET.form.f.pColor = +v; render(); },
+  chatSend: () => netChat(), chatQuick: v => netChat(v),
+  annClose: v => { try { localStorage.setItem('lombard-ann', v); } catch (e) { } render(); },
+  admOpen: () => { ui.admin = true; admOpen(); }, admClaim: () => admClaim()
 });
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id && /^n(Email|Pass|Nick)$/.test(e.target.id)) netAuth(); });
+document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.f; if (k) { NET.form.f[k] = e.target.value; if (k === 'pNick') { const a = $('.pprev .av'); if (a) a.textContent = (e.target.value || '?').slice(0, 1).toUpperCase(); } } });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || !e.target.id) return;
+  if (/^n(Email|Pass|Nick)$/.test(e.target.id)) netAuth();
+  else if (e.target.id === 'nNewPass') netNewPass();
+  else if (e.target.id === 'nCode') netJoin();
+  else if (e.target.id === 'nShop') netCreate();
+  else if (e.target.id === 'chatIn') netChat();
+});
+
+/* ===== PANEL ADMINISTRATORA ===== */
+const ADM = { tab: 'start', data: null, users: null, shops: null, log: null, loading: false, err: '', q: { users: '', shops: '' }, confirm: null, ann: null };
+async function admClaim() {
+  try { const ok = await rpc('claim_admin'); if (ok) { NET.isAdmin = true; toast('Jesteś administratorem gry', 'gold'); ui.admin = true; admOpen(); } else { NET.adminExists = true; toast('Gra ma już administratora', 'bad'); render(); } }
+  catch (e) { toast(plErr(e), 'bad'); }
+}
+async function admOpen() { ui.admin = true; history.replaceState(null, '', location.pathname + location.search + '#admin'); render(); await admLoad(); }
+function admClose() { ui.admin = false; history.replaceState(null, '', location.pathname + location.search); render(); }
+async function admLoad(which) {
+  ADM.loading = true; ADM.err = ''; renderAdmin();
+  try {
+    const t = which || ADM.tab;
+    if (t === 'start' || t === 'ann') { ADM.data = await rpc('admin_overview'); if (!ADM.ann) ADM.ann = clone(ADM.data.announcement || { text: '', active: false }); }
+    if (t === 'users') ADM.users = await rpc('admin_users', { p_search: ADM.q.users });
+    if (t === 'shops') ADM.shops = await rpc('admin_shops', { p_search: ADM.q.shops });
+    if (t === 'log') ADM.log = await rpc('admin_log');
+  } catch (e) { ADM.err = plErr(e); }
+  ADM.loading = false; renderAdmin();
+}
+let lastAdm = '';
+function renderAdmin() {
+  const el = $('#admin'); if (!el) return;
+  const h = ui.admin ? adminHTML() : '';
+  if (h !== lastAdm) {
+    const body = el.querySelector('.adm-body'), sc = body ? body.scrollTop : 0, fresh = !lastAdm && h;
+    el.innerHTML = h; lastAdm = h;
+    const nb = el.querySelector('.adm-body'); if (nb && !fresh) nb.scrollTop = sc;
+    const a = el.querySelector('.adm'); if (a && fresh) a.classList.add('enter');
+  }
+  document.body.classList.toggle('admin-on', !!ui.admin);
+}
+const dt = t => t ? new Date(t).toLocaleString('pl-PL', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
+const num = v => (+v || 0).toLocaleString('pl-PL');
+const pl3 = (n, a, b, c) => n === 1 ? a : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? b : c;
+function chartSVG(series) {
+  if (!series || !series.length) return '';
+  const W = 640, H = 190, pad = 26, n = series.length, bw = (W - pad * 2) / n;
+  const maxV = Math.max(1, ...series.map(s => s.visitors)), maxS = Math.max(1, ...series.map(s => s.signups));
+  const ys = v => H - pad - (v / maxV) * (H - pad * 2), ys2 = v => H - pad - (v / maxS) * (H - pad * 2);
+  const line = series.map((s, i) => `${pad + bw * i + bw / 2},${ys2(s.signups)}`).join(' ');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Wykres odwiedzin i rejestracji z 14 dni">
+${[0, .5, 1].map(f => `<line x1="${pad}" x2="${W - pad}" y1="${ys(maxV * f)}" y2="${ys(maxV * f)}" class="gl"/><text x="${pad - 6}" y="${ys(maxV * f) + 4}" class="ax" text-anchor="end">${Math.round(maxV * f)}</text>`).join('')}
+${series.map((s, i) => `<rect x="${pad + bw * i + bw * .18}" y="${ys(s.visitors)}" width="${bw * .64}" height="${H - pad - ys(s.visitors)}" rx="3" class="bar"><title>${s.day}: ${s.visitors} odwiedzających</title></rect>
+<text x="${pad + bw * i + bw / 2}" y="${H - 8}" class="ax" text-anchor="middle">${String(s.day).slice(8, 10)}</text>`).join('')}
+<polyline points="${line}" class="ln"/>${series.map((s, i) => `<circle cx="${pad + bw * i + bw / 2}" cy="${ys2(s.signups)}" r="3.5" class="dot"><title>${s.day}: ${s.signups} rejestracji</title></circle>`).join('')}
+</svg><div class="legend"><span><i class="lb"></i>Odwiedzający</span><span><i class="ll"></i>Nowe konta</span></div>`;
+}
+function adminHTML() {
+  const tabs = [['start', 'chart', 'Przegląd'], ['users', 'users', 'Gracze'], ['shops', 'store', 'Lombardy'], ['ann', 'mega', 'Ogłoszenie'], ['log', 'clock', 'Dziennik']];
+  return `<div class="adm"><header class="adm-top"><div class="adm-t">${icon('shield')}<div><b>Panel administratora</b><small>Lombard Drugie Życie</small></div></div>
+<div class="adm-act"><button class="ico" data-a="admRefresh" aria-label="Odśwież">${icon('repeat')}</button><button class="ico" data-a="admClose" aria-label="Zamknij panel">${icon('x')}</button></div></header>
+<nav class="adm-tabs">${tabs.map(([id, ic, n]) => `<button class="${ADM.tab === id ? 'on' : ''}" data-a="admTab" data-v="${id}">${icon(ic)}<span>${n}</span></button>`).join('')}</nav>
+<main class="adm-body">${ADM.err ? `<div class="fmsg bad">${icon('info')}<span>${esc(ADM.err)}</span></div>` : ''}${ADM.loading && !admHasData() ? '<div class="spin"></div>' : admTabHTML()}</main></div>`;
+}
+function admHasData() { return { start: ADM.data, ann: ADM.data, users: ADM.users, shops: ADM.shops, log: ADM.log }[ADM.tab]; }
+function admTabHTML() {
+  const t = ADM.tab;
+  if (t === 'start' && ADM.data) {
+    const d = ADM.data, k = (ic, n, v, sub, cls = '') => `<div class="kpi ${cls}">${icon(ic)}<small>${n}</small><b>${num(v)}</b>${sub ? `<em>${sub}</em>` : ''}</div>`;
+    return `<h2 class="adm-h">Strona</h2><div class="kgrid">
+${k('users', 'Odwiedzający dziś', d.visitors_today, num(d.visits_today) + ' wejść', 'hi')}${k('trend', 'Odwiedzający 7 dni', d.visitors_7d)}${k('chart', 'Odwiedzający 30 dni', d.visitors_30d)}${k('repeat', 'Wszystkie wejścia', d.visits_total)}</div>
+<div class="card adm-card"><h3>Ostatnie 14 dni</h3>${chartSVG(d.series)}</div>
+<h2 class="adm-h">Konta i gra</h2><div class="kgrid">
+${k('user', 'Wszystkie konta', d.users_total, '+' + num(d.users_today) + ' dziś · +' + num(d.users_7d) + ' w 7 dni', 'hi')}${k('flame', 'Aktywni 24 h', d.active_24h)}${k('info', 'Niepotwierdzone', d.users_unconfirmed)}${k('lock', 'Zablokowane', d.banned)}
+${k('store', 'Wspólne lombardy', d.shops_total)}${k('sparkle', 'Aktywne 24 h', d.shops_active_24h)}${k('users', 'Gracze w lombardach', d.players_in_shops)}</div>`;
+  }
+  if (t === 'users') {
+    const list = ADM.users || [];
+    return `<div class="adm-search"><input id="admQ" data-aq="users" value="${esc(ADM.q.users)}" placeholder="Szukaj po nicku lub e-mailu" enterkeyhint="search"><button class="btn main sm" data-a="admSearch" data-v="users">${icon('search')}</button></div>
+<p class="adm-cnt">${list.length} ${pl3(list.length, 'konto', 'konta', 'kont')}${list.length === 200 ? ' (pierwsze 200)' : ''}</p>
+<div class="alist">${list.map(u => `<div class="card arow2 ${u.banned ? 'ban' : ''}"><div class="ar-h">${avHTMLadm(u.id, u.nick)}<div class="ar-m"><b>${esc(u.nick || '—')}${u.is_admin ? ' <em class="tag gold">admin</em>' : ''}${u.banned ? ' <em class="tag red">zablokowany</em>' : ''}${u.confirmed ? '' : ' <em class="tag">niepotwierdzony</em>'}</b><small>${esc(u.email || '')}</small></div></div>
+<div class="ar-f"><span>Konto: ${dt(u.created_at)}</span><span>Logowanie: ${dt(u.last_sign_in_at)}</span><span>W grze: ${dt(u.last_seen)}</span><span>Lombardy: ${u.shops}</span></div>
+${u.id === NET.user.id ? '<p class="hint left">To Twoje konto.</p>' : `<div class="ar-b">${admBtn(u.banned ? 'Odblokuj' : 'Zablokuj', 'admBan', u.id + ':' + (u.banned ? 0 : 1), u.banned ? 'alt' : 'danger')}${admBtn(u.is_admin ? 'Odbierz admina' : 'Nadaj admina', 'admAdmin', u.id + ':' + (u.is_admin ? 0 : 1), 'ghost')}</div>`}</div>`).join('') || '<p class="hint">Brak wyników.</p>'}</div>`;
+  }
+  if (t === 'shops') {
+    const list = ADM.shops || [];
+    return `<div class="adm-search"><input id="admQ" data-aq="shops" value="${esc(ADM.q.shops)}" placeholder="Szukaj po nazwie lub kodzie" enterkeyhint="search"><button class="btn main sm" data-a="admSearch" data-v="shops">${icon('search')}</button></div>
+<p class="adm-cnt">${list.length} ${pl3(list.length, 'lombard', 'lombardy', 'lombardów')}</p>
+<div class="alist">${list.map(s => `<div class="card arow2"><div class="ar-h"><div class="upi">${icon('store')}</div><div class="ar-m"><b>${esc(s.name)}</b><small>kod ${esc(s.code)} · aktywność ${dt(s.updated_at)}</small></div></div>
+<div class="ar-k"><div><small>Kasa</small><b>${fmt(s.money)}</b></div><div><small>Dzień</small><b>${s.day}</b></div><div><small>Poziom</small><b>${s.level}</b></div><div><small>Gracze</small><b>${(s.members || []).length}/4</b></div></div>
+<div class="chips2">${(s.members || []).map(m => `<span class="mch">${esc(m.nick || '?')}${m.role === 'owner' ? ' ★' : ''}<button data-a="admKick" data-v="${s.id}:${m.user_id}" aria-label="Usuń ${esc(m.nick || '')}">${icon('x')}</button></span>`).join('')}</div>
+<div class="ar-b">${admBtn('+1 000 zł', 'admMoney', s.id + ':1000', 'alt')}${admBtn('Nowy kod', 'admRegen', s.id, 'ghost')}${admBtn('Usuń lombard', 'admDelShop', s.id, 'danger')}</div></div>`).join('') || '<p class="hint">Brak lombardów.</p>'}</div>`;
+  }
+  if (t === 'ann') {
+    const a = ADM.ann || { text: '', active: false };
+    return `<div class="card adm-card"><h3>Ogłoszenie dla wszystkich graczy</h3><p class="hint left">Wyświetla się na górze gry każdemu, także niezalogowanym. Gracz może je zamknąć.</p>
+<textarea id="admAnn" maxlength="300" rows="4" placeholder="np. W weekend podwójne zyski z jackpotów!">${esc(a.text)}</textarea>
+<label class="tgl"><input type="checkbox" id="admAnnOn" ${a.active ? 'checked' : ''}><span></span>Pokazuj ogłoszenie</label>
+<div class="btns"><button class="btn main" data-a="admAnnSave">Zapisz ogłoszenie</button></div>
+${a.text ? `<h3 class="mt">Podgląd</h3><div class="ann static">${icon('mega')}<p>${esc(a.text)}</p></div>` : ''}</div>`;
+  }
+  if (t === 'log') {
+    return `<div class="card adm-card feed big">${(ADM.log || []).map(l => `<div class="fl k-${esc(l.kind)}"><span class="av xs" style="background:${PCOL[hashStr(l.nick || 'x') % PCOL.length]}">${ini(l.nick)}</span><p><b>${esc(l.nick || '?')}</b> ${esc(l.text)}<br><small>${esc(l.shop || '')}</small></p><time>${timeAgo(l.created_at)}</time></div>`).join('') || '<p class="hint">Brak wpisów.</p>'}</div>`;
+  }
+  return '';
+}
+function avHTMLadm(id, nick) { return `<span class="av" style="background:${PCOL[hashStr(id || 'x') % PCOL.length]}">${ini(nick)}</span>`; }
+function admBtn(txt, a, v, cls) { const c = ADM.confirm === a + v; return `<button class="btn ${cls} sm" data-a="${a}" data-v="${esc(v)}">${c ? 'Na pewno?' : txt}</button>`; }
+function admNeedConfirm(a, v) { if (ADM.confirm === a + v) { ADM.confirm = null; return false; } ADM.confirm = a + v; renderAdmin(); return true; }
+async function admDo(fn, msg, reload) { try { await fn(); toast(msg, 'good'); } catch (e) { toast(plErr(e), 'bad'); } await admLoad(reload); }
+Object.assign(ACT, {
+  admClose: () => admClose(), admRefresh: () => admLoad(),
+  admTab: v => { ADM.tab = v; ADM.confirm = null; renderAdmin(); admLoad(); },
+  admSearch: v => { const i = $('#admQ'); ADM.q[v] = i ? i.value.trim() : ''; admLoad(v); },
+  admBan: v => { const [id, f] = v.split(':'); if (f === '1' && admNeedConfirm('admBan', v)) return; admDo(() => rpc('admin_set_ban', { p_user: id, p_ban: f === '1' }), f === '1' ? 'Konto zablokowane' : 'Konto odblokowane', 'users'); },
+  admAdmin: v => { const [id, f] = v.split(':'); if (admNeedConfirm('admAdmin', v)) return; admDo(() => rpc('admin_set_admin', { p_user: id, p_flag: f === '1' }), 'Zmieniono uprawnienia', 'users'); },
+  admKick: v => { const [s, u] = v.split(':'); if (admNeedConfirm('admKick', v)) return; admDo(() => rpc('admin_kick', { p_shop: s, p_user: u }), 'Gracz usunięty z lombardu', 'shops'); },
+  admMoney: v => { const [s, a] = v.split(':'); admDo(() => rpc('admin_add_money', { p_shop: s, p_amount: +a }), 'Dodano ' + fmt(+a), 'shops'); },
+  admRegen: v => admDo(() => rpc('regen_code', { p_shop: v }), 'Nowy kod wygenerowany', 'shops'),
+  admDelShop: v => { if (admNeedConfirm('admDelShop', v)) return; admDo(() => rpc('admin_delete_shop', { p_shop: v }), 'Lombard usunięty', 'shops'); },
+  admAnnSave: () => { const text = ($('#admAnn') || {}).value || '', active = !!($('#admAnnOn') || {}).checked; ADM.ann = { text, active }; admDo(() => rpc('admin_set_announcement', { p_text: text, p_active: active }), active ? 'Ogłoszenie opublikowane' : 'Ogłoszenie zapisane (ukryte)', 'ann').then(() => { ANN = active && text ? { text, active, at: Date.now() } : null; render(); }); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'admQ') ACT.admSearch(e.target.dataset.aq); });
 
 boot();
 setTimeout(() => document.body.classList.add('ready'), 50);
-if (netConfigured() && readMode()) netInit();
+netBoot();
 </script></body></html>
