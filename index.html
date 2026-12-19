@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="22f00c3fe1">
+<meta name="build" content="1905eaaa60">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -1051,6 +1051,42 @@ body { background: var(--grain), radial-gradient(130% 70% at 50% -10%, #33291d 0
 .safecard b { display: block; font-size: 16px; } .safecard small { color: var(--mut); font-size: 13px; }
 .safecard .go { margin-left: auto; font-size: 28px; color: var(--brass2); }
 .dsafe { float: right; margin-top: -3px; padding: 2px 10px; border-radius: 99px; background: rgba(201,162,74,.15); border: 1px solid rgba(201,162,74,.5); color: #f1cf7c; font: 700 11px var(--hd); letter-spacing: .5px; cursor: pointer; }
+/* ---------- ekipa: kolejka przy drzwiach ---------- */
+.teamrow { display: flex; flex-wrap: wrap; gap: 6px; }
+.teamrow .tm { flex: 1 1 calc(50% - 6px); min-width: 0; display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid var(--line2); }
+.teamrow .tm > span { min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+.teamrow .tm b { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.teamrow .tm small { font-size: 11.5px; color: var(--mut); overflow-wrap: anywhere; }
+.teamrow .tm.off { opacity: .55; }
+.doorcard { text-align: left; }
+.dhd { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.dhd h2 { margin: 0; }
+.dcash { padding: 4px 10px; border-radius: 99px; background: rgba(201,162,74,.12); border: 1px solid rgba(201,162,74,.45); font-size: 13px; } .dcash b { color: var(--brass2); }
+.dsub { margin: 8px 0 10px; font-size: 14px; color: var(--mut); line-height: 1.45; } .dsub b { color: var(--tx); }
+.dteam { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.dtm { display: flex; align-items: center; gap: 7px; padding: 5px 10px 5px 5px; border-radius: 99px; background: rgba(255,255,255,.05); border: 1px solid var(--line2); min-width: 0; max-width: 100%; }
+.dtm > span { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.dtm b { font-size: 13px; } .dtm small { font-size: 11px; color: var(--mut); overflow-wrap: anywhere; }
+.dtm.me { border-color: var(--brass2); } .dtm.off { opacity: .5; }
+.dqs { display: grid; gap: 8px; }
+.dq { position: relative; display: grid; grid-template-columns: 52px 1fr 54px auto; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; background: var(--grain), #241d16; border: 1px solid var(--line2); animation: bxIn .45s cubic-bezier(.2, 1.4, .4, 1) both; }
+.dq.k-sell { box-shadow: inset 3px 0 0 #5fb37a; } .dq.k-buy { box-shadow: inset 3px 0 0 #3a8fb7; } .dq.k-pawn { box-shadow: inset 3px 0 0 #c9942f; }
+.dqav { width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background: #3a2e22; }
+.dqav svg { width: 100%; height: 100%; display: block; }
+.dqi { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.dqk { font: 700 11px var(--hd); letter-spacing: 1px; text-transform: uppercase; color: var(--mut); }
+.k-sell .dqk { color: #7fe0b0; } .k-buy .dqk { color: #7cc4ea; } .k-pawn .dqk { color: #f1cf7c; }
+.dqi b { font-size: 14.5px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dqi > span { font-size: 12.5px; color: var(--mut); } .dqi em { font-style: normal; font-weight: 700; color: var(--tx); }
+.dqt { display: block; height: 4px; margin-top: 4px; border-radius: 4px; background: rgba(255,255,255,.08); overflow: hidden; }
+.dqt u { display: block; height: 100%; background: linear-gradient(90deg, #e0533f, #f1cf7c 40%, #5fb37a); transform-origin: left; animation: dqTime linear forwards; }
+@keyframes dqTime { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.dqart { width: 54px; height: 54px; } .dqart .art { width: 100%; height: 100%; }
+.dqgo { padding: 10px 14px; min-height: 0; font-size: 15px; animation: recGlow 1.6s ease-in-out infinite; }
+.dqempty { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 18px; border-radius: 14px; border: 1px dashed var(--line2); color: var(--mut); font-size: 14px; }
+.dshift { margin: 10px 0 0; text-align: center; font-size: 13px; color: var(--mut); }
+.dqchip { position: absolute; right: 8px; top: 44px; z-index: 6; padding: 4px 10px; border-radius: 99px; background: rgba(20,14,8,.8); border: 1px solid rgba(241,207,124,.5); color: #f1cf7c; font: 700 13px var(--hd); animation: recGlow 1.6s infinite; }
+@media (max-width: 420px) { .dq { grid-template-columns: 44px 1fr auto; } .dqav { width: 44px; height: 44px; } .dqart { display: none; } }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -4581,7 +4617,7 @@ const HAGGLE_SELL = {
 const SB_URL = 'https://uqnplsqlvjltuxjrleza.supabase.co';
 const SB_KEY = 'sb_publishable_ZgXWQtYc56YIbrozDVGDRQ_jwHorPVa'; // klucz publishable (bezpieczny w kodzie strony)
 
-const SHARED = ['money', 'xp', 'level', 'rep', 'debt', 'up', 'shelf', 'stats', 'day', 'market', 'event', 'goal', 'seen', 'catDone', 'best', 'contrib'];
+const SHARED = ['money', 'xp', 'level', 'rep', 'debt', 'up', 'shelf', 'stats', 'day', 'market', 'event', 'goal', 'seen', 'catDone', 'best', 'contrib', 'door'];
 const MODE_KEY = 'lombard-v2-mode';
 const PCOL = ['#c9942f', '#3a8fb7', '#5fb37a', '#c25a7a', '#8a6ad1', '#d0703a', '#4bb3a8', '#b8b04a', '#e06b5b', '#7d8fa3'];
 const NET = {
@@ -4822,6 +4858,9 @@ function diffShared(a, b) {
   const am = new Map((a.shelf || []).map(x => [x.uid, x])), bm = new Map((b.shelf || []).map(x => [x.uid, x]));
   bm.forEach((it, u) => { const o = am.get(u); if (!o) { op.add.push(clone(it)); any = true; } else if (o.tag !== it.tag || o.days !== it.days) { op.set[u] = { tag: it.tag, days: it.days }; any = true; } });
   am.forEach((it, u) => { if (!bm.has(u)) { op.rm.push(u); any = true; } });
+  const ad = new Set((a.door || []).map(e => e.id)), bd = new Set((b.door || []).map(e => e.id));
+  op.qadd = (b.door || []).filter(e => !ad.has(e.id)).map(e => clone(e)); op.qtake = [...ad].filter(id => !bd.has(id));
+  if (op.qadd.length || op.qtake.length) any = true;
   Object.keys(b.seen || {}).forEach(k => { if (!(a.seen || {})[k]) { op.seen.push(k); any = true; } });
   Object.keys(b.catDone || {}).forEach(k => { if (!(a.catDone || {})[k]) { op.cat.push(k); any = true; } });
   if (b.day !== a.day) { op.day = { from: a.day, to: b.day, market: clone(b.market), event: clone(b.event), goal: clone(b.goal) }; any = true; }
@@ -4837,6 +4876,10 @@ function applyOp(st0, op) {
   const st = clone(st0);
   if (op.day) { if (st.day !== op.day.from) return null; st.day = op.day.to; st.market = op.day.market; st.event = op.day.event; st.goal = op.day.goal; }
   for (const u of op.rm) if (!st.shelf.some(x => x.uid === u)) return null;
+  st.door = (st.door || []).filter(e => e.exp > Date.now() - 3000);
+  for (const id of (op.qtake || [])) if (!st.door.some(e => e.id === id)) return null;
+  st.door = st.door.filter(e => !(op.qtake || []).includes(e.id));
+  (op.qadd || []).forEach(e => { if (!st.door.some(x => x.id === e.id) && st.door.length < 6) st.door.push(clone(e)); });
   for (const k in op.up) if ((st.up[k] || 0) !== op.up[k][0]) return null;
   const buying = op.add.length || Object.keys(op.up).length;
   if (buying && (op.num.money || 0) < 0 && st.money + op.num.money < 0) return null;
@@ -4881,7 +4924,7 @@ async function netFlush() {
       const v = await rpc('save_shop', { p_shop: shopId, p_state: st, p_version: NET.ver });
       if (v != null) {
         NET.base = st; NET.ver = v; NET.pending = NET.pending.filter(o => !ops.includes(o));
-        if (failed.length) { failed.forEach(op => { Object.keys(op.pdl || {}).forEach(k => { S.dayLog[k] = (S.dayLog[k] || 0) - op.pdl[k]; }); }); NET.snapDL = clone(S.dayLog); toast('Ktoś z ekipy był szybszy – część Twojej akcji cofnięto', 'bad'); netRebase(); }
+        if (failed.length) { failed.forEach(op => { Object.keys(op.pdl || {}).forEach(k => { S.dayLog[k] = (S.dayLog[k] || 0) - op.pdl[k]; }); }); NET.snapDL = clone(S.dayLog); if (!(typeof coopDoorFailed === 'function' && coopDoorFailed(failed))) toast('Ktoś z ekipy był szybszy – część Twojej akcji cofnięto', 'bad'); netRebase(); }
         setNetStatus('ok'); NET.busy = false;
         if (NET.pending.length) netFlushSoon(50);
         return;
@@ -4945,7 +4988,7 @@ function netSubscribe() {
 function netTrack() {
   if (!NET.ch || !NET.on) return;
   const c = S.cust;
-  const status = S.shiftDone ? 'skończył(a) zmianę' : c && !c.done ? (c.kind === 'quest' ? 'rozmawia: ' + c.name : c.kind === 'redeem' ? 'oddaje zastaw: ' + itemName(c.item) : c.pawn ? 'pożycza pod: ' + itemName(c.item) : (c.kind === 'sell' ? 'kupuje: ' : 'sprzedaje: ') + itemName(c.item)) : 'czeka na klienta';
+  const status = S.shiftDone ? 'skończył(a) zmianę' : c && !c.done ? (c.kind === 'quest' ? 'rozmawia: ' + c.name : c.kind === 'redeem' ? 'oddaje zastaw: ' + itemName(c.item) : c.pawn ? 'pożycza pod: ' + itemName(c.item) : (c.kind === 'sell' ? 'kupuje: ' : 'sprzedaje: ') + itemName(c.item)) : 'czeka przy drzwiach';
   const pl = { nick: NET.nick, color: NET.color, status, done: !!S.shiftDone, day: S.pday || S.day, visit: S.visit, max: visitorsPerDay() };
   const key = JSON.stringify(pl); if (key === NET.lastTrack) return; NET.lastTrack = key;
   try { NET.ch.track(pl); } catch (e) { }
@@ -4969,7 +5012,7 @@ function teamRowHTML() {
   if (!NET.on) return '';
   const on = online(), others = Object.entries(on).filter(([k]) => k !== NET.user.id);
   if (!others.length) return `<div class="teamrow solo">${icon('users')}<span>Nikt z ekipy nie jest teraz online · kod <b>${esc(NET.shop.code)}</b></span></div>`;
-  return `<div class="teamrow">${others.map(([k, p]) => `<div class="tm">${avHTML(k, p.nick, 'xs', true)}<span><b>${esc(p.nick)}</b> ${esc(p.status)}</span></div>`).join('')}</div>`;
+  return `<div class="teamrow n${others.length}">${others.map(([k, p]) => `<div class="tm ${p.done ? 'off' : ''}">${avHTML(k, p.nick, 'xs', true)}<span><b>${esc(p.nick)}</b><small>${esc(p.status)}</small></span></div>`).join('')}</div>`;
 }
 function feedHTML() {
   if (!NET.log.length) return '<p class="hint">Tu pojawią się wiadomości, zakupy, sprzedaże i awanse całej ekipy.</p>';
@@ -5104,7 +5147,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '22f00c3fe1';
+const BUILD = '1905eaaa60';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -5281,7 +5324,7 @@ function crewHeroHTML() {
   return hsc('crew', `<defs>${SVGDEF}<linearGradient id="hcw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e3a33"/><stop offset="1" stop-color="#1e2621"/></linearGradient><linearGradient id="htab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f5a3a"/><stop offset="1" stop-color="#1a3a24"/></linearGradient></defs>
 <rect width="400" height="210" fill="url(#hcw)"/>${_rep(20, i => _L(`M${i * 20} 0v150`, '#000', 1, 'opacity=".12"'))}
 ${_R(150, 12, 100, 54, 3, '#1a1f2a', 'stroke="#5a3a1e" stroke-width="5"')}${_rep(12, i => _R(158 + (i % 6) * 15, 30 + Math.floor(i / 6) * 14 + (i % 2) * 4, 10, 30, 0, '#0f141c'))}${_rep(14, i => _R(160 + (i * 13) % 82, 34 + (i * 7) % 26, 2.5, 2.5, 0, '#ffd88a', `class="flick" style="animation-delay:-${i * .5}s"`))}${_L('M200 12v54M150 39h100', '#5a3a1e', 3)}
-${_R(18, 18, 84, 50, 3, '#1f2a22', 'stroke="#6a4a2a" stroke-width="4"')}${_T(60, 36, 7, NET.on ? 'NASZ LOMBARD' : 'EKIPA', '#e8e6df', 700, 'Georgia,serif')}${_T(60, 54, 10, NET.on ? esc(NET.shop.name.slice(0, 14)) : 'max 4 graczy', '#f1cf7c', 700, 'Georgia,serif')}
+${_R(18, 18, 84, 50, 3, '#1f2a22', 'stroke="#6a4a2a" stroke-width="4"')}${_T(60, 36, 7, NET.on ? 'NASZ LOMBARD' : 'EKIPA', '#e8e6df', 700, 'Georgia,serif')}${_T(60, 54, NET.on ? Math.min(10, 74 / (Math.min(24, NET.shop.name.length) * .56)) : 10, NET.on ? esc(NET.shop.name.slice(0, 24)) : 'max 4 graczy', '#f1cf7c', 700, 'Georgia,serif')}
 ${_R(298, 18, 84, 50, 3, '#f2ead6')}${_rep(4, i => _R(304 + i * 19, 44 - i * 6, 12, 18 + i * 6, 1, ['#e84a3a', '#f2c23a', '#3ab86a', '#3a8ad8'][i]))}${_L('M304 62h72', '#333', 1)}
 ${people}
 ${_P('M14 168q186-30 372 0l6 18H8z', 'url(#htab)')}${_P('M8 186h384v8H8z', '#4a2c14')}${_L('M40 194v16M360 194v16', '#3a2210', 6)}
@@ -5747,6 +5790,128 @@ Object.assign(ACT, {
     const h = _pp.apply(this, arguments);
     return `<button class="safecard" data-a="safeOpen">${safeArtSVG(false)}<div><b>Sejf z zastawami</b><small>${S.pawns.length ? S.pawns.length + ' ' + (S.pawns.length === 1 ? 'przedmiot' : S.pawns.length < 5 ? 'przedmioty' : 'przedmiotów') + ' · stuknij, żeby otworzyć' : 'pusty · stuknij, żeby zajrzeć'}</small></div><span class="go">›</span></button>` + h;
   };
+})();
+
+/* ---------- Ekipa: wspólna kolejka klientów przy drzwiach – kto pierwszy, ten lepszy ---------- */
+const DOOR = { last: 0, seen: new Set() };
+let DOOR_NV = null;
+function coopOn() { return typeof NET !== 'undefined' && NET.on && NET.user && NET.shop && S.tut >= 3 && !S.challenge; }
+function doorList() {
+  const now = Date.now();
+  return (S.door || []).filter(e => e.exp > now + 800 && (e.c.kind !== 'buy' || S.shelf.some(x => x.uid === e.c.item.uid)));
+}
+function doorActive() {
+  const on = online(), ids = Object.entries(on).filter(([k, p]) => !p.done).map(([k]) => k);
+  if (!S.shiftDone && !ids.includes(NET.user.id)) ids.push(NET.user.id);
+  return ids.sort();
+}
+function doorHost() { const a = doorActive(); return a.length && a[0] === NET.user.id; }
+function doorGen() {
+  if (!DOOR_NV || (S.pday && S.day > S.pday)) return null;
+  const keep = { cust: S.cust, visit: S.visit, vc: S.vc, tut: S.tut }, uk = { phase: ui.phase, anim: ui.anim, custom: ui.custom, my: ui.my, myVal: ui.myVal };
+  const g = { save, render, sfx, toast, pv: pawnVisitor, qd: qDeliverVisitor, qo: qOfferVisitor, st: window.setTimeout, ct: window.clearTimeout };
+  let c = null;
+  save = () => { }; render = () => { }; sfx = () => { }; toast = () => { };
+  pawnVisitor = () => null; qDeliverVisitor = () => null; qOfferVisitor = () => null;
+  window.setTimeout = () => 0; window.clearTimeout = () => { };
+  try { S.visit = 0; DOOR_NV(); c = S.cust; } catch (e) { c = null; }
+  finally {
+    save = g.save; render = g.render; sfx = g.sfx; toast = g.toast; pawnVisitor = g.pv; qDeliverVisitor = g.qd; qOfferVisitor = g.qo;
+    window.setTimeout = g.st; window.clearTimeout = g.ct;
+    Object.assign(S, keep); Object.assign(ui, uk);
+  }
+  if (!c || (c.kind !== 'sell' && c.kind !== 'buy')) return null;
+  return clone(c);
+}
+function doorTick() {
+  if (!coopOn() || NET.busy || !doorHost()) return;
+  const list = doorList(), target = Math.min(4, doorActive().length + 1);
+  if (list.length >= target || Date.now() - DOOR.last < (list.length ? 6500 : 2200)) return;
+  const c = doorGen(); if (!c) return;
+  DOOR.last = Date.now();
+  S.door = (S.door || []).concat([{ id: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), c, at: Date.now(), exp: Date.now() + 55000 + Math.floor(Math.random() * 25000) }]);
+  save(); doorRefresh();
+}
+setInterval(doorTick, 1500);
+setInterval(() => { if (coopOn() && !S.cust && ui.tab === 'lada' && !ui.reveal) doorRefresh(); }, 4000);
+function doorRefresh() {
+  if (ui.tab !== 'lada') return;
+  const l = doorList();
+  if (!S.cust && !S.shiftDone) { const fresh = l.filter(e => !DOOR.seen.has(e.id)); if (fresh.length && DOOR.seen.size) sfx('door'); }
+  l.forEach(e => DOOR.seen.add(e.id));
+  if (!document.activeElement || !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) render();
+}
+function coopDoorFailed(failed) {
+  const ids = failed.flatMap(o => o.qtake || []); if (!ids.length) return false;
+  const c = S.cust;
+  if (c && c.doorId && ids.includes(c.doorId) && !c.done) {
+    S.cust = null; S.visit = Math.max(0, S.visit - 1); ui.phase = 'open'; ui.reveal = null;
+    toast('⚡ Ktoś z ekipy był szybszy i już obsługuje tego klienta!', 'bad'); sfx('fail'); setTimeout(render, 0);
+  }
+  return true;
+}
+const DOOR_KIND = c => c.kind === 'buy' ? ['buy', 'Chce kupić'] : c.pawn ? ['pawn', 'Chce zastawić'] : ['sell', 'Chce sprzedać'];
+function doorCardHTML() {
+  const l = doorList(), now = Date.now(), me = NET.user.id, on = online();
+  const team = Object.entries(on).map(([k, p]) => `<div class="dtm ${k === me ? 'me' : ''} ${p.done ? 'off' : ''}">${avHTML(k, p.nick, 'xs', true)}<span><b>${esc(k === me ? 'Ty' : p.nick)}</b><small>${esc(k === me ? (S.shiftDone ? 'koniec zmiany' : 'przy drzwiach') : p.status)}</small></span></div>`).join('');
+  const rows = l.map(e => {
+    const c = e.c, k = DOOR_KIND(c), left = Math.max(0, e.exp - now), tot = e.exp - e.at;
+    return `<div class="dq k-${k[0]}"><div class="dqav">${avatar(c.seed, c.type, 0)}</div>
+<div class="dqi"><small class="dqk">${k[1]}</small><b>${esc(itemName(c.item))}</b><span>${esc(c.name)} · ${c.kind === 'buy' ? 'daje' : 'chce'} <em>${fmt(c.cur)}</em></span>
+<i class="dqt"><u style="animation-duration:${(tot / 1000).toFixed(1)}s;animation-delay:-${((tot - left) / 1000).toFixed(1)}s"></u></i></div>
+<div class="dqart">${itemArt(c.item, 'dq' + e.id)}</div>
+<button class="btn main dqgo" data-a="doorTake" data-v="${e.id}">Obsłuż</button></div>`;
+  }).join('');
+  const vp = visitorsPerDay();
+  return `<div class="idle card doorcard">${goalHTML()}
+<div class="dhd"><h2>🚪 Przy drzwiach</h2><span class="dcash">💰 Wspólna kasa: <b>${fmt(S.money)}</b></span></div>
+<p class="dsub"><b>Kto pierwszy, ten lepszy!</b> Klienci czekają dla całej ekipy – kliknij <b>Obsłuż</b>, zanim zrobi to ktoś inny. Jak nikt nie podejdzie, klient się zniecierpliwi i wyjdzie.</p>
+<div class="dteam">${team}</div>
+${S.shiftDone ? `<div class="evbox">${icon('clock')}<div><b>Twoja zmiana się skończyła</b><span>Reszta ekipy jeszcze obsługuje klientów. Nowy dzień zacznie się, gdy wszyscy skończą.</span></div></div>` :
+  `<div class="dqs">${rows || `<div class="dqempty"><i class="bspin"></i> Nikt nie czeka… zaraz ktoś wejdzie.</div>`}</div>
+<p class="dshift">Twoja zmiana: obsłużono <b>${S.visit}/${vp}</b> klientów</p>`}
+${S.event ? `<div class="evbox ${S.event.bad ? 'bad' : ''}">${icon(S.event.ic)}<div><b>${esc(S.event.t)}</b><span>${esc(S.event.d)}</span></div></div>` : ''}${pawnNewsHTML()}</div>`;
+}
+function doorSceneHTML() {
+  if (!coopOn()) return '';
+  const n = doorList().length; if (!n) return '';
+  return `<div class="dqchip">🚪 ${n} ${n === 1 ? 'czeka' : 'czekają'}</div>`;
+}
+Object.assign(ACT, {
+  doorTake: id => {
+    if (!coopOn() || (S.cust && !S.cust.done)) return;
+    const e = doorList().find(x => x.id === id);
+    if (!e) { toast('Ten klient już wyszedł albo obsługuje go ktoś inny', 'bad'); render(); return; }
+    if (S.visit >= visitorsPerDay()) { nextVisitor(); return; }
+    clearTimeout(nextT);
+    const c = clone(e.c); c.doorId = id;
+    if (c.kind === 'buy') { const it = S.shelf.find(x => x.uid === c.item.uid); if (!it) { toast('Tego już nie ma na półce', 'bad'); return; } c.item = it; }
+    S.door = (S.door || []).filter(x => x.id !== id);
+    S.visit++; S.vc = (S.vc || 0) + 1;
+    S.cust = c; ui.phase = 'talk'; ui.anim = 'enter'; ui.custom = false; ui.my = false; ui.myVal = 0;
+    sfx('door'); save(); netFlushSoon(20); netTrack(); render();
+  }
+});
+(function () {
+  DOOR_NV = nextVisitor;
+  const _nv = nextVisitor;
+  nextVisitor = function () {
+    if (!coopOn()) return _nv.apply(this, arguments);
+    clearTimeout(nextT);
+    if (S.pday && S.day > S.pday) { resetShift(); toast('Lombard jest już w dniu ' + S.day + ' – zaczynasz nową zmianę', 'gold'); }
+    S.cust = null;
+    if (S.visit >= visitorsPerDay()) { endDay(); return; }
+    const sp = pawnVisitor() || qDeliverVisitor() || qOfferVisitor();
+    if (sp) { S.visit++; S.vc = (S.vc || 0) + 1; S.cust = sp; ui.phase = 'talk'; ui.anim = 'enter'; ui.custom = false; ui.my = false; ui.myVal = 0; sfx('door'); save(); render(); return; }
+    ui.phase = 'open'; ui.anim = ''; save(); netTrack(); render();
+  };
+  const _lada = ladaHTML;
+  ladaHTML = function () {
+    if (coopOn() && !S.cust && !(ui.phase === 'closed' && !S.shiftDone)) return sceneHTML() + doorCardHTML();
+    return _lada.apply(this, arguments);
+  };
+  const _sc = sceneHTML;
+  sceneHTML = function () { const h = _sc.apply(this, arguments), d = doorSceneHTML(); return d ? h.replace(/<div class="clock">/, d + '<div class="clock">') : h; };
 })();
 
 /* ---------- Układ na komputer: pełny ekran jak aplikacja ---------- */
