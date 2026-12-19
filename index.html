@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="bdfe381ab8">
+<meta name="build" content="81b86e8fcd">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -775,6 +775,19 @@ body { background: var(--grain), radial-gradient(130% 70% at 50% -10%, #33291d 0
 .orbtns { display: flex; flex-direction: column; gap: 7px; } .orbtns .btn { width: 100%; text-align: left; justify-content: flex-start; min-height: 44px; }
 .card.receipt { background: var(--grain), var(--paper); border: 0; color: var(--ink); }
 .cwait { text-align: center; } .cwait .spin { margin: 6px auto 10px; } .cwait h2 { font: 700 32px var(--hand); margin: 4px 0; } .cwait .btn { margin-top: 10px; }
+/* zapis na koncie */
+.cloudask { max-height: 92vh; overflow: auto; }
+.cloudask h2 { font: 700 30px/1.05 var(--hand); margin: 0 0 4px; color: #f0dfb8; }
+.clhead { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 10px; text-align: left; }
+.clhead p { margin: 0; color: var(--mut); font-size: 14px; }
+.clsafe { width: 64px; height: 64px; flex: none; transform: rotate(-6deg); }
+.cloudask .nbox.auth { margin-top: 6px; background: rgba(0, 0, 0, .18); }
+.cloudask .nbox.auth h3 { font-size: 20px; }
+.clcmp { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+.clcmp > div { display: flex; flex-direction: column; gap: 3px; padding: 12px; border-radius: 10px; background: rgba(0, 0, 0, .22); border: 1px solid var(--line2); text-align: left; }
+.clcmp small { color: var(--mut); font-size: 12px; } .clcmp b { font: 700 24px var(--hd); } .clcmp span { color: var(--brass2); font-weight: 700; } .clcmp em { font-style: normal; color: var(--mut); font-size: 11.5px; margin-bottom: 6px; }
+.clcmp .btn { min-height: 40px; font-size: 14px; }
+.cloudask { position: relative; } .cloudask > .x { position: absolute; top: 10px; right: 10px; } .clhead h2 { padding-right: 36px; }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -3139,6 +3152,8 @@ ${catalogHTML()}
 /* ---------- nakładki ---------- */
 function overlayHTML() {
   if (ui.coopWait) { const slow = Date.now() - ui.coopWait > 6000; return `<div class="ov"><div class="card modal cwait"><div class="spin"></div><h2>Łączę z ekipą…</h2><p>Wczytuję wspólny lombard, żeby nic Ci nie zniknęło.</p>${slow ? `<p class="note">To trwa dłużej niż zwykle. Sprawdź internet.</p><button class="btn main lg" data-a="cwRetry">Spróbuj ponownie</button><button class="btn ghost lg" data-a="cwSolo">Graj solo</button>` : ''}</div></div>`; }
+  if (ui.cloudConflict) return cloudConflictHTML();
+  if (ui.cloudAsk && !ui.summary) return cloudAskHTML();
   if (INST.sheet) return installSheetHTML();
   if (ui.my && S.cust && ui.phase === 'talk') return mySheetHTML();
   if (ui.ask && S.cust && S.cust.kind === 'sell' && ui.phase === 'talk') return orSheetHTML();
@@ -3175,6 +3190,7 @@ ${summaryBtn(s)}</div></div>`;
 <button class="row" data-a="snd">${icon(S.set.snd ? 'vol' : 'mute')}<span>Dźwięki</span><b>${S.set.snd ? 'Włączone' : 'Wyłączone'}</b></button>
 <button class="row" data-a="music">${icon('play')}<span>Muzyka w tle</span><b>${S.set.music ? 'Włączona' : 'Wyłączona'}</b></button>
 ${isStandalone() ? '' : `<button class="row" data-a="instFromSettings">${icon('plus')}<span>Dodaj do ekranu głównego</span><b>Graj jak w aplikacji</b></button>`}
+${typeof NET !== 'undefined' && !NET.on && netConfigured() ? (NET.user ? `<div class="row">${icon('check')}<span>Zapis na koncie</span><b>${esc(NET.nick || NET.user.email || '')}${CLOUD.last ? ' · ' + new Date(CLOUD.last).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }) : ''}</b></div>${CLOUD.err ? `<p class="hint">${esc(CLOUD.err)}</p>` : ''}` : `<button class="row" data-a="clOpen">${icon('lock')}<span>Zapisz postęp na koncie</span><b>Załóż konto</b></button>`) : ''}
 <button class="row" data-a="help">${icon('info')}<span>Jak grać</span><b>Pokaż</b></button>
 <button class="row danger" data-a="reset">${icon('repeat')}<span>Zacznij od nowa</span><b>${ui.confirmReset ? 'Stuknij ponownie' : ''}</b></button></div></div>`;
   return '';
@@ -3773,7 +3789,7 @@ function writeMode(m) { try { if (m) localStorage.setItem(MODE_KEY, JSON.stringi
 function netBoot() {
   const q = new URLSearchParams(location.search), code = (q.get('join') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
   if (code.length === 6) { NET.joinCode = code; NET.form.f.nCode = code; ui.tab = 'ekipa'; ui.intro = false; }
-  if (netConfigured() && (readMode() || NET.joinCode || /type=recovery|access_token/.test(location.hash))) netInit();
+  if (netConfigured() && (readMode() || NET.joinCode || /type=recovery|access_token/.test(location.hash) || clWanted())) netInit();
   trackVisit(); loadAnnouncement();
 }
 
@@ -4234,7 +4250,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = 'bdfe381ab8';
+const BUILD = '81b86e8fcd';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -4439,6 +4455,86 @@ function catThumb(cid, got) {
   ekipaHTML = function () { return _ek().replace(/<header class="ph"><h1>Ekipa<\/h1><span>[^<]*<\/span><\/header>/, crewHeroHTML() + `<header class="ph sm"><h1>Ekipa</h1><span>${NET.on ? esc(NET.shop.name) : 'Lombard dla 2–4 graczy'}</span></header>`); };
   const _upAct = ACT.up;
   ACT.up = v => { const before = S.up[v]; _upAct(v); if (S.up[v] > before) { ui.upFlash = v; render(); setTimeout(() => { if (ui.upFlash === v) { ui.upFlash = null; } }, 1200); } };
+})();
+
+/* ===== Zapis gry solo na koncie (chmura) ===== */
+const CLOUD = { checkedFor: null, busy: false, t: 0, last: 0, err: '' };
+const CL_KEY = 'lombard-cloud', CL_NO = 'lombard-cloud-no';
+const clOn = () => typeof NET !== 'undefined' && NET.user && !NET.on && !ui.coopWait;
+function clFlag(v) { try { if (v) localStorage.setItem(CL_KEY, '1'); else localStorage.removeItem(CL_KEY); } catch (e) { } }
+function clWanted() { try { return localStorage.getItem(CL_KEY) === '1'; } catch (e) { return false; } }
+function clFresh(s) { return s.day <= 1 && !(s.stats && (s.stats.bought || s.stats.sold)); }
+
+async function cloudPush() {
+  if (!clOn() || CLOUD.busy || CLOUD.checkedFor !== NET.user.id) return;
+  CLOUD.busy = true;
+  try { await rpc('save_solo', { p_state: S }); CLOUD.last = Date.now(); CLOUD.err = ''; }
+  catch (e) { CLOUD.err = /save_solo|function|schema cache/i.test(e.message || '') ? 'Zapis na koncie nie jest jeszcze włączony na serwerze.' : 'Nie udało się zapisać na koncie (sprawdź internet).'; }
+  CLOUD.busy = false;
+}
+function cloudSoon(ms = 6000) { if (!clOn()) return; clearTimeout(CLOUD.t); CLOUD.t = setTimeout(cloudPush, ms); }
+
+async function cloudCheck() {
+  if (!clOn() || CLOUD.busy) return;
+  const uid = NET.user.id; CLOUD.busy = true; clFlag(true);
+  let row = null;
+  try { row = await rpc('load_solo'); }
+  catch (e) { CLOUD.busy = false; CLOUD.checkedFor = uid; CLOUD.err = 'Zapis na koncie nie jest jeszcze włączony na serwerze.'; return; }
+  CLOUD.busy = false; CLOUD.checkedFor = uid;
+  if (!row || !row.state) { await cloudPush(); toast('Postęp zapisany na Twoim koncie', 'good'); render(); return; }
+  const c = row.state, same = c.day === S.day && Math.round(c.money) === Math.round(S.money) && (c.stats || {}).sold === S.stats.sold;
+  if (same) { cloudSoon(1000); return; }
+  if (clFresh(S)) { cloudApply(c); toast('Wczytano Twój lombard z konta (dzień ' + c.day + ')', 'gold'); return; }
+  ui.cloudConflict = { day: row.day, money: row.money, at: row.updated_at, state: c }; render();
+}
+function cloudApply(state) {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { }
+  S = load() || S; if (!S.goal) newGoal(); if (!S.seen) S.seen = {}; if (!S.catDone) S.catDone = {};
+  ui.summary = S.summ || null; ui.phase = S.summ ? 'closed' : S.cust && !S.cust.done ? 'talk' : 'open'; if (S.cust && S.cust.done) S.cust = null;
+  ui.reveal = null; ui.cloudConflict = null; ui.tab = 'lada'; render();
+}
+// zapis lokalny → po chwili także na konto
+(function () {
+  const _save = save;
+  save = function () { _save.apply(this, arguments); if (clOn() && CLOUD.checkedFor === NET.user.id) cloudSoon(S.summ ? 800 : 6000); };
+})();
+// gdy ktoś się zaloguje (albo sesja wróci po otwarciu gry) – sprawdź zapis na koncie
+setInterval(() => { if (clOn() && CLOUD.checkedFor !== NET.user.id) { if (ui.cloudAsk) { ui.cloudAsk = false; render(); } cloudCheck(); } if (typeof NET !== 'undefined' && !NET.user) CLOUD.checkedFor = null; }, 1200);
+document.addEventListener('visibilitychange', () => { if (document.hidden && clOn()) cloudPush(); });
+
+/* ---------- okienko po 1. dniu ---------- */
+function cloudAskHTML() {
+  const ready = NET.ready && NET.sb;
+  const form = ready ? authHTML().replace(/<div class="nhero">[\s\S]*?<\/div>/, '').replace('Graj wspólnie z maksymalnie 3 znajomymi w jednym lombardzie.', 'Jedno konto: Twój lombard bezpieczny na serwerze, a w przyszłości gra z ekipą.') : `<div class="card nbox"><div class="spin"></div><p>Łączenie z serwerem…</p></div>`;
+  return `<div class="ov"><div class="card modal cloudask"><button class="x" data-a="clLater" aria-label="Nie teraz">${icon('x')}</button>
+<div class="clhead"><svg viewBox="0 0 64 64" class="clsafe"><rect x="8" y="8" width="48" height="48" rx="6" fill="#9fb3a4" stroke="#1b1714" stroke-width="4"/><circle cx="30" cy="32" r="12" fill="#f6ecd6" stroke="#1b1714" stroke-width="3"/><circle cx="30" cy="32" r="5" fill="#d23f2c" stroke="#1b1714" stroke-width="2"/><rect x="44" y="24" width="5" height="16" rx="2" fill="#f2b632" stroke="#1b1714" stroke-width="2"/></svg>
+<div><h2>Nie strać swojego lombardu!</h2><p>Pierwszy dzień za Tobą. Załóż darmowe konto, a postęp zapisze się na serwerze – nie zniknie po wyczyszczeniu telefonu i dokończysz grę na innym urządzeniu.</p></div></div>
+${form}
+<button class="btn ghost wide" data-a="clLater">Nie teraz</button></div></div>`;
+}
+function cloudConflictHTML() {
+  const c = ui.cloudConflict, d = new Date(c.at), when = isNaN(d) ? '' : d.toLocaleDateString('pl-PL') + ' ' + d.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+  return `<div class="ov"><div class="card modal cloudask"><h2>Masz dwa zapisy</h2><p class="hint">Który lombard chcesz dalej prowadzić?</p>
+<div class="clcmp"><div><small>Na koncie</small><b>Dzień ${c.day}</b><span>${fmt(c.money || 0)}</span><em>${esc(when)}</em><button class="btn main" data-a="clUseCloud">Wczytaj ten</button></div>
+<div><small>Na tym telefonie</small><b>Dzień ${S.day}</b><span>${fmt(S.money)}</span><em>teraz</em><button class="btn ghost" data-a="clUseLocal">Zostaw ten</button></div></div>
+<p class="hint">Drugi zapis zostanie zastąpiony.</p></div></div>`;
+}
+Object.assign(ACT, {
+  clLater: () => { ui.cloudAsk = false; try { localStorage.setItem(CL_NO, String(S.day)); } catch (e) { } render(); },
+  clOpen: () => { ui.settings = false; ui.cloudAsk = true; NET.form.mode = 'register'; netInit(); render(); },
+  clUseCloud: () => { const c = ui.cloudConflict; if (c) { cloudApply(c.state); toast('Wczytano lombard z konta', 'gold'); } },
+  clUseLocal: () => { ui.cloudConflict = null; render(); cloudPush().then(() => toast('Zapisano ten lombard na koncie', 'good')); }
+});
+// pokaż zaproszenie po 1. dniu (i przypomnij raz po kilku dniach)
+(function () {
+  const _sd = startDay;
+  startDay = function () {
+    _sd.apply(this, arguments);
+    if (typeof NET === 'undefined' || NET.on || NET.user || !netConfigured()) return;
+    let no = 0; try { no = +localStorage.getItem(CL_NO) || 0; } catch (e) { }
+    const askNow = (!no && S.day >= 2) || (no && no < 5 && S.day >= no + 4);
+    if (askNow) { ui.cloudAsk = true; NET.form.mode = 'register'; netInit(); render(); }
+  };
 })();
 
 boot();
