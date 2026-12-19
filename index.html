@@ -2,10 +2,10 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="756ae7961a">
-<link rel="manifest" href="manifest.webmanifest?v=3">
-<link rel="icon" type="image/png" href="icon-192.png?v=3">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<meta name="build" content="bdfe381ab8">
+<link rel="manifest" href="manifest.webmanifest?v=4">
+<link rel="icon" type="image/png" href="icon-192.png?v=4">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -4234,7 +4234,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '756ae7961a';
+const BUILD = 'bdfe381ab8';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -4290,7 +4290,7 @@ function maybeOfferInstall() {
 setInterval(maybeOfferInstall, 15000);
 function installBarHTML() {
   if (!INST.show || isStandalone()) return '';
-  return `<div class="ann inst"><img src="apple-touch-icon.png?v=3" alt="" onerror="this.style.display='none'"><p><b>Graj jak w aplikacji</b><br>Dodaj Lombard do ekranu głównego – jedno stuknięcie i grasz.</p><button class="btn main sm" data-a="instGo">Dodaj</button><button class="x" data-a="instNo" aria-label="Nie teraz">${icon('x')}</button></div>`;
+  return `<div class="ann inst"><img src="apple-touch-icon.png?v=4" alt="" onerror="this.style.display='none'"><p><b>Graj jak w aplikacji</b><br>Dodaj Lombard do ekranu głównego – jedno stuknięcie i grasz.</p><button class="btn main sm" data-a="instGo">Dodaj</button><button class="x" data-a="instNo" aria-label="Nie teraz">${icon('x')}</button></div>`;
 }
 async function installGo() {
   if (INST.evt) {
@@ -4314,7 +4314,7 @@ function installSheetHTML() {
     [icon('check'), 'Potwierdź – ikona Lombardu pojawi się na ekranie.']
   ];
   return `<div class="ov low" data-a="instClose"><div class="sheet card instsheet"><button class="x" data-a="instClose" aria-label="Zamknij">${icon('x')}</button>
-<img class="appic" src="apple-touch-icon.png?v=3" alt="" onerror="this.style.display='none'"><h3>Dodaj Lombard do ekranu</h3><p class="hint">Gra otworzy się na pełnym ekranie, bez paska przeglądarki, i sama zaktualizuje się po każdej nowej wersji.</p>
+<img class="appic" src="apple-touch-icon.png?v=4" alt="" onerror="this.style.display='none'"><h3>Dodaj Lombard do ekranu</h3><p class="hint">Gra otworzy się na pełnym ekranie, bez paska przeglądarki, i sama zaktualizuje się po każdej nowej wersji.</p>
 <ol class="isteps">${steps.map(([ic, t], i) => `<li><span class="n">${i + 1}</span><span class="ii">${ic}</span><p>${t}</p></li>`).join('')}</ol>
 ${ios ? `<div class="arrowhint">${safari ? 'Przycisk Udostępnij jest na dole ekranu ↓' : ''}</div>` : ''}
 <button class="btn main lg" data-a="instClose">Rozumiem</button></div></div>`;
