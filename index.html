@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="305255d2fb">
+<meta name="build" content="cd7d5871ff">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -1105,6 +1105,15 @@ body { background: var(--grain), radial-gradient(130% 70% at 50% -10%, #33291d 0
 .row.tg { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 10px 12px; margin: 6px 0; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid var(--line2); color: var(--tx); text-align: left; font-size: 13.5px; cursor: pointer; }
 .row.tg b { flex: none; padding: 3px 9px; border-radius: 99px; background: rgba(255,255,255,.08); font-size: 12px; } .row.tg b.on { background: #3f9a6a; color: #fff; }
 .dq.k-redeem { box-shadow: inset 3px 0 0 #8a6ad1; } .k-redeem .dqk { color: #b9a2f0; }
+/* głosowania ekipy */
+#vbar { position: fixed; z-index: 60; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 70px); width: min(420px, calc(100vw - 20px)); display: grid; gap: 8px; pointer-events: none; }
+.vcard { pointer-events: auto; padding: 12px 14px; border-radius: 16px; background: var(--grain), #2a2017; border: 2px solid var(--brass2); box-shadow: 0 14px 40px rgba(0,0,0,.6); animation: bxIn .4s cubic-bezier(.2,1.4,.4,1) both; }
+.vh { display: flex; justify-content: space-between; align-items: center; font-size: 15px; } .vh span { font: 700 14px var(--hd); color: var(--brass2); }
+.vcard p { margin: 6px 0 8px; font-size: 14px; line-height: 1.4; }
+.vppl { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+.vppl span { padding: 3px 9px; border-radius: 99px; background: rgba(255,255,255,.07); font-size: 12px; } .vppl .y { background: rgba(63,154,106,.35); color: #bff0d3; } .vppl .n { background: rgba(224,83,63,.35); color: #ffc9be; }
+.vcard small { color: var(--mut); font-size: 12px; }
+.vbtns { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; } .vbtns .btn { min-height: 44px; }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -2577,7 +2586,7 @@ const UPS = [
   { id: 'guard', n: 'Ochrona i monitoring', d: 'Mniej oszustów i kradzionego towaru.', ic: 'shield', cost: [800, 4000] }
 ];
 const slots = () => 6 + S.up.shelf * 3;
-const visitorsPerDay = () => Math.max(3, 6 + S.up.ads + Math.min(3, Math.floor(S.level / 3)) + ((S.event && S.event.vis) || 0));
+function visitorsPerDay() { return Math.max(3, 6 + S.up.ads + Math.min(3, Math.floor(S.level / 3)) + ((S.event && S.event.vis) || 0)); }
 const rent = () => nice(60 + S.day * 6 + S.up.shelf * 25);
 
 /* ---------- stan ---------- */
@@ -4641,7 +4650,7 @@ const HAGGLE_SELL = {
 const SB_URL = 'https://uqnplsqlvjltuxjrleza.supabase.co';
 const SB_KEY = 'sb_publishable_ZgXWQtYc56YIbrozDVGDRQ_jwHorPVa'; // klucz publishable (bezpieczny w kodzie strony)
 
-const SHARED = ['money', 'xp', 'level', 'rep', 'debt', 'up', 'shelf', 'stats', 'day', 'market', 'event', 'goal', 'seen', 'catDone', 'best', 'contrib', 'door', 'doorTook', 'rules', 'pawns'];
+const SHARED = ['money', 'xp', 'level', 'rep', 'debt', 'up', 'shelf', 'stats', 'day', 'market', 'event', 'goal', 'seen', 'catDone', 'best', 'contrib', 'door', 'doorTook', 'rules', 'pawns', 'dvis', 'votes'];
 const MODE_KEY = 'lombard-v2-mode';
 const PCOL = ['#c9942f', '#3a8fb7', '#5fb37a', '#c25a7a', '#8a6ad1', '#d0703a', '#4bb3a8', '#b8b04a', '#e06b5b', '#7d8fa3'];
 const NET = {
@@ -4876,7 +4885,7 @@ async function netRegen() { try { const c = await rpc('regen_code', { p_shop: NE
 function diffShared(a, b) {
   const op = { by: NET.user ? NET.user.id : '', num: {}, stats: {}, up: {}, add: [], rm: [], set: {}, seen: [], cat: [], goal: null, day: null, best: b.best };
   let any = false;
-  ['money', 'xp', 'rep', 'debt'].forEach(k => { const d = (b[k] || 0) - (a[k] || 0); if (d) { op.num[k] = d; any = true; } });
+  ['money', 'xp', 'rep', 'debt', 'dvis'].forEach(k => { const d = (b[k] || 0) - (a[k] || 0); if (d) { op.num[k] = d; any = true; } });
   Object.keys(b.stats || {}).forEach(k => { const d = (b.stats[k] || 0) - ((a.stats || {})[k] || 0); if (d) { op.stats[k] = d; any = true; } });
   Object.keys(b.up || {}).forEach(k => { if ((b.up[k] || 0) !== ((a.up || {})[k] || 0)) { op.up[k] = [(a.up || {})[k] || 0, b.up[k]]; any = true; } });
   const am = new Map((a.shelf || []).map(x => [x.uid, x])), bm = new Map((b.shelf || []).map(x => [x.uid, x]));
@@ -4890,6 +4899,12 @@ function diffShared(a, b) {
   bp.forEach((p, u) => { const o = ap.get(u); if (!o) op.padd.push(clone(p)); else if (!!o.decided !== !!p.decided || !!o.redeem !== !!p.redeem || o.due !== p.due) op.pset[u] = { decided: !!p.decided, redeem: !!p.redeem, due: p.due }; });
   ap.forEach((p, u) => { if (!bp.has(u)) op.prm.push(u); });
   if (op.padd.length || op.prm.length || Object.keys(op.pset).length) any = true;
+  const av = new Map((a.votes || []).map(v => [v.id, v]));
+  op.vadd = []; op.vyes = {}; op.vno = {}; op.vdone = {};
+  (b.votes || []).forEach(v => { const o = av.get(v.id); if (!o) { op.vadd.push(clone(v)); return; }
+    const y = v.yes.filter(u => !o.yes.includes(u)), n = v.no.filter(u => !o.no.includes(u));
+    if (y.length) op.vyes[v.id] = y; if (n.length) op.vno[v.id] = n; if (v.done && !o.done) op.vdone[v.id] = v.res; });
+  if (op.vadd.length || Object.keys(op.vyes).length || Object.keys(op.vno).length || Object.keys(op.vdone).length) any = true;
   if (JSON.stringify(a.rules || null) !== JSON.stringify(b.rules || null)) { op.rules = clone(b.rules); any = true; }
   Object.keys(b.seen || {}).forEach(k => { if (!(a.seen || {})[k]) { op.seen.push(k); any = true; } });
   Object.keys(b.catDone || {}).forEach(k => { if (!(a.catDone || {})[k]) { op.cat.push(k); any = true; } });
@@ -4914,7 +4929,8 @@ function applyOp(st0, op) {
   for (const k in op.up) if ((st.up[k] || 0) !== op.up[k][0]) return null;
   const buying = op.add.length || Object.keys(op.up).length;
   if (buying && (op.num.money || 0) < 0 && st.money + op.num.money < 0) return null;
-  for (const k in op.num) st[k] = (st[k] || 0) + op.num[k];
+  if (op.day) st.dvis = 0;
+  for (const k in op.num) { if (op.day && k === 'dvis') continue; st[k] = (st[k] || 0) + op.num[k]; }
   st.stats = st.stats || {}; for (const k in op.stats) st.stats[k] = (st.stats[k] || 0) + op.stats[k];
   for (const k in op.up) st.up[k] = op.up[k][1];
   st.shelf = st.shelf.filter(x => !op.rm.includes(x.uid));
@@ -4930,6 +4946,14 @@ function applyOp(st0, op) {
     st.pawns = (st.pawns || []).filter(p => !(op.prm || []).includes(p.item.uid));
     (op.padd || []).forEach(p => { if (!st.pawns.some(x => x.item.uid === p.item.uid)) st.pawns.push(clone(p)); });
     for (const u in (op.pset || {})) { const p = st.pawns.find(x => x.item.uid === u); if (p) Object.assign(p, op.pset[u]); }
+  }
+  if (op.vadd || op.vdone) {
+    st.votes = (st.votes || []).filter(v => Date.now() - v.at < 600000).slice(-8);
+    for (const id in (op.vdone || {})) { const v = st.votes.find(x => x.id === id); if (!v || v.done) return null; }
+    (op.vadd || []).forEach(v => { if (!st.votes.some(x => x.id === v.id)) st.votes.push(clone(v)); });
+    for (const id in (op.vyes || {})) { const v = st.votes.find(x => x.id === id); if (v) op.vyes[id].forEach(u => { if (!v.yes.includes(u)) v.yes.push(u); }); }
+    for (const id in (op.vno || {})) { const v = st.votes.find(x => x.id === id); if (v) op.vno[id].forEach(u => { if (!v.no.includes(u)) v.no.push(u); }); }
+    for (const id in (op.vdone || {})) { const v = st.votes.find(x => x.id === id); v.done = true; v.res = op.vdone[id]; }
   }
   if (op.rules) st.rules = clone(op.rules);
   st.best = Math.max(st.best || 0, op.best || 0);
@@ -5184,7 +5208,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '305255d2fb';
+const BUILD = 'cd7d5871ff';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -5846,6 +5870,7 @@ function doorActive() {
   return ids.sort();
 }
 function doorShiftSync() {
+  if (coopOn() && !(S.pday && S.day > S.pday) && !S.shiftDone && !ui.summary && !S.cust && (S.dvis || 0) >= visitorsPerDay()) { toast('🌙 Ekipa obsłużyła wszystkich klientów – koniec dnia!', 'gold'); endDay(); return; }
   if (coopOn() && S.pday && S.day > S.pday && !ui.summary && (!S.cust || S.cust.done)) { resetShift(); S.cust = null; ui.phase = 'open'; toast('Ekipa otworzyła dzień ' + S.day + ' – zaczynasz nową zmianę', 'gold'); save(); netTrack(); render(); }
 }
 function doorGen() {
@@ -5876,7 +5901,7 @@ function doorAdd(force, cc) {
 function doorTick() {
   if (!coopOn()) return;
   doorShiftSync();
-  if (NET.busy || S.shiftDone || document.visibilityState === 'hidden') return;
+  if (NET.busy || S.shiftDone || document.visibilityState === 'hidden' || (S.dvis || 0) >= visitorsPerDay()) return;
   // wykup wspólnego zastawu też czeka przy drzwiach (poza limitem kolejki)
   pInit(); if (S.pawns.some(x => x.due <= S.day && !x.decided) && Math.random() < .6) { const r = pawnVisitor(); save(); if (r) { doorAdd(true, clone(r)); return; } }
   const list = doorList(), target = Math.min(4, doorActive().length + 1);
@@ -5900,7 +5925,7 @@ function coopDoorFailed(failed) {
   const ids = failed.flatMap(o => o.qtake || []); if (!ids.length) return false;
   const c = S.cust;
   if (c && c.doorId && ids.includes(c.doorId) && !c.done) {
-    S.cust = null; S.visit = Math.max(0, S.visit - 1); ui.phase = 'open'; ui.reveal = null;
+    S.cust = null; S.dvis = Math.max(0, (S.dvis || 0) - 1); S.visit = S.dvis; ui.phase = 'open'; ui.reveal = null;
     toast('⚡ Ktoś z ekipy był szybszy i już obsługuje tego klienta!', 'bad'); sfx('fail'); setTimeout(render, 0);
   }
   return true;
@@ -5924,7 +5949,7 @@ function doorCardHTML() {
 <div class="dteam">${team}</div>
 ${S.shiftDone ? `<div class="evbox">${icon('clock')}<div><b>Twoja zmiana się skończyła</b><span>Reszta ekipy jeszcze obsługuje klientów. Nowy dzień zacznie się, gdy wszyscy skończą.</span></div></div>` :
   `<div class="dqs">${rows || `<div class="dqempty"><i class="bspin"></i> Nikt nie czeka… zaraz ktoś wejdzie.</div><button class="btn alt wide dqcall" data-a="doorCall">🔔 Zawołaj klienta z ulicy</button>`}</div>
-<p class="dshift">Twoja zmiana: obsłużono <b>${S.visit}/${vp}</b> klientów</p>`}
+<p class="dshift">⏱️ Wspólny dzień: obsłużono <b>${S.dvis || 0}/${vp}</b> klientów · ${clock()}</p>`}
 ${S.event ? `<div class="evbox ${S.event.bad ? 'bad' : ''}">${icon(S.event.ic)}<div><b>${esc(S.event.t)}</b><span>${esc(S.event.d)}</span></div></div>` : ''}${pawnNewsHTML()}</div>`;
 }
 function doorSceneHTML() {
@@ -5944,7 +5969,7 @@ Object.assign(ACT, {
     if (c.kind === 'buy') { const it = S.shelf.find(x => x.uid === c.item.uid); if (!it) { toast('Tego już nie ma na półce', 'bad'); return; } c.item = it; }
     if (c.kind === 'redeem' && !(S.pawns || []).some(p => p.item.uid === c.pid)) { toast('Ten zastaw został już wykupiony', 'bad'); S.door = (S.door || []).filter(x => x.id !== id); save(); render(); return; }
     S.door = (S.door || []).filter(x => x.id !== id);
-    S.visit++; S.vc = (S.vc || 0) + 1;
+    S.dvis = (S.dvis || 0) + 1; S.visit = S.dvis; S.vc = (S.vc || 0) + 1;
     S.cust = c; ui.phase = 'talk'; ui.anim = 'enter'; ui.custom = false; ui.my = false; ui.myVal = 0;
     sfx('door'); save(); netFlushSoon(20); netTrack(); render();
   }
@@ -5959,7 +5984,7 @@ Object.assign(ACT, {
     S.cust = null;
     if (S.visit >= visitorsPerDay()) { endDay(); return; }
     const sp = qDeliverVisitor() || qOfferVisitor();
-    if (sp) { S.visit++; S.vc = (S.vc || 0) + 1; S.cust = sp; ui.phase = 'talk'; ui.anim = 'enter'; ui.custom = false; ui.my = false; ui.myVal = 0; sfx('door'); save(); render(); return; }
+    if (sp) { S.dvis = (S.dvis || 0) + 1; S.visit = S.dvis; S.vc = (S.vc || 0) + 1; S.cust = sp; ui.phase = 'talk'; ui.anim = 'enter'; ui.custom = false; ui.my = false; ui.myVal = 0; sfx('door'); save(); render(); return; }
     ui.phase = 'open'; ui.anim = ''; save(); netTrack(); render();
   };
   const _lada = ladaHTML;
@@ -6068,6 +6093,87 @@ ACT.ruleSet = v => {
   const [k, x] = String(v).split(':'); S.rules = Object.assign(coopRules(), { [k]: k === 'spend' ? +x : x === '1' });
   save(); toast('Zapisano blokady ekipy', 'good'); render();
 };
+
+/* ---------- Ekipa: wspólny czas dnia i głosowania nad ważnymi decyzjami ---------- */
+(function () {
+  const _vpd = visitorsPerDay;
+  visitorsPerDay = function () { const b = _vpd(); return coopOn() ? b + 3 * (Math.max(1, Math.min(4, (NET.members || []).length || 1)) - 1) : b; };
+  const _r = render;
+  render = function () { if (coopOn()) { S.visit = S.dvis || 0; } return _r.apply(this, arguments); };
+  const _sd = startDay;
+  startDay = function () { const d0 = S.day; const out = _sd.apply(this, arguments); if (coopOn() && S.day !== d0) { S.dvis = 0; S.visit = 0; if (NET.snap) NET.snap.dvis = 0; } return out; };
+})();
+/* głosowania */
+const VOTE = { exec: false, busy: {} };
+const VOTE_T = 90000;
+function voteOnline() { return Object.keys(online()).filter(k => k !== NET.user.id); }
+function voteLabel(v) { if (v.kind === 'loan') return 'wziąć kredyt 2 000 zł (do oddania 2 400 zł)'; if (v.kind === 'up') { const u = UPS.find(x => x.id === v.data); return 'kupić ulepszenie „' + (u ? u.n : v.data) + '” za ' + fmt(v.cost || 0); } return v.kind; }
+function voteRun(v) {
+  VOTE.exec = true;
+  try { if (v.kind === 'loan') takeLoan(); else if (v.kind === 'up') ACT.up(v.data); } finally { VOTE.exec = false; }
+}
+function propose(kind, data, cost) {
+  if (!coopOn() || VOTE.exec) return false;
+  const others = voteOnline();
+  if (!others.length) return false; // nikogo innego nie ma online – decyzja od razu
+  if ((S.votes || []).some(v => !v.done && v.kind === kind && v.data === data && Date.now() - v.at < VOTE_T)) { toast('To głosowanie już trwa', 'bad'); return true; }
+  const v = { id: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), kind, data, cost: cost || 0, by: NET.user.id, nick: NET.nick, at: Date.now(), voters: [NET.user.id].concat(others), yes: [NET.user.id], no: [], done: false, res: null };
+  S.votes = (S.votes || []).concat([v]); save(); netFlushSoon(30);
+  toast('🗳️ Wysłano do ekipy – każdy musi się zgodzić', 'gold'); render(); return true;
+}
+function voteTick() {
+  if (!coopOn()) return;
+  const me = NET.user.id, on = online();
+  (S.votes || []).forEach(v => {
+    if (v.done || VOTE.busy[v.id]) return;
+    const exec = on[v.by] ? v.by === me : v.voters.filter(u => on[u]).sort()[0] === me;
+    if (!exec) return;
+    let res = null;
+    if (v.no.length) res = 'no'; else if (v.voters.every(u => v.yes.includes(u))) res = 'yes'; else if (Date.now() - v.at > VOTE_T) res = 'timeout';
+    if (!res) return;
+    VOTE.busy[v.id] = 1; v.done = true; v.res = res;
+    if (res === 'yes') { voteRun(v); toast('✅ Ekipa się zgodziła: ' + voteLabel(v), 'good'); }
+    else toast(res === 'no' ? '❌ Ekipa nie zgodziła się: ' + voteLabel(v) : '⌛ Nie wszyscy zagłosowali na czas', 'bad');
+    save(); render();
+  });
+  // wynik dla pozostałych
+  (S.votes || []).forEach(v => { if (v.done && !VOTE.busy['seen' + v.id] && v.by !== me && Date.now() - v.at < VOTE_T + 30000) { VOTE.busy['seen' + v.id] = 1; if (v.voters.includes(me)) toast(v.res === 'yes' ? '✅ Przyjęte: ' + voteLabel(v) : '❌ Odrzucone: ' + voteLabel(v), v.res === 'yes' ? 'good' : 'bad'); } });
+  voteBar();
+}
+setInterval(voteTick, 1000);
+function voteCast(id, yes) {
+  const v = (S.votes || []).find(x => x.id === id); if (!v || v.done) return;
+  const me = NET.user.id; if (v.yes.includes(me) || v.no.includes(me)) return;
+  (yes ? v.yes : v.no).push(me); save(); netFlushSoon(30); sfx('tick'); voteBar();
+}
+ACT.voteYes = id => voteCast(id, true); ACT.voteNo = id => voteCast(id, false);
+function voteBar() {
+  let el = document.getElementById('vbar'); if (!el) { el = document.createElement('div'); el.id = 'vbar'; document.body.appendChild(el); }
+  if (!coopOn()) { el.innerHTML = ''; return; }
+  const me = NET.user.id, on = online(), now = Date.now();
+  const open = (S.votes || []).filter(v => !v.done && now - v.at < VOTE_T + 5000 && v.voters.includes(me));
+  const html = open.map(v => {
+    const mine = v.yes.includes(me) || v.no.includes(me), wait = v.voters.filter(u => !v.yes.includes(u) && !v.no.includes(u));
+    const nick = u => u === me ? 'Ty' : ((on[u] && on[u].nick) || ((NET.members.find(m => m.user_id === u) || {}).nick) || 'gracz');
+    const left = Math.max(0, Math.ceil((VOTE_T - (now - v.at)) / 1000));
+    return `<div class="vcard"><div class="vh">🗳️ <b>${esc(v.by === me ? 'Twój wniosek' : v.nick + ' pyta ekipę')}</b><span data-vt="${v.at}">${left}s</span></div>
+<p>${v.by === me ? 'Chcesz' : 'Chce'} <b>${esc(voteLabel(v))}</b>. Każdy musi się zgodzić.</p>
+<div class="vppl">${v.voters.map(u => `<span class="${v.yes.includes(u) ? 'y' : v.no.includes(u) ? 'n' : ''}">${v.yes.includes(u) ? '✔' : v.no.includes(u) ? '✖' : '…'} ${esc(nick(u))}</span>`).join('')}</div>
+${mine ? `<small>Czekamy na: ${wait.map(u => esc(nick(u))).join(', ') || '–'}</small>` : `<div class="vbtns"><button class="btn ghost" data-a="voteNo" data-v="${v.id}">✖ Nie</button><button class="btn main" data-a="voteYes" data-v="${v.id}">✔ Zgadzam się</button></div>`}</div>`;
+  }).join('');
+  const key = html.replace(/<span data-vt="\d+">\d+s<\/span>/g, '');
+  if (el.dataset.k !== key) { el.dataset.k = key; el.innerHTML = html; }
+  el.querySelectorAll('[data-vt]').forEach(t => { t.textContent = Math.max(0, Math.ceil((VOTE_T - (now - +t.dataset.vt)) / 1000)) + 's'; });
+}
+(function () {
+  const _tl = takeLoan;
+  takeLoan = function () { if (!VOTE.exec && propose('loan', 'loan', 2000)) return; return _tl.apply(this, arguments); };
+  const _up = ACT.up;
+  ACT.up = function (v) {
+    if (!VOTE.exec && coopOn()) { const u = UPS.find(x => x.id === v), cost = u && u.cost[S.up[v]]; if (cost != null && S.money >= cost && propose('up', v, cost)) return; }
+    return _up.apply(this, arguments);
+  };
+})();
 
 /* ---------- Ciągłe animacje: neon i inne pętle nie restartują się przy odświeżeniu widoku ---------- */
 function syncLoops() {
