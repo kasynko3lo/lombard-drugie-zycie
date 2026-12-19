@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="cd7d5871ff">
+<meta name="build" content="833aa86788">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -1114,6 +1114,21 @@ body { background: var(--grain), radial-gradient(130% 70% at 50% -10%, #33291d 0
 .vppl span { padding: 3px 9px; border-radius: 99px; background: rgba(255,255,255,.07); font-size: 12px; } .vppl .y { background: rgba(63,154,106,.35); color: #bff0d3; } .vppl .n { background: rgba(224,83,63,.35); color: #ffc9be; }
 .vcard small { color: var(--mut); font-size: 12px; }
 .vbtns { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; } .vbtns .btn { min-height: 44px; }
+/* porządki: mniej chaosu */
+.teamrow .tm, .dq { animation: none !important; }
+.talk .intent, .idle .intent { margin: -4px 0 12px; max-width: 100%; box-sizing: border-box; }
+.dteam { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.dtm { border-radius: 12px; padding: 5px 8px 5px 5px; }
+.dtm > span { overflow: hidden; } .dtm b, .dtm small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.teamrow .tm small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.teamrow .tm > span { overflow: hidden; }
+.dqs { min-height: 0; }
+.doorcard .dsub { margin: 4px 0 8px; font-size: 13px; }
+.teamrow.mini { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; margin: 0 0 10px; }
+.teamrow.mini .tm { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 5px; padding: 3px 8px 3px 3px; border-radius: 99px; background: rgba(255,255,255,.05); border: 1px solid var(--line2); }
+.teamrow.mini .tm b { font-size: 12px; max-width: 86px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.teamrow.mini .tv { font-style: normal; font-size: 12px; }
+@media (min-width: 980px) { .dside .intent { transform: none; margin: 0 0 12px; } }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -3201,7 +3216,7 @@ function logSeen(it) {
   if (!S.seen) S.seen = {}; if (!S.catDone) S.catDone = {};
   const k = modelKey(it); if (S.seen[k]) return; S.seen[k] = 1;
   const all = CAT_ITEMS[it.cat], got = all.filter(m => S.seen[it.cat + ':' + m.model]).length;
-  setTimeout(() => toast('Nowy wpis w katalogu: ' + itemName(it) + ' (' + got + '/' + all.length + ')', 'gold'), 900);
+  if (!(typeof NET !== 'undefined' && NET.on)) setTimeout(() => toast('Nowy wpis w katalogu: ' + itemName(it) + ' (' + got + '/' + all.length + ')', 'gold'), 900);
   if (got === all.length && !S.catDone[it.cat]) {
     S.catDone[it.cat] = 1; const prize = catPrize(it.cat); netLog('cat', 'ukończył(a) kolekcję: ' + CAT[it.cat].n + ' (+' + fmt(prize) + ')'); S.money += prize; gainXP(300);
     setTimeout(() => { ui.eventCard = { ic: 'medal', t: 'Kolekcja ukończona!', d: CAT[it.cat].n + ': masz wszystkie modele w katalogu. Nagroda: ' + fmt(prize) + '.' }; sfx('level'); render(); }, 1500);
@@ -3337,11 +3352,11 @@ ${S.event && S.event.boost ? `<div class="evchip">${icon('trend')} ${esc(CAT[S.e
 }
 function dots(c) { return `${c.pat === 1 ? '<em class="last">Ostatnia szansa!</em>' : ''}<span class="hearts ${c.pat === 1 ? 'low' : ''}" aria-label="Cierpliwość klienta: ${c.pat}">${Array.from({ length: c.patMax }, (_, i) => `<i class="${i < c.pat ? 'on' : ''}">♥</i>`).join('')}</span>`; }
 function tutHint() {
-  const c = S.cust; if (!c || (S.tut >= 3 && !(c.kind === 'buy' && S.stats.sold === 0 && S.day === 1))) return '';
+  const c = S.cust; if (!c || (typeof NET !== 'undefined' && NET.on) || (S.tut >= 3 && !(c.kind === 'buy' && S.stats.sold === 0 && S.day === 1))) return '';
   let t = '';
   if (S.tut === 0) t = 'Pani chce sprzedać telefon. Zanim zapłacisz, <b>sprawdź go</b> – stuknij jedno z badań i wykonaj krótkie zadanie.';
   else if (S.tut === 1 && c.kind === 'sell') t = 'Dobrze! Teraz stuknij <b>Zbij cenę</b>, żeby się potargować. Gdy cena będzie zielona (OKAZJA), stuknij <b>KUP</b>.';
-  else if (S.tut === 3 && c.kind === 'buy' && S.stats.sold === 0 && S.day === 1) t = 'Klient chce kupić Twój telefon! <b>Żądaj więcej</b>, niż zapłaciłeś – zysk to różnica.';
+  else if (S.tut === 3 && c.kind === 'buy' && S.stats.sold === 0 && S.day === 1) t = 'Klient chce kupić Twoją rzecz! <b>Żądaj więcej</b>, niż zapłaciłeś – zysk to różnica.';
   return t ? `<div class="tut">${icon('info')}<p>${t}</p></div>` : '';
 }
 const INTENT = {
@@ -3624,7 +3639,7 @@ function toast(t, k = '', o = {}) {
   const el = document.createElement('div'); el.className = 'tst ' + k; el.dataset.t = t;
   el.innerHTML = (o.nick ? `<span class="av xs" style="background:${o.color || '#c9942f'}">${esc(o.nick.slice(0, 1).toUpperCase())}</span>` : '') + `<span>${o.nick ? '<b>' + esc(o.nick) + '</b> ' : ''}${esc(t)}</span>`;
   el.addEventListener('click', () => drop());
-  box.appendChild(el); while (box.children.length > 3) box.firstElementChild.remove();
+  box.appendChild(el); while (box.children.length > 2) box.firstElementChild.remove();
   requestAnimationFrame(() => el.classList.add('show'));
   const drop = () => { el.classList.remove('show'); el.classList.add('out'); setTimeout(() => el.remove(), 300); };
   setTimeout(drop, o.ms || (o.nick ? 3800 : 2400));
@@ -4594,7 +4609,7 @@ function decorHTML() {
   if (L >= 6) s += `<g transform="translate(64 14)"><rect width="34" height="26" rx="1" fill="#2a1d12"/><rect x="2" y="2" width="30" height="22" fill="#fbf4e2" stroke="#c9a14a" stroke-width=".8"/><rect x="4" y="4" width="26" height="18" fill="none" stroke="#c9a14a" stroke-width=".35" stroke-dasharray="1 .6"/>
 <text x="17" y="9.5" text-anchor="middle" font-size="3.6" font-weight="800" fill="#6a1a10" font-family="Georgia" letter-spacing=".3">DYPLOM</text><text x="17" y="12.6" text-anchor="middle" font-size="1.7" fill="#5a4a3a" font-family="Georgia" font-style="italic">Mistrz Lombardu</text><path d="M8 15.5h18M8 17.5h13" stroke="#9a8a7a" stroke-width=".4"/>
 <circle cx="25" cy="19" r="2.8" fill="#c23a2a"/><path d="M23.6 21.2l-.8 3.2 1.6-1 1 1.4.4-3.4M26.4 21.2l.8 3.2-1.6-1" fill="#a82a1e"/><circle cx="25" cy="19" r="1.6" fill="none" stroke="#f1cf7c" stroke-width=".3"/></g>`;
-  if (L >= 7) s += `<g transform="translate(250 0)"><path d="M0 0v12" stroke="#c9a14a" stroke-width="1.5"/><path d="M-18 22q18-16 36 0" fill="none" stroke="#c9a14a" stroke-width="2.5"/>${[-16, -6, 6, 16].map(x => `<path d="M${x} 20v6" stroke="#c9a14a" stroke-width="1.5"/><circle cx="${x}" cy="29" r="3" fill="#fff6c8" class="flick"/>`).join('')}</g>`;
+  if (L >= 7) s += `<g transform="translate(126 98)"><rect x="-7" y="10" width="14" height="4" rx="1" fill="#6b4a22"/><path d="M-5 10q5-12 10 0z" fill="#c9a14a"/><circle cx="0" cy="-1" r="2" fill="#c9a14a"/></g>`;
   return s ? `<svg class="decor" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${s}</svg>${L >= 5 ? `<div class="pbub" id="pbub"></div>` : ''}` : '';
 }
 (function () {
@@ -5019,7 +5034,7 @@ function setNetStatus(s) { if (NET.status === s) return; NET.status = s; const d
 
 
 /* ---------- na żywo: zmiany, obecność, dziennik, czat ---------- */
-const NOTIFY = ['jackpot', 'level', 'day', 'up', 'goal', 'cat', 'join', 'leave', 'chat', 'info'];
+const NOTIFY = ['jackpot', 'level', 'day', 'join', 'leave', 'chat', 'info'];
 function netSubscribe() {
   const id = NET.shop.id;
   const ch = NET.sb.channel('shop-' + id, { config: { presence: { key: NET.user.id } } });
@@ -5073,7 +5088,8 @@ function teamRowHTML() {
   if (!NET.on) return '';
   const on = online(), others = Object.entries(on).filter(([k]) => k !== NET.user.id);
   if (!others.length) return `<div class="teamrow solo">${icon('users')}<span>Nikt z ekipy nie jest teraz online · kod <b>${esc(NET.shop.code)}</b></span></div>`;
-  return `<div class="teamrow n${others.length}">${others.map(([k, p]) => `<div class="tm ${p.done ? 'off' : ''}">${avHTML(k, p.nick, 'xs', true)}<span><b>${esc(p.nick)}</b><small>${esc(p.status)}</small></span></div>`).join('')}</div>`;
+  const verb = st => st.startsWith('kupuje') ? '🛒' : st.startsWith('sprzedaje') ? '💰' : st.startsWith('pożycza') ? '🔒' : st.startsWith('oddaje') ? '🔓' : st.startsWith('skończ') ? '🌙' : st.startsWith('rozmawia') ? '💬' : '🚪';
+  return `<div class="teamrow mini">${others.map(([k, p]) => `<div class="tm ${p.done ? 'off' : ''}" title="${esc(p.nick + ' – ' + p.status)}">${avHTML(k, p.nick, 'xs', true)}<b>${esc(p.nick)}</b><i class="tv">${verb(p.status || '')}</i></div>`).join('')}</div>`;
 }
 function feedHTML() {
   if (!NET.log.length) return '<p class="hint">Tu pojawią się wiadomości, zakupy, sprzedaże i awanse całej ekipy.</p>';
@@ -5208,7 +5224,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = 'cd7d5871ff';
+const BUILD = '833aa86788';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -5983,7 +5999,7 @@ Object.assign(ACT, {
     if (S.pday && S.day > S.pday) { resetShift(); toast('Lombard jest już w dniu ' + S.day + ' – zaczynasz nową zmianę', 'gold'); }
     S.cust = null;
     if (S.visit >= visitorsPerDay()) { endDay(); return; }
-    const sp = qDeliverVisitor() || qOfferVisitor();
+    const sp = qDeliverVisitor();
     if (sp) { S.dvis = (S.dvis || 0) + 1; S.visit = S.dvis; S.vc = (S.vc || 0) + 1; S.cust = sp; ui.phase = 'talk'; ui.anim = 'enter'; ui.custom = false; ui.my = false; ui.myVal = 0; sfx('door'); save(); render(); return; }
     ui.phase = 'open'; ui.anim = ''; save(); netTrack(); render();
   };
@@ -6006,7 +6022,7 @@ setInterval(() => {
     if (DOOR.took.has(id)) return; DOOR.took.add(id);
     if (!v || v.by === NET.user.id || Date.now() - v.t > 20000) return;
     const m = NET.members.find(x => x.user_id === v.by), p = online()[v.by], nick = (p && p.nick) || (m && m.nick) || 'Ktoś';
-    toast('⚡ ' + nick + ' złapał(a) klienta' + (v.it ? ': ' + v.it : ''), '', { nick, color: memberColor(v.by) });
+
   });
 }, 1000);
 
@@ -6024,7 +6040,7 @@ function doorTakenHTML() {
 <div class="dqlock">${avHTML(v.by, nick, 'xs')}<span>🔒 Obsługuje<br><b>${esc(nick)}</b></span></div></div>`;
   }).join('');
 }
-setInterval(() => { if (coopOn() && !S.cust && ui.tab === 'lada' && Object.values(DOOR.tkAt).some(t => t > 1 && Date.now() - t < 10500 && Date.now() - t > 8500)) render(); }, 1000);
+setInterval(() => { if (coopOn() && !S.cust && ui.tab === "lada" && Object.values(DOOR.tkAt).some(t => t > 1 && Date.now() - t < 10500 && Date.now() - t > 8500)) quietly(render); }, 1000);
 
 /* jednorazowe przeniesienie dawnych prywatnych zastawów do wspólnego sejfu */
 (function () {
@@ -6185,9 +6201,22 @@ function syncLoops() {
     });
   } catch (e) { }
 }
+let QUIET = 0;
+function finishFinite() { try { document.getAnimations().forEach(a => { const t = a.effect && a.effect.getTiming && a.effect.getTiming(); if (t && t.iterations !== Infinity && a.playState === 'running' && !(a.effect.target && a.effect.target.closest && a.effect.target.closest('#toast,#vbar'))) a.finish(); }); } catch (e) { } }
+function quietly(fn, self, args) { QUIET++; try { return fn.apply(self, args); } finally { QUIET--; } }
 (function () {
   const _r = render;
-  render = function () { const out = _r.apply(this, arguments); syncLoops(); return out; };
+  let lastTab = null;
+  render = function () {
+    const entering = ui.anim === 'enter' || ui.tab !== lastTab; lastTab = ui.tab;
+    const out = _r.apply(this, arguments); syncLoops();
+    if (QUIET) finishFinite();
+    else if (!entering) { try { document.querySelectorAll('#main .intent, #main .cust, #main .onctr, #main .teamrow .tm').forEach(el => el.getAnimations().forEach(a => { if (a.effect.getTiming().iterations !== Infinity) a.finish(); })); } catch (e) { } }
+    return out;
+  };
+  const _nr = netRebase; netRebase = function () { return quietly(_nr, this, arguments); };
+  const _dr = doorRefresh; doorRefresh = function () { return quietly(_dr, this, arguments); };
+  const _vt = voteTick; voteTick = function () { return quietly(_vt, this, arguments); };
 })();
 
 /* ---------- Układ na komputer: pełny ekran jak aplikacja ---------- */
