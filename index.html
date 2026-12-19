@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="df5c745884">
+<meta name="build" content="305255d2fb">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -1104,6 +1104,7 @@ body { background: var(--grain), radial-gradient(130% 70% at 50% -10%, #33291d 0
 .seg button.on { background: var(--brass2); color: #1d1711; }
 .row.tg { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 10px 12px; margin: 6px 0; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid var(--line2); color: var(--tx); text-align: left; font-size: 13.5px; cursor: pointer; }
 .row.tg b { flex: none; padding: 3px 9px; border-radius: 99px; background: rgba(255,255,255,.08); font-size: 12px; } .row.tg b.on { background: #3f9a6a; color: #fff; }
+.dq.k-redeem { box-shadow: inset 3px 0 0 #8a6ad1; } .k-redeem .dqk { color: #b9a2f0; }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -4640,7 +4641,7 @@ const HAGGLE_SELL = {
 const SB_URL = 'https://uqnplsqlvjltuxjrleza.supabase.co';
 const SB_KEY = 'sb_publishable_ZgXWQtYc56YIbrozDVGDRQ_jwHorPVa'; // klucz publishable (bezpieczny w kodzie strony)
 
-const SHARED = ['money', 'xp', 'level', 'rep', 'debt', 'up', 'shelf', 'stats', 'day', 'market', 'event', 'goal', 'seen', 'catDone', 'best', 'contrib', 'door', 'doorTook', 'rules'];
+const SHARED = ['money', 'xp', 'level', 'rep', 'debt', 'up', 'shelf', 'stats', 'day', 'market', 'event', 'goal', 'seen', 'catDone', 'best', 'contrib', 'door', 'doorTook', 'rules', 'pawns'];
 const MODE_KEY = 'lombard-v2-mode';
 const PCOL = ['#c9942f', '#3a8fb7', '#5fb37a', '#c25a7a', '#8a6ad1', '#d0703a', '#4bb3a8', '#b8b04a', '#e06b5b', '#7d8fa3'];
 const NET = {
@@ -4884,6 +4885,11 @@ function diffShared(a, b) {
   const ad = new Set((a.door || []).map(e => e.id)), bd = new Set((b.door || []).map(e => e.id));
   op.qadd = (b.door || []).filter(e => !ad.has(e.id)).map(e => clone(e)); op.qtake = [...ad].filter(id => !bd.has(id));
   if (op.qadd.length || op.qtake.length) any = true;
+  const ap = new Map((a.pawns || []).map(x => [x.item.uid, x])), bp = new Map((b.pawns || []).map(x => [x.item.uid, x]));
+  op.padd = []; op.prm = []; op.pset = {};
+  bp.forEach((p, u) => { const o = ap.get(u); if (!o) op.padd.push(clone(p)); else if (!!o.decided !== !!p.decided || !!o.redeem !== !!p.redeem || o.due !== p.due) op.pset[u] = { decided: !!p.decided, redeem: !!p.redeem, due: p.due }; });
+  ap.forEach((p, u) => { if (!bp.has(u)) op.prm.push(u); });
+  if (op.padd.length || op.prm.length || Object.keys(op.pset).length) any = true;
   if (JSON.stringify(a.rules || null) !== JSON.stringify(b.rules || null)) { op.rules = clone(b.rules); any = true; }
   Object.keys(b.seen || {}).forEach(k => { if (!(a.seen || {})[k]) { op.seen.push(k); any = true; } });
   Object.keys(b.catDone || {}).forEach(k => { if (!(a.catDone || {})[k]) { op.cat.push(k); any = true; } });
@@ -4919,6 +4925,11 @@ function applyOp(st0, op) {
   if (op.goal) {
     if (op.goal.fresh) { if (!st.goal) st.goal = op.goal.fresh; }
     else if (st.goal && st.goal.t + st.goal.txt === op.goal.key) { st.goal.p = Math.min(st.goal.n, Math.max(0, st.goal.p + op.goal.dp)); if (op.goal.done) st.goal.done = true; }
+  }
+  if (op.padd || op.prm || op.pset) {
+    st.pawns = (st.pawns || []).filter(p => !(op.prm || []).includes(p.item.uid));
+    (op.padd || []).forEach(p => { if (!st.pawns.some(x => x.item.uid === p.item.uid)) st.pawns.push(clone(p)); });
+    for (const u in (op.pset || {})) { const p = st.pawns.find(x => x.item.uid === u); if (p) Object.assign(p, op.pset[u]); }
   }
   if (op.rules) st.rules = clone(op.rules);
   st.best = Math.max(st.best || 0, op.best || 0);
@@ -5173,7 +5184,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = 'df5c745884';
+const BUILD = '305255d2fb';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -5826,7 +5837,8 @@ let DOOR_NV = null;
 function coopOn() { return typeof NET !== 'undefined' && NET.on && NET.user && NET.shop && S.tut >= 3 && !S.challenge; }
 function doorList() {
   const now = Date.now();
-  return (S.door || []).filter(e => doorExp(e) > now + 800 && (e.c.kind !== 'buy' || S.shelf.some(x => x.uid === e.c.item.uid)));
+  const pids = new Set();
+  return (S.door || []).filter(e => doorExp(e) > now + 800 && (e.c.kind !== 'buy' || S.shelf.some(x => x.uid === e.c.item.uid)) && (e.c.kind !== 'redeem' || ((S.pawns || []).some(p => p.item.uid === e.c.pid) && !pids.has(e.c.pid) && pids.add(e.c.pid))));
 }
 function doorActive() {
   const on = online(), ids = Object.entries(on).filter(([k, p]) => !p.done).map(([k]) => k);
@@ -5853,8 +5865,8 @@ function doorGen() {
   if (!c || (c.kind !== 'sell' && c.kind !== 'buy')) return null;
   return clone(c);
 }
-function doorAdd(force) {
-  const c = doorGen(); if (!c) return false;
+function doorAdd(force, cc) {
+  const c = cc || doorGen(); if (!c) return false;
   DOOR.last = Date.now();
   const id = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), life = 60000 + Math.floor(Math.random() * 25000);
   DOOR.at[id] = Date.now();
@@ -5865,6 +5877,8 @@ function doorTick() {
   if (!coopOn()) return;
   doorShiftSync();
   if (NET.busy || S.shiftDone || document.visibilityState === 'hidden') return;
+  // wykup wspólnego zastawu też czeka przy drzwiach (poza limitem kolejki)
+  pInit(); if (S.pawns.some(x => x.due <= S.day && !x.decided) && Math.random() < .6) { const r = pawnVisitor(); save(); if (r) { doorAdd(true, clone(r)); return; } }
   const list = doorList(), target = Math.min(4, doorActive().length + 1);
   if (list.length >= target) return;
   // każdy aktywny gracz może wpuścić klienta – nie zależy to od jednej osoby
@@ -5891,14 +5905,14 @@ function coopDoorFailed(failed) {
   }
   return true;
 }
-const DOOR_KIND = c => c.kind === 'buy' ? ['buy', 'Chce kupić'] : c.pawn ? ['pawn', 'Chce zastawić'] : ['sell', 'Chce sprzedać'];
+const DOOR_KIND = c => c.kind === 'redeem' ? ['redeem', 'Wykupuje zastaw'] : c.kind === 'buy' ? ['buy', 'Chce kupić'] : c.pawn ? ['pawn', 'Chce zastawić'] : ['sell', 'Chce sprzedać'];
 function doorCardHTML() {
   const l = doorList(), now = Date.now(), me = NET.user.id, on = online();
   const team = Object.entries(on).map(([k, p]) => `<div class="dtm ${k === me ? 'me' : ''} ${p.done ? 'off' : ''}">${avHTML(k, p.nick, 'xs', true)}<span><b>${esc(k === me ? 'Ty' : p.nick)}</b><small>${esc(k === me ? (S.shiftDone ? 'koniec zmiany' : 'przy drzwiach') : p.status)}</small></span></div>`).join('');
   const rows = l.map(e => {
     const c = e.c, k = DOOR_KIND(c), left = Math.max(0, e.exp - now), tot = e.exp - e.at;
     return `<div class="dq k-${k[0]}"><div class="dqav">${avatar(c.seed, c.type, 0)}</div>
-<div class="dqi"><small class="dqk">${k[1]}</small><b>${esc(itemName(c.item))}</b><span>${esc(c.name)} · ${c.kind === 'buy' ? 'daje' : 'chce'} <em>${fmt(c.cur)}</em></span>
+<div class="dqi"><small class="dqk">${k[1]}</small><b>${esc(itemName(c.item))}</b><span>${esc(c.name)} · ${c.kind === 'redeem' ? 'oddaje' : c.kind === 'buy' ? 'daje' : 'chce'} <em>${fmt(c.kind === 'redeem' ? ((S.pawns || []).find(p => p.item.uid === c.pid) || {}).repay || 0 : c.cur)}</em></span>
 <i class="dqt"><u style="animation-duration:${(tot / 1000).toFixed(1)}s;animation-delay:-${((tot - left) / 1000).toFixed(1)}s"></u></i></div>
 <div class="dqart">${itemArt(c.item, 'dq' + e.id)}</div>
 <button class="btn main dqgo" data-a="doorTake" data-v="${e.id}">Obsłuż</button></div>`;
@@ -5928,6 +5942,7 @@ Object.assign(ACT, {
     clearTimeout(nextT);
     const c = clone(e.c); c.doorId = id;
     if (c.kind === 'buy') { const it = S.shelf.find(x => x.uid === c.item.uid); if (!it) { toast('Tego już nie ma na półce', 'bad'); return; } c.item = it; }
+    if (c.kind === 'redeem' && !(S.pawns || []).some(p => p.item.uid === c.pid)) { toast('Ten zastaw został już wykupiony', 'bad'); S.door = (S.door || []).filter(x => x.id !== id); save(); render(); return; }
     S.door = (S.door || []).filter(x => x.id !== id);
     S.visit++; S.vc = (S.vc || 0) + 1;
     S.cust = c; ui.phase = 'talk'; ui.anim = 'enter'; ui.custom = false; ui.my = false; ui.myVal = 0;
@@ -5943,7 +5958,7 @@ Object.assign(ACT, {
     if (S.pday && S.day > S.pday) { resetShift(); toast('Lombard jest już w dniu ' + S.day + ' – zaczynasz nową zmianę', 'gold'); }
     S.cust = null;
     if (S.visit >= visitorsPerDay()) { endDay(); return; }
-    const sp = pawnVisitor() || qDeliverVisitor() || qOfferVisitor();
+    const sp = qDeliverVisitor() || qOfferVisitor();
     if (sp) { S.visit++; S.vc = (S.vc || 0) + 1; S.cust = sp; ui.phase = 'talk'; ui.anim = 'enter'; ui.custom = false; ui.my = false; ui.myVal = 0; sfx('door'); save(); render(); return; }
     ui.phase = 'open'; ui.anim = ''; save(); netTrack(); render();
   };
@@ -5985,6 +6000,25 @@ function doorTakenHTML() {
   }).join('');
 }
 setInterval(() => { if (coopOn() && !S.cust && ui.tab === 'lada' && Object.values(DOOR.tkAt).some(t => t > 1 && Date.now() - t < 10500 && Date.now() - t > 8500)) render(); }, 1000);
+
+/* jednorazowe przeniesienie dawnych prywatnych zastawów do wspólnego sejfu */
+(function () {
+  const _ne = netEnter;
+  netEnter = async function (id) {
+    let mine = []; try { mine = (JSON.parse(localStorage.getItem('lombard-v2-coop-' + id)) || {}).pawns || []; } catch (e) { }
+    const r = await _ne.apply(this, arguments);
+    try {
+      const key = 'lombard-pawnmig-' + id;
+      if (NET.on && NET.shop && NET.shop.id === id && !localStorage.getItem(key)) {
+        const base = (NET.base && NET.base.pawns) || [];
+        S.pawns = base.map(p => clone(p)); mine.forEach(p => { if (p && p.item && !S.pawns.some(x => x.item.uid === p.item.uid)) S.pawns.push(clone(p)); });
+        NET.snap.pawns = clone(base);
+        localStorage.setItem(key, '1'); save(); render();
+      }
+    } catch (e) { }
+    return r;
+  };
+})();
 
 /* ---------- Ekipa: blokady przeciw trollowaniu wspólnej kasy ---------- */
 const RULES_DEF = { spend: .4, over: true, dump: true };
@@ -6034,6 +6068,21 @@ ACT.ruleSet = v => {
   const [k, x] = String(v).split(':'); S.rules = Object.assign(coopRules(), { [k]: k === 'spend' ? +x : x === '1' });
   save(); toast('Zapisano blokady ekipy', 'good'); render();
 };
+
+/* ---------- Ciągłe animacje: neon i inne pętle nie restartują się przy odświeżeniu widoku ---------- */
+function syncLoops() {
+  if (!document.getAnimations) return;
+  try {
+    document.getAnimations().forEach(a => {
+      const t = a.effect && a.effect.getTiming && a.effect.getTiming();
+      if (t && t.iterations === Infinity && a.startTime !== 0) a.startTime = 0;
+    });
+  } catch (e) { }
+}
+(function () {
+  const _r = render;
+  render = function () { const out = _r.apply(this, arguments); syncLoops(); return out; };
+})();
 
 /* ---------- Układ na komputer: pełny ekran jak aplikacja ---------- */
 const DESK_MQ = window.matchMedia('(min-width: 980px)');
