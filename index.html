@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="fff29668f6">
+<meta name="build" content="a19c7c1262">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -550,6 +550,32 @@ body.has-over #toast { top: auto; bottom: calc(16px + var(--safe-b)); flex-direc
 .qquote { font-style: italic; color: #e8dcc0 !important; font-size: 15px; } .qquote small { font-style: normal; color: var(--mut); }
 .qstamp { display: inline-block; margin-top: -14px; position: relative; padding: 3px 12px; border: 3px solid var(--brass2); border-radius: 8px; color: var(--brass2); font: 800 18px var(--hd); letter-spacing: 2px; background: #241d14; transform: rotate(-6deg); animation: qstampIn .45s .25s cubic-bezier(.3, 1.6, .5, 1) both; }
 @keyframes qstampIn { from { transform: rotate(-6deg) scale(2.2); opacity: 0; } }
+
+/* --- zastawy --- */
+.qbadge.pw { margin-left: auto; margin-right: 8px; background: linear-gradient(160deg, #9fc2d8, #4f7891); color: #0e1d27; }
+.pawninfo { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; padding: 9px 11px; border-radius: 12px; background: rgba(106, 167, 216, .12); border: 1px solid rgba(106, 167, 216, .4); font-size: 13px; color: #d9e8f2; }
+.pawninfo .ic { width: 17px; height: 17px; flex: none; color: #9fc2d8; margin-top: 1px; }
+.tile.pawn { border-color: rgba(106, 167, 216, .35); cursor: default; }
+.tile.pawn .pic { position: relative; }
+.lockic { position: absolute; right: 6px; top: 6px; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: rgba(0, 0, 0, .55); color: #9fc2d8; } .lockic .ic { width: 15px; height: 15px; }
+.due { margin-top: 4px; font: 600 13px var(--hd); letter-spacing: .3px; color: #9fc2d8; } .due.now { color: var(--brass2); }
+.pawnnews span { display: block; margin-top: 3px; }
+
+/* --- proste wybieranie ceny --- */
+.ph2 { display: flex; flex-direction: column; margin-bottom: 8px; } .ph2 b { font: 700 19px var(--hd); letter-spacing: .3px; } .ph2 small { color: var(--mut); font-size: 12.5px; }
+.picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; }
+.pick { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px 8px; border-radius: 14px; background: rgba(0, 0, 0, .25); border: 1.5px solid var(--line2); text-align: center; }
+.pick small { font-size: 12px; color: var(--mut); font-weight: 600; } .pick b { font: 700 22px/1.1 var(--hd); letter-spacing: .3px; color: var(--tx); }
+.pick .pf { font-style: normal; font-size: 11.5px; font-weight: 600; } .pf.good { color: #9fdcb2; } .pf.bad { color: #ff8f7c; }
+.chance { margin-top: 3px; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+.chance.hi { background: rgba(95, 179, 122, .18); color: #9fdcb2; } .chance.mid { background: rgba(241, 207, 124, .16); color: var(--brass2); } .chance.lo { background: rgba(224, 83, 63, .16); color: #ff8f7c; }
+.pick.hi { border-color: rgba(95, 179, 122, .45); } .pick.mid { border-color: rgba(241, 207, 124, .45); } .pick.lo { border-color: rgba(224, 83, 63, .4); }
+.morebtn { display: block; margin: 8px auto 0; padding: 6px 10px; font-size: 13px; font-weight: 600; color: var(--brass2); }
+.custom { margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+.custom .btn { margin-top: 6px; }
+.pwarn { display: flex; gap: 6px; align-items: flex-start; margin: 0 0 8px; padding: 8px 10px; border-radius: 10px; background: rgba(224, 83, 63, .1); border: 1px solid rgba(224, 83, 63, .35); font-size: 12.5px; color: #ffb4a6; }
+.pwarn .ic { width: 16px; height: 16px; flex: none; margin-top: 1px; }
+.btns .btn span i { display: block; font-style: normal; font-size: 11px; font-weight: 700; } .btns .btn span i.good { color: #b6f0c6; } .btns .btn span i.bad { color: #ffb4a6; }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -1507,14 +1533,14 @@ function nextVisitor() {
   let c = null;
   if (S.tut === 0 && S.day === 1 && S.visit === 1 && !S.stats.bought) c = makeSeller({ type: 'urgent', model: CAT_ITEMS.phones.find(m => m.model.includes('iPhone 11')), real: true, seed: 2741 });
   else if (S.tut === 2 && S.shelf.length) { c = makeBuyer(S.shelf[0]); S.tut = 3; }
-  else if ((c = qDeliverVisitor() || qOfferVisitor())) { }
+  else if ((c = pawnVisitor() || qDeliverVisitor() || qOfferVisitor())) { }
   else {
     const pBuy = S.shelf.length ? clamp(.15 + S.shelf.length * .07, .15, .5) : 0;
     if (rnd() < pBuy) c = makeBuyer();
-    if (!c) c = makeSeller();
+    if (!c) c = S.day >= 2 && rnd() < .24 ? makePawnSeller() : makeSeller();
   }
   if (c.kind === 'sell' && c.item.stolen === false && c.type === 'cheater' && rnd() < .2) c.item.stolen = true;
-  S.cust = c; ui.phase = 'talk'; ui.anim = 'enter';
+  S.cust = c; ui.phase = 'talk'; ui.anim = 'enter'; ui.custom = false;
   if (c.kind === 'buy') c.offer = c.item.tag;
   sfx('door');
   if (c.kind === 'sell' && c.item.rar >= 3) setTimeout(() => { toast(RAR[c.item.rar].n + ' przedmiot przy ladzie!', 'gold'); sfx('level'); }, 700);
@@ -1530,7 +1556,7 @@ function leave(msg, mood = -1) {
 function offer() {
   const c = S.cust; if (!c || ui.phase !== 'talk') return;
   const o = Math.round(c.offer);
-  if (c.kind === 'sell' && S.shelf.length >= slots()) { toast('Półki są pełne! Sprzedaj coś albo dokup półki w Rozwoju.', 'bad'); return; }
+  if (c.kind === 'sell' && !c.pawn && S.shelf.length >= slots()) { toast('Półki są pełne! Sprzedaj coś albo dokup półki w Rozwoju.', 'bad'); return; }
   if (c.kind === 'sell') {
     if (o > S.money) { c.said = LINES.nofunds[0]; c.mood = 0; toast('Nie masz tyle gotówki', 'bad'); render(); return; }
     c.pat--;
@@ -1551,10 +1577,11 @@ function offer() {
   }
   render();
 }
-function acceptTheirs() { const c = S.cust; if (!c || ui.phase !== 'talk') return; if (c.kind === 'sell') { if (S.shelf.length >= slots()) { toast('Półki są pełne! Sprzedaj coś albo dokup półki w Rozwoju.', 'bad'); return; } if (c.cur > S.money) { toast('Nie masz tyle gotówki', 'bad'); return; } buy(c.cur); } else sell(c.cur); }
+function acceptTheirs() { const c = S.cust; if (!c || ui.phase !== 'talk') return; if (c.kind === 'sell') { if (!c.pawn && S.shelf.length >= slots()) { toast('Półki są pełne! Sprzedaj coś albo dokup półki w Rozwoju.', 'bad'); return; } if (c.cur > S.money) { toast('Nie masz tyle gotówki', 'bad'); return; } buy(c.cur); } else sell(c.cur); }
 function buy(price) {
   const c = S.cust; if (!c || c.done) return; const it = c.item;
   if (S.shelf.some(x => x.uid === it.uid)) return;
+  if (c.pawn) { pawnTake(c, price); return; }
   if (S.shelf.length >= slots()) { toast('Brak miejsca na półkach! Sprzedaj coś albo dokup półki.', 'bad'); return; }
   S.money -= price; it.paid = price; it.tag = nice(Math.max(price * 1.15, marketVal(it) * 1.25)); it.days = 0;
   if (it.fake) it.tag = nice(price * 1.3);
@@ -1640,7 +1667,7 @@ function startDay() {
   ui.summary = S.summ = null;
   const coop = typeof NET !== 'undefined' && NET.on;
   if (!coop || (S.pday || S.day) >= S.day) advanceDay();
-  resetShift();
+  resetShift(); S.pawnNews = null; pawnForfeits();
   ui.phase = 'open'; save(); render();
   if (S.event) ui.eventCard = S.event;
   render();
@@ -2038,7 +2065,7 @@ function tutHint() {
   const c = S.cust; if (!c || (S.tut >= 3 && !(c.kind === 'buy' && S.stats.sold === 0 && S.day === 1))) return '';
   let t = '';
   if (S.tut === 0) t = 'Pani chce sprzedać telefon. Zanim zapłacisz, <b>sprawdź go</b> – stuknij jedno z badań i wykonaj krótkie zadanie.';
-  else if (S.tut === 1 && c.kind === 'sell') t = 'Dobrze! Teraz <b>zaproponuj mniej</b>, niż żąda: ustaw kwotę i stuknij <b>Oferuj</b>.';
+  else if (S.tut === 1 && c.kind === 'sell') t = 'Dobrze! Teraz <b>wybierz jedną z propozycji ceny</b> poniżej – na każdej widać, ile zarobisz i jaka jest szansa, że klient się zgodzi.';
   else if (S.tut === 3 && c.kind === 'buy' && S.stats.sold === 0 && S.day === 1) t = 'Klient chce kupić Twój telefon! <b>Żądaj więcej</b>, niż zapłaciłeś – zysk to różnica.';
   return t ? `<div class="tut">${icon('info')}<p>${t}</p></div>` : '';
 }
@@ -2049,17 +2076,18 @@ function ladaHTML() {
     return `${sceneHTML()}<div class="idle card">
 ${goalHTML()}${questsMiniHTML()}${teamRowHTML()}<h2>${first ? 'Twój lombard jest gotowy' : ui.phase === 'closed' ? 'Lombard zamknięty' : 'Dzień ' + S.day}</h2>
 <p>${first ? 'Klienci przyniosą swoje rzeczy. Kupuj tanio, sprawdzaj podróbki i sprzedawaj z zyskiem.' : 'Dziś odwiedzi Cię ' + visitorsPerDay() + ' klientów. Czynsz na koniec dnia: ' + fmt(rent()) + '.'}</p>
-${S.event ? `<div class="evbox ${S.event.bad ? 'bad' : ''}">${icon(S.event.ic)}<div><b>${esc(S.event.t)}</b><span>${esc(S.event.d)}</span></div></div>` : ''}
+${pawnNewsHTML()}${S.event ? `<div class="evbox ${S.event.bad ? 'bad' : ''}">${icon(S.event.ic)}<div><b>${esc(S.event.t)}</b><span>${esc(S.event.d)}</span></div></div>` : ''}
 <button class="btn main lg" data-a="open">${icon('bell')} Wpuść klienta</button></div>`;
   }
   if (c.kind === 'quest') return sceneHTML() + questCardHTML(c);
+  if (c.kind === 'redeem') return sceneHTML() + redeemCardHTML(c);
   const it = c.item, sell = c.kind === 'sell';
   const ch = c.checks || {};
   const auth = ch.auth ? (ch.auth.fake ? ['Podróbka', 'bad'] : ch.auth.wrong ? ['Oryginał', 'ok'] : ['Oryginał (raczej)', 'ok']) : ['?', ''];
   const cd = ch.cond;
   const stan = cd ? [(cd.exact ? cd.lo + '% · ' + condTxt(it.cond) : cd.lo + '–' + cd.hi + '%') + (cd.flaw ? ' · wada!' : cd.gem ? ' · perełka!' : ''), cd.flaw ? 'bad' : cd.gem ? 'gold' : ''] : ['?', ''];
   const facts = sell ? [
-    ['Żąda', fmt(c.cur), c.cur < c.ask ? 'down' : ''],
+    [c.pawn ? 'Chce pożyczyć' : 'Żąda', fmt(c.cur), c.cur < c.ask ? 'down' : ''],
     ['Wycena', fmt(c.est.lo) + ' – ' + fmt(c.est.hi), ch.web ? 'ok' : ''],
     ['Stan', stan[0], stan[1]],
     ['Autentyczność', auth[0], auth[1]]
@@ -2074,6 +2102,7 @@ ${S.event ? `<div class="evbox ${S.event.bad ? 'bad' : ''}">${icon(S.event.ic)}<
 <div class="talk card">
   ${goalHTML()}${teamRowHTML()}
   <div class="who"><div><b>${esc(c.name)}</b><small>${sell ? TYPE_N[c.type] : 'Chce kupić'}</small></div>${dots(c)}</div>
+  ${c.pawn ? `<div class="pawninfo">${icon('clock')}<span><b>Pożyczka pod zastaw</b> na ${c.days} dni. Klient odda pożyczkę + 20% (za ${fmt(c.cur)} odda ${fmt(repayOf(c.cur))}) – albo nie wróci i przedmiot zostanie u Ciebie.</span></div>` : ''}
   <div class="say m${c.mood}">${esc(c.said)}</div>
   ${tutHint()}
   <div class="item">
@@ -2087,21 +2116,47 @@ ${S.event ? `<div class="evbox ${S.event.bad ? 'bad' : ''}">${icon(S.event.ic)}<
 ${actbarHTML(c)}`;
 }
 function offerRange(c) { return c.kind === 'sell' ? [0, Math.max(1, Math.min(Math.floor(S.money), nice(c.cur * 1.1)))] : [c.cur, Math.max(c.cur + 10, nice(Math.max(c.item.tag, c.cur) * 1.6))]; }
+function priceGuess(c) { return c.est ? Math.round((c.est.lo + c.est.hi) / 2) : marketVal(c.item); }
+function chanceOf(c, o) {
+  if (c.kind === 'sell') { const r = o / Math.max(1, c.cur); return o >= c.cur ? ['pewna', 'hi'] : r >= .88 ? ['duża', 'hi'] : r >= .7 ? ['średnia', 'mid'] : ['mała', 'lo']; }
+  const r = o / Math.max(1, c.cur); return o <= c.cur ? ['pewna', 'hi'] : r <= 1.12 ? ['duża', 'hi'] : r <= 1.3 ? ['średnia', 'mid'] : ['mała', 'lo'];
+}
+function picksFor(c) {
+  if (c.kind === 'sell') {
+    const A = c.cur, V = priceGuess(c), cap = Math.max(1, Math.floor(S.money));
+    let opts = [['Ostro', Math.min(A * .55, V * .45)], ['Rozsądnie', Math.min(A * .75, V * .65)], ['Bezpiecznie', Math.min(A * .92, V * .85)]]
+      .map(([n, v]) => [n, Math.min(cap, Math.max(1, nice(v)))]);
+    opts = opts.filter((o, i) => o[1] < A && (i === 0 || o[1] > opts[i - 1][1]));
+    return opts.map(([n, v]) => ({ n, v, prof: c.pawn ? Math.round(v * PAWN.rate) : V - v, ch: chanceOf(c, v) }));
+  }
+  const B = c.cur, T = Math.max(c.item.tag, nice(B * 1.15)), P = c.item.paid;
+  const opts = [['Twardo', Math.max(T, nice(B * 1.35))], ['Pośrodku', nice((B + T) / 2)]].filter(o => o[1] > B);
+  return opts.reverse().map(([n, v]) => ({ n, v, prof: v - P, ch: chanceOf(c, v) }));
+}
+function profTxt(c, p) {
+  if (c.pawn) return `<em class="pf good">+${fmt(p)} odsetek</em>`;
+  return p >= 0 ? `<em class="pf good">${c.kind === 'sell' ? 'zarobisz ok.' : 'zysk'} +${fmt(p)}</em>` : `<em class="pf bad">strata ${fmt(-p)}</em>`;
+}
 function actbarHTML(c) {
   if (ui.phase !== 'talk') return `<div class="actbar wait"><span>${ui.phase === 'done' ? 'Transakcja zawarta' : 'Klient wychodzi…'}</span></div>`;
   const sell = c.kind === 'sell', [mn, mx] = offerRange(c);
   c.offer = clamp(Math.round(c.offer), mn, mx);
-  const chips = sell ? [[.5, '50%'], [.7, '70%'], [.85, '85%']].map(([f, l]) => [nice(c.cur * f), l]) : [[c.cur, 'Jego cena'], [nice(c.cur + (c.item.tag - c.cur) / 2), 'Pośrodku'], [c.item.tag, 'Metka']];
-  const lowMoney = sell && c.cur > S.money;
+  const lowMoney = sell && c.cur > S.money, V = sell ? priceGuess(c) : 0;
+  const theirsProf = sell ? (c.pawn ? Math.round(c.cur * PAWN.rate) : V - c.cur) : c.cur - c.item.paid;
+  const picks = picksFor(c);
+  const warn = sell && !c.pawn && c.cur > V * 1.1 ? `<p class="pwarn">${icon('info')} Klient żąda więcej, niż to raczej warte (ok. ${fmt(V)}). Zaproponuj mniej albo odpraw.</p>` : '';
   return `<div class="offerbox card">
-  <div class="offer"><button class="step" data-a="nudge" data-v="-1" aria-label="Mniej">${icon('minus')}</button>
-    <label><small>${sell ? 'Twoja oferta' : 'Twoja cena'}</small><output id="offV">${fmt(c.offer)}</output></label>
+  <div class="ph2"><b>${c.pawn ? 'Ile pożyczysz?' : sell ? 'Ile zaproponujesz?' : 'Za ile sprzedasz?'}</b><small>${sell ? (c.pawn ? 'Przedmiot wart ok. ' : 'Szacunkowa wartość: ok. ') + fmt(V) + (c.checks && c.checks.web ? '' : ' (zgrubnie – sprawdź ceny w sieci)') : 'Zapłaciłeś ' + fmt(c.item.paid) + ' · metka ' + fmt(c.item.tag)}</small></div>
+  ${warn}
+  <div class="picks">${picks.map(p => `<button class="pick ${p.ch[1]} ${S.tut === 1 && sell && p.n === 'Rozsądnie' ? 'pulse' : ''}" data-a="pick" data-v="${p.v}"><small>${p.n}</small><b>${fmt(p.v)}</b>${profTxt(c, p.prof)}<span class="chance ${p.ch[1]}">szansa: ${p.ch[0]}</span></button>`).join('')}</div>
+  <button class="morebtn" data-a="customOffer">${ui.custom ? 'Ukryj własną kwotę' : 'Inna kwota ›'}</button>
+  ${ui.custom ? `<div class="custom"><div class="offer"><button class="step" data-a="nudge" data-v="-1" aria-label="Mniej">${icon('minus')}</button>
+    <label><small>${c.pawn ? 'Kwota pożyczki' : sell ? 'Twoja oferta' : 'Twoja cena'}</small><output id="offV">${fmt(c.offer)}</output></label>
     <button class="step" data-a="nudge" data-v="1" aria-label="Więcej">${icon('plus')}</button></div>
   <input type="range" id="offR" data-in="offer" min="${mn}" max="${mx}" step="1" value="${c.offer}" aria-label="Kwota">
-  <div class="chips">${chips.map(([v, l]) => `<button data-a="setOffer" data-v="${v}"><b>${l}</b>${fmt(v)}</button>`).join('')}</div></div>
+  <button class="btn main wide" data-a="offer"><span>${c.pawn ? 'Oferuj pożyczkę' : sell ? 'Oferuj' : 'Żądaj'} <b id="offB">${fmt(c.offer)}</b></span></button></div>` : ''}</div>
 <div class="actbar"><div class="btns"><button class="btn ghost" data-a="dismiss">${sell ? 'Odpraw' : 'Odmów'}</button>
-  <button class="btn alt" data-a="theirs" ${lowMoney ? 'disabled' : ''}><span>${sell ? 'Biorę za' : 'Sprzedaj za'}<b>${fmt(c.cur)}</b></span></button>
-  <button class="btn main ${S.tut === 1 && sell ? 'pulse' : ''}" data-a="offer"><span>${sell ? 'Oferuj' : 'Żądaj'}<b id="offB">${fmt(c.offer)}</b></span></button></div></div>`;
+  <button class="btn alt" data-a="theirs" ${lowMoney ? 'disabled' : ''}><span>${c.pawn ? 'Pożyczam' : sell ? 'Biorę za' : 'Sprzedaj za'} <b>${fmt(c.cur)}</b><i class="${theirsProf >= 0 ? 'good' : 'bad'}">${c.pawn ? '+' + fmt(theirsProf) + ' odsetek' : (theirsProf >= 0 ? '+' : '−') + fmt(Math.abs(theirsProf))}</i></span></button></div></div>`;
 }
 /* ---------- Półki ---------- */
 function polkiHTML() {
@@ -2116,6 +2171,7 @@ ${S.shelf.length ? `<div class="grid">${S.shelf.map(it => {
 ${it.fake ? '<em class="flag">podróbka</em>' : it.stolen ? '<em class="flag">kradzione</em>' : ''}
 <span class="ptag">${fmt(it.tag)}</span></button>`;
   }).join('')}</div>` : `<div class="empty card">${icon('box')}<p>Półki są puste. Kup coś od klientów przy ladzie, a potem sprzedaj drożej.</p></div>`}
+${pawnsPageHTML()}
 <p class="hint">Stuknij przedmiot, żeby zmienić cenę na metce. Zbyt wysoka metka odstrasza kupujących.</p></div>`;
 }
 function sheetHTML(it) {
@@ -2171,7 +2227,7 @@ ${catalogHTML()}
 <div class="btns">${S.debt ? `<button class="btn alt sm" data-a="repay" ${S.money > 0 ? '' : 'disabled'}>Spłać ${fmt(Math.min(S.debt, Math.max(0, S.money)))}</button>` : ''}<button class="btn ghost sm" data-a="loan" ${S.debt >= 6000 ? 'disabled' : ''}>Pożycz 2 000 zł</button></div>
 <small class="fine">Pożyczka: dostajesz 2 000 zł, oddajesz 2 400 zł.</small></div>
 <h2 class="sec">Statystyki</h2>
-<div class="stats card">${[['Zlecenia', S.stats.quests || 0], ['Cele dnia', S.stats.goals || 0], ['Katalog', Object.keys(S.seen || {}).length + ' modeli'], ['Kupione', S.stats.bought], ['Sprzedane', S.stats.sold], ['Łączny zysk', fmt(S.stats.profit)], ['Najlepszy dzień', fmt(S.best)], ['Jackpoty', S.stats.jackpots], ['Kupione podróbki', S.stats.fakes]].map(([a, b]) => `<div><small>${a}</small><b>${b}</b></div>`).join('')}</div></div>`;
+<div class="stats card">${[['Zastawy (wykupione)', (S.stats.pawns || 0) + ' (' + (S.stats.redeemed || 0) + ')'], ['Zlecenia', S.stats.quests || 0], ['Cele dnia', S.stats.goals || 0], ['Katalog', Object.keys(S.seen || {}).length + ' modeli'], ['Kupione', S.stats.bought], ['Sprzedane', S.stats.sold], ['Łączny zysk', fmt(S.stats.profit)], ['Najlepszy dzień', fmt(S.best)], ['Jackpoty', S.stats.jackpots], ['Kupione podróbki', S.stats.fakes]].map(([a, b]) => `<div><small>${a}</small><b>${b}</b></div>`).join('')}</div></div>`;
 }
 /* ---------- nakładki ---------- */
 function overlayHTML() {
@@ -2185,11 +2241,11 @@ function overlayHTML() {
   if (ui.levelUp) { const l = ui.levelUp; return `<div class="ov"><div class="card modal lvup"><div class="badge xl"><span>Poziom</span><b>${l.l}</b></div><h2>Awans!</h2><p>${TITLES[l.l - 1]}</p>${l.nu.length ? `<p class="nu">Nowy towar: <b>${l.nu.join(', ')}</b></p>` : ''}<button class="btn main lg" data-a="closeLv">Świetnie</button></div></div>`; }
   if (ui.reveal) {
     const r = ui.reveal, prof = r.tv - r.price;
-    return `<div class="ov"><div class="card modal reveal"><small class="kick">Ekspertyza po zakupie</small>
+    return `<div class="ov"><div class="card modal reveal"><small class="kick">${r.pawn ? 'Ekspertyza zastawu' : 'Ekspertyza po zakupie'}</small>
 <div class="hero r${r.it.rar}">${itemArt(r.it, 'r')}<span class="stamp ${r.stamp[1]}">${r.stamp[0]}</span></div><h3>${esc(itemName(r.it))}</h3>
-<div class="facts"><div><small>Zapłaciłeś</small><b>${fmt(r.price)}</b></div><div class="${prof >= 0 ? 'good' : 'bad'}"><small>Prawdziwa wartość</small><b>${fmt(r.tv)}</b></div></div>
-${r.it.gem ? `<p class="note gold">${icon('sparkle')} ${esc(r.it.gem.n)}</p>` : r.it.flaw ? `<p class="note bad">${icon('info')} ${esc(r.it.flaw.n)}</p>` : r.it.fake ? `<p class="note bad">${icon('info')} Podróbka – sprzedasz ją tylko za grosze.</p>` : r.it.stolen ? `<p class="note bad">${icon('shield')} Przedmiot jest kradziony – policja może go zabrać.</p>` : ''}
-<button class="btn main lg" data-a="closeReveal">Na półkę ${icon('box')}</button></div></div>`;
+<div class="facts"><div><small>${r.pawn ? 'Pożyczyłeś' : 'Zapłaciłeś'}</small><b>${fmt(r.price)}</b></div><div class="${prof >= 0 ? 'good' : 'bad'}"><small>Prawdziwa wartość</small><b>${fmt(r.tv)}</b></div></div>
+${r.pawn ? `<p class="note">${icon('lock')} Pożyczka pod zastaw. Wykup do dnia ${r.pawn.due} za <b>${fmt(r.pawn.repay)}</b>.</p>` : ''}${r.it.gem ? `<p class="note gold">${icon('sparkle')} ${esc(r.it.gem.n)}</p>` : r.it.flaw ? `<p class="note bad">${icon('info')} ${esc(r.it.flaw.n)}</p>` : r.it.fake ? `<p class="note bad">${icon('info')} Podróbka – sprzedasz ją tylko za grosze.</p>` : r.it.stolen ? `<p class="note bad">${icon('shield')} Przedmiot jest kradziony – policja może go zabrać.</p>` : ''}
+<button class="btn main lg" data-a="closeReveal">${r.pawn ? 'Do sejfu ' + icon('lock') : 'Na półkę ' + icon('box')}</button></div></div>`;
   }
   if (ui.summary) {
     const s = ui.summary;
@@ -2244,6 +2300,8 @@ const ACT = {
   mtap: (v, e) => miniTap(e), mans: v => miniAnswer(v), mstop: () => miniStop(), mdone: () => finishMini(),
   nudge: v => { const c = S.cust; if (!c) return; const st = c.offer < 100 ? 5 : c.offer < 1000 ? 10 : c.offer < 10000 ? 50 : 500; c.offer = c.offer + (+v) * st; syncOffer(); sfx('tick'); },
   setOffer: v => { if (!S.cust) return; S.cust.offer = +v; syncOffer(); sfx('tick'); },
+  pick: v => { const c = S.cust; if (!c || ui.phase !== 'talk') return; c.offer = +v; offer(); },
+  customOffer: () => { ui.custom = !ui.custom; render(); },
   offer: () => offer(),
   theirs: () => acceptTheirs(),
   dismiss: () => S.cust && leave(S.cust.kind === 'sell' ? 'No trudno. Do widzenia.' : 'Szkoda. To może innym razem.', 0),
@@ -2465,6 +2523,96 @@ function envelopeSVG() {
 <path d="M34 66l66 50 66-50" fill="none" stroke="#a88a52" stroke-width="3"/><path d="M34 150l48-38M166 150l-48-38" stroke="#b89a62" stroke-width="2"/>
 <circle cx="100" cy="112" r="15" fill="#a3242a"/><circle cx="100" cy="112" r="10" fill="none" stroke="#7a161b" stroke-width="2"/><path d="M95 112l4 4 7-8" stroke="#f3d27a" stroke-width="2.5" fill="none" stroke-linecap="round"/></g></svg>`;
 }
+
+/* ===== ZASTAWY: pożyczki pod zastaw ===== */
+const PAWN = { rate: .2, days: 3, max: () => 4 + S.up.shelf + S.up.guard };
+function pInit() { if (!S.pawns) S.pawns = []; }
+// część sprzedających chce tylko pożyczyć pod zastaw
+function makePawnSeller() {
+  const c = makeSeller(); if (c.type === 'cheater' && rnd() < .5) return c;
+  pInit(); if (S.pawns.length >= PAWN.max()) return c;
+  c.pawn = true; c.days = PAWN.days;
+  c.ask = nice(c.ask * .7); c.res = nice(Math.min(c.ask * .95, c.res * .65)); c.cur = c.ask; c.offer = nice(c.ask * .7);
+  c.said = pick(LINES.pawn) + ' Potrzebuję ' + fmt(c.ask) + '.';
+  return c;
+}
+const repayOf = loan => nice(loan * (1 + PAWN.rate));
+function pawnTake(c, price) {
+  pInit(); const it = c.item;
+  S.money -= price; it.paid = price; it.days = 0;
+  const p = { item: it, loan: price, repay: repayOf(price), due: S.day + c.days, name: c.name, seed: c.seed, type: c.type, since: S.day };
+  S.pawns.push(p);
+  S.stats.pawns = (S.stats.pawns || 0) + 1; S.dayLog.spent += price;
+  c.said = 'Dziękuję! Wrócę za ' + c.days + ' dni, obiecuję.'; c.mood = 1; c.done = true; ui.phase = 'done'; sfx('cash');
+  const tv = marketVal(it);
+  ui.reveal = { it, price, tv, pawn: p, stamp: tv >= p.repay ? ['ZASTAW', 'good'] : it.fake ? ['PODRÓBKA', 'bad'] : ['RYZYKO', 'bad'] };
+  logSeen(it);
+  if (typeof netLog === 'function') netLog('buy', 'udzielił(a) pożyczki ' + fmt(price) + ' pod zastaw: ' + itemName(it));
+  save(); render();
+}
+// szansa wykupu: typ klienta + czy przedmiot jest wart więcej niż dług
+function redeemChance(p) {
+  let ch = (CTYPES[p.type] || {}).redeem || .5;
+  const v = p.item.fake ? p.item.base * condF(p.item) * p.item.var : trueVal(p.item);
+  if (v < p.repay * .8) ch *= .35; else if (v > p.repay * 1.6) ch = Math.min(.97, ch + .2);
+  return ch;
+}
+function pawnVisitor() {
+  pInit();
+  const p = S.pawns.find(x => x.due <= S.day && !x.decided);
+  if (!p) return null;
+  p.decided = true; p.redeem = rnd() < redeemChance(p);
+  if (!p.redeem) return null; // nie przyszedł – rozstrzygnie się przy otwarciu kolejnego dnia
+  return { kind: 'redeem', type: p.type, seed: p.seed, name: p.name, item: p.item, pid: p.item.uid, said: 'Dzień dobry! Przychodzę wykupić zastaw – ' + p.item.model + '. Mam ' + fmt(p.repay) + ', tak jak się umawialiśmy.', mood: 1, pat: 3, patMax: 3 };
+}
+function pawnRedeem() {
+  const c = S.cust; if (!c || c.kind !== 'redeem' || c.done) return;
+  const i = S.pawns.findIndex(x => x.item.uid === c.pid); if (i < 0) return;
+  const p = S.pawns[i]; S.pawns.splice(i, 1);
+  const prof = p.repay - p.loan;
+  S.money += p.repay; S.dayLog.earned += p.repay; S.dayLog.profit += prof; S.stats.profit += prof; S.stats.redeemed = (S.stats.redeemed || 0) + 1;
+  gainXP(Math.max(15, prof));
+  c.said = 'Dziękuję, że go Pan przechował. Do zobaczenia!'; c.mood = 1; c.done = true; ui.phase = 'gone'; ui.anim = 'leave';
+  sfx('cash'); toast('Wykup zastawu: +' + fmt(p.repay) + ' (odsetki ' + fmt(prof) + ')', 'good'); setTimeout(() => coinBurst(8), 30);
+  goalAdd('profit', prof); qEvent('sell', { prof });
+  if (typeof netLog === 'function') netLog('sell', 'odebrał(a) wykup zastawu: ' + itemName(p.item) + ' (+' + fmt(prof) + ' odsetek)');
+  save(); render(); goNext(1400);
+}
+// niewykupione zastawy po terminie przechodzą na półki
+function pawnForfeits() {
+  pInit(); const out = [];
+  S.pawns = S.pawns.filter(p => {
+    if (p.due < S.day && !p.redeem) {
+      const it = p.item; it.paid = p.loan; it.days = 0; it.tag = nice(Math.max(p.loan * 1.3, marketVal(it) * 1.2)); if (it.fake) it.tag = nice(p.loan * 1.2);
+      S.shelf.unshift(it); out.push(p); return false;
+    }
+    if (p.due < S.day && p.redeem && p.decided) { p.decided = false; } // klient chciał, ale nie zdążył – przyjdzie dziś
+    return true;
+  });
+  if (out.length) S.pawnNews = out.map(p => ({ n: itemName(p.item), name: p.name, fake: p.item.fake, v: marketVal(p.item), loan: p.loan }));
+}
+function pawnNewsHTML() {
+  if (!S.pawnNews || !S.pawnNews.length) return '';
+  return `<div class="evbox pawnnews">${icon('lock')}<div><b>Niewykupione zastawy trafiły na półki</b>${S.pawnNews.map(n => `<span>${esc(n.name)} nie wrócił(a) po: ${esc(n.n)} – pożyczka ${fmt(n.loan)}, wartość ~${fmt(n.v)}${n.fake ? ' (podróbka!)' : ''}</span>`).join('')}</div></div>`;
+}
+function pawnsPageHTML() {
+  pInit(); if (!S.pawns.length) return '';
+  return `<h2 class="sec">Zastawy w sejfie (${S.pawns.length}/${PAWN.max()})</h2><div class="grid">${S.pawns.map(p => {
+    const left = p.due - S.day;
+    return `<div class="tile pawn r${p.item.rar}"><div class="pic">${itemArt(p.item, 'p')}<span class="lockic">${icon('lock')}</span></div>
+<b>${esc(itemName(p.item))}</b><small>${esc(p.name)} · pożyczka ${fmt(p.loan)}</small>
+<span class="due ${left <= 0 ? 'now' : ''}">${left > 0 ? 'wykup za ' + left + ' ' + (left === 1 ? 'dzień' : 'dni') : 'termin dziś'} · ${fmt(p.repay)}</span></div>`;
+  }).join('')}</div><p class="hint">Jeśli klient nie wykupi zastawu w terminie, przedmiot trafi na Twoje półki.</p>`;
+}
+function redeemCardHTML(c) {
+  const p = S.pawns.find(x => x.item.uid === c.pid);
+  return `<div class="talk card"><div class="who"><div><b>${esc(c.name)}</b><small>Wykup zastawu</small></div><span class="qbadge">${icon('lock')} Zastaw</span></div>
+<div class="say m1">${esc(c.said)}</div>
+<div class="item"><div class="ttl"><span class="rar" style="--rc:${RAR[c.item.rar].c}">${RAR[c.item.rar].n}</span><span class="cat">${esc(CAT[c.item.cat].n)}</span></div><h3>${esc(itemName(c.item))}</h3></div>
+${p ? `<div class="facts"><div><small>Pożyczyłeś</small><b>${fmt(p.loan)}</b></div><div class="ok"><small>Oddaje z odsetkami</small><b>${fmt(p.repay)}</b></div></div>` : ''}</div>
+${ui.phase === 'talk' ? `<div class="actbar"><div class="btns"><button class="btn main" data-a="pawnRedeem">${icon('check')} Oddaj przedmiot i weź ${p ? fmt(p.repay) : ''}</button></div></div>` : `<div class="actbar wait"><span>Klient wychodzi…</span></div>`}`;
+}
+Object.assign(ACT, { pawnRedeem: () => pawnRedeem() });
 
 /* ===== GRA ZE ZNAJOMYMI (Supabase) ===== */
 const SB_URL = 'https://uqnplsqlvjltuxjrleza.supabase.co';
@@ -2821,7 +2969,7 @@ function netSubscribe() {
 function netTrack() {
   if (!NET.ch || !NET.on) return;
   const c = S.cust;
-  const status = S.shiftDone ? 'skończył(a) zmianę' : c && !c.done ? (c.kind === 'quest' ? 'rozmawia: ' + c.name : (c.kind === 'sell' ? 'kupuje: ' : 'sprzedaje: ') + itemName(c.item)) : 'czeka na klienta';
+  const status = S.shiftDone ? 'skończył(a) zmianę' : c && !c.done ? (c.kind === 'quest' ? 'rozmawia: ' + c.name : c.kind === 'redeem' ? 'oddaje zastaw: ' + itemName(c.item) : c.pawn ? 'pożycza pod: ' + itemName(c.item) : (c.kind === 'sell' ? 'kupuje: ' : 'sprzedaje: ') + itemName(c.item)) : 'czeka na klienta';
   const pl = { nick: NET.nick, color: NET.color, status, done: !!S.shiftDone, day: S.pday || S.day, visit: S.visit, max: visitorsPerDay() };
   const key = JSON.stringify(pl); if (key === NET.lastTrack) return; NET.lastTrack = key;
   try { NET.ch.track(pl); } catch (e) { }
@@ -2980,7 +3128,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = 'fff29668f6';
+const BUILD = 'a19c7c1262';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
