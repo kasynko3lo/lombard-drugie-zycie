@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="08e20dc0cb">
+<meta name="build" content="fff29668f6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -517,6 +517,39 @@ body.has-over #toast { top: auto; bottom: calc(16px + var(--safe-b)); flex-direc
 .isteps .ii { width: 36px; height: 36px; flex: none; border-radius: 10px; display: grid; place-items: center; background: rgba(255, 255, 255, .06); color: #6aa7ff; }
 .isteps p { margin: 0; font-size: 14px; }
 .arrowhint { margin-top: 10px; color: var(--brass2); font-weight: 700; font-size: 13.5px; animation: pulseT 1.4s infinite; }
+
+/* --- zlecenia --- */
+.onctr.env { width: 24%; }
+.qbadge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 99px; background: linear-gradient(160deg, #f2d27f, #b98629); color: #2a1a06; font: 800 12px var(--bd); text-transform: uppercase; letter-spacing: .5px; }
+.qbadge .ic { width: 14px; height: 14px; }
+.qtalk { border-color: rgba(214, 169, 74, .4); }
+.qt { margin: 14px 0 6px; font: 700 24px var(--hd); letter-spacing: .3px; color: var(--brass2); }
+.qsteps { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.qsteps li { display: flex; gap: 8px; align-items: flex-start; padding: 9px 11px; border-radius: 12px; background: rgba(0, 0, 0, .22); border: 1px solid var(--line); font-size: 14px; }
+.qsteps .ic { color: var(--brass2); width: 18px; height: 18px; flex: none; margin-top: 1px; }
+.qrew { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+.qrew > div { padding: 8px 10px; border-radius: 12px; background: rgba(214, 169, 74, .1); border: 1px solid rgba(214, 169, 74, .3); }
+.qrew small { display: block; font-size: 11.5px; color: var(--mut); } .qrew b { font: 700 19px var(--hd); color: var(--brass2); letter-spacing: .3px; }
+.qmini { display: grid; gap: 6px; margin: 0 0 12px; }
+.qm { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border-radius: 12px; background: rgba(0, 0, 0, .25); border: 1px solid rgba(214, 169, 74, .25); text-align: left; overflow: hidden; }
+.qm span:nth-child(2) { flex: 1; min-width: 0; } .qm b { display: block; font-size: 13.5px; } .qm small { display: block; font-size: 12px; color: var(--mut); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qm em { font: 700 15px var(--hd); font-style: normal; color: var(--brass2); white-space: nowrap; }
+.qm i { position: absolute; left: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, #b98629, #f2d27f); }
+.qav { width: 40px; height: 40px; flex: none; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 35%, #4a3d2a, #1d1812); border: 1px solid rgba(214, 169, 74, .35); display: block; }
+.qav .avatar { width: 100%; height: 100%; display: block; }
+.qcard { display: flex; gap: 12px; padding: 12px; align-items: flex-start; }
+.qcard .qav { width: 52px; height: 52px; }
+.qb { flex: 1; min-width: 0; } .qb > small { display: block; color: var(--mut); font-size: 12px; } .qb > b { display: block; font: 700 19px var(--hd); letter-spacing: .3px; margin: 1px 0 6px; }
+.qs { position: relative; display: flex; justify-content: space-between; gap: 8px; padding: 7px 10px 9px; border-radius: 10px; background: rgba(0, 0, 0, .22); font-size: 13px; overflow: hidden; margin-top: 4px; }
+.qs em { font: 700 14px var(--hd); font-style: normal; color: var(--brass2); white-space: nowrap; }
+.qs i { position: absolute; left: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, #b98629, #f2d27f); }
+.qb .qr { display: block; margin-top: 8px; font-size: 12.5px; color: var(--mut); } .qb .qr b { color: var(--brass2); }
+.qdone .qhero { position: relative; width: 130px; height: 130px; margin: 10px auto 0; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 35%, #4a3d2a, #1d1812); border: 2px solid rgba(214, 169, 74, .5); }
+.qdone .qhero .avatar { width: 100%; height: 100%; }
+.qdone .qhero .stamp { font-size: 18px; top: 70%; }
+.qquote { font-style: italic; color: #e8dcc0 !important; font-size: 15px; } .qquote small { font-style: normal; color: var(--mut); }
+.qstamp { display: inline-block; margin-top: -14px; position: relative; padding: 3px 12px; border: 3px solid var(--brass2); border-radius: 8px; color: var(--brass2); font: 800 18px var(--hd); letter-spacing: 2px; background: #241d14; transform: rotate(-6deg); animation: qstampIn .45s .25s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes qstampIn { from { transform: rotate(-6deg) scale(2.2); opacity: 0; } }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -1474,6 +1507,7 @@ function nextVisitor() {
   let c = null;
   if (S.tut === 0 && S.day === 1 && S.visit === 1 && !S.stats.bought) c = makeSeller({ type: 'urgent', model: CAT_ITEMS.phones.find(m => m.model.includes('iPhone 11')), real: true, seed: 2741 });
   else if (S.tut === 2 && S.shelf.length) { c = makeBuyer(S.shelf[0]); S.tut = 3; }
+  else if ((c = qDeliverVisitor() || qOfferVisitor())) { }
   else {
     const pBuy = S.shelf.length ? clamp(.15 + S.shelf.length * .07, .15, .5) : 0;
     if (rnd() < pBuy) c = makeBuyer();
@@ -1529,7 +1563,7 @@ function buy(price) {
   const tv = marketVal(it), ratio = tv / Math.max(1, price);
   const stamp = it.fake ? ['PODRÓBKA', 'bad'] : it.stolen ? ['KRADZIONE', 'bad'] : ratio >= 3 ? ['JACKPOT', 'gold'] : ratio >= 1.4 ? ['OKAZJA', 'good'] : ratio >= 1 ? ['UCZCIWIE', 'ok'] : ['PRZEPŁACONE', 'bad'];
   if (it.fake) S.stats.fakes++; if (stamp[0] === 'JACKPOT') S.stats.jackpots++;
-  goalAdd('buy'); if (stamp[0] === 'JACKPOT' || stamp[0] === 'OKAZJA') goalAdd('deal'); logSeen(it);
+  goalAdd('buy'); if (stamp[0] === 'JACKPOT' || stamp[0] === 'OKAZJA') goalAdd('deal'); logSeen(it); qEvent('buy', { it, price, tv });
   setTimeout(() => { if (stamp[1] === 'gold') coinBurst(12); if (stamp[1] === 'bad') shake(); }, 500);
   ui.reveal = { it, price, tv, stamp };
   netLog(stamp[0] === 'JACKPOT' ? 'jackpot' : 'buy', 'kupił(a) ' + itemName(it) + ' za ' + fmt(price) + (stamp[0] === 'JACKPOT' ? ' – JACKPOT! Warte ' + fmt(tv) : stamp[1] === 'bad' ? ' (' + stamp[0].toLowerCase() + ')' : ''));
@@ -1548,6 +1582,7 @@ function sell(price) {
   if (it.fake && !c.knowsFake) S.rep = clamp(S.rep - 4, 0, 100); else S.rep = clamp(S.rep + 1, 0, 100);
   c.said = it.fake && !c.knowsFake ? 'Dziękuję! (Nie zauważył, że to podróbka...)' : 'Super, biorę! Miłego dnia.'; c.mood = 1; c.done = true; ui.phase = 'gone'; ui.anim = 'leave';
   goalAdd('sell'); goalAdd('profit', Math.max(0, prof));
+  if (c.quest) qEvent('deliver', { quest: c.quest }); qEvent('sell', { prof });
   netLog('sell', 'sprzedał(a) ' + itemName(it) + ' za ' + fmt(price) + ' (' + (prof >= 0 ? 'zysk ' : 'strata ') + fmt(Math.abs(prof)) + ')');
   sfx('cash'); toast((prof >= 0 ? 'Zysk ' : 'Strata ') + fmt(Math.abs(prof)), prof >= 0 ? 'good' : 'bad'); setTimeout(() => coinBurst(8), 30);
   if (S.tut === 2) S.tut = 3;
@@ -1563,7 +1598,7 @@ function quickSell(uid) {
   if (S.cust && !S.cust.done && S.cust.kind === 'buy' && S.cust.item.uid === uid) { toast('Ten przedmiot ogląda teraz klient przy ladzie', 'bad'); return; }
   const p = nice(Math.max(5, (it.fake ? it.base * .05 : marketVal(it)) * .55));
   S.shelf = S.shelf.filter(x => x.uid !== it.uid); S.money += p;
-  const prof = p - it.paid; goalAdd('profit', Math.max(0, prof)); S.dayLog.earned += p; S.dayLog.profit += prof; S.stats.profit += prof; gainXP(Math.max(0, prof * .4));
+  const prof = p - it.paid; goalAdd('profit', Math.max(0, prof)); qEvent('sell', { prof }); S.dayLog.earned += p; S.dayLog.profit += prof; S.stats.profit += prof; gainXP(Math.max(0, prof * .4));
   sfx('cash'); toast('Hurtownik zapłacił ' + fmt(p), prof >= 0 ? 'good' : 'bad'); ui.sheet = null; save(); render();
 }
 function setTag(uid, v) { const it = S.shelf.find(x => x.uid === uid); if (!it) return; it.tag = Math.max(1, nice(v)); save(); }
@@ -1761,7 +1796,7 @@ function finishMini() {
     c.checks.cond = { lo: clamp(it.cond - err, 1, 100), hi: clamp(it.cond + err, 1, 100), exact: err === 0, flaw, gem, f };
     txt = (f === 1 ? 'Wszystko znalezione! ' : 'Znaleziono ' + m.found + ' z ' + total + '. ') + (flaw ? 'Ukryta wada: ' + it.flaw.n : gem ? 'Perełka: ' + it.gem.n + '!' : '');
     kindToast = flaw ? 'bad' : gem ? 'gold' : f === 1 ? 'good' : '';
-    if (f === 1) goalAdd('perfect');
+    if (f === 1) { goalAdd('perfect'); qEvent('perfect'); }
   }
   if (m.kind === 'auth') {
     const said = m.ans.map(a => a === true);
@@ -1770,11 +1805,11 @@ function finishMini() {
     const falseAlarm = !it.fake && said.some(s => s);
     const stolen = it.stolen && rnd() < .5 + S.up.guard * .25;
     c.checks.auth = { fake: caught, stolen, wrong: falseAlarm, missed: it.fake && !caught };
-    if (caught || (!it.fake && !falseAlarm)) goalAdd('perfect');
-    if (caught) { goalAdd('fake'); setTimeout(shake, 30); c.mood = -1; c.said = pick(['Jak to podróbka? Kupiłem w sklepie!', 'Eee... ja nic nie wiedziałem.', 'No dobra, to ile pan da?']); txt = 'Przyłapany! To podróbka.'; kindToast = 'bad'; }
+    if (caught || (!it.fake && !falseAlarm)) { goalAdd('perfect'); qEvent('perfect'); }
+    if (caught) { goalAdd('fake'); qEvent('fake'); setTimeout(shake, 30); c.mood = -1; c.said = pick(['Jak to podróbka? Kupiłem w sklepie!', 'Eee... ja nic nie wiedziałem.', 'No dobra, to ile pan da?']); txt = 'Przyłapany! To podróbka.'; kindToast = 'bad'; }
     else if (falseAlarm) { c.mood = -1; c.pat--; c.said = 'Podróbka?! To oryginał, mam nawet paragon. Proszę mnie nie obrażać.'; txt = 'Fałszywy alarm – to był oryginał. Klient się obraził.'; kindToast = 'bad'; }
     else txt = 'Wygląda na oryginał.';
-    if (stolen) { c.mood = -1; txt = 'Numer seryjny w bazie kradzionych!'; }
+    if (stolen) { c.mood = -1; txt = 'Numer seryjny w bazie kradzionych!'; qEvent('stolen'); }
   }
   if (m.kind === 'web') {
     const d = Math.abs(m.pos - .5) * 2; // 0 środek .. 1 brzeg
@@ -1785,7 +1820,7 @@ function finishMini() {
     c.est = { lo: nice(mid * (1 - sp)), hi: nice(mid * (1 + sp)) }; c.checks.web = { inZone };
     txt = (inZone ? 'Trafione! ' : 'Niedokładnie. ') + 'Ceny w sieci: ' + fmt(c.est.lo) + ' – ' + fmt(c.est.hi);
     kindToast = inZone ? 'good' : '';
-    if (inZone) goalAdd('perfect');
+    if (inZone) { goalAdd('perfect'); qEvent('perfect'); }
   }
   // po wykryciu wady/perełki/podróbki zaktualizuj wycenę
   if (m.kind !== 'web' && (knownCh(c).fake || knownCh(c).flaw || knownCh(c).gem)) {
@@ -1993,7 +2028,7 @@ function sceneHTML() {
   return `<div class="scene">${sceneBG(dayT(), S.shelf)}
 ${c ? `<div class="cust ${ui.anim}">${avatar(c.seed, c.type, c.mood)}</div>` : ''}
 ${counterSVG()}
-${c ? `<div class="onctr ${ui.anim} r${c.item.rar}">${itemArt(c.item, 'c')}</div>` : ''}
+${c && c.item ? `<div class="onctr ${ui.anim} r${c.item.rar}">${itemArt(c.item, 'c')}</div>` : c && c.kind === 'quest' ? `<div class="onctr env ${ui.anim}">${envelopeSVG()}</div>` : ''}
 <div class="clock">${icon('clock')} ${clock()}</div>
 ${S.event && S.event.boost ? `<div class="evchip">${icon('trend')} ${esc(CAT[S.event.boost].n)} w modzie</div>` : ''}
 </div>`;
@@ -2012,11 +2047,12 @@ function ladaHTML() {
   if (!c) {
     const first = S.day === 1 && S.visit === 0;
     return `${sceneHTML()}<div class="idle card">
-${goalHTML()}${teamRowHTML()}<h2>${first ? 'Twój lombard jest gotowy' : ui.phase === 'closed' ? 'Lombard zamknięty' : 'Dzień ' + S.day}</h2>
+${goalHTML()}${questsMiniHTML()}${teamRowHTML()}<h2>${first ? 'Twój lombard jest gotowy' : ui.phase === 'closed' ? 'Lombard zamknięty' : 'Dzień ' + S.day}</h2>
 <p>${first ? 'Klienci przyniosą swoje rzeczy. Kupuj tanio, sprawdzaj podróbki i sprzedawaj z zyskiem.' : 'Dziś odwiedzi Cię ' + visitorsPerDay() + ' klientów. Czynsz na koniec dnia: ' + fmt(rent()) + '.'}</p>
 ${S.event ? `<div class="evbox ${S.event.bad ? 'bad' : ''}">${icon(S.event.ic)}<div><b>${esc(S.event.t)}</b><span>${esc(S.event.d)}</span></div></div>` : ''}
 <button class="btn main lg" data-a="open">${icon('bell')} Wpuść klienta</button></div>`;
   }
+  if (c.kind === 'quest') return sceneHTML() + questCardHTML(c);
   const it = c.item, sell = c.kind === 'sell';
   const ch = c.checks || {};
   const auth = ch.auth ? (ch.auth.fake ? ['Podróbka', 'bad'] : ch.auth.wrong ? ['Oryginał', 'ok'] : ['Oryginał (raczej)', 'ok']) : ['?', ''];
@@ -2126,6 +2162,7 @@ function upHTML() {
   ${cost != null ? `<button class="btn ${can ? 'main' : 'ghost'} sm" data-a="up" data-v="${u.id}" ${can ? '' : 'disabled'}>${can ? 'Kup za ' : 'Brakuje '}${fmt(can ? cost : cost - S.money)}</button>` : `<span class="max">${icon('check')} Maks.</span>`}</div>
   <div class="pips">${u.cost.map((_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</div></div>`;
   }).join('')}</div>
+${questsPageHTML()}
 <h2 class="sec">Katalog kolekcji</h2>
 <p class="hint left">Każdy nowy model, który kupisz, trafia do katalogu. Za komplet w kategorii dostaniesz nagrodę.</p>
 ${catalogHTML()}
@@ -2134,7 +2171,7 @@ ${catalogHTML()}
 <div class="btns">${S.debt ? `<button class="btn alt sm" data-a="repay" ${S.money > 0 ? '' : 'disabled'}>Spłać ${fmt(Math.min(S.debt, Math.max(0, S.money)))}</button>` : ''}<button class="btn ghost sm" data-a="loan" ${S.debt >= 6000 ? 'disabled' : ''}>Pożycz 2 000 zł</button></div>
 <small class="fine">Pożyczka: dostajesz 2 000 zł, oddajesz 2 400 zł.</small></div>
 <h2 class="sec">Statystyki</h2>
-<div class="stats card">${[['Cele dnia', S.stats.goals || 0], ['Katalog', Object.keys(S.seen || {}).length + ' modeli'], ['Kupione', S.stats.bought], ['Sprzedane', S.stats.sold], ['Łączny zysk', fmt(S.stats.profit)], ['Najlepszy dzień', fmt(S.best)], ['Jackpoty', S.stats.jackpots], ['Kupione podróbki', S.stats.fakes]].map(([a, b]) => `<div><small>${a}</small><b>${b}</b></div>`).join('')}</div></div>`;
+<div class="stats card">${[['Zlecenia', S.stats.quests || 0], ['Cele dnia', S.stats.goals || 0], ['Katalog', Object.keys(S.seen || {}).length + ' modeli'], ['Kupione', S.stats.bought], ['Sprzedane', S.stats.sold], ['Łączny zysk', fmt(S.stats.profit)], ['Najlepszy dzień', fmt(S.best)], ['Jackpoty', S.stats.jackpots], ['Kupione podróbki', S.stats.fakes]].map(([a, b]) => `<div><small>${a}</small><b>${b}</b></div>`).join('')}</div></div>`;
 }
 /* ---------- nakładki ---------- */
 function overlayHTML() {
@@ -2144,6 +2181,7 @@ function overlayHTML() {
   if (ui.intro) return `<div class="ov"><div class="card modal intro"><div class="sign">LOMBARD</div><h2>Witaj za ladą</h2>
 <ul><li>${icon('hand')}<span>Klienci przynoszą rzeczy – <b>targuj się</b> o cenę.</span></li><li>${icon('shield')}<span><b>Sprawdzaj towar</b>: podróbki i kradzione rzeczy to strata.</span></li><li>${icon('tag')}<span>Wystaw na półkę i <b>sprzedaj drożej</b> kolejnym klientom.</span></li><li>${icon('build')}<span>Za zysk <b>rozwijaj lombard</b> i odblokuj cenniejszy towar.</span></li></ul>
 <button class="btn main lg" data-a="introOk">Otwieramy!</button></div></div>`;
+  if (ui.questDone) return questDoneHTML();
   if (ui.levelUp) { const l = ui.levelUp; return `<div class="ov"><div class="card modal lvup"><div class="badge xl"><span>Poziom</span><b>${l.l}</b></div><h2>Awans!</h2><p>${TITLES[l.l - 1]}</p>${l.nu.length ? `<p class="nu">Nowy towar: <b>${l.nu.join(', ')}</b></p>` : ''}<button class="btn main lg" data-a="closeLv">Świetnie</button></div></div>`; }
   if (ui.reveal) {
     const r = ui.reveal, prof = r.tv - r.price;
@@ -2254,6 +2292,178 @@ function boot() {
   else if (S.cust && S.cust.done) { S.cust = null; ui.phase = 'open'; if (S.visit >= visitorsPerDay()) { endDay(); return; } }
   else if (S.cust) ui.phase = 'talk';
   render();
+}
+
+/* ===== ZLECENIA (sidequesty) od stałych bohaterów ===== */
+const QG = {
+  halina: { n: 'Pani Halina', type: 'regular', seed: 1012, who: 'emerytka z trzeciego piętra' },
+  nowak: { n: 'Komisarz Nowak', type: 'demanding', seed: 1093, who: 'policja, wydział przestępstw gospodarczych' },
+  wiktor: { n: 'Wiktor Złotnicki', type: 'collector', seed: 1007, who: 'kolekcjoner z Krakowa' },
+  max: { n: 'Retro Max', type: 'trader', seed: 1042, who: 'youtuber, 400 tys. subskrypcji' },
+  zenek: { n: 'Wujek Zenek', type: 'regular', seed: 1053, who: 'poprzedni właściciel lombardu' }
+};
+const SING = { watches: 'zegarek', jewelry: 'biżuterię', cameras: 'aparat fotograficzny', hifi: 'sprzęt muzyczny', tools: 'narzędzia', consoles: 'konsolę', phones: 'smartfon', toys: 'zabawkę retro', sport: 'sprzęt sportowy', bikes: 'rower' };
+const firstOpen = list => { const open = new Set(cats().map(c => c.id)); return list.find(id => open.has(id)) || cats()[0].id; };
+// kroki: buy, cheap, sell, profit, fake, stolen, perfect, deliver, shelf
+const QUESTS = [
+  { id: 'zenek1', g: 'zenek', t: 'Lekcja od starego mistrza', day: 1,
+    story: 'Ten lombard prowadziłem trzydzieści lat. Zobaczmy, czy masz smykałkę do handlu. Sprzedaj pięć rzeczy z zyskiem, a coś Ci odpalę.',
+    steps: () => [{ k: 'sellp', n: 5, txt: 'Sprzedaj 5 przedmiotów z zyskiem' }], cash: 500, xp: 150,
+    end: 'No proszę! Masz to we krwi. Trzymaj – na nowe półki.' },
+  { id: 'halina1', g: 'halina', t: 'Pamiątka po mężu', day: 2,
+    story: 'Mój Stefan miał piękny {cat}... Sprzedałam go po pogrzebie i do dziś żałuję. Gdyby trafił się Panu podobny, odkupię go. Zapłacę uczciwie!',
+    steps: () => { const c = firstOpen(['watches', 'jewelry', 'cameras', 'hifi', 'tools']); return [{ k: 'deliver', n: 1, cat: c, txt: 'Zdobądź ' + SING[c] + ' i sprzedaj go Pani Halinie' }]; },
+    cash: 300, xp: 200, end: 'Jak ładnie błyszczy... Stefan byłby zadowolony. Dziękuję, synku. Proszę, to od serca.' },
+  { id: 'nowak1', g: 'nowak', t: 'Fala podróbek', day: 2,
+    story: 'Na mieście krąży mnóstwo podróbek. Pomoże nam Pan je wyłapywać? Proszę dokładnie porównywać towar ze wzorem producenta.',
+    steps: () => [{ k: 'fake', n: 2, txt: 'Zdemaskuj 2 podróbki (badanie autentyczności)' }], cash: 650, xp: 250,
+    end: 'Świetna robota. Dzięki Panu zamknęliśmy cały warsztat fałszerzy. Nagroda od komendanta.' },
+  { id: 'max1', g: 'max', t: 'Odcinek o okazjach', day: 3,
+    story: 'Siema! Kręcę odcinek „Jak kupić za grosze”. Potrzebuję trzech prawdziwych okazji z lombardu. Kupisz coś za pół ceny albo taniej?',
+    steps: () => [{ k: 'cheap', n: 3, txt: 'Kup 3 przedmioty za max. połowę ich wartości' }], cash: 700, xp: 250,
+    end: 'Kozak! Odcinek ma już 200 tysięcy wyświetleń. Twój lombard jest sławny – łap działkę z reklam!' },
+  { id: 'wiktor1', g: 'wiktor', t: 'Kolekcja w budowie', day: 3,
+    story: 'Buduję kolekcję i szukam lombardu, który ma porządny towar. Pokaż mi naraz trzy nietypowe lub rzadsze przedmioty na półkach.',
+    steps: () => [{ k: 'shelf', n: 3, minR: 1, txt: 'Miej naraz na półkach 3 przedmioty: nietypowe lub rzadsze' }], cash: 800, xp: 300,
+    end: 'Imponujące. Od dziś będę polecał Twój lombard znajomym kolekcjonerom.' },
+  { id: 'zenek2', g: 'zenek', t: 'Oko jak sokół', day: 4,
+    story: 'Dobry lombardzista nie zgaduje, tylko sprawdza. Zalicz bezbłędnie pięć badań, to pogadamy o premii.',
+    steps: () => [{ k: 'perfect', n: 5, txt: 'Zalicz bezbłędnie 5 badań (minigry)' }], cash: 800, xp: 300,
+    end: 'Widzę, że nikt Cię już nie nabierze. Jestem dumny.' },
+  { id: 'nowak2', g: 'nowak', t: 'Paser w mieście', day: 5,
+    story: 'Ktoś puszcza w obieg kradzione rzeczy. Jeśli w bazie numerów seryjnych trafi Pan na kradziony przedmiot, natychmiast nam to zgłosi system.',
+    steps: () => [{ k: 'stolen', n: 1, txt: 'Wykryj kradziony przedmiot przy badaniu autentyczności' }], cash: 1200, xp: 400,
+    end: 'Mamy go! Paser siedzi już w areszcie. Dziękujemy za czujność.' },
+  { id: 'halina2', g: 'halina', t: 'Prezent dla wnuczka', day: 5,
+    story: 'Wnuczek ma urodziny, a ja się nie znam na tych nowoczesnych rzeczach. Znajdzie Pan coś fajnego? Mogę dać nawet więcej niż w sklepie.',
+    steps: () => { const c = firstOpen(['consoles', 'phones', 'toys', 'sport', 'bikes']); return [{ k: 'deliver', n: 1, cat: c, txt: 'Zdobądź ' + SING[c] + ' i sprzedaj Pani Halinie' }]; },
+    cash: 400, xp: 250, end: 'Wnuczek oszalał ze szczęścia! Upiekłam Panu sernik – i jeszcze to, proszę.' },
+  { id: 'max2', g: 'max', t: 'Wielki finał sezonu', day: 6,
+    story: 'Finał sezonu: pokazujemy, ile da się zarobić w lombardzie. Zrób w trakcie zlecenia 4 000 zł zysku na sprzedaży!',
+    steps: () => [{ k: 'profit', n: 4000, txt: 'Zarób 4 000 zł zysku na sprzedaży' }], cash: 2000, xp: 600,
+    end: 'MILION WYŚWIETLEŃ! Jesteś najlepszym gościem w historii kanału. Oto Twoja działka.' },
+  { id: 'wiktor2', g: 'wiktor', t: 'Coś naprawdę rzadkiego', day: 7,
+    story: 'Szukam perły do kolekcji. Zdobądź dla mnie dowolny rzadki przedmiot – zapłacę z nawiązką.',
+    steps: () => [{ k: 'deliver', n: 1, minR: 2, txt: 'Zdobądź i sprzedaj Wiktorowi rzadki (lub rzadszy) przedmiot' }], cash: 1500, xp: 700,
+    end: 'Wspaniały okaz. Zajmie honorowe miejsce w mojej gablocie.' }
+];
+const QMAX = 2;
+function qInit() { if (!S.q) S.q = { active: [], done: [], offeredDay: 0, declined: {} }; }
+function qAvailable() {
+  qInit();
+  const taken = new Set([...S.q.active.map(a => a.id), ...S.q.done]);
+  const busyG = new Set(S.q.active.map(a => QUESTS.find(q => q.id === a.id).g));
+  return QUESTS.filter(q => !taken.has(q.id) && q.day <= S.day && !busyG.has(q.g) && (S.q.declined[q.id] || 0) < S.day
+    && (!/2$/.test(q.id) || S.q.done.includes(q.id.replace(/2$/, '1'))));
+}
+function qMatch(st, it) { return (!st.cat || it.cat === st.cat) && (st.minR == null || it.rar >= st.minR) && !it.fake; }
+function qOfferVisitor() {
+  qInit();
+  if (S.tut < 3 || S.q.active.length >= QMAX || S.q.offeredDay >= S.day || S.visit < 2) return null;
+  const av = qAvailable(); if (!av.length || rnd() > .35) return null;
+  const q = av[0]; const g = QG[q.g];
+  S.q.offeredDay = S.day;
+  const steps = q.steps(); const cat = steps[0].cat;
+  return { kind: 'quest', qid: q.id, type: g.type, seed: g.seed, name: g.n, said: q.story.replace('{cat}', ({ watches: 'zegarek', jewelry: 'sygnet', cameras: 'aparat fotograficzny', hifi: 'gramofon', tools: 'komplet narzędzi' })[cat] || 'przedmiot'), mood: 1, steps, pat: 3, patMax: 3 };
+}
+function qDeliverVisitor() {
+  qInit();
+  for (const a of S.q.active) {
+    const st = a.steps.find(s => s.k === 'deliver' && s.p < s.n); if (!st) continue;
+    const it = S.shelf.find(x => qMatch(st, x)); if (!it || rnd() > .7) continue;
+    const q = QUESTS.find(x => x.id === a.id), g = QG[q.g];
+    const max = nice(marketVal(it) * 1.7), first = nice(marketVal(it) * 1.35);
+    return { kind: 'buy', type: g.type, seed: g.seed, name: g.n, item: it, max: Math.max(max, first), cur: Math.min(first, Math.max(first, it.tag)), pat: 5, patMax: 5, conc: .6, knowsFake: false,
+      said: 'Dzień dobry! Słyszałam, że ma Pan coś dla mnie... ' + itemName(it) + '! Ile za to?', mood: 1, offer: it.tag, quest: a.id };
+  }
+  return null;
+}
+function qAccept() {
+  const c = S.cust; if (!c || c.kind !== 'quest') return;
+  qInit(); S.q.active.push({ id: c.qid, steps: c.steps.map(s => Object.assign({ p: 0 }, s)) });
+  c.said = 'Wiedziałem, że mogę na Ciebie liczyć!'; c.mood = 1; c.done = true; ui.phase = 'gone'; ui.anim = 'leave';
+  sfx('level'); toast('Nowe zlecenie: ' + QUESTS.find(q => q.id === c.qid).t, 'gold');
+  if (typeof netLog === 'function') netLog('info', 'przyjął(-ęła) zlecenie: ' + QUESTS.find(q => q.id === c.qid).t);
+  save(); render(); goNext(1300);
+}
+function qDecline() {
+  const c = S.cust; if (!c || c.kind !== 'quest') return;
+  qInit(); S.q.declined[c.qid] = S.day + 1;
+  c.said = 'Szkoda... Może następnym razem.'; c.mood = 0; c.done = true; ui.phase = 'gone'; ui.anim = 'leave';
+  save(); render(); goNext(1200);
+}
+function qEvent(k, d = {}) {
+  qInit(); let changed = false;
+  S.q.active.forEach(a => a.steps.forEach(st => {
+    if (st.p >= st.n) return;
+    let inc = 0;
+    if (st.k === k && ['fake', 'stolen', 'perfect'].includes(k)) inc = 1;
+    if (k === 'sell' && st.k === 'sellp' && d.prof > 0) inc = 1;
+    if (k === 'sell' && st.k === 'profit' && d.prof > 0) inc = d.prof;
+    if (k === 'buy' && st.k === 'cheap' && !d.it.fake && d.price <= d.tv * .5) inc = 1;
+    if (k === 'deliver' && st.k === 'deliver' && d.quest === a.id) inc = 1;
+    if (inc) { st.p = Math.min(st.n, st.p + inc); changed = true; }
+  }));
+  qShelfCheck();
+  if (changed) { const q = S.q.active.find(a => a.steps.every(s => s.p >= s.n)); if (q) setTimeout(() => qComplete(q.id), 700); else render(); }
+}
+function qShelfCheck() {
+  S.q.active.forEach(a => a.steps.forEach(st => { if (st.k === 'shelf') { const n = S.shelf.filter(it => qMatch(st, it)).length; if (n >= st.n) st.p = st.n; else if (st.p < st.n) st.p = n; } }));
+  const q = S.q && S.q.active.find(a => a.steps.every(s => s.p >= s.n)); if (q) setTimeout(() => qComplete(q.id), 700);
+}
+function qComplete(id) {
+  const a = S.q.active.find(x => x.id === id); if (!a) return;
+  const q = QUESTS.find(x => x.id === id);
+  S.q.active = S.q.active.filter(x => x !== a); S.q.done.push(id);
+  S.money += q.cash; gainXP(q.xp); S.stats.quests = (S.stats.quests || 0) + 1;
+  ui.questDone = { id };
+  sfx('level'); setTimeout(() => coinBurst(14), 200);
+  if (typeof netLog === 'function') netLog('goal', 'ukończył(a) zlecenie „' + q.t + '” (+' + fmt(q.cash) + ')');
+  save(); render();
+}
+function qStepTxt(st) { return st.k === 'profit' ? fmt(st.p) + ' / ' + fmt(st.n) : st.p + '/' + st.n; }
+function questsMiniHTML() {
+  qInit(); if (!S.q.active.length) return '';
+  return `<div class="qmini">${S.q.active.map(a => { const q = QUESTS.find(x => x.id === a.id), st = a.steps[0];
+    return `<button class="qm" data-a="tab" data-v="up">${avatarMini(q.g)}<span><b>${esc(q.t)}</b><small>${esc(st.txt)}</small></span><em>${qStepTxt(st)}</em><i style="width:${Math.min(100, st.p / st.n * 100)}%"></i></button>`; }).join('')}</div>`;
+}
+function avatarMini(g) { return `<span class="qav">${avatar(QG[g].seed, QG[g].type, 1)}</span>`; }
+function questsPageHTML() {
+  qInit();
+  const act = S.q.active, done = S.q.done.length, total = QUESTS.length;
+  return `<h2 class="sec">Zlecenia (${done}/${total})</h2>
+${act.length ? `<div class="ups">${act.map(a => { const q = QUESTS.find(x => x.id === a.id);
+    return `<div class="card qcard">${avatarMini(q.g)}<div class="qb"><small>${esc(QG[q.g].n)} · ${esc(QG[q.g].who)}</small><b>${esc(q.t)}</b>
+${a.steps.map(st => `<div class="qs"><span>${esc(st.txt)}</span><em>${qStepTxt(st)}</em><i style="width:${Math.min(100, st.p / st.n * 100)}%"></i></div>`).join('')}
+<small class="qr">Nagroda: <b>${fmt(q.cash)}</b> i ${q.xp} XP</small></div></div>`; }).join('')}</div>`
+    : `<p class="hint left">${done >= total ? 'Wykonałeś wszystkie zlecenia. Legenda!' : 'Brak aktywnych zleceń. Stali bywalcy czasem wpadają z prośbą – wypatruj ich przy ladzie.'}</p>`}`;
+}
+function questCardHTML(c) {
+  const q = QUESTS.find(x => x.id === c.qid);
+  return `<div class="talk card qtalk">
+  <div class="who"><div><b>${esc(c.name)}</b><small>${esc(QG[q.g].who)}</small></div><span class="qbadge">${icon('star')} Zlecenie</span></div>
+  <div class="say m1">${esc(c.said)}</div>
+  <h3 class="qt">${esc(q.t)}</h3>
+  <ul class="qsteps">${c.steps.map(s => `<li>${icon('check')}<span>${esc(s.txt)}</span></li>`).join('')}</ul>
+  <div class="qrew"><div><small>Nagroda</small><b>${fmt(q.cash)}</b></div><div><small>Doświadczenie</small><b>+${q.xp} XP</b></div></div>
+</div>
+${ui.phase === 'talk' ? `<div class="actbar"><div class="btns"><button class="btn ghost" data-a="qNo">Nie teraz</button><button class="btn main" data-a="qYes">${icon('check')} Przyjmuję zlecenie</button></div></div>` : `<div class="actbar wait"><span>${c.mood > 0 ? 'Zlecenie przyjęte' : 'Do zobaczenia'}</span></div>`}`;
+}
+function questDoneHTML() {
+  const q = QUESTS.find(x => x.id === ui.questDone.id), g = QG[q.g];
+  return `<div class="ov"><div class="card modal qdone"><small class="kick">Zlecenie wykonane</small>
+<div class="qhero">${avatar(g.seed, g.type, 1)}</div><span class="qstamp">WYKONANE</span>
+<h2>${esc(q.t)}</h2><p class="qquote">„${esc(q.end)}”<br><small>— ${esc(g.n)}</small></p>
+<div class="qrew"><div><small>Nagroda</small><b>+${fmt(q.cash)}</b></div><div><small>Doświadczenie</small><b>+${q.xp} XP</b></div></div>
+<button class="btn main lg" data-a="qDoneOk">Super!</button></div></div>`;
+}
+Object.assign(ACT, { qYes: () => qAccept(), qNo: () => qDecline(), qDoneOk: () => { ui.questDone = null; render(); } });
+function envelopeSVG() {
+  return `<svg class="art" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="envg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4e6c4"/><stop offset="1" stop-color="#d9c08c"/></linearGradient></defs>
+<ellipse cx="100" cy="168" rx="70" ry="8" fill="#000" opacity=".3"/>
+<g transform="rotate(-8 100 110)"><rect x="34" y="62" width="132" height="92" rx="6" fill="url(#envg)" stroke="#a88a52" stroke-width="2"/>
+<path d="M34 66l66 50 66-50" fill="none" stroke="#a88a52" stroke-width="3"/><path d="M34 150l48-38M166 150l-48-38" stroke="#b89a62" stroke-width="2"/>
+<circle cx="100" cy="112" r="15" fill="#a3242a"/><circle cx="100" cy="112" r="10" fill="none" stroke="#7a161b" stroke-width="2"/><path d="M95 112l4 4 7-8" stroke="#f3d27a" stroke-width="2.5" fill="none" stroke-linecap="round"/></g></svg>`;
 }
 
 /* ===== GRA ZE ZNAJOMYMI (Supabase) ===== */
@@ -2611,7 +2821,7 @@ function netSubscribe() {
 function netTrack() {
   if (!NET.ch || !NET.on) return;
   const c = S.cust;
-  const status = S.shiftDone ? 'skończył(a) zmianę' : c && !c.done ? (c.kind === 'sell' ? 'kupuje: ' : 'sprzedaje: ') + itemName(c.item) : 'czeka na klienta';
+  const status = S.shiftDone ? 'skończył(a) zmianę' : c && !c.done ? (c.kind === 'quest' ? 'rozmawia: ' + c.name : (c.kind === 'sell' ? 'kupuje: ' : 'sprzedaje: ') + itemName(c.item)) : 'czeka na klienta';
   const pl = { nick: NET.nick, color: NET.color, status, done: !!S.shiftDone, day: S.pday || S.day, visit: S.visit, max: visitorsPerDay() };
   const key = JSON.stringify(pl); if (key === NET.lastTrack) return; NET.lastTrack = key;
   try { NET.ch.track(pl); } catch (e) { }
@@ -2770,7 +2980,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '08e20dc0cb';
+const BUILD = 'fff29668f6';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
