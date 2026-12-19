@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="aec4ce5070">
+<meta name="build" content="f5ae37c372">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -773,6 +773,8 @@ body { background: var(--grain), radial-gradient(130% 70% at 50% -10%, #33291d 0
 .ornose { font: 600 19px var(--hand); color: var(--mut); margin-bottom: 10px; } .ornose b { color: var(--tx); }
 .ornose.bad b { color: #ff8f7c; } .ornose.mid b { color: #f1cf7c; } .ornose.ok b { color: #8fe0a6; }
 .orbtns { display: flex; flex-direction: column; gap: 7px; } .orbtns .btn { width: 100%; text-align: left; justify-content: flex-start; min-height: 44px; }
+.card.receipt { background: var(--grain), var(--paper); border: 0; color: var(--ink); }
+.cwait { text-align: center; } .cwait .spin { margin: 6px auto 10px; } .cwait h2 { font: 700 32px var(--hand); margin: 4px 0; } .cwait .btn { margin-top: 10px; }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -3136,6 +3138,7 @@ ${catalogHTML()}
 }
 /* ---------- nakładki ---------- */
 function overlayHTML() {
+  if (ui.coopWait) { const slow = Date.now() - ui.coopWait > 6000; return `<div class="ov"><div class="card modal cwait"><div class="spin"></div><h2>Łączę z ekipą…</h2><p>Wczytuję wspólny lombard, żeby nic Ci nie zniknęło.</p>${slow ? `<p class="note">To trwa dłużej niż zwykle. Sprawdź internet.</p><button class="btn main lg" data-a="cwRetry">Spróbuj ponownie</button><button class="btn ghost lg" data-a="cwSolo">Graj solo</button>` : ''}</div></div>`; }
   if (INST.sheet) return installSheetHTML();
   if (ui.my && S.cust && ui.phase === 'talk') return mySheetHTML();
   if (ui.ask && S.cust && S.cust.kind === 'sell' && ui.phase === 'talk') return orSheetHTML();
@@ -3218,6 +3221,8 @@ const ACT = {
   closeReveal: () => closeReveal(),
   nextDay: () => startDay(),
   closeEv: () => { ui.eventCard = null; render(); },
+  cwRetry: () => location.reload(),
+  cwSolo: () => { ui.coopWait = 0; netExit(); },
   closeLv: () => { ui.levelUp = null; render(); },
   sheet: v => { ui.sheet = v; render(); },
   closeOver: (v, e) => { if (e && e.target.closest('.sheet') && !e.target.closest('.x')) return; ui.sheet = null; ui.catSheet = null; ui.settings = false; ui.confirmReset = false; render(); },
@@ -3255,6 +3260,13 @@ document.addEventListener('change', e => { if (e.target.dataset.in === 'tag') re
 
 function boot() {
   S = load();
+  // tryb ekipy: od razu pokaż swoją kopię wspólnego lombardu, a nie zapis solo
+  const md = typeof readMode === 'function' ? readMode() : null;
+  if (md && md.shop && typeof netConfigured === 'function' && netConfigured()) {
+    try { const mine = JSON.parse(localStorage.getItem('lombard-v2-coop-' + md.shop)); if (mine && mine.day) { S = Object.assign(fresh(), mine); S.up = Object.assign(fresh().up, S.up || {}); S.stats = Object.assign(fresh().stats, S.stats || {}); S.set = Object.assign(fresh().set, S.set || {}); } } catch (e) { }
+    ui.coopWait = Date.now(); ui.intro = false;
+    setTimeout(() => { if (ui.coopWait) render(); }, 6500);
+  }
   if (!S) { S = fresh(); rollMarket(); ui.intro = true; save(); }
   if (!S.seen) S.seen = {}; if (!S.catDone) S.catDone = {}; if (!S.goal) newGoal();
   if (S.summ) { ui.summary = S.summ; ui.phase = 'closed'; S.cust = null; }
@@ -3749,7 +3761,12 @@ async function netInit() {
       if (m && m.shop && NET.shops && NET.shops.some(x => x.id === m.shop)) await netEnter(m.shop, true);
     }
   } catch (e) { NET.err = 'Nie udało się połączyć z serwerem gry. Sprawdź internet i spróbuj ponownie.'; }
-  NET.loading = false; render();
+  NET.loading = false;
+  if (ui.coopWait && !NET.on && !NET.err) { // brak sesji lub lombardu – wracamy do zapisu solo
+    ui.coopWait = 0; S = load() || fresh(); if (!S.market || !Object.keys(S.market).length) rollMarket(); if (!S.goal) newGoal();
+    if (S.cust && S.cust.done) S.cust = null; ui.summary = S.summ || null; ui.phase = S.summ ? 'closed' : S.cust ? 'talk' : 'open';
+  }
+  render();
 }
 function readMode() { try { return JSON.parse(localStorage.getItem(MODE_KEY)); } catch (e) { return null; } }
 function writeMode(m) { try { if (m) localStorage.setItem(MODE_KEY, JSON.stringify(m)); else localStorage.removeItem(MODE_KEY); } catch (e) { } }
@@ -3901,12 +3918,13 @@ async function netEnter(id, quiet) {
   writeMode({ shop: id });
   netSubscribe(); netMembers(); netLoadLog();
   if (!quiet) ui.tab = 'lada';
+  ui.coopWait = 0;
   render();
 }
 function netExit(silent) {
   if (NET.ch) { try { NET.sb.removeChannel(NET.ch); } catch (e) { } NET.ch = null; }
   if (NET.on) { try { localStorage.setItem('lombard-v2-coop-' + NET.shop.id, JSON.stringify(S)); } catch (e) { } }
-  NET.on = false; NET.shop = null; NET.pending = []; writeMode(null);
+  NET.on = false; NET.shop = null; NET.pending = []; writeMode(null); ui.coopWait = 0;
   S = load() || fresh(); if (!S.market || !Object.keys(S.market).length) rollMarket(); if (!S.goal) newGoal();
   if (S.cust && S.cust.done) S.cust = null;
   ui.summary = S.summ || null; ui.phase = S.summ ? 'closed' : S.cust ? 'talk' : 'open';
@@ -4216,7 +4234,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = 'aec4ce5070';
+const BUILD = 'f5ae37c372';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
