@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="158dd4859b">
+<meta name="build" content="bd28152684">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -639,6 +639,62 @@ body.has-over #toast { top: auto; bottom: calc(16px + var(--safe-b)); flex-direc
 .intent small { display: block; font-size: 12.5px; color: var(--tx); opacity: .85; margin-top: 2px; }
 .in-sell { --ic: #6fd08c; } .in-buy { --ic: #6cb6ff; } .in-pawn { --ic: #c79bff; } .in-redeem { --ic: #f1cf7c; } .in-quest { --ic: #ff9f6b; }
 @keyframes inPop { from { transform: scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
+/* ===== Sceny zakładek ===== */
+.hscene { position: relative; aspect-ratio: 400 / 210; margin: -14px -12px 12px; overflow: hidden; background: #241a14; border-bottom: 2px solid rgba(214, 169, 74, .25); }
+.hscene .bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hscene + .hcap, .hcap { position: relative; margin: -56px 12px 16px auto; width: max-content; z-index: 2; padding: 6px 12px; border-radius: 12px; background: rgba(15, 12, 9, .78); border: 1px solid rgba(214, 169, 74, .35); text-align: right; backdrop-filter: blur(4px); }
+.hcap b { display: block; font: 800 20px var(--hd); color: var(--brass2); } .hcap small { font-size: 11px; color: var(--mut); }
+.hbadge { position: relative; margin: -70px 0 18px 12px; width: 62px; height: 62px; z-index: 2; border-radius: 16px; display: grid; place-items: center; align-content: center; background: linear-gradient(160deg, #f1cf7c, #a87a22); color: #2a1a06; box-shadow: 0 6px 18px rgba(0, 0, 0, .5); animation: badgeIn .6s cubic-bezier(.2, 1.5, .4, 1); }
+.hbadge span { font-size: 9px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; } .hbadge b { font: 900 28px/1 var(--hd); }
+@keyframes badgeIn { from { transform: scale(.4) rotate(-20deg); opacity: 0; } }
+.ph.sm h1 { font-size: 26px; }
+.swing { animation: swing 4.5s ease-in-out infinite; }
+@keyframes swing { 0%, 100% { transform: rotate(3deg); } 50% { transform: rotate(-3deg); } }
+.dust circle { animation: dust 9s linear infinite; }
+@keyframes dust { 0% { transform: translate(0, 0); opacity: 0; } 20% { opacity: .55; } 100% { transform: translate(18px, -40px); opacity: 0; } }
+.neon2 { animation: neon 6s infinite; }
+@keyframes neon { 0%, 18%, 22%, 62%, 64%, 100% { opacity: 1; } 20%, 63% { opacity: .45; } }
+.twk { animation: twk 2.4s ease-in-out infinite; } @keyframes twk { 50% { opacity: .15; } }
+.flick { animation: flick 5s ease-in-out infinite; } @keyframes flick { 0%, 100% { opacity: .85; } 40% { opacity: .55; } 45% { opacity: .9; } }
+.blink { animation: blink 1.2s steps(2) infinite; } @keyframes blink { 50% { opacity: .1; } }
+.hit { cursor: pointer; animation: hitIn .5s backwards cubic-bezier(.2, 1.4, .4, 1); } .hit:active { opacity: .7; }
+@keyframes hitIn { from { transform: translateY(-14px); opacity: 0; } }
+.walker { animation: walk 22s linear infinite; } .walker.w2 { animation-duration: 31s; animation-direction: reverse; animation-delay: -9s; }
+@keyframes walk { from { transform: translateX(-20px); } to { transform: translateX(420px); } }
+.bob { animation: bob 3s ease-in-out infinite; } @keyframes bob { 50% { transform: translateY(-3px); } }
+.off { opacity: .45; filter: grayscale(.8); }
+.ghost { animation: ghost 3.5s ease-in-out infinite; } @keyframes ghost { 50% { opacity: .5; } }
+.steam path { animation: steam 2.8s ease-in-out infinite; } @keyframes steam { 0% { transform: translateY(4px); opacity: 0; } 50% { opacity: .6; } 100% { transform: translateY(-8px); opacity: 0; } }
+/* półki jak przegródki regału */
+.tile { animation: tileIn .45s backwards; } .grid .tile:nth-child(2) { animation-delay: .04s; } .grid .tile:nth-child(3) { animation-delay: .08s; } .grid .tile:nth-child(4) { animation-delay: .12s; } .grid .tile:nth-child(n+5) { animation-delay: .16s; }
+@keyframes tileIn { from { transform: translateY(10px); opacity: 0; } }
+.tile .pic { position: relative; background: linear-gradient(180deg, #3a2716 0%, #2a1c10 78%, #7a4f28 78%, #5a3818 88%, #2a1a0c 88%); box-shadow: inset 0 0 0 3px #4a2f18, inset 0 8px 18px rgba(0, 0, 0, .5); }
+.tile .pic .art { width: 74%; height: 74%; margin-top: -8%; transition: transform .25s; }
+.tile:active .pic .art { transform: scale(.94); }
+.tile .ptag { transform-origin: 100% 0; animation: tagSw 3.6s ease-in-out infinite; }
+@keyframes tagSw { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-4deg); } }
+.tile.r3 .pic::after, .tile.r4 .pic::after, .tile.r5 .pic::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(110deg, transparent 35%, rgba(255, 240, 200, .22) 50%, transparent 65%); background-size: 250% 100%; animation: shine 3.2s ease-in-out infinite; pointer-events: none; }
+@keyframes shine { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+.dchip { position: absolute; left: 16px; top: 16px; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 8px; background: rgba(0, 0, 0, .55); color: var(--mut); }
+.tile.eslot { align-items: center; text-align: center; border-style: dashed; border-color: rgba(214, 169, 74, .22); background: rgba(0, 0, 0, .15); }
+.tile.eslot .pic { display: grid; place-items: center; color: rgba(214, 169, 74, .35); } .tile.eslot .pic .ic { width: 34px; height: 34px; margin-top: -10%; animation: bob 3s ease-in-out infinite; }
+.tile.eslot b { color: var(--mut); font-size: 14px; } .tile.eslot small { opacity: .7; }
+/* rozwój */
+.upi.big { width: 58px; height: 58px; border-radius: 14px; background: radial-gradient(circle at 40% 35%, rgba(241, 207, 124, .22), rgba(0, 0, 0, .25)); border: 1px solid rgba(214, 169, 74, .25); }
+.upi.big .upa { width: 46px; height: 46px; }
+.up.ready { border-color: rgba(241, 207, 124, .5); animation: readyGlow 2.6s ease-in-out infinite; }
+@keyframes readyGlow { 50% { box-shadow: 0 0 0 1px rgba(241, 207, 124, .35), 0 0 22px rgba(241, 207, 124, .18); } }
+.up.ready .upa { animation: bob 2.4s ease-in-out infinite; }
+.up.flash { animation: upFlash 1s ease-out; } @keyframes upFlash { 0% { transform: scale(.97); box-shadow: 0 0 0 3px #f1cf7c, 0 0 40px rgba(241, 207, 124, .6); } 100% { transform: none; } }
+.up.maxed .upi.big { background: radial-gradient(circle, rgba(95, 179, 122, .25), rgba(0, 0, 0, .2)); border-color: rgba(95, 179, 122, .4); }
+.ccat { padding-left: 50px; min-height: 52px; }
+.ccat .cth { position: absolute; left: 6px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; }
+.ccat .cth.dim { filter: grayscale(1) brightness(.6); opacity: .6; }
+.ccat.lock .cth { filter: grayscale(1) brightness(.4); }
+.ccat.full .cth { filter: drop-shadow(0 0 6px rgba(95, 179, 122, .6)); }
+.stats .se { font-style: normal; margin-right: 4px; }
+.stats > div { animation: tileIn .4s backwards; }
+.hscene svg * { pointer-events: none; } .hscene .hit, .hscene .hit * { pointer-events: auto; }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -2931,7 +2987,7 @@ function actbarHTML(c) {
 /* ---------- Półki ---------- */
 function polkiHTML() {
   const tot = S.shelf.reduce((s, it) => s + it.tag, 0), inv = S.shelf.reduce((s, it) => s + it.paid, 0);
-  return `<div class="page"><header class="ph"><h1>Półki</h1><span>${S.shelf.length} / ${slots()} miejsc</span></header>
+  return `<div class="page">${storeHeroHTML()}
 <div class="sumrow"><div><small>Zainwestowane</small><b>${fmt(inv)}</b></div><div><small>Wartość metek</small><b>${fmt(tot)}</b></div></div>
 ${S.shelf.length ? `<div class="grid">${S.shelf.map(it => {
     const mv = marketVal(it), d = demand(it.cat);
@@ -2939,8 +2995,8 @@ ${S.shelf.length ? `<div class="grid">${S.shelf.map(it => {
 <span class="rar" style="--rc:${RAR[it.rar].c}">${RAR[it.rar].n}</span>
 <b>${esc(itemName(it))}</b><small>Kupione: ${fmt(it.paid)} · rynek ~${fmt(mv)} ${d > 1.08 ? '▲' : d < .92 ? '▼' : ''}</small>
 ${it.fake ? '<em class="flag">podróbka</em>' : it.stolen ? '<em class="flag">kradzione</em>' : ''}
-<span class="ptag">${fmt(it.tag)}</span></button>`;
-  }).join('')}</div>` : `<div class="empty card">${icon('box')}<p>Półki są puste. Kup coś od klientów przy ladzie, a potem sprzedaj drożej.</p></div>`}
+<span class="ptag">${fmt(it.tag)}</span>${it.days ? `<span class="dchip">${it.days} ${it.days === 1 ? 'dzień' : 'dni'}</span>` : ''}</button>`;
+  }).join('')}${emptySlotsHTML()}</div>` : `<div class="grid">${emptySlotsHTML()}</div>`}
 ${pawnsPageHTML()}
 <p class="hint">Stuknij przedmiot, żeby zmienić cenę na metce. Zbyt wysoka metka odstrasza kupujących.</p></div>`;
 }
@@ -2971,7 +3027,7 @@ const UP_FX = {
 function upHTML() {
   const next = LVL_XP[S.level], prev = LVL_XP[S.level - 1] || 0, nu = (UNLOCK[S.level] || []).map(id => CAT[id].n);
   const pct = next ? clamp((S.xp - prev) / (next - prev), 0, 1) : 1;
-  return `<div class="page"><header class="ph"><h1>Rozwój</h1></header>
+  return `<div class="page">${shopHeroHTML()}
 <section class="card lvcard">
   <div class="lvtop"><div class="badge"><span>Poziom</span><b>${S.level}</b></div>
   <div class="lvtx"><small>Twój lombard</small><b>${TITLES[S.level - 1]}</b>${next ? `<small>Kolejny: ${TITLES[S.level]}</small>` : ''}</div></div>
@@ -2982,8 +3038,8 @@ function upHTML() {
 <h2 class="sec">Wyposażenie</h2>
 <div class="ups">${UPS.map(u => {
     const lv = S.up[u.id], cost = u.cost[lv], max = u.cost.length, can = cost != null && S.money >= cost;
-    return `<div class="up card ${cost == null ? 'maxed' : ''}">
-  <div class="uph"><div class="upi">${icon(u.ic)}</div><div class="upb"><b>${u.n}</b><small>${u.d}</small></div><span class="uplv">${lv}/${max}</span></div>
+    return `<div class="up card ${cost == null ? 'maxed' : ''} ${can ? 'ready' : ''} ${ui.upFlash === u.id ? 'flash' : ''}">
+  <div class="uph"><div class="upi big">${upArt(u.id)}</div><div class="upb"><b>${u.n}</b><small>${u.d}</small></div><span class="uplv">${lv}/${max}</span></div>
   <div class="upf"><div class="fx"><span>${UP_FX[u.id](lv)}</span>${cost != null ? `<span class="arrow">→ ${UP_FX[u.id](lv + 1).split(': ')[1]}</span>` : ''}</div>
   ${cost != null ? `<button class="btn ${can ? 'main' : 'ghost'} sm" data-a="up" data-v="${u.id}" ${can ? '' : 'disabled'}>${can ? 'Kup za ' : 'Brakuje '}${fmt(can ? cost : cost - S.money)}</button>` : `<span class="max">${icon('check')} Maks.</span>`}</div>
   <div class="pips">${u.cost.map((_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</div></div>`;
@@ -2997,7 +3053,7 @@ ${catalogHTML()}
 <div class="btns">${S.debt ? `<button class="btn alt sm" data-a="repay" ${S.money > 0 ? '' : 'disabled'}>Spłać ${fmt(Math.min(S.debt, Math.max(0, S.money)))}</button>` : ''}<button class="btn ghost sm" data-a="loan" ${S.debt >= 6000 ? 'disabled' : ''}>Pożycz 2 000 zł</button></div>
 <small class="fine">Pożyczka: dostajesz 2 000 zł, oddajesz 2 400 zł.</small></div>
 <h2 class="sec">Statystyki</h2>
-<div class="stats card">${[['Zastawy (wykupione)', (S.stats.pawns || 0) + ' (' + (S.stats.redeemed || 0) + ')'], ['Zlecenia', S.stats.quests || 0], ['Cele dnia', S.stats.goals || 0], ['Katalog', Object.keys(S.seen || {}).length + ' modeli'], ['Kupione', S.stats.bought], ['Sprzedane', S.stats.sold], ['Łączny zysk', fmt(S.stats.profit)], ['Najlepszy dzień', fmt(S.best)], ['Jackpoty', S.stats.jackpots], ['Kupione podróbki', S.stats.fakes]].map(([a, b]) => `<div><small>${a}</small><b>${b}</b></div>`).join('')}</div></div>`;
+<div class="stats card">${[['Zastawy (wykupione)', (S.stats.pawns || 0) + ' (' + (S.stats.redeemed || 0) + ')'], ['Zlecenia', S.stats.quests || 0], ['Cele dnia', S.stats.goals || 0], ['Katalog', Object.keys(S.seen || {}).length + ' modeli'], ['Kupione', S.stats.bought], ['Sprzedane', S.stats.sold], ['Łączny zysk', fmt(S.stats.profit)], ['Najlepszy dzień', fmt(S.best)], ['Jackpoty', S.stats.jackpots], ['Kupione podróbki', S.stats.fakes]].map(([a, b]) => `<div><small><i class="se">${UP_EMOJI[a] || ''}</i>${a}</small><b>${b}</b></div>`).join('')}</div></div>`;
 }
 /* ---------- nakładki ---------- */
 function overlayHTML() {
@@ -3904,7 +3960,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '158dd4859b';
+const BUILD = 'bd28152684';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -3993,6 +4049,121 @@ Object.assign(ACT, {
   instClose: (v, e) => { if (e && e.target.closest('.sheet') && !e.target.closest('[data-a=instClose]')) return; INST.sheet = false; render(); },
   instFromSettings: () => { ui.settings = false; if (isStandalone()) { toast('Gra już jest na ekranie głównym', 'good'); render(); return; } installGo(); }
 });
+
+/* ===== Ilustrowane sceny zakładek: Półki, Rozwój, Ekipa ===== */
+const hsc = (cls, inner, vb = '0 0 400 210') => `<div class="hscene ${cls}"><svg class="bg" viewBox="${vb}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inner}</svg></div>`;
+const AV_T = ['trader', 'collector', 'regular', 'demanding', 'urgent', 'ignorant'];
+function avIn(seed, type, mood, x, y, w) { return avatar(seed, type, mood).replace('<svg class="avatar"', `<svg x="${x}" y="${y}" width="${w}" height="${w * .95}"`); }
+const SVGDEF = `<filter id="hglow" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<radialGradient id="hvig" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient>
+<radialGradient id="hcone" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".38"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/></radialGradient>
+<linearGradient id="hwood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a30"/><stop offset="1" stop-color="#4a2c14"/></linearGradient>`;
+const dust = n => `<g class="dust">${_rep(n, i => `<circle cx="${(i * 67) % 400}" cy="${30 + (i * 41) % 150}" r="${1 + i % 2}" fill="#ffe9b0" opacity=".5" style="animation-delay:-${(i * 1.7) % 9}s"/>`)}</g>`;
+const bulb = (x, len = 34) => `<g class="swing" style="transform-origin:${x}px 0">${_L(`M${x} 0v${len}`, '#1a1a1a', 1.6)}${_R(x - 5, len, 10, 8, 2, '#2a2a2a')}${_C(x, len + 14, 8, '#fff6c8', 'filter="url(#hglow)"')}<path d="M${x - 14} ${len + 18}L${x - 120} 210h240L${x + 14} ${len + 18}z" fill="url(#hcone)"/></g>`;
+
+/* ---------- PÓŁKI: magazyn ---------- */
+function storeHeroHTML() {
+  const n = slots(), rows = n <= 6 ? 2 : 3, cols = Math.ceil(n / rows), shown = n;
+  const x0 = 112, w = 270, cw = w / cols, rowH = 140 / rows, plankY = r => 30 + (r + 1) * rowH, ih = Math.min(cw - 4, rowH - 8);
+  let cells = '';
+  for (let i = 0; i < shown; i++) {
+    const r = Math.floor(i / cols), c = i % cols, x = x0 + c * cw + (cw - ih) / 2, y = plankY(r) - ih - 1, it = S.shelf[i];
+    cells += it ? `<g class="hit r${it.rar}" data-a="sheet" data-v="${it.uid}" style="animation-delay:${i * .05}s">${it.rar >= 3 ? `<circle cx="${x + ih / 2}" cy="${y + ih / 2}" r="${ih * .48}" fill="${RAR[it.rar].c}" opacity=".2" class="twk"/>` : ''}<svg x="${x}" y="${y}" width="${ih}" height="${ih}" viewBox="0 0 200 200">${itemInner(it, 'h' + i, true)}</svg></g>`
+      : _R(x + 4, y + ih * .3, ih - 8, ih * .7 - 2, 3, 'none', 'stroke="#fff" stroke-opacity=".2" stroke-dasharray="3 3"');
+  }
+  const bricks = _rep(14, r => _rep(9, c => _R((c * 46 + (r % 2) * 23) - 20, r * 16, 44, 14, 1, ['#5a3426', '#4e2d21', '#62392a'][(r + c) % 3]))).replace(/<rect/g, '<rect opacity=".9"');
+  return hsc('store', `<defs>${SVGDEF}</defs><rect width="400" height="210" fill="#3a2219"/>${bricks}<rect width="400" height="210" fill="#000" opacity=".25"/>
+<rect y="176" width="400" height="34" fill="url(#hwood)"/>${_rep(8, i => _L(`M${i * 52} 176v34`, '#2a180a', 1.5))}
+${_R(x0 - 10, 26, w + 20, plankY(rows - 1) - 20, 3, '#2a1a0e')}${_rep(rows, r => _R(x0 - 12, plankY(r), w + 24, 8, 2, 'url(#hwood)') + _R(x0 - 12, plankY(r) + 8, w + 24, 3, 0, '#000', 'opacity=".35"'))}
+${_R(x0 - 14, 22, 8, plankY(rows - 1) - 8, 2, '#5a3a1e')}${_R(x0 + w + 6, 22, 8, plankY(rows - 1) - 8, 2, '#5a3a1e')}${cells}
+<g class="neon2" filter="url(#hglow)">${_T(48, 40, 15, 'MAGAZYN', '#ffb35a', 900)}</g>${_R(14, 52, 68, 46, 4, '#1f2a22', 'stroke="#6a4a2a" stroke-width="4"')}${_T(48, 70, 9, 'MIEJSCA', '#e8e6df', 700, 'Georgia,serif')}${_T(48, 90, 17, `${S.shelf.length}/${n}`, S.shelf.length >= n ? '#ff8a7a' : '#e8e6df', 700, 'Georgia,serif')}
+${_rep(1, i => `<g transform="translate(${60} ${150})">${_R(0, 0, 40, 26, 2, '#a87a44')}${_L('M0 9h40', '#7a5428', 1.5)}${_R(14, 13, 12, 6, 1, '#f1e3b8')}</g>`)}
+${_rep(1, i => `<g transform="translate(${22 + i * 24} 150)">${_R(0, 0, 22, 26, 2, '#8a6a3a')}${_L('M0 8h22', '#5a3a1a', 1.5)}</g>`)}
+${bulb(60, 4)}${dust(14)}<rect width="400" height="210" fill="url(#hvig)"/>`);
+}
+function emptySlotsHTML() { const k = Math.max(0, slots() - S.shelf.length); return _rep(Math.min(k, 4), () => `<div class="tile eslot"><div class="pic">${icon('box')}</div><b>Wolne miejsce</b><small>Kup coś przy ladzie</small></div>`); }
+
+/* ---------- ROZWÓJ: fasada sklepu ---------- */
+function upArt(id) {
+  const A = {
+    loupe: `${_C(26, 26, 17, '#cfe8ff', 'opacity=".35"')}${_C(26, 26, 17, 'none', 'stroke="#d8b45a" stroke-width="5"')}${_L('M38 38l16 16', '#5a3a1a', 8)}${_E(20, 20, 6, 4, '#fff', 'opacity=".7"')}`,
+    laptop: `${_R(10, 10, 44, 30, 3, '#2a2c30')}${_R(13, 13, 38, 24, 1, '#1a3a6a')}${_P('M15 33l8-8 6 5 8-10 10 13', 'none', 'stroke="#5fd38a" stroke-width="2.5"')}${_P('M4 42h56l-4 8H8z', '#9aa1a8')}`,
+    shelf: `${_R(6, 6, 52, 52, 2, '#4a2c14')}${_rep(3, i => _R(6, 20 + i * 16, 52, 4, 1, '#a8743a'))}${_R(12, 10, 8, 10, 1, '#e84a3a')}${_R(24, 12, 10, 8, 1, '#3a8ad8')}${_C(44, 15, 5, '#f2c23a')}${_R(14, 28, 14, 8, 1, '#3ab86a')}${_R(36, 26, 8, 10, 1, '#d8b45a')}${_R(12, 44, 10, 8, 1, '#8a4ad8')}${_C(40, 48, 5, '#e8e8e8')}`,
+    window: `${_R(6, 10, 52, 44, 3, '#3a2a1a')}${_R(10, 14, 44, 36, 1, '#ffe9a8', 'opacity=".9"')}${_C(32, 32, 8, '#d8b45a')}${_rep(6, i => _L(`M32 32l${Math.cos(i) * 16} ${Math.sin(i) * 16}`, '#fff', 1.5, 'opacity=".8"'))}${_P('M10 14l16 0-16 20z', '#fff', 'opacity=".5"')}`,
+    ads: `${_R(8, 10, 48, 30, 2, '#e84a3a')}${_T(32, 24, 9, 'SALE', '#fff', 900)}${_T(32, 35, 7, '-50%', '#ffe84a', 900)}${_L('M20 40v18M44 40v18', '#5a5a5a', 3)}${_C(52, 8, 4, '#fff6c8', 'filter="url(#hglow)"')}`,
+    guard: `${_P('M32 6l22 8v16q0 18-22 28q-22-10-22-28V14z', '#2a6ad8')}${_P('M32 12l16 6v12q0 12-16 20z', '#fff', 'opacity=".2"')}${_P('M22 30l7 7 13-14', 'none', 'stroke="#fff" stroke-width="4"')}`
+  };
+  return `<svg viewBox="0 0 64 64" class="upa">${A[id] || ''}</svg>`;
+}
+function shopHeroHTML() {
+  const L = S.level, U = S.up, floors = L >= 7 ? 3 : L >= 4 ? 2 : 1, W = 150 + Math.min(L, 10) * 10, x0 = 200 - W / 2, top = 176 - 70 - (floors - 1) * 40;
+  const sky = ['#1a2233', '#3a3550'];
+  const winGlow = U.window ? .55 + U.window * .15 : .35;
+  let up = '';
+  for (let f = 1; f < floors; f++) { const y = 176 - 70 - f * 40; up += _rep(Math.floor(W / 40), i => _R(x0 + 12 + i * 40, y + 8, 24, 24, 2, (i + f) % 3 ? '#ffd88a' : '#2a2c3a', `opacity="${(i + f) % 3 ? .75 : 1}" class="${(i + f) % 3 ? 'flick' : ''}" style="animation-delay:-${i + f}s"`) + _L(`M${x0 + 24 + i * 40} ${y + 8}v24M${x0 + 12 + i * 40} ${y + 20}h24`, '#3a2a1a', 1.5)); }
+  const shelfRows = 1 + Math.min(3, U.shelf);
+  const inside = _rep(shelfRows, r => _R(x0 + 18, 128 + r * 10, W * .55 - 6, 2, 0, '#6a4a2a') + _rep(8, i => _R(x0 + 22 + i * (W * .55 - 14) / 8, 122 + r * 10, 6, 6, 1, ['#e84a3a', '#3a8ad8', '#f2c23a', '#3ab86a', '#e8e8e8', '#8a4ad8'][(i + r) % 6])));
+  return hsc('shop', `<defs>${SVGDEF}<linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs>
+<rect width="400" height="210" fill="url(#hsky)"/>${_rep(18, i => _C((i * 97) % 400, (i * 37) % 80, i % 3 ? .8 : 1.3, '#fff', `class="twk" style="animation-delay:-${i * .7}s"`))}${_C(340, 34, 14, '#f6ecd0', 'filter="url(#hglow)"')}
+${_P('M0 176V120h30V96h26v30h24V110h20v66z', '#151a26')}${_P('M300 176V104h24V84h30v40h20v-14h26v66z', '#151a26')}
+${_R(x0, top, W, 176 - top, 2, '#6a3a26')}${_rep(Math.floor((176 - top) / 8), r => _L(`M${x0} ${top + r * 8}h${W}`, '#4a2618', .8, 'opacity=".6"'))}${up}
+${_R(x0 - 6, 92, W + 12, 22, 3, '#1a1a1a')}<g class="neon2" filter="url(#hglow)">${_T(200, 108, 14, 'LOMBARD', U.window ? '#ff6a8a' : '#e8c06a', 900)}</g>
+${_rep(Math.ceil((W + 12) / 16), i => _P(`M${x0 - 6 + i * 16} 114h16v10q-8 6-16 0z`, i % 2 ? '#f2efe6' : '#a8241e'))}
+${_R(x0 + 12, 126, W * .55, 48, 2, '#ffe2a0', `opacity="${winGlow}"`)}${inside}${_R(x0 + 12, 126, W * .55, 48, 2, 'none', 'stroke="#2a1a10" stroke-width="3"')}${U.window ? _P(`M${x0 + 12} 126h30l-30 30z`, '#fff', 'opacity=".2"') : ''}
+${_R(x0 + W * .55 + 24, 128, 30, 48, 2, '#3a2214')}${_C(x0 + W * .55 + 48, 152, 2, '#d8b45a')}${_R(x0 + W * .55 + 28, 132, 22, 16, 1, '#ffd88a', 'opacity=".5"')}
+${U.laptop ? _R(x0 + W * .55 - 12, 150, 14, 9, 1, '#6ac8ff', 'class="flick"') : ''}${U.loupe ? _C(x0 + 24, 142, 5, 'none', 'stroke="#d8b45a" stroke-width="2"') : ''}
+${U.guard ? `<g>${_R(x0 + W - 22, 96 - 10, 14, 8, 2, '#d8dce0')}${_C(x0 + W - 10, 90, 2.2, '#ff3a3a', 'class="blink"')}${_R(x0 + W - 30, 136, 18, 12, 2, '#2a6ad8')}${_T(x0 + W - 21, 145, 6, '24h', '#fff', 900)}</g>` : ''}
+${U.ads ? `<g>${_L(`M${x0 + W + 30} 176v-52`, '#3a3a3a', 3)}${_R(x0 + W + 8, 96, 50, 30, 2, '#e84a3a')}${_T(x0 + W + 33, 110, 9, 'SKUP!', '#fff', 900)}${_T(x0 + W + 33, 121, 7, U.ads > 1 ? 'NAJLEPSZE CENY' : 'ZŁOTO·RTV', '#ffe84a', 900)}<path d="M${x0 + W + 33} 92l-30 34h60z" fill="url(#hcone)" class="flick"/></g>` : ''}
+${_R(0, 176, 400, 34, 0, '#2a2a2e')}${_R(0, 176, 400, 5, 0, '#4a4a50')}${_rep(10, i => _R(i * 44 + 10, 196, 22, 3, 1, '#e8e6df', 'opacity=".5"'))}
+${_L('M40 176v-70', '#2a2a2e', 3)}${_C(40, 104, 6, '#ffe9a8', 'filter="url(#hglow)"')}
+<g class="walker">${_C(0, 150, 5, '#1a1a22')}${_R(-5, 155, 10, 16, 3, '#1a1a22')}${_L('M-3 170l-3 7M3 170l3 7', '#1a1a22', 3)}</g>
+<g class="walker w2">${_C(0, 152, 4.5, '#1a1a22')}${_R(-4.5, 156, 9, 14, 3, '#1a1a22')}${_L('M-3 170l-2 7M3 170l2 7', '#1a1a22', 3)}${_R(5, 160, 6, 6, 1, '#1a1a22')}</g>
+<rect width="400" height="210" fill="url(#hvig)" opacity=".7"/>`);
+}
+
+/* ---------- EKIPA: zaplecze ---------- */
+function crewHeroHTML() {
+  const on = typeof online === 'function' && NET.on ? online() : {};
+  const mem = NET.on ? NET.members.slice(0, 4) : [];
+  const seats = [[64, 86], [148, 80], [252, 80], [336, 86]];
+  const people = seats.map(([x, y], i) => {
+    const m = mem[i];
+    if (m) { const o = !!on[m.user_id]; return `<g class="${o ? 'bob' : 'off'}" style="animation-delay:-${i * .6}s">${avIn(hashStr(m.user_id || 'x'), AV_T[i % AV_T.length], o ? 2 : 1, x - 38, y - 10, 76)}</g><g transform="translate(${x} ${y + 82})">${_R(-30, -9, 60, 16, 8, o ? '#1f3a26' : '#2a2a2a', 'opacity=".92"')}${_C(-21, -1, 3.5, o ? '#5fe08a' : '#777')}${_T(5, 3, 9, esc((m.nick || 'Gracz').slice(0, 9)), '#fff', 700)}</g>`; }
+    return `<g class="ghost" style="animation-delay:-${i * .8}s">${_C(x, y + 24, 18, '#fff', 'opacity=".08"')}${_P(`M${x - 28} ${y + 76}q0-34 28-34t28 34z`, '#fff', 'opacity=".08"')}${_T(x, y + 32, 20, NET.on ? '+' : '?', '#fff', 900)}</g>`;
+  }).join('');
+  const money = NET.on ? Math.min(6, 1 + Math.floor(Math.log10(Math.max(10, S.money)) - 1)) : 2;
+  return hsc('crew', `<defs>${SVGDEF}<linearGradient id="hcw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e3a33"/><stop offset="1" stop-color="#1e2621"/></linearGradient><linearGradient id="htab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f5a3a"/><stop offset="1" stop-color="#1a3a24"/></linearGradient></defs>
+<rect width="400" height="210" fill="url(#hcw)"/>${_rep(20, i => _L(`M${i * 20} 0v150`, '#000', 1, 'opacity=".12"'))}
+${_R(150, 12, 100, 54, 3, '#1a1f2a', 'stroke="#5a3a1e" stroke-width="5"')}${_rep(12, i => _R(158 + (i % 6) * 15, 30 + Math.floor(i / 6) * 14 + (i % 2) * 4, 10, 30, 0, '#0f141c'))}${_rep(14, i => _R(160 + (i * 13) % 82, 34 + (i * 7) % 26, 2.5, 2.5, 0, '#ffd88a', `class="flick" style="animation-delay:-${i * .5}s"`))}${_L('M200 12v54M150 39h100', '#5a3a1e', 3)}
+${_R(18, 18, 84, 50, 3, '#1f2a22', 'stroke="#6a4a2a" stroke-width="4"')}${_T(60, 36, 7, NET.on ? 'NASZ LOMBARD' : 'EKIPA', '#e8e6df', 700, 'Georgia,serif')}${_T(60, 54, 10, NET.on ? esc(NET.shop.name.slice(0, 14)) : 'max 4 graczy', '#f1cf7c', 700, 'Georgia,serif')}
+${_R(298, 18, 84, 50, 3, '#f2ead6')}${_rep(4, i => _R(304 + i * 19, 44 - i * 6, 12, 18 + i * 6, 1, ['#e84a3a', '#f2c23a', '#3ab86a', '#3a8ad8'][i]))}${_L('M304 62h72', '#333', 1)}
+${people}
+${_P('M14 168q186-30 372 0l6 18H8z', 'url(#htab)')}${_P('M8 186h384v8H8z', '#4a2c14')}${_L('M40 194v16M360 194v16', '#3a2210', 6)}
+${_rep(money, i => _R(180 + (i % 3) * 14 - 8, 164 - Math.floor(i / 3) * 5, 22, 5, 1, '#6aa86a', 'stroke="#3a6a3a" stroke-width="1"'))}${_R(110, 166, 30, 6, 1, '#f2ead6')}${_R(250, 160, 16, 14, 3, '#f2efe6')}${_P('M266 163q8 0 6 6t-6 4', 'none', 'stroke="#f2efe6" stroke-width="2.5"')}
+<g class="steam">${_L('M254 156q-4-6 0-12t0-12', '#fff', 1.5, 'opacity=".5"')}${_L('M262 156q4-6 0-12t0-12', '#fff', 1.5, 'opacity=".4"')}</g>
+${bulb(200, 0)}<rect width="400" height="210" fill="url(#hvig)" opacity=".8"/>`);
+}
+
+/* ---------- wpięcie w istniejące widoki ---------- */
+const UP_EMOJI = { 'Zastawy (wykupione)': '⏳', 'Zlecenia': '✉️', 'Cele dnia': '🎯', 'Katalog': '📚', 'Kupione': '🛒', 'Sprzedane': '💰', 'Łączny zysk': '📈', 'Najlepszy dzień': '🏆', 'Jackpoty': '💎', 'Kupione podróbki': '🤡' };
+function catThumb(cid, got) {
+  const all = CAT_ITEMS[cid]; if (!all || !all.length) return '';
+  const m = all.slice().sort((a, b) => b.rar - a.rar)[0];
+  return `<svg class="cth ${got ? '' : 'dim'}" viewBox="0 0 200 200">${itemInner({ uid: 'ct' + cid, cat: cid, brand: m.brand, model: m.model, rar: m.rar, base: m.base, cond: 90, ci: 0 }, 'q', true)}</svg>`;
+}
+(function patchTabs() {
+  const _cat = catalogHTML;
+  catalogHTML = function () {
+    return _cat().replace(/<button class="ccat([^"]*)" data-a="cat" data-v="(\w+)"([^>]*)>/g, (a, cls, id, rest) => {
+      const got = CAT_ITEMS[id].filter(m => S.seen && S.seen[id + ':' + m.model]).length;
+      return `<button class="ccat${cls}" data-a="cat" data-v="${id}"${rest}>${catThumb(id, got)}`;
+    });
+  };
+  const _ek = ekipaHTML;
+  ekipaHTML = function () { return _ek().replace(/<header class="ph"><h1>Ekipa<\/h1><span>[^<]*<\/span><\/header>/, crewHeroHTML() + `<header class="ph sm"><h1>Ekipa</h1><span>${NET.on ? esc(NET.shop.name) : 'Lombard dla 2–4 graczy'}</span></header>`); };
+  const _upAct = ACT.up;
+  ACT.up = v => { const before = S.up[v]; _upAct(v); if (S.up[v] > before) { ui.upFlash = v; render(); setTimeout(() => { if (ui.upFlash === v) { ui.upFlash = null; } }, 1200); } };
+})();
 
 boot();
 setTimeout(() => document.body.classList.add('ready'), 50);
