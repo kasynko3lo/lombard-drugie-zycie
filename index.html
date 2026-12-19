@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="ed699321e4">
+<meta name="build" content="8d247af1b8">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -848,51 +848,85 @@ body { background: var(--grain), radial-gradient(130% 70% at 50% -10%, #33291d 0
    UKŁAD NA KOMPUTER (szeroki ekran)
    ====================================================================== */
 @media (min-width: 980px) {
-  :root { --side: clamp(400px, 30vw, 600px); --hudh: 74px; }
-  #app { max-width: none; padding: 0 24px 24px 158px; }
-  #hud { margin: 0 -24px 0 -158px; padding: 12px 28px 12px 158px; min-height: var(--hudh); }
-  #hud .cash b { font-size: 28px; }
-  #annbar:not(:empty) { margin-top: 12px; }
-  /* menu z lewej, przyklejone do krawędzi */
-  #nav { left: 18px; right: auto; top: calc(var(--hudh) + 18px); bottom: auto; width: 118px; flex-direction: column; gap: 6px; padding: 10px 8px; border: 1px solid var(--line2); border-radius: 18px; background: var(--grain), rgba(26, 22, 17, .96); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
-  #nav button { flex: none; max-width: none; padding: 16px 0 12px; font-size: 15px; gap: 5px; }
+  :root { --strip: clamp(118px, 18vh, 170px); --hudh: 68px; --navw: 108px; --side: clamp(420px, 29vw, 580px); --gap: 18px; }
+  html, body { height: 100%; overflow: hidden; }
+  body.desk { background: radial-gradient(ellipse at 40% 0%, #2a2017 0%, #14110d 60%) fixed; }
+  * { scrollbar-width: none; } *::-webkit-scrollbar { display: none; }
+  #app { max-width: none; margin: 0; padding: 0; }
+  /* górny pasek */
+  #hud { position: fixed; top: 0; left: 0; right: 0; height: var(--hudh); margin: 0; padding: 0 22px; gap: 14px; z-index: 30; background: var(--grain), linear-gradient(#1d1812, #16120e); border-bottom: 1px solid var(--line2); box-shadow: 0 6px 24px rgba(0, 0, 0, .4); }
+  .dbrand { display: flex; align-items: center; gap: 10px; margin-right: 14px; padding-right: 22px; border-right: 1px solid var(--line2); height: 44px; }
+  .dbrand .dlogo { width: 40px; height: 40px; }
+  .dbrand b { display: block; font: 800 22px/1 var(--hd); letter-spacing: 2px; text-transform: uppercase; color: var(--brass2); }
+  .dbrand span { display: block; font: 700 17px/1.1 'Caveat', cursive; color: #e9dcc0; }
+  #hud .cash { padding: 6px 16px 6px 10px; } #hud .cash b { font-size: 26px; }
+  #hud .day { margin-left: auto; text-align: right; } #hud .day span { font-size: 18px; } #hud .day small { font-size: 13px; }
+  #hud .lvl { transform: scale(1.1); }
+  /* menu boczne na całą wysokość */
+  #nav { position: fixed; left: 0; top: var(--hudh); bottom: 0; right: auto; width: var(--navw); flex-direction: column; justify-content: flex-start; gap: 6px; padding: 16px 10px; border: 0; border-right: 1px solid var(--line2); border-radius: 0; background: var(--grain), #17130f; box-shadow: none; }
+  #nav button { flex: none; max-width: none; padding: 16px 0 12px; font-size: 14px; gap: 6px; border-radius: 14px; }
+  #nav button.on { background: linear-gradient(rgba(214, 169, 74, .2), rgba(214, 169, 74, .08)); box-shadow: inset 3px 0 0 var(--brass2); }
   #nav button svg, #nav button .ic { width: 28px; height: 28px; }
   #nav i { left: calc(50% + 12px); }
-  /* lada: duża scena na całą wysokość ekranu, rozmowa z prawej */
-  #main.tab-lada { display: grid; grid-template-columns: minmax(0, 1fr) var(--side); column-gap: 24px; align-items: start; padding-top: 18px; }
-  #main.tab-lada > * { grid-column: 2; }
-  #main.tab-lada > .scene { grid-column: 1; grid-row: 1 / span 40; position: sticky; top: calc(var(--hudh) + 18px); justify-self: center; width: min(100%, calc((100vh - var(--hudh) - 40px) * 16 / 10.4)); border-radius: 20px; box-shadow: 0 18px 50px rgba(0, 0, 0, .5), 0 0 0 1px var(--line2); }
-  #main.tab-lada > .dbar { grid-column: 1 / -1; position: static; margin-bottom: 14px; border-radius: 10px; }
-  #main.tab-lada .talk, #main.tab-lada .idle { margin: 0; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); }
-  #main.tab-lada .actbar { position: static; margin: 12px 0 0; }
+  #annbar { position: fixed; z-index: 29; top: calc(var(--hudh) + 8px); left: calc(var(--navw) + var(--gap)); right: calc(var(--side) + var(--gap) * 2); margin: 0; }
+  #annbar:empty { display: none; }
+  /* główny obszar */
+  #main { position: fixed; top: var(--hudh); left: var(--navw); right: 0; bottom: 0; padding: 0; overflow: hidden; }
+  #main > .page { padding: 0; height: 100%; }
+  .dgrid { display: grid !important; grid-template-columns: minmax(0, 1fr) var(--side); grid-template-rows: minmax(0, 1fr); height: 100%; }
+  #main.dgrid { height: auto; }
+  .dcenter, .dside { min-height: 0; } .dcenter { overflow: hidden; }
+  .dcenter { --ar: 1.538; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--gap); padding: var(--gap); min-width: 0; min-height: 0; }
+  .dcenter > .scene, .dcenter > .hscene { flex: none; width: min(100%, calc((100vh - var(--hudh) - var(--gap) * 3 - var(--strip)) * var(--ar))); position: relative; top: auto; margin: 0; border: 0; border-radius: 18px; box-shadow: 0 20px 60px rgba(0, 0, 0, .55), 0 0 0 1px var(--line2); }
+  .dcenter > .hscene { --ar: 1.905; height: auto; padding-top: 0; aspect-ratio: 400 / 210; }
+  .dcenter:has(> .hscene) > .hscene { width: min(100%, calc((100vh - var(--hudh) - var(--gap) * 3 - var(--strip)) * 1.905)); }
+  .dcenter > .dbar { position: static; width: 100%; margin: 0; border-radius: 12px; }
+  .dside { position: relative; display: flex; flex-direction: column; gap: 12px; padding: var(--gap) var(--gap) 0; overflow-y: auto; overscroll-behavior: contain; border-left: 1px solid var(--line2); background: var(--grain), rgba(22, 18, 14, .85); }
+  .dside > * { flex: none; margin-left: 0 !important; margin-right: 0 !important; }
+  .dside > :last-child { margin-bottom: var(--gap); }
+  .dside .talk, .dside .idle { margin: 0; }
+  .dside .actbar { position: sticky; bottom: 0; margin: auto 0 0 !important; border-radius: 16px 16px 0 0; padding: 12px; box-shadow: 0 -12px 30px rgba(0, 0, 0, .45); z-index: 5; }
+  .dside > .actbar:last-child { margin-bottom: 0; }
+  .dside > .sec:first-child, .dside > .ph:first-child { margin-top: 0; }
   .scene .clock, .scene .evchip { top: 14px; font-size: 16px; padding: 6px 12px; } .scene .clock { right: 14px; } .scene .evchip { left: 14px; }
-  /* pozostałe zakładki: scena z lewej, treść z prawej */
-  .page { display: grid; grid-template-columns: minmax(0, 1fr) var(--side); column-gap: 24px; align-items: start; padding: 18px 0 30px; }
-  .page > * { grid-column: 2; }
-  .page > .hscene { grid-column: 1; grid-row: 1 / span 80; position: sticky; top: calc(var(--hudh) + 18px); justify-self: center; margin: 0; height: auto; padding-top: 0; aspect-ratio: 400 / 210; width: min(100%, calc((100vh - var(--hudh) - 40px) * 400 / 210)); border-radius: 20px; border: 0; box-shadow: 0 18px 50px rgba(0, 0, 0, .5), 0 0 0 1px var(--line2); }
-  .page > .sec:first-of-type, .page > .ph:first-child + * { margin-top: 0; }
-  .grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
-  .achs { grid-template-columns: repeat(4, 1fr); }
-  /* okna i arkusze */
-  .sheet { border-radius: 22px; margin-bottom: 24px; }
+  .say { font-size: 22px; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .achs { grid-template-columns: repeat(3, 1fr); }
+  /* pasek informacji pod sceną */
+  .dstrip { flex: none; height: var(--strip); width: 100%; display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: var(--gap); }
+  .dbox { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 14px 16px; border-radius: 16px; background: var(--grain), #1e1914; border: 1px solid var(--line2); box-shadow: 0 10px 30px rgba(0, 0, 0, .3); overflow: hidden; }
+  .dbox small { font: 600 12px var(--bd, inherit); letter-spacing: 1.2px; text-transform: uppercase; color: var(--mut); }
+  .dbox > b { font: 800 26px/1 var(--hd); color: #f3ead6; }
+  .dbar2 { height: 8px; border-radius: 9px; background: rgba(255, 255, 255, .07); overflow: hidden; }
+  .dbar2 i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, #b8862f, #f1cf7c); transition: width .5s; }
+  .dbar2.xp i { background: linear-gradient(90deg, #2f8f6a, #7fe0b0); }
+  .dnums { display: flex; gap: 14px; margin-top: auto; flex-wrap: nowrap; white-space: nowrap; }
+  .dnums span { display: flex; flex-direction: column; font-size: 12px; color: var(--mut); }
+  .dnums em { font: 700 18px var(--hd); font-style: normal; color: #f3ead6; }
+  .dnums .pos em { color: #7fe0b0; } .dnums .neg em { color: #ff8a7a; }
+  .dslots { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(44px, 1fr); grid-template-rows: minmax(0, 1fr); gap: 8px; min-height: 0; overflow: hidden; }
+  .dslot { position: relative; display: grid; place-items: center; padding: 6px 6px 16px; border-radius: 12px; background: #2a2219; border: 1px solid var(--line2); cursor: pointer; transition: transform .15s, border-color .15s; }
+  .dslot:hover { transform: translateY(-2px); border-color: var(--brass2); }
+  .dslot .art { width: 100%; height: 100%; max-height: 72px; object-fit: contain; }
+  .dslot em { position: absolute; bottom: 3px; left: 0; right: 0; text-align: center; font: 700 11px var(--hd); font-style: normal; color: var(--brass2); }
+  .dslot.empty { border-style: dashed; background: transparent; cursor: default; }
+  .dslot.r3, .dslot.r4, .dslot.r5 { box-shadow: inset 0 0 18px rgba(241, 207, 124, .18); }
+  /* okna */
+  #over { left: var(--navw); top: var(--hudh); }
+  .sheet { border-radius: 22px; margin-bottom: 24px; scrollbar-width: none; }
   .modal { max-width: 480px; }
   .wsboard { max-width: 400px; }
   #toast { top: calc(var(--hudh) + 10px); }
+  button:not(:disabled), [data-a] { cursor: pointer; }
 }
-/* duże monitory: wszystko proporcjonalnie większe */
-@media (min-width: 1500px) {
-  :root { --hudh: 84px; }
-  #hud { zoom: 1.12; margin-left: -141px; padding-left: 141px; min-height: 0; }
-  #nav { zoom: 1.1; top: 100px; }
-  #main.tab-lada > :not(.scene), .page > :not(.hscene) { zoom: 1.14; }
+@media (min-width: 980px) and (max-width: 1499px) { .dstrip { grid-template-columns: 1fr 1.8fr; } .dlv { display: none; } }
+@media (min-width: 980px) and (max-height: 720px) {  .dnums em { font-size: 15px; } .dbox > b { font-size: 21px; } }
+@media (min-width: 1600px) {
+  :root { --hudh: 76px; --navw: 118px; --gap: 22px; }
+  .dside > :not(.actbar) { zoom: 1.1; }
+  .dside .actbar { padding: 14px; } .dside .actbar .btn { min-height: 54px; font-size: 17px; }
 }
-@media (min-width: 2200px) {
-  #main.tab-lada > :not(.scene), .page > :not(.hscene) { zoom: 1.3; }
-  #nav { zoom: 1.25; }
-}
-@media (min-width: 980px) {
-  #hud { box-shadow: 0 0 0 100vmax rgba(20, 18, 15, .92); clip-path: inset(0 -100vmax); }
-}
+@media (min-width: 2200px) { .dside > :not(.actbar), #nav, #hud { zoom: 1.25; } }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -4873,7 +4907,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = 'ed699321e4';
+const BUILD = '8d247af1b8';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -5260,6 +5294,43 @@ function dailyBarHTML() { return S.challenge ? `<div class="dbar">🎯 Wyzwanie 
   const block = k => { const f = ACT[k]; ACT[k] = function () { if (S.challenge) { toast('W wyzwaniu dnia to niedostępne', 'bad'); return; } return f.apply(this, arguments); }; };
   ['loan', 'repay', 'up', 'auOpen', 'tab'].forEach(k => { if (k !== 'tab') block(k); });
 })();
+
+/* ---------- Układ na komputer: pełny ekran jak aplikacja ---------- */
+const DESK_MQ = window.matchMedia('(min-width: 980px)');
+const isDesk = () => DESK_MQ.matches;
+const DESK_LOGO = `<svg viewBox="0 0 64 64" class="dlogo"><rect x="6" y="8" width="52" height="46" rx="7" fill="#2b2218" stroke="#d6a94a" stroke-width="3"/><rect x="12" y="14" width="40" height="34" rx="4" fill="#3a2e22" stroke="#8a6a2e" stroke-width="2"/><circle cx="32" cy="31" r="10" fill="#1d1711" stroke="#d6a94a" stroke-width="3"/><path d="M32 23v4M32 35v4M24 31h4M36 31h4" stroke="#d6a94a" stroke-width="2.5" stroke-linecap="round"/><circle cx="32" cy="31" r="3" fill="#f1cf7c"/><rect x="14" y="54" width="8" height="4" rx="1" fill="#8a6a2e"/><rect x="42" y="54" width="8" height="4" rx="1" fill="#8a6a2e"/></svg>`;
+function deskBrandHTML() { return `<div class="dbrand">${DESK_LOGO}<div><b>Lombard</b><span>Drugie Życie</span></div></div>`; }
+function deskStripHTML() {
+  const L = S.dayLog || {}, vp = visitorsPerDay(), v = Math.min(vp, Math.max(0, S.visit));
+  const next = LVL_XP[S.level] || S.xp, prev = LVL_XP[S.level - 1] || 0, pct = clamp((S.xp - prev) / Math.max(1, next - prev), 0, 1);
+  const n = slots(), cells = [];
+  for (let i = 0; i < n; i++) { const it = S.shelf[i]; cells.push(it ? `<button class="dslot r${it.rar}" data-a="sheet" data-v="${it.uid}" title="${esc(it.name)}">${itemArt(it, 'd' + i)}<em>${fmt(it.tag || it.paid)}</em></button>` : `<div class="dslot empty"></div>`); }
+  const prof = Math.round(L.profit || 0);
+  return `<div class="dstrip">
+<div class="dbox dday"><small>Dzień ${S.day} · ${clock()}</small><b>Klient ${Math.max(0, v)}/${vp}</b><div class="dbar2"><i style="width:${Math.round(v / Math.max(1, vp) * 100)}%"></i></div>
+<div class="dnums"><span><em>${L.buy || 0}</em>kupione</span><span><em>${L.sell || 0}</em>sprzedane</span><span class="${prof < 0 ? 'neg' : 'pos'}"><em>${prof < 0 ? '−' : '+'}${fmt(Math.abs(prof))}</em>zysk dziś</span></div></div>
+<div class="dbox dlv"><small>Poziom ${S.level} · Reputacja ${Math.round(S.rep)}</small><b>${Math.round(S.xp).toLocaleString('pl-PL')} XP</b><div class="dbar2 xp"><i style="width:${Math.round(pct * 100)}%"></i></div><div class="dnums"><span><em>${S.stats.sold || 0}</em>sprzedanych łącznie</span><span><em>${fmt(Math.round(S.stats.profit || 0))}</em>zysk łącznie</span></div></div>
+<div class="dbox dshelf"><small>Na półkach · ${S.shelf.length}/${n}</small><div class="dslots">${cells.join('')}</div></div>
+</div>`;
+}
+const _renderDesk = render;
+render = function () {
+  const m = document.getElementById('main');
+  const old = m && m.querySelector('.dside'), st = old ? old.scrollTop : 0, oldTab = m && m.dataset.tab;
+  _renderDesk.apply(this, arguments);
+  document.body.classList.toggle('desk', isDesk());
+  if (!isDesk() || !m) return;
+  const hud = document.getElementById('hud'); if (hud && !hud.querySelector('.dbrand')) hud.insertAdjacentHTML('afterbegin', deskBrandHTML());
+  const box = m.classList.contains('tab-lada') ? m : m.querySelector('.page'); if (!box) return;
+  const sc = box.querySelector(':scope > .scene, :scope > .hscene');
+  const center = document.createElement('div'); center.className = 'dcenter';
+  const side = document.createElement('div'); side.className = 'dside';
+  [...box.children].forEach(el => { if (el === sc || el.classList.contains('dbar')) center.appendChild(el); else side.appendChild(el); });
+  center.insertAdjacentHTML('beforeend', deskStripHTML());
+  box.classList.add('dgrid'); box.append(center, side);
+  if (oldTab === ui.tab && st) side.scrollTop = st;
+};
+DESK_MQ.addEventListener ? DESK_MQ.addEventListener('change', () => render()) : DESK_MQ.addListener(() => render());
 
 boot();
 setTimeout(() => document.body.classList.add('ready'), 50);
