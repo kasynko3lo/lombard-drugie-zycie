@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="613561f103">
+<meta name="build" content="03dcbd30a6">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -2460,10 +2460,17 @@ function trueVal(it) {
 const marketVal = it => trueVal(it) * demand(it.cat);
 function pickModel(maxR, cat) {
   const cs = cat ? [CAT[cat]] : cats();
-  const c = pick(cs);
-  const pool = CAT_ITEMS[c.id].filter(m => m.rar <= maxR);
-  const w = pool.map(m => [m, RAR[m.rar].w * (m.rar >= 3 ? 1 + S.up.ads * .4 : 1)]);
-  return wpick(w);
+  // unikaj powtórek: modeli z ostatnich wizyt i tych, które już stoją na półkach
+  const avoid = new Set((S.recentM || []).concat(S.shelf.map(x => x.model)));
+  let m = null;
+  for (let t = 0; t < 8; t++) {
+    const c = pick(cs);
+    const pool = CAT_ITEMS[c.id].filter(x => x.rar <= maxR);
+    const fresh = pool.filter(x => !avoid.has(x.model));
+    const w = (fresh.length ? fresh : pool).map(x => [x, RAR[x.rar].w * (x.rar >= 3 ? 1 + S.up.ads * .4 : 1)]);
+    m = wpick(w); if (!avoid.has(m.model)) break;
+  }
+  return m;
 }
 function genItem(o = {}) {
   const m = o.model || pickModel(o.maxR != null ? o.maxR : maxRar(), o.cat);
@@ -2577,7 +2584,10 @@ function initEst(it) {
 }
 function makeBuyer(forceItem) {
   if (!S.shelf.length) return null;
-  const pool = S.shelf.map(it => [it, Math.max(.05, 1.6 - it.tag / Math.max(1, marketVal(it) * 1.2)) * (1 + it.days * .15)]);
+  // kupujący nie przychodzi po rzecz kupioną przed chwilą (min. 3 wizyty przerwy)
+  const avail = forceItem ? S.shelf : S.shelf.filter(it => !((S.vc || 0) - (it.bv == null ? -99 : it.bv) < 3));
+  if (!avail.length) return null;
+  const pool = avail.map(it => [it, Math.max(.05, 1.6 - it.tag / Math.max(1, marketVal(it) * 1.2)) * (1 + it.days * .15)]);
   const it = forceItem || wpick(pool);
   const type = wpick([['regular', 3], ['collector', 2], ['trader', 3], ['demanding', 2], ['ignorant', 2]]);
   const seed = ri(1, 1e9);
@@ -2600,7 +2610,7 @@ function nextVisitor() {
   if (S.pday && S.day > S.pday) { resetShift(); toast('Lombard jest już w dniu ' + S.day + ' – zaczynasz nową zmianę', 'gold'); }
   S.cust = null;
   if (S.visit >= visitorsPerDay()) { endDay(); return; }
-  S.visit++;
+  S.visit++; S.vc = (S.vc || 0) + 1;
   let c = null;
   if (S.tut === 0 && S.day === 1 && S.visit === 1 && !S.stats.bought) c = makeSeller({ type: 'urgent', model: CAT_ITEMS.phones.find(m => m.model.includes('iPhone 11')), real: true, seed: 2741 });
   else if (S.tut === 2 && S.shelf.length) { c = makeBuyer(S.shelf[0]); S.tut = 3; }
@@ -2610,6 +2620,7 @@ function nextVisitor() {
     if (rnd() < pBuy) c = makeBuyer();
     if (!c) c = S.day >= 2 && rnd() < .24 ? makePawnSeller() : makeSeller();
   }
+  if (c.item && c.kind !== 'buy') { S.recentM = (S.recentM || []).concat(c.item.model).slice(-12); }
   if (c.kind === 'sell' && c.item.stolen === false && c.type === 'cheater' && rnd() < .2) c.item.stolen = true;
   S.cust = c; ui.phase = 'talk'; ui.anim = 'enter'; ui.custom = false; ui.my = false; ui.myVal = 0;
   if (c.kind === 'buy') c.offer = c.item.tag;
@@ -2680,7 +2691,7 @@ function buy(price) {
   if (S.shelf.length >= slots()) { toast('Brak miejsca na półkach! Sprzedaj coś albo dokup półki.', 'bad'); return; }
   S.money -= price; it.paid = price; it.tag = nice(Math.max(price * 1.15, marketVal(it) * 1.25)); it.days = 0;
   if (it.fake) it.tag = nice(price * 1.3);
-  S.shelf.unshift(it); S.stats.bought++; S.dayLog.buy++; S.dayLog.spent += price;
+  it.bv = S.vc || 0; S.shelf.unshift(it); S.stats.bought++; S.dayLog.buy++; S.dayLog.spent += price;
   c.said = ln('accept', c); c.mood = 1; c.done = true; ui.phase = 'done'; sfx('cash');
   const tv = marketVal(it), ratio = tv / Math.max(1, price);
   const stamp = it.fake ? ['PODRÓBKA', 'bad'] : it.stolen ? ['KRADZIONE', 'bad'] : ratio >= 3 ? ['JACKPOT', 'gold'] : ratio >= 1.4 ? ['OKAZJA', 'good'] : ratio >= 1 ? ['UCZCIWIE', 'ok'] : ['PRZEPŁACONE', 'bad'];
@@ -4230,7 +4241,7 @@ function auEnd() {
   const a = AU; a.done = true; sfx(a.leader === 'me' ? 'cash' : 'fail');
   if (a.leader === 'me') {
     const it = a.it; S.money -= a.price; it.paid = a.price; it.tag = nice(Math.max(a.price * 1.2, marketVal(it) * 1.2)); it.days = 0;
-    S.shelf.unshift(it); S.stats.bought++; S.dayLog.buy++; S.dayLog.spent += a.price; S.stats.auctions = (S.stats.auctions || 0) + 1;
+    it.bv = S.vc || 0; S.shelf.unshift(it); S.stats.bought++; S.dayLog.buy++; S.dayLog.spent += a.price; S.stats.auctions = (S.stats.auctions || 0) + 1;
     if (typeof logSeen === 'function') logSeen(it);
     if (typeof netLog === 'function') netLog('buy', 'wygrał(a) licytację: ' + itemName(it) + ' za ' + fmt(a.price));
   }
@@ -4967,7 +4978,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '613561f103';
+const BUILD = '03dcbd30a6';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
