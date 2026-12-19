@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="10d32fca57">
+<meta name="build" content="aec4ce5070">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -755,6 +755,24 @@ body { background: var(--grain), radial-gradient(130% 70% at 50% -10%, #33291d 0
 .hscene { aspect-ratio: auto; height: 0; padding-top: calc(52.5% + 12.6px); flex: none; }
 /* menel – wyróżnij w karcie */
 .who small.menel { color: #b8c86a; font: 700 18px/1 var(--hand); }
+/* pochodzenie towaru */
+.checks { grid-template-columns: repeat(4, 1fr); }
+.chk span { font-size: 11.5px; text-align: center; line-height: 1.15; }
+.facts > div.mid b { color: #f1cf7c; }
+.cust.nerv .avatar { animation: nerv 2.2s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes nerv { 0%, 100% { transform: translateX(0) rotate(0); } 20% { transform: translateX(-3px) rotate(-2deg); } 40% { transform: translateX(2px) rotate(1.5deg); } 60% { transform: translateX(-2px) rotate(-1deg); } }
+.cust.nerv::after { content: ''; position: absolute; top: 30%; right: 36%; width: 7px; height: 11px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: #9ad4ff; opacity: .85; animation: sweat 2.2s ease-in infinite; }
+@keyframes sweat { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: .9; } 100% { transform: translateY(18px); opacity: 0; } }
+.orsheet h3 { font: 700 30px var(--hand); margin: 0 0 2px; }
+.orlog { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; max-height: 40vh; overflow: auto; }
+.orq { align-self: flex-end; max-width: 85%; padding: 7px 12px; border-radius: 12px 12px 2px 12px; background: #3a5a33; color: #eef6ea; font-size: 14px; }
+.ora { align-self: flex-start; max-width: 88%; padding: 8px 12px; border-radius: 2px 12px 12px 12px; background: var(--grain), #f3ead3; color: var(--ink); font: 600 20px/1.15 var(--hand); }
+.orempty { color: var(--mut); font: 600 18px var(--hand); text-align: center; padding: 8px; }
+.ordb { padding: 10px 12px; border-radius: 6px; font: 800 15px var(--hd); letter-spacing: 1px; text-align: center; border: 3px double; transform: rotate(-1deg); }
+.ordb.bad { color: #ff8f7c; border-color: #e0533f; } .ordb.ok { color: #8fe0a6; border-color: #5fb37a; }
+.ornose { font: 600 19px var(--hand); color: var(--mut); margin-bottom: 10px; } .ornose b { color: var(--tx); }
+.ornose.bad b { color: #ff8f7c; } .ornose.mid b { color: #f1cf7c; } .ornose.ok b { color: #8fe0a6; }
+.orbtns { display: flex; flex-direction: column; gap: 7px; } .orbtns .btn { width: 100%; text-align: left; justify-content: flex-start; min-height: 44px; }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -2907,7 +2925,7 @@ function clock() { const m = 9 * 60 + Math.round(dayT() * 9 * 60); return String
 function sceneHTML() {
   const c = S.cust;
   return `<div class="scene">${sceneBG(dayT(), S.shelf)}
-${c ? `<div class="cust ${ui.anim}">${avatar(c.seed, c.type, c.mood)}</div>` : ''}
+${c ? `<div class="cust ${ui.anim} ${c.nervous && ui.phase === 'talk' ? 'nerv' : ''}">${avatar(c.seed, c.type, c.mood)}</div>` : ''}
 ${counterSVG()}
 ${c && c.item ? `<div class="onctr ${ui.anim} r${c.item.rar}">${itemArt(c.item, 'c')}</div>` : c && c.kind === 'quest' ? `<div class="onctr env ${ui.anim}">${envelopeSVG()}</div>` : ''}
 <div class="clock">${icon('clock')} ${clock()}</div>
@@ -2951,7 +2969,8 @@ ${pawnNewsHTML()}${S.event ? `<div class="evbox ${S.event.bad ? 'bad' : ''}">${i
   const facts = sell ? [
     ['Wycena', fmt(c.est.lo) + ' – ' + fmt(c.est.hi), ch.web ? 'ok' : ''],
     ['Stan', stan[0], stan[1]],
-    ['Autentyczność', auth[0], auth[1]]
+    ['Autentyczność', auth[0], auth[1]],
+    ['Pochodzenie'].concat(orState(c))
   ] : [
     ['Twoja metka', fmt(it.tag), ''],
     ['Wartość rynkowa', '~' + fmt(marketVal(it)), '']
@@ -2970,7 +2989,7 @@ ${pawnNewsHTML()}${S.event ? `<div class="evbox ${S.event.bad ? 'bad' : ''}">${i
     <p>${esc(it.note)}</p>
   </div>
   <div class="facts">${facts.map(f => `<div class="${f[2]}"><small>${f[0]}</small><b>${f[1]}</b></div>`).join('')}</div>
-  ${sell ? `<div class="checks">${btn('cond', 'search', 'Szukaj usterek')}${btn('auth', 'shield', 'Porównaj ze wzorem')}${btn('web', 'chart', 'Ceny w sieci')}</div><p class="hint">Każde badanie to krótka gra i zabiera klientowi trochę cierpliwości.</p>` : ''}
+  ${sell ? `<div class="checks">${btn('cond', 'search', 'Szukaj usterek')}${btn('auth', 'shield', 'Porównaj ze wzorem')}${btn('web', 'chart', 'Ceny w sieci')}<button class="chk ${ch.origin && (ch.origin.db != null || ch.origin.log.length >= 3) ? 'done' : ''}" data-a="orOpen" ${ui.phase !== 'talk' ? 'disabled' : ''}>${icon('users')}<span>Wypytaj</span></button></div><p class="hint">Każde badanie to krótka gra i zabiera klientowi trochę cierpliwości.</p>` : ''}
 </div>
 ${actbarHTML(c)}`;
 }
@@ -3119,6 +3138,7 @@ ${catalogHTML()}
 function overlayHTML() {
   if (INST.sheet) return installSheetHTML();
   if (ui.my && S.cust && ui.phase === 'talk') return mySheetHTML();
+  if (ui.ask && S.cust && S.cust.kind === 'sell' && ui.phase === 'talk') return orSheetHTML();
   if (NET.sheet) return netSheetHTML();
   if (ui.mini && S.cust) return miniHTML();
   if (ui.intro) return `<div class="ov"><div class="card modal intro"><div class="sign">LOMBARD</div><h2>Witaj za ladą</h2>
@@ -3593,6 +3613,94 @@ ${_R(120, 132, 26, 8, 3, '#c9ced4')}${_rep(4, i => _C(46 + (i % 2) * 108, 42 + M
     return s.replace(/<\/svg>\s*$/, `${patch}${stubble}${nose}${beanie}</svg>`);
   };
 })();
+
+/* ===== Pochodzenie towaru: po czym poznać kradzione ===== */
+const OR_TELL = ['Szybko, szefie, nie mam dużo czasu… Ile pan da od ręki?', 'Paragonu nie mam, ale to moje, słowo honoru!', 'Nie musi pan nigdzie zapisywać mojego nazwiska, prawda?', 'Pudełka nie mam… instrukcji też… ale działa jak nowe!', 'Byle szybko i bez papierów, dobra?', 'Wezmę mniej, tylko gotówką i od razu.'];
+const OR_Q = [
+  { id: 'from', q: 'Skąd pan to ma?',
+    ok: ['Kupiłem w sklepie kilka lat temu.', 'Dostałem na urodziny od żony.', 'Po dziadku. Leżało w szafie.', 'Sam kupiłem, z pierwszej wypłaty.'],
+    okM: ['Znalazłem na złomie, uczciwie! Każdy panu powie.', 'Sąsiad wyrzucał, to wziąłem. Przecież szkoda.'],
+    bad: ['Eee… od kolegi. Takiego… znajomego.', 'A co to pana obchodzi?', 'Wygrałem! Znaczy… dostałem. Kupiłem!', 'Z… z domu. Z mojego domu, oczywiście.'] },
+  { id: 'docs', q: 'Ma pan paragon albo jakieś papiery?',
+    ok: ['Paragon gdzieś mam, mogę jutro przynieść.', 'Pudełko i gwarancja są w domu.', 'Papierów nie trzymam, ale mam to od lat. Mogę opowiedzieć, jak kupowałem.'],
+    okM: ['Papiery? Panie, to było w kontenerze. Ale nikt tego nie chciał, słowo!'],
+    bad: ['Paragon? Kto dziś trzyma paragony…', 'Papiery zostały u… u kuzyna. W Niemczech.', 'Szefie, po co od razu papiery?'] },
+  { id: 'detail', q: 'Proszę mi coś o nim opowiedzieć.',
+    ok: ['Tu z boku jest rysa – upuściłem w zeszłym roku.', 'Trochę się już zużył, ale nigdy nie zawiódł.', 'Od spodu są moje inicjały, sam wygrawerowałem.'],
+    okM: ['Był cały brudny, ale wyczyściłem rękawem. Ładny, nie?'],
+    bad: ['Eee… działa. Chyba. Nie sprawdzałem.', 'Nie wiem, ja tego nie używałem… znaczy, rzadko.', 'Po co te pytania? Bierze pan czy nie?'] }
+];
+(function () {
+  const _nv = nextVisitor;
+  nextVisitor = function () {
+    ui.ask = false;
+    _nv.apply(this, arguments);
+    const c = S.cust; if (!c || c.kind !== 'sell' || c.orInit) return;
+    c.orInit = true;
+    const it = c.item, g = 1 + S.up.guard;
+    if (!it.stolen && !c.pawn && !c.quest) { const p = { urgent: .05, menel: .1, ignorant: .03, regular: .01 }[c.type] || 0; if (rnd() < p / g) it.stolen = true; }
+    const tell = it.stolen ? .75 : ({ cheater: .35, urgent: .12, menel: .15 }[c.type] || .04);
+    if (rnd() < tell && !c.pawn) c.said = pick(OR_TELL);
+    c.nervous = it.stolen ? rnd() < .8 : rnd() < (c.type === 'cheater' ? .3 : .06);
+    render();
+  };
+})();
+function orAnswer(c, q) {
+  const bad = c.item.stolen ? rnd() < .8 : rnd() < ({ cheater: .35, menel: .2, urgent: .2 }[c.type] || .1);
+  const pool = bad ? q.bad : (c.type === 'menel' && q.okM ? q.okM : q.ok);
+  return { q: q.q, a: pick(pool), bad };
+}
+function orState(c) {
+  const o = c.checks.origin; if (!o) return ['?', ''];
+  if (o.db != null) return o.db ? ['KRADZIONE (baza)', 'bad'] : ['Czyste (baza)', 'ok'];
+  const n = o.log.filter(x => x.bad).length;
+  if (!o.log.length) return ['?', ''];
+  return n >= 2 ? ['Podejrzane!', 'bad'] : n === 1 ? ['Niepewne', 'mid'] : ['Raczej czyste', 'ok'];
+}
+function orSheetHTML() {
+  const c = S.cust, o = c.checks.origin || { log: [], asked: {} };
+  const qs = OR_Q.filter(q => !o.asked[q.id]);
+  const st = orState(c);
+  return `<div class="ov low" data-a="orClose"><div class="sheet card orsheet">
+<button class="x" data-a="orClose" aria-label="Zamknij">${icon('x')}</button>
+<h3>Wypytaj klienta</h3><p class="hint">Złodziej kręci, plącze się i chce szybko. Każde pytanie kosztuje 1 ♥ cierpliwości.</p>
+<div class="orlog">${o.log.map(x => `<div class="orq">${esc(x.q)}</div><div class="ora">${esc(x.a)}</div>`).join('') || '<div class="orempty">Jeszcze o nic nie pytałeś.</div>'}
+${o.db != null ? `<div class="ordb ${o.db ? 'bad' : 'ok'}">${o.db ? 'BAZA POLICJI: przedmiot zgłoszony jako skradziony!' : 'BAZA POLICJI: brak zgłoszeń. Towar czysty.'}</div>` : ''}</div>
+${o.log.length ? `<div class="ornose ${st[1]}">Twój nos mówi: <b>${o.db != null ? (o.db ? 'kradzione, na pewno' : 'czyste') : st[1] === 'bad' ? 'coś tu śmierdzi' : st[1] === 'mid' ? 'trudno powiedzieć' : 'wygląda uczciwie'}</b></div>` : ''}
+<div class="orbtns">${qs.map(q => `<button class="btn ghost" data-a="orAsk" data-v="${q.id}" ${c.pat > 0 && ui.phase === 'talk' ? '' : 'disabled'}>„${esc(q.q)}”</button>`).join('')}
+${o.db == null ? (S.up.guard ? `<button class="btn alt" data-a="orDb">${icon('shield')} Sprawdź numer seryjny w bazie policji</button>` : `<button class="btn ghost" disabled>${icon('lock')} Baza policji – wymaga ulepszenia „Ochrona i monitoring”</button>`) : ''}
+<button class="btn danger" data-a="orPolice">${icon('bell')} Zadzwoń na policję</button></div>
+<p class="hint">Jeśli zadzwonisz, a towar jest czysty – stracisz reputację.</p></div></div>`;
+}
+Object.assign(ACT, {
+  orOpen: () => { const c = S.cust; if (!c || c.kind !== 'sell' || ui.phase !== 'talk') return; c.checks.origin = c.checks.origin || { log: [], asked: {}, db: null }; ui.ask = true; render(); },
+  orClose: () => { ui.ask = false; render(); },
+  orAsk: v => {
+    const c = S.cust, q = OR_Q.find(x => x.id === v); if (!c || !q || ui.phase !== 'talk') return;
+    const o = c.checks.origin; if (o.asked[v]) return;
+    o.asked[v] = 1; const a = orAnswer(c, q); o.log.push(a); c.said = a.a; c.mood = a.bad ? -1 : 0; c.pat--; sfx('tick');
+    if (c.pat <= 0) { ui.ask = false; leave(c.item.stolen ? 'Dobra, nieważne… muszę lecieć! (Klient szybko wychodzi)' : 'Przesłuchanie jakieś? Do widzenia!'); return; }
+    render();
+  },
+  orDb: () => {
+    const c = S.cust; if (!c || !S.up.guard) return; const o = c.checks.origin; if (o.db != null) return;
+    o.db = !!c.item.stolen; sfx(o.db ? 'bad' : 'check');
+    if (o.db) { c.said = 'Co? Jaka baza? Ja… to nie moje… znaczy moje!'; c.mood = -1; c.nervous = true; qEvent('stolen'); }
+    render();
+  },
+  orPolice: () => {
+    const c = S.cust; if (!c || ui.phase !== 'talk') return; ui.ask = false;
+    if (c.item.stolen) {
+      S.rep = clamp((S.rep || 0) + 4, 0, 100); gainXP(90); S.stats.caught = (S.stats.caught || 0) + 1;
+      toast('Policja zabrała złodzieja. Dziękujemy za czujność! +90 XP', 'gold'); sfx('level');
+      if (!(c.checks.origin && c.checks.origin.db)) qEvent('stolen');
+      leave('Ej, ej! Ja nic nie… (klient ucieka prosto w ręce policji)', -1);
+    } else {
+      S.rep = clamp((S.rep || 0) - 6, 0, 100); toast('Towar był czysty. Klient obrażony, reputacja spada.', 'bad');
+      leave('Policja?! Na mnie?! Noga moja tu więcej nie postanie!', -1);
+    }
+  }
+});
 
 /* ===== GRA ZE ZNAJOMYMI (Supabase) ===== */
 const SB_URL = 'https://uqnplsqlvjltuxjrleza.supabase.co';
@@ -4108,7 +4216,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '10d32fca57';
+const BUILD = 'aec4ce5070';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
