@@ -2378,8 +2378,9 @@ async function netLogout() { if (NET.on) netExit(); try { await NET.sb.auth.sign
 async function netLoadShops() {
   try { NET.shops = await rpc('my_shops'); } catch (e) { NET.shops = []; if (/banned/.test(e.message || '')) { NET.err = ''; NET.form.msg = plErr(e); NET.form.bad = true; } }
   try {
-    const p = await NET.sb.from('profiles').select('nick,color,banned').eq('id', NET.user.id).maybeSingle();
-    const d = p.data || {}; NET.nick = d.nick || (NET.user.user_metadata && NET.user.user_metadata.nick) || 'Gracz'; NET.color = d.color || 0; NET.banned = !!d.banned;
+    let d = null; const r = await NET.sb.rpc('my_profile');
+    if (!r.error && r.data) d = r.data;
+    else { const p = await NET.sb.from('profiles').select('nick,color,banned').eq('id', NET.user.id).maybeSingle(); d = p.data || {}; } NET.nick = d.nick || (NET.user.user_metadata && NET.user.user_metadata.nick) || 'Gracz'; NET.color = d.color || 0; NET.banned = !!d.banned;
   } catch (e) { NET.nick = NET.nick || 'Gracz'; }
 }
 async function netSaveProfile() {
