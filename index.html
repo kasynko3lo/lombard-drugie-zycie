@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="81b86e8fcd">
+<meta name="build" content="95b245751d">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -1485,6 +1485,15 @@ ${[0, 1, 2, 3].map(i => `<rect x="${44 + i * 32}" y="88" width="10" height="9" r
 ${padSVG(48, 118, .95, '#202328', '#8a8f99')}`;
   }
 }
+
+/* ===== Cenzura nicków i nazw lombardów ===== */
+const BAD_ROOTS = ["kurw", "korw", "qrw", "kurv", "kurew", "skurw", "huj", "chuj", "jeb", "jebac", "pierd", "pizd", "cipa", "cipk", "cipe", "cipy", "kutas", "fiut", "cwel", "pedal", "pedał", "ciota", "cioty", "ciote", "dziwk", "szmat", "suka", "suki", "sukin", "dupa", "dupek", "dupy", "zjeb", "pojeb", "czarnuch", "fuck", "fuk", "fck", "shit", "bitch", "cunt", "dick", "cock", "pussy", "whore", "slut", "nigga", "nigger", "niger", "nigr", "faggot", "retard", "rapist", "porn", "penis", "vagina", "hitler", "nazi", "heil", "sperm"];
+function normName(t) {
+  const map = { 'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n', 'ó': 'o', 'ś': 's', 'ź': 'z', 'ż': 'z', '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '8': 'b', '@': 'a', '$': 's', '!': 'i', '|': 'i' };
+  return String(t || '').toLowerCase().replace(/./g, ch => map[ch] || ch).replace(/[^a-z]/g, '').replace(/(.)\1+/g, '$1');
+}
+const BAD_N = BAD_ROOTS.map(normName);
+function isBadName(t) { const n = normName(t); return BAD_N.some(w => w && n.includes(w)); }
 
 // ===== Osobna grafika dla każdego przedmiotu (klucz: model) =====
 const IART = {};
@@ -3819,6 +3828,7 @@ function annHTML() {
 
 /* ---------- błędy po polsku ---------- */
 const ERR_PL = {
+  bad_name: 'Ta nazwa jest niedozwolona. Wybierz inną.',
   'Invalid login credentials': 'Zły e-mail lub hasło.', 'User already registered': 'Konto z tym e-mailem już istnieje. Zaloguj się.',
   'Email not confirmed': 'Najpierw potwierdź e-mail – kliknij link w wiadomości od nas.', 'shop_full': 'Ten lombard ma już komplet: 4 graczy.',
   'not_found': 'Nie ma lombardu z takim kodem. Sprawdź, czy dobrze przepisałeś.', 'too_many_shops': 'Możesz należeć najwyżej do 5 lombardów.',
@@ -3844,6 +3854,7 @@ async function netAuth() {
   const f = NET.form, email = fv('nEmail').trim(), pass = fv('nPass'), nick = fv('nNick').trim();
   f.unconfirmed = false;
   if (f.mode === 'register' && (nick.length < 2 || nick.length > 20)) return formMsg('Nick musi mieć od 2 do 20 znaków.');
+  if (f.mode === 'register' && isBadName(nick)) return formMsg('Ten nick jest niedozwolony. Wybierz inny.');
   if (!email) return formMsg('Wpisz adres e-mail.');
   if (f.mode === 'forgot') return netForgot(email);
   if (!pass) return formMsg('Wpisz hasło.');
@@ -3892,6 +3903,8 @@ async function netLoadShops() {
 }
 async function netSaveProfile() {
   const nick = fv('pNick').trim(), color = +(NET.form.f.pColor ?? NET.color);
+  if (nick.length < 2) { toast('Nick musi mieć min. 2 znaki', 'bad'); return; }
+  if (isBadName(nick)) { toast('Ten nick jest niedozwolony. Wybierz inny.', 'bad'); return; }
   try { await rpc('update_profile', { p_nick: nick, p_color: color }); NET.nick = nick; NET.color = color; NET.sheet = null; toast('Profil zapisany', 'good'); if (NET.on) { NET.lastTrack = ''; netTrack(); netMembers(); } render(); }
   catch (e) { toast(plErr(e), 'bad'); }
 }
@@ -3900,6 +3913,7 @@ function freshShared() { const keep = S; S = fresh(); rollMarket(); newGoal(); c
 async function netCreate() {
   const name = fv('nShop').trim();
   if (name.length < 2) { toast('Nazwa lombardu musi mieć min. 2 znaki', 'bad'); return; }
+  if (isBadName(name)) { toast('Ta nazwa lombardu jest niedozwolona. Wybierz inną.', 'bad'); return; }
   NET.form.busy = true; render();
   try { const r = await rpc('create_shop', { p_name: name, p_state: freshShared() }); NET.form.f.nShop = ''; await netLoadShops(); await netEnter(r.id, true); ui.tab = 'ekipa'; toast('Lombard założony! Zaproś znajomych kodem ' + r.code, 'gold'); }
   catch (e) { toast(plErr(e), 'bad'); }
@@ -3955,7 +3969,7 @@ async function netLeave() {
 }
 async function netKick(uid) { try { await rpc('kick_member', { p_shop: NET.shop.id, p_user: uid }); NET.sheet = null; netMembers(); toast('Gracz usunięty z lombardu'); } catch (e) { toast(plErr(e), 'bad'); } }
 async function netTransfer(uid) { try { await rpc('transfer_owner', { p_shop: NET.shop.id, p_user: uid }); NET.shop.owner = uid; NET.sheet = null; netMembers(); toast('Przekazano rolę szefa', 'good'); } catch (e) { toast(plErr(e), 'bad'); } }
-async function netRename() { const n = fv('sName').trim(); try { await rpc('rename_shop', { p_shop: NET.shop.id, p_name: n }); NET.shop.name = n; NET.sheet = null; toast('Nazwa zmieniona', 'good'); render(); } catch (e) { toast(plErr(e), 'bad'); } }
+async function netRename() { const n = fv('sName').trim(); if (isBadName(n)) { toast('Ta nazwa lombardu jest niedozwolona. Wybierz inną.', 'bad'); return; } try { await rpc('rename_shop', { p_shop: NET.shop.id, p_name: n }); NET.shop.name = n; NET.sheet = null; toast('Nazwa zmieniona', 'good'); render(); } catch (e) { toast(plErr(e), 'bad'); } }
 async function netRegen() { try { const c = await rpc('regen_code', { p_shop: NET.shop.id }); NET.shop.code = c; NET.sheet = null; toast('Nowy kod: ' + c + '. Stary już nie działa.', 'gold'); render(); } catch (e) { toast(plErr(e), 'bad'); } }
 
 /* ---------- operacje i synchronizacja ---------- */
@@ -4250,7 +4264,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '81b86e8fcd';
+const BUILD = '95b245751d';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
