@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="9263a45279">
+<meta name="build" content="df5c745884">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -1095,6 +1095,15 @@ body { background: var(--grain), radial-gradient(130% 70% at 50% -10%, #33291d 0
 .dqlock b { color: var(--tx); font-size: 13px; }
 @media (max-width: 420px) { .dq.taken > div:nth-child(3) { display: none; } }
 .teamrow .tm { text-align: left; } .teamrow .tm small, .teamrow .tm b { white-space: normal; }
+/* blokady ekipy */
+.lowm.lock { color: #ffb4a4; background: rgba(224, 83, 63, .14); border: 1px solid rgba(224, 83, 63, .4); border-radius: 10px; padding: 7px 10px; font-size: 13px; line-height: 1.35; }
+.rlh { margin: 4px 0 2px; font-size: 16px; }
+.rlrow { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 10px; font-size: 14px; } .rlrow small { color: var(--mut); }
+.seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 3px; border-radius: 12px; background: rgba(0,0,0,.3); border: 1px solid var(--line2); }
+.seg button { padding: 8px 4px; border-radius: 9px; background: none; border: 0; color: var(--mut); font-weight: 700; font-size: 13px; cursor: pointer; }
+.seg button.on { background: var(--brass2); color: #1d1711; }
+.row.tg { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 10px 12px; margin: 6px 0; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid var(--line2); color: var(--tx); text-align: left; font-size: 13.5px; cursor: pointer; }
+.row.tg b { flex: none; padding: 3px 9px; border-radius: 99px; background: rgba(255,255,255,.08); font-size: 12px; } .row.tg b.on { background: #3f9a6a; color: #fff; }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -4631,7 +4640,7 @@ const HAGGLE_SELL = {
 const SB_URL = 'https://uqnplsqlvjltuxjrleza.supabase.co';
 const SB_KEY = 'sb_publishable_ZgXWQtYc56YIbrozDVGDRQ_jwHorPVa'; // klucz publishable (bezpieczny w kodzie strony)
 
-const SHARED = ['money', 'xp', 'level', 'rep', 'debt', 'up', 'shelf', 'stats', 'day', 'market', 'event', 'goal', 'seen', 'catDone', 'best', 'contrib', 'door', 'doorTook'];
+const SHARED = ['money', 'xp', 'level', 'rep', 'debt', 'up', 'shelf', 'stats', 'day', 'market', 'event', 'goal', 'seen', 'catDone', 'best', 'contrib', 'door', 'doorTook', 'rules'];
 const MODE_KEY = 'lombard-v2-mode';
 const PCOL = ['#c9942f', '#3a8fb7', '#5fb37a', '#c25a7a', '#8a6ad1', '#d0703a', '#4bb3a8', '#b8b04a', '#e06b5b', '#7d8fa3'];
 const NET = {
@@ -4875,6 +4884,7 @@ function diffShared(a, b) {
   const ad = new Set((a.door || []).map(e => e.id)), bd = new Set((b.door || []).map(e => e.id));
   op.qadd = (b.door || []).filter(e => !ad.has(e.id)).map(e => clone(e)); op.qtake = [...ad].filter(id => !bd.has(id));
   if (op.qadd.length || op.qtake.length) any = true;
+  if (JSON.stringify(a.rules || null) !== JSON.stringify(b.rules || null)) { op.rules = clone(b.rules); any = true; }
   Object.keys(b.seen || {}).forEach(k => { if (!(a.seen || {})[k]) { op.seen.push(k); any = true; } });
   Object.keys(b.catDone || {}).forEach(k => { if (!(a.catDone || {})[k]) { op.cat.push(k); any = true; } });
   if (b.day !== a.day) { op.day = { from: a.day, to: b.day, market: clone(b.market), event: clone(b.event), goal: clone(b.goal) }; any = true; }
@@ -4910,6 +4920,7 @@ function applyOp(st0, op) {
     if (op.goal.fresh) { if (!st.goal) st.goal = op.goal.fresh; }
     else if (st.goal && st.goal.t + st.goal.txt === op.goal.key) { st.goal.p = Math.min(st.goal.n, Math.max(0, st.goal.p + op.goal.dp)); if (op.goal.done) st.goal.done = true; }
   }
+  if (op.rules) st.rules = clone(op.rules);
   st.best = Math.max(st.best || 0, op.best || 0);
   if (op.by && op.pdl && Object.keys(op.pdl).length) {
     st.contrib = st.contrib || {}; const c = st.contrib[op.by] = st.contrib[op.by] || {};
@@ -5116,7 +5127,7 @@ function netSheetHTML() {
     if (NET.form.f.sName == null) NET.form.f.sName = NET.shop.name;
     return `<div class="ov low" data-a="closeNetSheet"><div class="sheet card">${close}<h3>Ustawienia lombardu</h3>
 <label class="fld"><span>Nazwa</span>${inp('sName', 'maxlength="32"')}</label><button class="btn main wide" data-a="netRename">Zmień nazwę</button>
-<div class="sepl"></div><p class="hint left">Nowy kod unieważnia stary – przydaje się, gdy kod trafił do obcych.</p><button class="btn ghost wide" data-a="netRegen">${icon('repeat')} Wygeneruj nowy kod</button></div></div>`;
+<div class="sepl"></div><p class="hint left">Nowy kod unieważnia stary – przydaje się, gdy kod trafił do obcych.</p><button class="btn ghost wide" data-a="netRegen">${icon('repeat')} Wygeneruj nowy kod</button>${typeof rulesHTML === 'function' ? rulesHTML() : ''}</div></div>`;
   }
   if (s.t === 'member') {
     const m = NET.members.find(x => x.user_id === s.v); if (!m) return '';
@@ -5162,7 +5173,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '9263a45279';
+const BUILD = 'df5c745884';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -5974,6 +5985,55 @@ function doorTakenHTML() {
   }).join('');
 }
 setInterval(() => { if (coopOn() && !S.cust && ui.tab === 'lada' && Object.values(DOOR.tkAt).some(t => t > 1 && Date.now() - t < 10500 && Date.now() - t > 8500)) render(); }, 1000);
+
+/* ---------- Ekipa: blokady przeciw trollowaniu wspólnej kasy ---------- */
+const RULES_DEF = { spend: .4, over: true, dump: true };
+function coopRules() { return Object.assign({}, RULES_DEF, S.rules || {}); }
+function coopBoss() { return NET.shop && NET.user && NET.shop.owner === NET.user.id; }
+function coopGuard() { return typeof NET !== 'undefined' && NET.on && NET.user && NET.shop && !coopBoss(); }
+function coopBuyBlock(c, price) {
+  if (!coopGuard() || !c || c.kind !== 'sell') return '';
+  const R = coopRules(), cap = Math.max(150, Math.floor(S.money * R.spend));
+  if (R.spend < 1 && price > cap) return `🔒 Blokada ekipy: jeden zakup to maks. ${Math.round(R.spend * 100)}% wspólnej kasy (${fmt(cap)}). Zbij cenę albo poproś szefa.`;
+  if (R.over && price > 250 && price > priceGuess(c) * 1.6) return '🔒 Blokada ekipy: to dużo więcej, niż rzecz jest warta. Nie można tak przepłacić wspólnej kasy.';
+  return '';
+}
+function coopSellBlock(it, price) {
+  if (!coopGuard() || !it) return '';
+  const R = coopRules();
+  if (R.dump && it.paid >= 100 && price < it.paid * .4) return `🔒 Blokada ekipy: nie można oddać rzeczy za mniej niż 40% ceny zakupu (${fmt(nice(it.paid * .4))}).`;
+  return '';
+}
+(function () {
+  const _buy = buy;
+  buy = function (price) { const m = coopBuyBlock(S.cust, price); if (m) { toast(m, 'bad'); sfx('fail'); render(); return; } return _buy.apply(this, arguments); };
+  const _sell = sell;
+  sell = function (price) { const c = S.cust, it = c && S.shelf.find(x => x.uid === c.item.uid), m = coopSellBlock(it, price); if (m) { toast(m, 'bad'); sfx('fail'); render(); return; } return _sell.apply(this, arguments); };
+  const _qs = quickSell;
+  quickSell = function (uid) { const it = S.shelf.find(x => x.uid === uid); if (coopGuard() && coopRules().dump && it && it.paid >= 300) { toast('🔒 Blokada ekipy: drogie rzeczy może oddać hurtownikowi tylko szef lombardu.', 'bad'); return; } return _qs.apply(this, arguments); };
+  const _ab = actbarHTML;
+  actbarHTML = function (c) {
+    let h = _ab.apply(this, arguments);
+    if (ui.phase !== 'talk' || !c) return h;
+    const m = c.kind === 'sell' ? coopBuyBlock(c, c.cur) : coopSellBlock(S.shelf.find(x => x.uid === c.item.uid), c.cur);
+    if (!m) return h;
+    return h.replace('data-a="theirs"', 'data-a="theirs" disabled').replace(/<\/div>$/, `<p class="lowm lock">${m}</p></div>`);
+  };
+  if (ACT.auBid) { const _ab2 = ACT.auBid; ACT.auBid = function (v) { const a = typeof AU !== 'undefined' && AU; if (a && coopGuard()) { const np = a.price + auInc(a.price, +v), R = coopRules(); if (R.spend < 1 && np > Math.max(150, S.money * R.spend)) { toast('🔒 Blokada ekipy: za duża kwota jak na jeden zakup ze wspólnej kasy.', 'bad'); return; } } return _ab2.apply(this, arguments); }; }
+})();
+/* ustawienia szefa */
+function rulesHTML() {
+  const R = coopRules(), opt = [[.25, '25%'], [.4, '40%'], [.7, '70%'], [1, 'bez limitu']];
+  return `<div class="sepl"></div><h4 class="rlh">🔒 Blokady dla ekipy</h4><p class="hint left">Chronią wspólną kasę przed trollowaniem. Szefa nie dotyczą.</p>
+<div class="rlrow"><span>Jeden zakup może wynieść maks.</span><div class="seg">${opt.map(([v, l]) => `<button class="${R.spend === v ? 'on' : ''}" data-a="ruleSet" data-v="spend:${v}">${l}</button>`).join('')}</div><small>wspólnej kasy</small></div>
+<button class="row tg" data-a="ruleSet" data-v="over:${R.over ? 0 : 1}"><span>Blokada przepłacania (ponad 60% wartości)</span><b class="${R.over ? 'on' : ''}">${R.over ? 'WŁ.' : 'WYŁ.'}</b></button>
+<button class="row tg" data-a="ruleSet" data-v="dump:${R.dump ? 0 : 1}"><span>Blokada sprzedaży za grosze i oddawania drogich rzeczy hurtownikowi</span><b class="${R.dump ? 'on' : ''}">${R.dump ? 'WŁ.' : 'WYŁ.'}</b></button>`;
+}
+ACT.ruleSet = v => {
+  if (!coopBoss()) { toast('Tylko szef może zmieniać blokady', 'bad'); return; }
+  const [k, x] = String(v).split(':'); S.rules = Object.assign(coopRules(), { [k]: k === 'spend' ? +x : x === '1' });
+  save(); toast('Zapisano blokady ekipy', 'good'); render();
+};
 
 /* ---------- Układ na komputer: pełny ekran jak aplikacja ---------- */
 const DESK_MQ = window.matchMedia('(min-width: 980px)');
