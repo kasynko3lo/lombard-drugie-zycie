@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="5bcc7e906f">
+<meta name="build" content="158dd4859b">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -633,6 +633,12 @@ body.has-over #toast { top: auto; bottom: calc(16px + var(--safe-b)); flex-direc
 .myline .btn { flex: none; min-height: 52px; }
 .mypv.small { margin-top: 8px; padding: 8px 10px; } .mypv.small b { font-size: 13px; } .mypv.small span { font-size: 16px; }
 .mypv.empty b { font-weight: 500; color: var(--mut); }
+.intent { display: flex; align-items: center; gap: 12px; margin: -4px -4px 12px; padding: 10px 14px; border-radius: 14px; border: 2px solid var(--ic); background: linear-gradient(90deg, color-mix(in srgb, var(--ic) 30%, transparent), color-mix(in srgb, var(--ic) 8%, transparent)); animation: inPop .35s cubic-bezier(.2, 1.4, .4, 1); }
+.intent .ie { font-size: 28px; line-height: 1; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .4)); }
+.intent b { display: block; font: 900 20px var(--hd); letter-spacing: 1px; color: var(--ic); line-height: 1.1; }
+.intent small { display: block; font-size: 12.5px; color: var(--tx); opacity: .85; margin-top: 2px; }
+.in-sell { --ic: #6fd08c; } .in-buy { --ic: #6cb6ff; } .in-pawn { --ic: #c79bff; } .in-redeem { --ic: #f1cf7c; } .in-quest { --ic: #ff9f6b; }
+@keyframes inPop { from { transform: scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -1331,6 +1337,657 @@ ${padSVG(48, 118, .95, '#202328', '#8a8f99')}`;
   }
 }
 
+// ===== Osobna grafika dla każdego przedmiotu (klucz: model) =====
+const IART = {};
+const _T = (x, y, s, t, f = '#fff', w = 800, ff = 'Arial,sans-serif') => `<text x="${x}" y="${y}" text-anchor="middle" font-family="${ff}" font-weight="${w}" font-size="${s}" fill="${f}">${t}</text>`;
+const _G = (x, y, w, h, o = .13) => `<path d="M${x} ${y}h${w}L${x} ${y + h}z" fill="#fff" opacity="${o}"/>`;
+const _C = (cx, cy, r, f, e = '') => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${f}" ${e}/>`;
+const _R = (x, y, w, h, rx, f, e = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${e}/>`;
+const _E = (cx, cy, rx, ry, f, e = '') => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f}" ${e}/>`;
+const _P = (d, f, e = '') => `<path d="${d}" fill="${f}" ${e}/>`;
+const _L = (d, s, w = 2, e = '') => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${e}/>`;
+const _lens = (cx, cy, r) => _C(cx, cy, r, '#2a2d33') + _C(cx, cy, r * .78, '#0a0b0e') + _C(cx, cy, r * .48, '#1d2b52') + _C(cx - r * .22, cy - r * .24, r * .18, '#fff', 'opacity=".6"');
+const _rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+
+// ---------- TELEFONY ----------
+function phoneBack(u, c1, c2, cam, edge = '#000') {
+  let m = '';
+  switch (cam) {
+    case 'a14': m = _lens(76, 38, 7) + _lens(76, 56, 7) + _lens(76, 74, 7) + _C(92, 38, 3, '#ffe9a8'); break;
+    case 'redmi': m = _R(64, 26, 40, 54, 10, '#1a1c20') + _lens(77, 40, 8) + _lens(77, 64, 8) + _lens(93, 40, 4) + _C(93, 58, 3, '#ffe9a8'); break;
+    case 'ip11': m = _R(63, 25, 42, 42, 12, c2) + _R(63, 25, 42, 42, 12, '#fff', 'opacity=".15"') + _lens(76, 38, 8) + _lens(76, 55, 8) + _C(93, 38, 3, '#ffe9a8') + _C(93, 55, 1.6, '#222'); break;
+    case 'ip14p': m = _R(61, 23, 50, 50, 14, c2) + _R(61, 23, 50, 50, 14, '#000', 'opacity=".12"') + _lens(75, 37, 9.5) + _lens(75, 60, 9.5) + _lens(97, 48, 9.5) + _C(98, 31, 3, '#ffe9a8') + _C(98, 66, 2.5, '#222'); break;
+    case 's23u': m = _lens(76, 34, 8.5) + _lens(76, 55, 8.5) + _lens(76, 76, 8.5) + _lens(95, 34, 5) + _lens(95, 52, 5) + _C(95, 68, 2.5, '#ffe9a8'); break;
+    case 'pixel': m = _R(58, 44, 84, 24, 4, '#c9ccc4') + _R(68, 49, 52, 14, 7, '#16181c') + _lens(80, 56, 5) + _lens(100, 56, 5) + _C(128, 56, 2.5, '#ffe9a8'); break;
+  }
+  return `<defs>${LG(u + 'b', c1, c2, 1)}</defs>${SH(100, 186, 46, 6)}<rect x="58" y="18" width="84" height="164" rx="18" fill="url(#${u}b)"/><rect x="58.5" y="18.5" width="83" height="163" rx="17.5" fill="none" stroke="${edge}" stroke-opacity=".3" stroke-width="2.5"/>${m}${_G(60, 20, 70, 140, .09)}`;
+}
+Object.assign(IART, {
+  'Galaxy A14': u => phoneBack(u, '#2b2f3a', '#11131a', 'a14'),
+  'Redmi Note 12': u => phoneBack(u, '#7fd3c3', '#3f8ea0', 'redmi'),
+  'iPhone 11 64 GB': u => phoneBack(u, '#c9b8ec', '#9c88cf', 'ip11'),
+  'iPhone 14 Pro': u => phoneBack(u, '#5a4a6e', '#3a2f4a', 'ip14p', '#c9b8e0'),
+  'Galaxy S23 Ultra': u => phoneBack(u, '#3d5242', '#22302a', 's23u'),
+  'Pixel 7': u => phoneBack(u, '#f2f1ea', '#d9d8d0', 'pixel'),
+  'iPhone 15 Pro Max': u => phoneBack(u, '#c8c2b6', '#8f897d', 'ip14p', '#e8e2d6'),
+  '3310 (edycja z 2000 r.)': u => `<defs>${LG(u + 'n', '#4f78b0', '#1d3357', 1)}</defs>${SH(100, 186, 40, 6)}
+<path d="M66 20q34-8 68 0q8 2 8 12v128q0 20-42 22q-42-2-42-22V32q0-10 8-12z" fill="url(#${u}n)"/>
+${_R(73, 34, 54, 46, 9, '#1f2b3a')}${_R(79, 40, 42, 34, 2, '#9cbb6c')}${_L('M84 64h8l3-6 4 10 3-5h13', '#2b3d1b', 1.8)}${_R(84, 46, 14, 4, 1, '#2b3d1b')}
+${_T(100, 93, 7, 'NOKIA', '#d6deea')}${_P('M76 101q24 10 48 0v12q-24 9-48 0z', '#dfe4ec')}${_R(94, 103, 12, 5, 2.5, '#1f3a63')}
+${_rep(12, i => _E(80 + (i % 3) * 20, 128 + Math.floor(i / 3) * 12, 7, 4.2, '#c9d1dd'))}${_G(62, 22, 50, 100, .12)}`,
+  'StarTAC (1996)': u => `${SH(100, 188, 40, 5)}<rect x="70" y="14" width="60" height="78" rx="10" fill="#26282c"/><rect x="77" y="22" width="46" height="30" rx="3" fill="#0e1012"/><rect x="81" y="26" width="38" height="22" fill="#d86a2a" opacity=".85"/>${_T(100, 41, 9, '12:30', '#2a0f02', 700)}
+<path d="M120 14V-2" stroke="#16181a" stroke-width="5" stroke-linecap="round"/>${_C(120, -2, 4, '#16181a')}
+<path d="M70 92h60l-2 6H72z" fill="#3a3d42"/><rect x="70" y="98" width="60" height="86" rx="10" fill="#2f3236"/>
+${_rep(12, i => _R(77 + (i % 3) * 16, 108 + Math.floor(i / 3) * 16, 13, 10, 3, '#9aa1aa'))}${_R(82, 172, 36, 5, 2, '#1a1c1f')}${_G(72, 100, 40, 60, .1)}`,
+  'iPhone 2G 4 GB w folii': u => `<defs>${LG(u + 'x', '#fafafa', '#d8d8d8')}</defs>${SH(100, 188, 64, 6)}
+${_R(38, 20, 124, 166, 6, `url(#${u}x)`)}${_R(38, 20, 124, 166, 6, 'none', 'stroke="#bbb" stroke-width="1.5"')}
+<rect x="66" y="30" width="68" height="134" rx="12" fill="#c7c9cc"/><rect x="69" y="33" width="62" height="128" rx="10" fill="#111"/>
+<rect x="73" y="48" width="54" height="92" fill="#2a6ad6"/>${_rep(12, i => _R(77 + (i % 4) * 12.5, 54 + Math.floor(i / 4) * 14, 9, 9, 2.5, ['#5ac8fa', '#ffcc00', '#4cd964', '#ff3b30', '#fff', '#ff9500'][i % 6]))}
+${_C(100, 150, 6, '#222', 'stroke="#444" stroke-width="1.5"')}${_R(92, 40, 16, 3, 1.5, '#333')}
+<path d="M38 20h124v166H38z" fill="#fff" opacity=".18"/><path d="M42 24l60 0-60 90z" fill="#fff" opacity=".35"/><path d="M162 110l0 70-40 0z" fill="#fff" opacity=".18"/>
+${_R(118, 168, 38, 12, 2, '#fff', 'stroke="#c33" stroke-width="1"')}${_T(137, 177, 7, 'SEALED', '#c33', 900)}`,
+  'Bold 9900': u => `${SH(100, 186, 44, 6)}<rect x="56" y="18" width="88" height="164" rx="12" fill="#1c1d20"/><rect x="58" y="20" width="84" height="160" rx="10" fill="none" stroke="#8d9198" stroke-width="2"/>
+${_R(64, 32, 72, 58, 3, '#0c0d10')}${_R(67, 35, 66, 52, 0, '#1f4f87')}${_rep(6, i => _R(72 + (i % 3) * 21, 42 + Math.floor(i / 3) * 21, 14, 14, 3, ['#e5e5e5', '#7ac943', '#ffb400', '#3fa9f5', '#ff5a5a', '#b28dff'][i]))}
+${_R(90, 96, 20, 12, 4, '#2b2d31', 'stroke="#777" stroke-width="1"')}${_R(64, 98, 20, 8, 3, '#2a2c30')}${_R(116, 98, 20, 8, 3, '#2a2c30')}
+${_rep(30, i => _R(64 + (i % 10) * 7.3, 116 + Math.floor(i / 10) * 13, 6.2, 10, 2.5, '#d9dbe0', 'opacity=".9"'))}${_R(82, 156, 36, 10, 3, '#d9dbe0', 'opacity=".9"')}${_G(60, 22, 50, 70, .1)}`,
+  'W810i Walkman': u => `${SH(100, 186, 40, 6)}<rect x="64" y="16" width="72" height="166" rx="12" fill="#1d1e21"/><rect x="64" y="16" width="72" height="166" rx="12" fill="none" stroke="#e8e8e8" stroke-width="3"/>
+${_R(72, 30, 56, 66, 3, '#0d0d0f')}${_R(75, 33, 50, 60, 0, '#ff7a1a', 'opacity=".9"')}${_C(100, 60, 14, '#fff', 'opacity=".9"')}${_P('M93 54l4 12 3-8 3 8 4-12', 'none', 'stroke="#ff7a1a" stroke-width="2.6" stroke-linejoin="round"')}
+${_C(100, 112, 10, '#ff7a1a')}${_C(100, 112, 4, '#1d1e21')}${_R(72, 106, 14, 6, 3, '#ff7a1a')}${_R(114, 106, 14, 6, 3, '#ff7a1a')}
+${_rep(12, i => _R(74 + (i % 3) * 18, 128 + Math.floor(i / 3) * 12, 14, 8, 3, '#ff8f33'))}${_G(66, 18, 40, 90, .1)}`,
+  'N95 8GB': u => `${SH(100, 188, 44, 6)}<rect x="60" y="62" width="80" height="122" rx="12" fill="#2b2b2e"/>${_rep(12, i => _R(70 + (i % 3) * 21, 128 + Math.floor(i / 3) * 12, 17, 8, 3, '#bfc3c9'))}
+<rect x="60" y="14" width="80" height="128" rx="12" fill="#3a3b40"/><rect x="60" y="14" width="80" height="128" rx="12" fill="none" stroke="#a7aab0" stroke-width="2"/>
+${_R(67, 24, 66, 80, 3, '#0b0b0c')}${_R(70, 27, 60, 74, 0, '#2c5f8f')}${_P('M70 80l18-16 14 10 14-14 14 12v29H70z', '#5fa35a')}${_C(116, 42, 7, '#ffd34d')}
+${_C(100, 120, 9, '#18181a', 'stroke="#8a8d93" stroke-width="2"')}${_R(68, 114, 18, 7, 3, '#18181a')}${_R(114, 114, 18, 7, 3, '#18181a')}${_G(62, 16, 50, 70, .1)}`
+});
+
+// ---------- ROWERY ----------
+function bikeArt(u, o) {
+  const r = o.r || 33, wy = 142, rx = 46, fx = 154, tw = o.t === 'mtb' ? 6.5 : o.t === 'road' ? 3 : 4.5;
+  const wheel = x => `<circle cx="${x}" cy="${wy}" r="${r}" fill="none" stroke="#141414" stroke-width="${tw}" ${o.t === 'mtb' ? 'stroke-dasharray="3 2"' : ''}/>${o.t === 'mtb' ? `<circle cx="${x}" cy="${wy}" r="${r - 2}" fill="none" stroke="#141414" stroke-width="3"/>` : ''}<circle cx="${x}" cy="${wy}" r="${r - tw / 2 - 1.5}" fill="none" stroke="${o.rim || '#a4aab0'}" stroke-width="${o.deep ? 7 : 1.6}"/>${_rep(12, i => { const a = i * Math.PI / 6; return `<path d="M${x} ${wy}L${(x + Math.cos(a) * (r - 4)).toFixed(1)} ${(wy + Math.sin(a) * (r - 4)).toFixed(1)}" stroke="#b8bec4" stroke-width=".7"/>`; })}${_C(x, wy, 3.5, '#555')}`;
+  const c = o.c, th = o.thick || 5, BB = [98, 144], S = [88, 86], H = [140, 84], HB = [145, 102];
+  let bars = o.t === 'road' ? _L(`M${H[0] - 2} 74h12q9 0 9 10q0 9-8 10`, '#1a1a1a', 3.5) : o.t === 'city' ? _L(`M${H[0] - 2} 74q4-4 12-2q8 2 14 10`, '#bcc2c8', 3) : _L(`M${H[0] - 10} 72h26`, '#1a1a1a', 3.5);
+  let extra = '';
+  if (o.t === 'city') extra += _L(`M${rx - r + 4} ${wy - 8}A${r + 3} ${r + 3} 0 0 1 ${rx + r - 2} ${wy - 12}`, o.fender || '#c9ced3', 3) + _L(`M${fx - r + 4} ${wy - 10}A${r + 3} ${r + 3} 0 0 1 ${fx + r - 4} ${wy - 8}`, o.fender || '#c9ced3', 3) + (o.rack ? _L(`M${rx - 24} 102h34M${rx - 20} 102l20 40M${rx + 8} 102l-8 40`, '#2a2a2a', 2.6) : '');
+  const frame = o.t === 'e'
+    ? _L(`M${rx} ${wy}L${BB[0]} ${BB[1]}L${S[0]} ${S[1]}z`, c, th) + _L(`M${S[0] - 14} ${S[1] - 2}L${H[0] + 18} ${H[1] - 2}`, c, th + 3) + _L(`M${BB[0]} ${BB[1]}L${HB[0]} ${HB[1]}`, c, th + 1)
+    : _L(`M${rx} ${wy}L${BB[0]} ${BB[1]}L${S[0]} ${S[1]}z`, c, th) + _L(`M${S[0]} ${S[1]}L${H[0]} ${H[1]}`, c, th) + _L(`M${BB[0]} ${BB[1]}L${HB[0]} ${HB[1]}`, o.c2 || c, th + 1);
+  const fork = o.t === 'mtb' ? _L(`M${HB[0]} ${HB[1] - 4}L${fx} ${wy}`, '#1d1d1d', 7) + _L(`M${HB[0] + 1} ${HB[1]}l3 14`, '#c8ccd0', 4) : _L(`M${HB[0]} ${HB[1] - 4}L${fx} ${wy}`, o.fork || c, 4);
+  return `${SH(100, 178, 90, 6)}${wheel(rx)}${wheel(fx)}${extra}
+${_C(BB[0], BB[1], 10, 'none', 'stroke="#333" stroke-width="3"')}${_L(`M${BB[0]} ${BB[1] - 10}L${rx} ${wy - 3}M${BB[0]} ${BB[1] + 10}L${rx} ${wy + 3}`, '#555', 1.5)}
+${frame}${fork}${_L(`M${H[0]} ${H[1]}L${HB[0]} ${HB[1]}`, '#1a1a1a', th + 2)}${_L(`M${S[0]} ${S[1]}l-3 -14`, '#9aa1a8', 3.2)}${_P(`M${S[0] - 16} ${S[1] - 18}q10-6 26-2l-2 5q-12 0-24-1z`, o.saddle || '#1c1c1c')}
+${_L(`M${H[0]} ${H[1]}l-2 -10`, '#1a1a1a', 3.5)}${bars}${o.label ? _T((S[0] + H[0]) / 2 + 4, (S[1] + H[1]) / 2 + 3, 6, o.label, o.lc || '#fff', 900) : ''}${o.batt ? _R(108, 104, 20, 9, 3, '#151515', `transform="rotate(-36 118 108)"`) : ''}${o.light ? _C(H[0] + 22, 80, 3.5, '#fff6c2', 'stroke="#ffde59" stroke-width="2"') : ''}`;
+}
+Object.assign(IART, {
+  'Jubilat (PRL)': u => bikeArt(u, { c: '#9b1c22', t: 'city', rack: 1, fender: '#bfc4c9', label: 'ROMET', lc: '#f3d17a' }),
+  'Marlin 5': u => bikeArt(u, { c: '#2d6fd1', t: 'mtb', thick: 6.5, label: 'TREK' }),
+  'Defy Advanced': u => bikeArt(u, { c: '#1d2a3a', c2: '#2aa3d8', t: 'road', label: 'GIANT', lc: '#2aa3d8', deep: 1, rim: '#111' }),
+  'Synapse Carbon': u => bikeArt(u, { c: '#2f4f3a', c2: '#2f4f3a', t: 'road', label: 'CANNONDALE', lc: '#d8f05a' }),
+  'S-Works Tarmac SL7': u => bikeArt(u, { c: '#141414', c2: '#c8102e', t: 'road', label: 'S-WORKS', lc: '#e8e8e8', deep: 1, rim: '#0d0d0d', saddle: '#c8102e' }),
+  'Corsa Extra 1974': u => bikeArt(u, { c: '#e2711d', t: 'road', thick: 4, label: 'MERCKX', lc: '#1a1a1a', fork: '#d9dde2' }),
+  'Rower Ukraina': u => bikeArt(u, { c: '#1f2a1f', t: 'city', r: 35, rack: 1, fender: '#1f2a1f', saddle: '#4a2a14', label: 'УКРАЇНА', lc: '#d8c07a' }),
+  'Hexagon': u => bikeArt(u, { c: '#f2c230', c2: '#1a1a1a', t: 'mtb', thick: 6.5, label: 'KROSS', lc: '#1a1a1a' }),
+  'S5 elektryczny': u => bikeArt(u, { c: '#3b3f45', t: 'e', thick: 7, light: 1, label: 'VANMOOF', lc: '#9ad3ff' }),
+  'C64 (rama)': u => `${SH(100, 176, 70, 6)}${_L('M44 146L98 148L88 84z', '#f4f4f2', 6)}${_L('M88 84L142 82', '#f4f4f2', 6)}${_L('M98 148L146 100', '#f4f4f2', 7)}
+${_L('M140 82L146 100', '#d0262d', 8)}${_L('M146 98L156 150', '#f4f4f2', 4.5)}${_L('M88 84l-4-24', '#b9bec4', 4)}${_C(98, 148, 7, '#d0262d')}${_C(44, 146, 4, '#888')}
+${_L('M112 133L130 116', '#1f57b8', 7)}${_L('M106 83L124 82.5', '#1d8a3a', 6)}${_T(116, 102, 8, 'COLNAGO', '#1a1a1a', 900)}${_P('M152 176l10-6 0-20', 'none', 'stroke="#9aa" stroke-width="2"')}
+${_C(160, 154, 3, '#888')}${_P('M136 60l10 3-2 4-10-3z', '#d0262d')}`,
+  'M6L składak': u => `${SH(100, 176, 70, 6)}<g>${[78, 122].map(x => `<circle cx="${x}" cy="130" r="40" fill="none" stroke="#151515" stroke-width="5"/><circle cx="${x}" cy="130" r="36" fill="none" stroke="#b9bec4" stroke-width="1.5"/>${_rep(10, i => { const a = i * Math.PI / 5; return `<path d="M${x} 130L${(x + Math.cos(a) * 35).toFixed(1)} ${(130 + Math.sin(a) * 35).toFixed(1)}" stroke="#c4c9ce" stroke-width=".7"/>`; })}${_C(x, 130, 4, '#555')}`).join('')}</g>
+${_L('M78 130L122 130', '#e2611f', 8)}${_L('M100 130L100 52', '#e2611f', 7)}${_L('M100 52l-18 0M100 52l18 0', '#202020', 4)}${_L('M84 86l32 0', '#bfc4c9', 3.5)}
+${_P('M86 94q14-6 28 0l-2 6q-12-3-24 0z', '#202020')}${_R(86, 54, 28, 20, 4, '#1b1b1b')}${_T(100, 152, 8, 'BROMPTON', '#fff', 900)}${_C(100, 130, 9, 'none', 'stroke="#333" stroke-width="3"')}`
+});
+
+// ---------- NARZĘDZIA ----------
+function drillArt(o) {
+  return `${SH(100, 184, 62, 6)}
+${o.corded ? _L('M86 168q-6 20 30 16q40-4 60 10', '#1a1a1a', 5) : ''}
+${_R(14, 70, 30, 26, 4, '#2a2c2f')}${_rep(4, i => _L(`M${18 + i * 7} 72v22`, '#55595e', 1.5))}${_R(0, 79, 16, 8, 2, '#9aa0a6')}
+${_P('M40 58h96q18 0 22 22q2 16-12 24h-38l-6 6H40z', o.body)}${_P('M98 104h36l-8 56q-2 10-14 10H96q-8 0-8-8z', o.body)}${_P('M94 112q-14 4-14 18l6 2q4-12 12-12z', '#1d1d1f')}
+${_P('M100 112h28l-6 46H96z', o.grip || '#1d1d1f')}${o.batt ? _R(78, 160, 64, 24, 5, o.batt) + _R(82, 164, 56, 4, 2, '#fff', 'opacity=".2"') : _R(86, 160, 30, 12, 4, o.grip || '#1d1d1f')}
+${_R(56, 66, 54, 18, 4, o.panel || '#1d1d1f')}${_T(83, 79, 10, o.label, o.lc || '#fff', 900)}${_rep(5, i => _L(`M${120 + i * 6} 68v22`, '#000', 2, 'opacity=".35"'))}${_G(42, 60, 70, 20, .18)}`;
+}
+function planeArt(o) {
+  return `${SH(100, 172, 84, 6)}<defs>${LG('pl' + o.id, o.b1, o.b2)}</defs>
+${_P('M14 150l10-26h152l10 26z', `url(#pl${o.id})`)}${_R(14, 150, 172, 10, 2, o.b2)}${_P('M70 124l20-40h18l-10 40z', '#2a2a2a', 'opacity=".9"')}${_P('M86 84l24-30 8 4-22 26z', o.iron || '#b9bec4')}
+${_P('M120 124q4-50 26-58q12-4 18 6q6 12-4 20q-8 4-10 32z', o.wood)}${_C(150, 80, 5, '#000', 'opacity=".25"')}
+${_E(40, 112, 14, 16, o.wood)}${_R(30, 120, 20, 6, 2, o.b2)}${_C(100, 96, 6, o.knob || '#c9a14a')}${_T(100, 145, 9, o.label, o.lc || '#e6c46a', 900)}${_G(20, 126, 80, 20, .15)}`;
+}
+function caseArt(o) {
+  return `${SH(100, 182, 86, 6)}<defs>${LG('cs' + o.id, o.w1 || '#8a5a2b', o.w2 || '#5a3616')}</defs>
+${_P('M14 40h172l-10 40H24z', `url(#cs${o.id})`)}${_P('M22 46h156l-8 30H30z', o.lining || '#1d3557')}
+${_R(14, 86, 172, 90, 6, `url(#cs${o.id})`)}${_R(22, 94, 156, 74, 4, o.lining || '#1d3557')}${o.inside}${_R(92, 80, 16, 8, 2, '#c9a14a')}`;
+}
+Object.assign(IART, {
+  'GSB 13 RE': u => drillArt({ body: '#1d6f96', label: 'BOSCH', corded: 1, panel: '#13232f', lc: '#ff4a3d' }),
+  'DHP483': u => drillArt({ body: '#00939e', label: 'makita', batt: '#1c1c1e', lc: '#fff' }),
+  'TE 30': u => `${SH(100, 182, 80, 6)}${_L('M120 160q10 26 60 24', '#1a1a1a', 5)}${_R(2, 80, 34, 6, 2, '#a8aeb4')}${_R(26, 72, 24, 22, 4, '#2a2a2a')}
+${_P('M46 56h110q20 0 20 22v14q0 14-14 14H46z', '#d11f26')}${_P('M128 106h34l-6 50q-2 10-12 10h-10q-8 0-8-10z', '#d11f26')}${_P('M132 112h24l-4 40h-18z', '#1d1d1f')}
+${_P('M66 106l-12 56h14l12-56z', '#1d1d1f')}${_R(60, 64, 52, 20, 4, '#1d1d1f')}${_T(86, 78, 11, 'HILTI', '#fff', 900)}${_G(48, 58, 80, 20, .18)}`,
+  'Szlifierka kątowa': u => `${SH(100, 182, 80, 6)}${_L('M168 112q20 30-6 64', '#1a1a1a', 5)}
+${_P('M50 92h106q12 0 12 12v14q0 12-12 12H50z', '#f6c400')}${_rep(6, i => _L(`M${120 + i * 7} 96v30`, '#1a1a1a', 2.5))}${_R(60, 98, 50, 20, 4, '#1b1b1b')}${_T(85, 112, 10, 'DEWALT', '#f6c400', 900)}
+${_R(28, 86, 30, 46, 6, '#2a2a2a')}${_E(28, 152, 46, 9, '#8a8f95')}${_E(28, 150, 42, 7, '#3a3d40')}${_P('M-8 146a40 12 0 0 1 72 0v8h-72z', '#5a5f64', 'opacity=".8"')}${_R(64, 64, 10, 30, 4, '#1b1b1b')}`,
+  'Zestaw M18 FUEL': u => `${SH(100, 186, 90, 6)}<g transform="translate(-28 -8) scale(.82)">${drillArt({ body: '#d01e2a', label: 'M18', batt: '#1c1c1e' })}</g>
+<g transform="translate(70 40) scale(.6)">${drillArt({ body: '#d01e2a', label: 'FUEL', batt: '#1c1c1e' })}</g>${_R(118, 160, 58, 22, 5, '#1c1c1e')}${_R(122, 164, 50, 6, 2, '#d01e2a')}`,
+  'Heblarka Bailey No. 4 (1910)': u => planeArt({ id: 1, b1: '#3a3a3a', b2: '#121212', wood: '#7a2e1a', knob: '#7a2e1a', label: 'STANLEY', lc: '#c9a14a' }),
+  'Heblarka No. 4 (brąz)': u => planeArt({ id: 2, b1: '#d9a35a', b2: '#8a5a22', wood: '#a3492a', knob: '#d9a35a', label: 'LIE-NIELSEN', lc: '#3a2410' }),
+  'Mikrometr w kasecie': u => caseArt({ id: 1, lining: '#1e3a5f', inside: `${_P('M50 110a30 30 0 1 0 0 46', 'none', 'stroke="#c9ced4" stroke-width="10"')}${_R(48, 104, 8, 10, 1, '#9aa')}${_R(48, 152, 8, 10, 1, '#9aa')}${_R(60, 150, 70, 12, 3, '#d9dde2')}${_R(128, 148, 36, 16, 3, '#b8bec4')}${_rep(8, i => _L(`M${66 + i * 7} 150v5`, '#333', 1))}${_T(150, 120, 8, 'STARRETT', '#c9a14a', 900)}` }),
+  'Zestaw precyzyjny 1930': u => caseArt({ id: 2, lining: '#5a1a22', w1: '#6b3e1e', w2: '#3e220e', inside: `${_C(56, 128, 22, '#e9e6dc', 'stroke="#9aa" stroke-width="4"')}${_rep(12, i => { const a = i * Math.PI / 6; return _L(`M${(56 + Math.cos(a) * 16).toFixed(1)} ${(128 + Math.sin(a) * 16).toFixed(1)}L${(56 + Math.cos(a) * 20).toFixed(1)} ${(128 + Math.sin(a) * 20).toFixed(1)}`, '#333', 1.2); })}${_L('M56 128l12-10', '#c00', 1.6)}
+${_R(90, 104, 80, 10, 2, '#c9ced4')}${_P('M96 114v40l10-8v-32z', '#c9ced4')}${_P('M150 114v28l8-6v-22z', '#c9ced4')}${_rep(10, i => _L(`M${96 + i * 7} 104v4`, '#333', 1))}${_P('M88 150h30v-6h-24v-24h-6z', '#9aa1a8')}` }),
+  'Kapex KS 120': u => `${SH(100, 182, 86, 6)}${_R(14, 152, 172, 22, 4, '#2b2b2d')}${_R(20, 146, 160, 10, 2, '#5d6166')}${_E(100, 150, 40, 6, '#7b8086')}
+${_L('M150 148L150 60', '#2b2b2d', 9)}${_L('M150 70L92 80', '#2b2b2d', 9)}${_C(86, 104, 42, '#c9ced4')}${_C(86, 104, 42, 'none', 'stroke="#8a8f95" stroke-width="2" stroke-dasharray="4 3"')}${_C(86, 104, 8, '#333')}
+${_P('M44 104a42 42 0 0 1 84 0h-10a32 32 0 0 0-64 0z', '#2b2b2d')}${_P('M128 64h30v20h-30z', '#6bb42d')}${_T(143, 78, 7, 'FESTOOL', '#1a1a1a', 900)}${_R(156, 40, 12, 34, 5, '#6bb42d')}`,
+  'Skrzynia + komplet kluczy': u => `${SH(100, 186, 76, 6)}<defs>${LG(u + 's', '#e3262f', '#9d121a')}</defs>${_R(26, 54, 148, 128, 6, `url(#${u}s)`)}
+${_rep(6, i => _R(32, 62 + i * 19, 136, 15, 2, '#c81d26') + _R(74, 67 + i * 19, 52, 4, 2, '#e8ebee'))}${_P('M26 54l10-30h128l10 30z', '#b3151d')}${_P('M40 30h120l-6 18H46z', '#2a2a2a')}
+${_rep(7, i => _L(`M${52 + i * 15} 34v12`, '#cfd4da', 4))}${_T(100, 176, 10, 'SNAP-ON', '#fff', 900)}${_G(28, 56, 60, 60, .12)}`,
+  'Zestaw ogrodowy': u => `${SH(100, 184, 84, 6)}${_L('M30 40L56 168', '#a8aeb4', 5)}${_P('M14 160l32-8 22 8-6 10-40-2z', '#ff7a00')}${_P('M18 164h42', '#1a1a1a')}
+${_P('M22 30h20l4 10-14 30-14-30z', '#ff7a00')}${_L('M98 40L106 150', '#a8aeb4', 5)}${_P('M84 150h40l6 30h-52z', '#9aa1a8')}${_rep(5, i => _L(`M${86 + i * 9} 178v8`, '#9aa1a8', 3))}${_R(94, 24, 10, 24, 4, '#1a1a1a')}
+${_P('M138 50q8-16 18-6l-6 40q-2 10 8 50l-10 6q-14-36-12-56z', '#ff7a00')}${_P('M168 50q-8-16-18-6l6 40q2 10-8 50l10 6q14-36 12-56z', '#1a1a1a')}${_P('M146 58l10-30 6 2-8 30z', '#c9ced4')}${_C(153, 86, 3.5, '#888')}`
+});
+
+// ---------- SPORT ----------
+function sneaker(u, o) {
+  return `${SH(100, 172, 86, 6)}<path d="M20 150q-4-30 20-40l30-6q6-30 20-50l46-10q8 14 4 38l12 26q30 6 34 30v14H20z" fill="${o.base}"/>
+${_P('M20 150h166v12q-2 10-12 10H30q-10 0-10-10z', o.sole || '#f4f4f0')}${_L('M20 156h166', o.mid || '#d9d9d4', 3)}
+${_P('M96 44l40-10q6 12 4 30l-34 6q-6-10-10-26z', o.top || o.panel)}${_P('M40 110q30-4 50 14l-14 26H24q-6-28 16-40z', o.panel)}${_P('M150 102q30 6 34 32l-34 2z', o.panel)}
+${o.swoosh ? _P('M60 136q40 0 100-30q-30 26-90 38z', o.swoosh) : ''}${_rep(5, i => _L(`M${100 + i * 6} ${64 + i * 8}l14-4`, o.lace || '#fff', 3))}${o.glow ? _L('M30 158h150', '#7ef7ff', 4, 'opacity=".9"') + _L('M30 158h150', '#7ef7ff', 10, 'opacity=".25"') : ''}${_G(40, 50, 80, 60, .1)}`;
+}
+function boardArt(u, o) {
+  return `<defs>${LG(u + 'd', o.c1, o.c2)}</defs>${SH(100, 192, 30, 5)}<rect x="70" y="8" width="60" height="182" rx="30" fill="url(#${u}d)" transform="rotate(${o.rot || 0} 100 100)"/>
+<g transform="rotate(${o.rot || 0} 100 100)">${o.art}${_R(78, 58, 44, 14, 4, '#1a1a1a')}${_R(78, 128, 44, 14, 4, '#1a1a1a')}${_L('M82 64h36M82 134h36', '#555', 2)}${_T(100, 104, 9, o.label, o.lc || '#fff', 900)}</g>`;
+}
+function watchArt(u, o) {
+  const cs = o.case || '#c9ced4', dl = o.dial || '#111';
+  const strap = o.bracelet ? _rep(6, i => _R(80, 8 + i * 9, 40, 7, 1.5, cs) + _R(80, 140 + i * 9, 40, 7, 1.5, cs)) + _L('M100 8v52M100 140v52', '#000', 1, 'opacity=".25"') : _R(80, 0, 40, 60, 6, o.strap || '#2a1a10') + _R(80, 140, 40, 60, 6, o.strap || '#2a1a10');
+  let body = '';
+  if (o.shape === 'oct') body = _P('M72 66l28-12 28 12 10 34-10 34-28 12-28-12-10-34z', cs) + _P('M80 72l20-8 20 8 8 28-8 28-20 8-20-8-8-28z', dl) + _rep(8, i => { const a = i * Math.PI / 4 + Math.PI / 8; return _C((100 + Math.cos(a) * 30).toFixed(1), (100 + Math.sin(a) * 30).toFixed(1), 2, '#e8ebee'); }) + (o.grid ? _rep(7, i => _L(`M${82 + i * 6} 70v60M80 ${72 + i * 9}h40`, '#000', .8, 'opacity=".3"')) : '') + _R(128, 94, 8, 12, 2, cs);
+  else if (o.shape === 'naut') body = _P('M64 76q4-18 36-20q32 2 36 20v48q-4 18-36 20q-32-2-36-20z', cs) + _P('M72 80q4-14 28-16q24 2 28 16v40q-4 14-28 16q-24-2-28-16z', dl) + _rep(9, i => _L(`M74 ${74 + i * 6}h52`, '#000', 1.2, 'opacity=".25"')) + _R(58, 90, 8, 20, 3, cs) + _R(134, 90, 8, 20, 3, cs);
+  else if (o.shape === 'sq') body = _R(62, 58, 76, 84, 14, cs) + _R(74, 76, 52, 40, 4, '#9aa58a') + _T(100, 104, 17, '12:30', '#1a1f14', 700, 'monospace') + _T(100, 70, 7, o.top || 'G-SHOCK', '#e8ebee', 900) + _T(100, 132, 6, o.bot || 'PROTECTION', '#d33', 900) + _R(56, 76, 8, 10, 2, '#333') + _R(56, 112, 8, 10, 2, '#333') + _R(136, 76, 8, 10, 2, '#333') + _R(136, 112, 8, 10, 2, '#333');
+  else if (o.shape === 'casio') body = _R(66, 62, 68, 76, 8, '#1d1d1f') + _R(70, 66, 60, 68, 6, '#2b2c30') + _R(76, 84, 48, 30, 2, '#a9b394') + _T(100, 106, 15, '12:30', '#1b2014', 700, 'monospace') + _T(100, 78, 6, 'CASIO', '#e8e8e8', 900) + _T(100, 126, 5, 'ALARM CHRONOGRAPH', '#c9a24a', 700);
+  else {
+    body = _C(100, 100, 44, cs) + (o.bezel ? _C(100, 100, 40, o.bezel) + _rep(12, i => { const a = i * Math.PI / 6; return _L(`M${(100 + Math.cos(a) * 35).toFixed(1)} ${(100 + Math.sin(a) * 35).toFixed(1)}L${(100 + Math.cos(a) * 39).toFixed(1)} ${(100 + Math.sin(a) * 39).toFixed(1)}`, '#e8ebee', 2); }) : '') + (o.flute ? _rep(36, i => { const a = i * Math.PI / 18; return _L(`M${(100 + Math.cos(a) * 34).toFixed(1)} ${(100 + Math.sin(a) * 34).toFixed(1)}L${(100 + Math.cos(a) * 42).toFixed(1)} ${(100 + Math.sin(a) * 42).toFixed(1)}`, '#fff', 1.4, 'opacity=".6"'); }) : '')
+      + _C(100, 100, o.bezel || o.flute ? 33 : 38, dl) + (o.waves ? _rep(5, i => _L(`M70 ${84 + i * 8}q8-4 15 0t15 0 15 0 15 0`, '#fff', 1.2, 'opacity=".2"')) : '')
+      + _rep(12, i => { const a = i * Math.PI / 6, r1 = o.bezel || o.flute ? 27 : 31; return o.digital ? '' : _L(`M${(100 + Math.cos(a) * r1).toFixed(1)} ${(100 + Math.sin(a) * r1).toFixed(1)}L${(100 + Math.cos(a) * (r1 + 5)).toFixed(1)} ${(100 + Math.sin(a) * (r1 + 5)).toFixed(1)}`, o.idx || '#e9e4d4', i % 3 ? 2.2 : 4); })
+      + (o.sub ? _C(88, 108, 7, '#000', 'opacity=".25" stroke="#ddd" stroke-width=".8"') + _C(112, 108, 7, '#000', 'opacity=".25" stroke="#ddd" stroke-width=".8"') + _C(100, 88, 7, '#000', 'opacity=".25" stroke="#ddd" stroke-width=".8"') : '')
+      + (o.digital ? _T(100, 98, 12, '12:30', '#9ef0c2', 700, 'monospace') + _L('M76 106h48', '#4fc3f7', 3) + _L('M80 114h30', '#ffb74d', 3) + _L('M80 120h20', '#e57373', 3) : _L('M100 100L100 76', o.hand || '#f4f1e6', 3) + _L('M100 100L118 108', o.hand || '#f4f1e6', 3.6) + _L('M100 100L86 122', '#d33', 1.2) + _C(100, 100, 2.5, o.hand || '#f4f1e6'))
+      + (o.date ? _R(118, 95, 11, 10, 1, '#fff') + _T(123.5, 103, 7, '21', '#111', 700) + (o.cyclops ? _R(116, 93, 15, 14, 3, '#fff', 'opacity=".3" stroke="#fff" stroke-width=".8"') : '') : '')
+      + (o.txt ? _T(100, 86, 5.5, o.txt, o.idx || '#e9e4d4', 800) : '') + _R(142, 94, 8, 12, 2, cs);
+  }
+  if (o.shape === 'naut' || o.shape === 'oct') body += _L('M100 100L100 78', o.hand || '#f4f1e6', 3) + _L('M100 100L118 108', o.hand || '#f4f1e6', 3.6) + _L('M100 100L86 122', '#d33', 1.2) + _C(100, 100, 2.5, o.hand || '#f4f1e6');
+  return `${SH(100, 196, 30, 4)}${strap}${body}${_G(62, 60, 50, 40, .12)}`;
+}
+Object.assign(IART, {
+  'Rower treningowy': u => `${SH(100, 184, 80, 6)}${_R(30, 170, 140, 10, 4, '#2a2c30')}${_L('M60 170L80 100L130 100L150 170', '#cfd3d8', 8)}${_C(62, 132, 30, '#2b2d31')}${_C(62, 132, 30, 'none', 'stroke="#9aa1a8" stroke-width="3"')}${_C(62, 132, 6, '#777')}
+${_L('M80 100l-6-30', '#cfd3d8', 6)}${_P('M58 66q16-8 34-2l-2 7q-16-2-30 0z', '#1b1b1b')}${_L('M130 100l10-50', '#cfd3d8', 6)}${_R(126, 36, 30, 20, 4, '#1b1b1b')}${_R(130, 40, 22, 12, 2, '#4fc3f7')}${_L('M118 56h44', '#1b1b1b', 5)}
+${_L('M96 136l14 10', '#1b1b1b', 4)}${_C(96, 136, 8, 'none', 'stroke="#555" stroke-width="3"')}${_T(100, 92, 7, 'DOMYOS', '#0d6ec8', 900)}`,
+  'Pro Staff 97': u => `${SH(100, 192, 26, 4)}<g transform="rotate(-18 100 100)">${_E(100, 66, 44, 56, '#141414')}${_E(100, 66, 38, 50, '#f4f1e6', 'opacity=".25"')}
+${_rep(13, i => _L(`M${66 + i * 5.5} ${66 - Math.sqrt(Math.max(0, 1 - ((66 + i * 5.5 - 100) / 38) ** 2)) * 50}V${66 + Math.sqrt(Math.max(0, 1 - ((66 + i * 5.5 - 100) / 38) ** 2)) * 50}`, '#e8e2cf', 1))}${_rep(15, i => _L(`M${100 - Math.sqrt(Math.max(0, 1 - ((24 + i * 6.3 - 66) / 50) ** 2)) * 38} ${24 + i * 6.3}H${100 + Math.sqrt(Math.max(0, 1 - ((24 + i * 6.3 - 66) / 50) ** 2)) * 38}`, '#e8e2cf', 1))}
+${_E(100, 66, 44, 56, 'none', 'stroke="#c8102e" stroke-width="3"')}${_P('M88 118l12 24 12-24', 'none', 'stroke="#141414" stroke-width="7"')}${_R(93, 138, 14, 56, 4, '#141414')}${_rep(6, i => _L(`M93 ${146 + i * 8}l14 4`, '#333', 2))}${_T(100, 86, 14, 'W', '#c8102e', 900)}</g>`,
+  'Hero Elite': u => `${SH(100, 190, 50, 5)}${[78, 122].map((x, k) => `<g transform="rotate(${k ? 4 : -4} ${x} 100)"><path d="M${x - 11} 30q0-22 11-24q11 2 11 24v156q0 6-11 6t-11-6z" fill="#c8102e"/><path d="M${x - 11} 70h22v20h-22z" fill="#fff"/>${_T(x, 84, 6, 'HERO', '#c8102e', 900)}${_R(x - 9, 104, 18, 30, 4, '#1a1a1a')}${_R(x - 7, 110, 14, 8, 2, '#d9dde2')}${_T(x, 160, 5, 'ROSSIGNOL', '#fff', 900)}${_P(`M${x - 11} 30q0-22 11-24`, 'none', 'stroke="#fff" stroke-width="2" opacity=".4"')}</g>`).join('')}`,
+  'Zestaw kijów golfowych': u => `${SH(100, 190, 40, 5)}${[[78, '#d9dde2', 'w'], [92, '#1a1a1a', 'd'], [108, '#c9ced4', 'i'], [122, '#c9ced4', 'i']].map(([x, c, t], i) => _L(`M${x} 70L${x + (i - 1.5) * 6} ${20 + i * 4}`, '#9aa1a8', 2.5) + (t === 'i' ? _P(`M${x + (i - 1.5) * 6 - 4} ${16 + i * 4}h16l-2 8h-14z`, c) : _E(x + (i - 1.5) * 6 + 4, 18 + i * 4, 10, 7, c))).join('')}
+<defs>${LG(u + 'g', '#1f3f7a', '#0f1f3d', 1)}</defs><path d="M66 64h68l-4 116q0 10-30 10t-30-10z" fill="url(#${u}g)"/>${_R(62, 58, 76, 14, 7, '#e9ecef')}${_R(66, 110, 68, 30, 4, '#fff')}${_T(100, 130, 10, 'Callaway', '#1f3f7a', 900)}${_L('M134 80q24 30 0 70', '#e9ecef', 5)}`,
+  'Air Jordan 1 Retro High': u => sneaker(u, { base: '#f4f4f2', panel: '#c8102e', top: '#c8102e', swoosh: '#111', lace: '#f4f4f2' }),
+  'Air Mag (Back to the Future)': u => sneaker(u, { base: '#a9b0b8', panel: '#d6dbe0', top: '#eef0f2', sole: '#8f969e', mid: '#7ef7ff', glow: 1, lace: '#7a8088' }),
+  'S/Lab snowboard': u => boardArt(u, { c1: '#e9ecef', c2: '#7fb3d5', rot: -12, label: 'SALOMON', lc: '#1a1a1a', art: _P('M70 160l20-30 14 18 12-24 14 36v20H70z', '#1f3a5f', 'opacity=".8"') + _P('M70 40l60-12v10l-60 12z', '#ff6b35') }),
+  'Deska snowboardowa Custom': u => boardArt(u, { c1: '#1a1a1a', c2: '#3a3a3a', rot: 12, label: 'BURTON', lc: '#fff', art: _rep(4, i => _P(`M70 ${150 + i * 6}h60v3H70z`, ['#ff3b30', '#ffcc00', '#34c759', '#0a84ff'][i])) + _P('M86 28l14 14 14-14', 'none', 'stroke="#ffcc00" stroke-width="4"') }),
+  'Piłka Tango 1978': u => `${SH(100, 182, 56, 6)}<defs>${RG(u + 'b', '#ffffff', '#cfd2cc')}<clipPath id="${u}k"><circle cx="100" cy="100" r="73"/></clipPath></defs>${_C(100, 100, 74, `url(#${u}b)`)}<g clip-path="url(#${u}k)">
+${[[100, 100], [52, 70], [148, 70], [62, 146], [138, 146], [100, 38]].map(([x, y], i) => `<g transform="rotate(${i * 60} ${x} ${y})">${_P(`M${x} ${y - 22}a22 22 0 0 1 0 44`, 'none', 'stroke="#1a1a1a" stroke-width="7"')}${_P(`M${x - 2} ${y - 14}a14 14 0 0 1 0 28`, 'none', 'stroke="#1a1a1a" stroke-width="4"')}</g>`).join('')}</g>${_C(100, 100, 74, 'none', 'stroke="#999" stroke-width="1.5"')}${_E(74, 66, 22, 14, '#fff', 'opacity=".55"')}`,
+  'Stół do ping-ponga': u => `${SH(100, 182, 92, 6)}${_P('M30 90h140l26 50H4z', '#1d4f9a')}${_P('M30 90h140l26 50H4z', 'none', 'stroke="#fff" stroke-width="2.5"')}${_L('M100 90v50', '#fff', 1.5)}
+${_P('M14 114h172v-8H14z', '#e8ebee', 'opacity=".85"')}${_rep(20, i => _L(`M${16 + i * 8.6} 106v8`, '#9aa', .6))}${_R(4, 140, 192, 8, 2, '#15365f')}${_L('M20 148v30M180 148v30M60 148v24M140 148v24', '#2a2a2a', 5)}
+${_E(150, 70, 14, 16, '#c8102e')}${_R(147, 84, 6, 16, 2, '#8a5a2b')}${_E(46, 72, 14, 16, '#1a1a1a')}${_R(43, 86, 6, 16, 2, '#8a5a2b')}${_C(110, 60, 5, '#fff')}`,
+  'Fenix 7': u => watchArt(u, { case: '#3a3d42', bezel: '#2a2c30', dial: '#0c0d10', digital: 1, strap: '#1d1f22' })
+});
+
+// ---------- LAPTOPY ----------
+function laptopArt(u, o) {
+  const scr = o.scr || `<defs>${LG(u + 'w', '#3a7bd5', '#00d2ff', 1)}</defs><rect x="40" y="30" width="120" height="76" fill="url(#${u}w)"/>${_C(100, 68, 14, '#fff', 'opacity=".25"')}`;
+  const keys = o.rgb ? _rep(44, i => _R(42 + (i % 11) * 10.6, 132 + Math.floor(i / 11) * 7.5, 9, 5.5, 1.2, `hsl(${(i % 11) * 32 + Math.floor(i / 11) * 20},90%,60%)`)) : _rep(44, i => _R(42 + (i % 11) * 10.6, 132 + Math.floor(i / 11) * 7.5, 9, 5.5, 1.2, o.key || '#1d1d1f'));
+  return `${SH(100, 178, 94, 6)}<rect x="32" y="22" width="136" height="92" rx="6" fill="${o.lid}"/><rect x="36" y="26" width="128" height="84" rx="3" fill="#07080a"/>${scr}${o.notch ? _R(92, 26, 16, 5, 2, '#07080a') : ''}
+<path d="M30 116h140l22 50H8z" fill="${o.base}"/>${_P('M8 166h184v5q0 4-4 4H12q-4 0-4-4z', o.edge || o.lid)}${keys}${_R(80, 162 - 2, 40, 3, 1, '#000', 'opacity=".0"')}
+${_P('M82 164h36l-2-7H84z', '#000', 'opacity=".15"')}${o.tp ? _C(100, 145, 2.4, '#d0141e') : ''}${o.logo ? _T(100, 122, 6, o.logo, o.lc || '#888', 900) : ''}${_G(36, 26, 80, 60, .08)}`;
+}
+Object.assign(IART, {
+  'ThinkPad T480': u => laptopArt(u, { lid: '#1c1c1e', base: '#2a2a2d', tp: 1, logo: 'ThinkPad', lc: '#bbb', scr: `<rect x="40" y="30" width="120" height="76" fill="#0f6cbd"/>${_rep(4, i => _R(46 + (i % 2) * 12, 38 + Math.floor(i / 2) * 12, 10, 10, 0, '#fff', 'opacity=".85"'))}` }),
+  'Pavilion 15': u => laptopArt(u, { lid: '#b9bdc2', base: '#cfd3d8', key: '#2a2c30', logo: 'hp', lc: '#555' }),
+  'MacBook Air M1': u => laptopArt(u, { lid: '#e3c7b3', base: '#efd6c4', key: '#1d1d1f', scr: `<defs>${LG(u + 'w', '#f7a6c0', '#6a5acd', 1)}</defs><rect x="40" y="30" width="120" height="76" fill="url(#${u}w)"/><path d="M40 90q40-30 120-10v26H40z" fill="#ff8a65" opacity=".6"/>` }),
+  'XPS 15 9520': u => laptopArt(u, { lid: '#c3c7cc', base: '#1b1b1d', edge: '#c3c7cc', key: '#0e0e10', scr: `<defs>${LG(u + 'w', '#0b1a3a', '#4a2a8a', 1)}</defs><rect x="40" y="30" width="120" height="76" fill="url(#${u}w)"/><path d="M60 100c10-40 70-60 90-40" stroke="#7ef" stroke-width="3" fill="none" opacity=".7"/>` }),
+  'MacBook Pro 16" M3 Max': u => laptopArt(u, { lid: '#2d2e32', base: '#3a3b40', notch: 1, key: '#0b0b0c', scr: `<defs>${LG(u + 'w', '#0b0f2a', '#7b2ff7', 1)}</defs><rect x="40" y="30" width="120" height="76" fill="url(#${u}w)"/><path d="M40 106l40-50 30 30 20-20 30 40z" fill="#ff6ec7" opacity=".45"/>` }),
+  'ROG Strix (gamingowy)': u => laptopArt(u, { lid: '#202226', base: '#2a2c31', rgb: 1, logo: 'ROG', lc: '#ff2a55', scr: `<rect x="40" y="30" width="120" height="76" fill="#120814"/><path d="M60 96l40-50 40 50z" fill="none" stroke="#ff2a55" stroke-width="3"/><path d="M40 100h120" stroke="#00e5ff" stroke-width="2"/>` }),
+  'Surface Pro 9': u => `${SH(100, 178, 92, 6)}${_P('M36 30h128l6 112H30z', '#d3d6db')}${_P('M40 34h120l5 104H35z', '#07080a')}<defs>${LG(u + 'w', '#4f6bd8', '#9ad0ff', 1)}</defs>${_P('M43 38h114l4 96H39z', `url(#${u}w)`)}${_rep(4, i => _R(92 + (i % 2) * 9, 76 + Math.floor(i / 2) * 9, 8, 8, 0, ['#f25022', '#7fba00', '#00a4ef', '#ffb900'][i]))}
+${_P('M24 148h152l18 26H6z', '#2f3e6b')}${_rep(33, i => _R(30 + (i % 11) * 13.2, 151 + Math.floor(i / 11) * 6.5, 11, 4.5, 1, '#1a2240'))}${_L('M150 142l30 36', '#aeb2b8', 3)}`,
+  'Amiga 500 Plus': u => `${SH(100, 172, 94, 6)}${_P('M10 112h180l8 48H2z', '#e6e1d2')}${_P('M2 160h196v8H2z', '#c9c3b2')}${_P('M10 112h180v-8H10z', '#d8d2c1')}
+${_rep(48, i => _R(16 + (i % 16) * 10.4, 118 + Math.floor(i / 16) * 10, 9, 8, 1.5, '#f3efe4', 'stroke="#b8b2a1" stroke-width=".6"'))}${_R(16, 148, 120, 8, 2, '#f3efe4', 'stroke="#b8b2a1" stroke-width=".6"')}${_rep(10, i => _R(16 + i * 11, 104, 9, 6, 1, '#c9c3b2'))}
+${_R(150, 148, 40, 8, 1, '#4a4a4a')}${_R(20, 60, 64, 40, 4, '#e6e1d2')}${_R(26, 66, 52, 26, 2, '#1d3c8f')}${_T(52, 84, 8, 'AMIGA', '#fff', 900)}${_R(100, 72, 70, 28, 3, '#1e1e1e')}${_R(140, 76, 22, 20, 1, '#c9c3b2')}${_T(118, 90, 7, 'DF0:', '#c9c3b2', 700)}${_P('M150 112l4 -6h8l4 6', '#c33')}`,
+  'Macintosh Classic II (1991)': u => `${SH(100, 186, 64, 6)}<defs>${LG(u + 'm', '#efe9da', '#d3cbb7')}</defs>${_R(46, 14, 108, 150, 8, `url(#${u}m)`)}${_P('M46 150h108l-6 30H52z', '#cfc7b2')}
+${_R(56, 24, 88, 72, 6, '#b9b29f')}${_R(62, 30, 76, 60, 3, '#2a2d2a')}${_R(65, 33, 70, 54, 1, '#dfe3dc')}${_R(65, 33, 70, 7, 0, '#fff', 'stroke="#222" stroke-width=".6"')}${_R(78, 48, 22, 18, 1, '#fff', 'stroke="#222" stroke-width="1"')}${_P('M110 52h14v10h-14z', '#222')}
+${_R(98, 120, 46, 5, 2, '#3a3a3a')}${_R(60, 112, 10, 10, 1, '#7a7466')}${_T(70, 144, 6, 'Macintosh Classic II', '#7a7466', 700)}${_rep(8, i => _L(`M${58 + i * 4} 158v14`, '#b5ae99', 1.4))}`,
+  'Apple-1 (1976, płyta główna)': u => `${SH(100, 178, 94, 6)}${_P('M8 40h184v128H8z', '#1f6b3a')}${_P('M8 40h184v128H8z', 'none', 'stroke="#0f3d20" stroke-width="2"')}
+${_rep(30, i => _R(18 + (i % 10) * 17, 52 + Math.floor(i / 10) * 22, 12, 16, 1, '#1a1a1a') + _rep(4, k => _R(18 + (i % 10) * 17 - 2, 54 + Math.floor(i / 10) * 22 + k * 4, 2, 2, 0, '#c9ced4')))}${_L('M18 128h160M18 134h160M18 140h120', '#c9a14a', 1.2, 'opacity=".7"')}
+${_R(20, 148, 30, 14, 2, '#2a5ab8')}${_R(58, 146, 20, 18, 9, '#2a2a2a')}${_C(150, 154, 8, '#b8860b')}${_R(166, 144, 20, 20, 2, '#d0d0d0')}${_T(120, 160, 7, 'Apple Computer 1', '#e8e2cf', 700, 'Georgia,serif')}`,
+  'ThinkPad 701c Butterfly': u => `${SH(100, 178, 96, 6)}<rect x="44" y="24" width="112" height="84" rx="4" fill="#1c1c1e"/><rect x="50" y="30" width="100" height="72" fill="#008080"/>${_R(56, 36, 56, 34, 0, '#c0c0c0', 'stroke="#000" stroke-width=".6"')}${_R(56, 36, 56, 6, 0, '#000080')}
+<path d="M40 110h120l14 40H26z" fill="#232325"/>${_P('M4 120l40-6v40l-40 6z', '#232325')}${_P('M196 120l-40-6v40l40 6z', '#232325')}
+${_rep(26, i => _R(10 + (i % 13) * 14.4, 120 + Math.floor(i / 13) * 10, 12, 7, 1.2, '#3a3a3d'))}${_rep(13, i => _R(10 + i * 14.4, 140, 12, 7, 1.2, '#3a3a3d'))}${_C(100, 134, 2.4, '#d0141e')}${_T(100, 162, 7, 'BUTTERFLY', '#888', 900)}`
+});
+
+// ---------- APARATY ----------
+function dslr(u, o) {
+  return `${SH(100, 172, 84, 6)}${_P('M22 70h50l10-20h40l10 20h46q8 0 8 8v76q0 8-8 8H22q-8 0-8-8V78q0-8 8-8z', o.body || '#1a1a1c')}${_P('M14 82h30v72H22q-8 0-8-8z', o.grip || '#101012')}
+${_P('M84 50h36l8 16H76z', '#26272a')}${_C(100, 116, 40, '#26272a')}${_C(100, 116, 34, '#141416')}${_rep(14, i => _L(`M${100 + Math.cos(i * .45) * 34} ${116 + Math.sin(i * .45) * 34}l${Math.cos(i * .45) * 5} ${Math.sin(i * .45) * 5}`, '#333', 2))}${_C(100, 116, 24, '#0a0a0c')}${_C(100, 116, 18, '#1b2a55')}${_C(92, 108, 6, '#fff', 'opacity=".45"')}
+${o.ring ? _C(100, 116, 38, 'none', `stroke="${o.ring}" stroke-width="2"`) : ''}${_T(100, 64, 7, o.label, '#ddd', 900)}${_R(150, 60, 18, 8, 2, '#2a2a2c')}${_C(42, 64, 8, '#2a2a2c')}${o.acc ? _P('M14 120h6v20h-6z', o.acc) : ''}${_G(20, 72, 50, 40, .08)}`;
+}
+function rangefinder(u, o) {
+  const top = o.chrome ? '#d6dade' : '#1d1d1f', bot = o.leather || '#1a1a1a';
+  return `${SH(100, 168, 90, 6)}<defs>${LG(u + 'c', '#f2f4f6', '#9aa1a8')}</defs>${_R(12, 64, 176, 84, 14, bot)}${_P('M12 92q0-28 14-28h148q14 0 14 28z', o.chrome ? `url(#${u}c)` : top)}${_R(12, 140, 176, 10, 5, o.chrome ? `url(#${u}c)` : top)}
+${_R(24, 72, 30, 14, 2, '#0e0f12')}${_R(26, 74, 26, 10, 1, '#4a5a70', 'opacity=".7"')}${_R(64, 74, 16, 10, 2, '#e6e9ec', 'opacity=".9"')}${_R(150, 72, 26, 14, 2, '#0e0f12')}
+${_R(140, 50, 18, 16, 3, top)}${_R(34, 52, 18, 14, 3, top)}${_C(100, 116, o.lr || 30, '#c9ced4')}${_C(100, 116, (o.lr || 30) - 4, '#1a1a1c')}${_rep(16, i => _L(`M${100 + Math.cos(i * .39) * ((o.lr || 30) - 4)} ${116 + Math.sin(i * .39) * ((o.lr || 30) - 4)}l${Math.cos(i * .39) * 3} ${Math.sin(i * .39) * 3}`, '#777', 1.4))}${_C(100, 116, (o.lr || 30) - 12, '#0a0a0c')}${_C(100, 116, (o.lr || 30) - 18, '#22305a')}${_C(94, 110, 4, '#fff', 'opacity=".5"')}
+${o.dot ? _C(160, 100, 5, '#d0141e') : ''}${o.label ? _T(100, 84, 7, o.label, o.chrome ? '#333' : '#ddd', 900, 'Georgia,serif') : ''}${_G(14, 66, 80, 30, .14)}`;
+}
+Object.assign(IART, {
+  'EOS 2000D': u => dslr(u, { label: 'Canon', ring: '#c4161c', acc: '#c4161c' }),
+  'D3500 + 18-55': u => dslr(u, { label: 'Nikon', acc: '#ffd200', ring: '#ffd200' }),
+  'A7 III': u => `${SH(100, 172, 84, 6)}${_R(18, 70, 164, 86, 8, '#1f2023')}${_P('M76 70l8-22h32l8 22z', '#1a1a1c')}${_R(18, 70, 40, 86, 8, '#121214')}${_C(110, 114, 38, '#2a2b2e')}${_C(110, 114, 32, '#141416')}${_C(110, 114, 22, '#0a0a0c')}${_C(110, 114, 15, '#1d2b52')}${_C(104, 108, 5, '#fff', 'opacity=".45"')}
+${_C(110, 114, 38, 'none', 'stroke="#e07020" stroke-width="2"')}${_T(110, 64, 7, 'α7 III', '#ddd', 900)}${_C(150, 62, 7, '#2a2a2c')}${_T(40, 90, 7, 'SONY', '#eee', 900)}`,
+  'X100V': u => rangefinder(u, { chrome: 1, leather: '#222', lr: 24, label: 'FUJIFILM X100V' }),
+  'M6 Classic': u => rangefinder(u, { dot: 1, label: 'Leica M6', lr: 28 }),
+  'M3 Double Stroke 1955': u => rangefinder(u, { chrome: 1, leather: '#1c1c1c', dot: 1, label: 'Leica M3', lr: 30 }),
+  '0-Series nr 116': u => `${SH(100, 160, 80, 6)}<defs>${LG(u + 'c', '#e9e6dc', '#9a968a')}</defs>${_R(28, 80, 144, 62, 18, '#151515')}${_P('M28 100q0-20 18-20h108q18 0 18 20z', `url(#${u}c)`)}${_R(28, 134, 144, 10, 5, `url(#${u}c)`)}
+${_R(60, 66, 30, 16, 3, `url(#${u}c)`)}${_R(110, 66, 16, 16, 3, `url(#${u}c)`)}${_R(84, 104, 32, 40, 4, `url(#${u}c)`)}${_rep(5, i => _L(`M84 ${110 + i * 6}h32`, '#7a776c', 1))}${_C(100, 146, 12, '#0d0d0d')}${_C(100, 146, 7, '#2a3a5a')}
+${_T(100, 96, 7, 'Nr. 116', '#3a3a3a', 700, 'Georgia,serif')}${_G(30, 82, 70, 20, .2)}`,
+  'SX-70 Alpha': u => `${SH(100, 180, 80, 6)}<defs>${LG(u + 'c', '#f0f2f4', '#9aa1a8')}</defs>${_P('M30 176l30-140h80l30 140z', '#2a1d14')}${_P('M40 168l26-124h68l26 124z', '#4a3526')}
+${_rep(8, i => _L(`M${46 + i * 3} ${160 - i * 15}h${108 - i * 6}`, '#1a120c', 2))}${_P('M60 36h80l4-18H56z', `url(#${u}c)`)}${_R(72, 20, 22, 14, 2, '#111')}${_C(86, 120, 20, `url(#${u}c)`)}${_C(86, 120, 13, '#0e0e10')}${_C(86, 120, 8, '#2a3a5a')}${_R(116, 108, 20, 10, 2, '#d0141e')}
+${_R(30, 168, 140, 12, 3, `url(#${u}c)`)}${_T(100, 30, 6, 'SX-70', '#333', 900)}`,
+  '500C/M + Planar 80': u => `${SH(100, 182, 70, 6)}<defs>${LG(u + 'c', '#f0f2f4', '#9aa1a8')}</defs>${_R(46, 70, 108, 100, 6, `url(#${u}c)`)}${_R(46, 82, 108, 76, 0, '#1a1a1a')}${_rep(12, i => _R(50 + (i % 6) * 17, 86 + Math.floor(i / 6) * 34, 12, 30, 1, '#232323'))}
+${_P('M58 70l8-42h68l8 42z', '#1a1a1a')}${_P('M66 28h68l-6-10H72z', `url(#${u}c)`)}${_C(100, 126, 34, '#1d1d1f')}${_C(100, 126, 30, `url(#${u}c)`)}${_C(100, 126, 22, '#0d0d0f')}${_C(100, 126, 14, '#1d2b52')}${_C(94, 120, 4, '#fff', 'opacity=".5"')}
+${_rep(24, i => _L(`M${100 + Math.cos(i * .26) * 26} ${126 + Math.sin(i * .26) * 26}l${Math.cos(i * .26) * 3} ${Math.sin(i * .26) * 3}`, '#333', 1))}${_R(154, 110, 14, 22, 3, `url(#${u}c)`)}${_T(100, 80, 6, 'HASSELBLAD', '#333', 900)}`,
+  'E z Heliosem 44': u => `${SH(100, 172, 84, 6)}<defs>${LG(u + 'c', '#e6e8ea', '#8a9096')}</defs>${_R(16, 72, 168, 82, 10, '#1c1c1c')}${_rep(30, i => _C(24 + (i % 10) * 16, 92 + Math.floor(i / 10) * 18, 1.3, '#333'))}${_P('M16 90q0-18 14-18h140q14 0 14 18z', `url(#${u}c)`)}
+${_P('M78 72l10-26h24l10 26z', `url(#${u}c)`)}${_T(100, 66, 7, 'ЗЕНИТ', '#c4161c', 900)}${_C(100, 120, 38, `url(#${u}c)`)}${_C(100, 120, 32, '#1a1a1a')}${_rep(24, i => _L(`M${100 + Math.cos(i * .26) * 32} ${120 + Math.sin(i * .26) * 32}l${Math.cos(i * .26) * 4} ${Math.sin(i * .26) * 4}`, '#888', 1.4))}${_C(100, 120, 22, '#0b0b0c')}${_C(100, 120, 15, '#3b2a5a')}${_C(93, 113, 5, '#fff', 'opacity=".5"')}
+${_T(100, 100, 5, 'HELIOS-44 2/58', '#eee', 700)}${_C(156, 66, 8, `url(#${u}c)`)}${_C(42, 66, 7, `url(#${u}c)`)}`,
+  'HERO 11': u => `${SH(100, 170, 56, 6)}${_R(50, 48, 100, 110, 14, '#1d1e21')}${_rep(14, i => _L(`M${54 + i * 7} 52v102`, '#000', 1, 'opacity=".2"'))}${_R(60, 62, 46, 46, 8, '#111')}${_C(83, 85, 18, '#26282c')}${_C(83, 85, 12, '#0a0a0c')}${_C(83, 85, 7, '#1d3a6e')}${_C(79, 81, 3, '#fff', 'opacity=".6"')}
+${_R(112, 64, 30, 24, 3, '#0a0a0c')}${_T(127, 80, 8, '4K', '#5fd3ff', 900)}${_R(70, 40, 24, 10, 3, '#2a8cff')}${_C(132, 100, 3, '#d33')}${_T(100, 148, 9, 'HERO11', '#2a8cff', 900)}`,
+  'Dron Mavic 3': u => `${SH(100, 160, 86, 6)}${[[30, 60], [170, 60], [30, 140], [170, 140]].map(([x, y]) => _L(`M100 100L${x} ${y}`, '#4a4d52', 8) + _E(x, y - 4, 28, 4, '#bfc4ca', 'opacity=".55"') + _C(x, y, 6, '#2a2c30')).join('')}
+${_E(100, 100, 36, 26, '#5a5e64')}${_E(100, 96, 30, 20, '#6b7077')}${_R(88, 120, 24, 16, 4, '#1d1e21')}${_C(100, 128, 6, '#0a0a0c')}${_C(100, 128, 3, '#2a4a8a')}${_T(100, 100, 7, 'DJI', '#e8e8e8', 900)}`
+});
+
+// ---------- HI-FI ----------
+function turntable(u, o) {
+  return `${SH(100, 170, 94, 6)}${_R(8, 60, 184, 104, 8, o.body)}${_R(8, 152, 184, 12, 4, o.edge)}${_C(86, 106, 42, '#111')}${_rep(6, i => _C(86, 106, 38 - i * 5, 'none', 'stroke="#2a2a2a" stroke-width="1"'))}${_C(86, 106, 13, o.label)}${_C(86, 106, 2, '#ddd')}
+${o.strobe ? _rep(48, i => _C(86 + Math.cos(i * .13) * 45, 106 + Math.sin(i * .13) * 45, 1.2, '#c9ced4')) : ''}${_C(160, 78, 8, '#c9ced4')}${_L('M160 78L150 140L120 150', '#d6dade', 3)}${_R(110, 146, 14, 8, 2, '#222')}${o.pitch ? _R(172, 110, 8, 36, 2, '#222') + _R(170, 124, 12, 5, 1, '#ddd') : ''}${o.name ? _T(40, 150, 7, o.name, o.nc || '#bbb', 900) : ''}${_E(70, 90, 20, 6, '#fff', 'opacity=".08"')}`;
+}
+Object.assign(IART, {
+  'Flip 6': u => `${SH(100, 150, 84, 7)}<defs>${LG(u + 'f', '#2e6ad8', '#1a3f8a')}</defs>${_R(20, 64, 160, 76, 38, `url(#${u}f)`)}${_rep(60, i => _C(42 + (i % 20) * 6, 86 + Math.floor(i / 20) * 14, 1.3, '#0f2a5c'))}
+${_E(24, 102, 10, 36, '#1d1e21')}${_E(176, 102, 10, 36, '#1d1e21')}${_E(176, 102, 6, 26, '#ff6a00', 'opacity=".9"')}${_R(78, 116, 44, 16, 8, '#ff6a00')}${_T(100, 128, 10, 'JBL', '#fff', 900)}${_E(80, 74, 50, 6, '#fff', 'opacity=".12"')}`,
+  'SoundLink Revolve+': u => `${SH(100, 186, 46, 6)}<defs>${LG(u + 'b', '#3b3e44', '#1f2125', 1)}</defs>${_P('M56 30q44-10 88 0v146q-44 10-88 0z', `url(#${u}b)`)}${_rep(120, i => _C(62 + (i % 12) * 6.8, 44 + Math.floor(i / 12) * 12.8, 1.4, '#111'))}
+${_E(100, 30, 44, 8, '#2b2d32')}${_E(100, 30, 30, 5, '#1a1b1e')}${_rep(4, i => _C(84 + i * 10, 30, 2, '#aaa'))}${_L('M140 40q26 30 0 60', '#1f2125', 7)}${_T(100, 168, 9, 'BOSE', '#d8d8d8', 900)}`,
+  'WH-1000XM5': u => `${SH(100, 184, 66, 6)}${_P('M40 120q0-104 60-104t60 104', 'none', 'stroke="#2a2b2f" stroke-width="12" stroke-linecap="round"')}${_P('M48 116q0-90 52-90t52 90', 'none', 'stroke="#1a1a1c" stroke-width="3"')}
+${[46, 154].map(x => _R(x - 24, 104, 48, 74, 22, '#2d2e32') + _R(x - 18, 110, 36, 62, 18, '#1a1b1e') + _L(`M${x} 96v12`, '#9aa1a8', 5)).join('')}${_T(154, 146, 6, 'SONY', '#9aa1a8', 900)}${_C(38, 160, 2, '#2fd16b')}`,
+  'Stanmore III': u => `${SH(100, 172, 90, 6)}${_R(14, 52, 172, 118, 8, '#1b1b1b')}${_rep(30, i => _L(`M14 ${56 + i * 4}h172`, '#2a2a2a', .8))}${_R(22, 60, 156, 96, 4, '#141414')}${_rep(220, i => _C(26 + (i % 22) * 7, 64 + Math.floor(i / 22) * 9, 1.1, '#262626'))}
+${_R(14, 40, 172, 14, 4, '#d4b06a')}${_rep(6, i => _C(32 + i * 26, 47, 4, '#1a1a1a') + _C(32 + i * 26, 47, 1.6, '#d4b06a'))}${_T(100, 118, 22, 'Marshall', '#e8d8a8', 700, 'Georgia,serif')}${_L('M70 32q30-16 60 0', '#1b1b1b', 6)}`,
+  'SL-1200MK2': u => turntable(u, { body: '#c3c6ca', edge: '#1b1b1d', label: '#1e1e1e', strobe: 1, pitch: 1, name: 'Technics', nc: '#333' }),
+  'Gramofon Fonica': u => turntable(u, { body: '#7a4a24', edge: '#4a2a14', label: '#c4161c', name: 'UNITRA FONICA', nc: '#e8d0a0' }),
+  'Model 2270 (1970)': u => `${SH(100, 156, 96, 6)}<defs>${LG(u + 's', '#eef0f2', '#a5abb1')}</defs>${_R(4, 70, 192, 80, 4, '#3a2a1a')}${_R(8, 76, 184, 68, 2, `url(#${u}s)`)}${_R(14, 82, 120, 30, 2, '#0a0e16')}${_R(16, 84, 116, 26, 1, '#1d5fa8', 'opacity=".75"')}
+${_rep(10, i => _L(`M${22 + i * 11} 86v8`, '#e6f0ff', 1, 'opacity=".8"'))}${_L('M60 84v26', '#ff6a3a', 2)}${_C(160, 97, 16, '#d8dce0', 'stroke="#888" stroke-width="1"')}${_rep(6, i => _C(24 + i * 22, 128, 7, '#c9ced4', 'stroke="#777" stroke-width="1"'))}${_T(100, 142, 6, 'marantz', '#333', 900)}`,
+  'IV-S reporterski': u => `${SH(100, 176, 90, 6)}<defs>${LG(u + 'n', '#e8eaec', '#8f969d')}</defs>${_R(16, 94, 168, 76, 6, `url(#${u}n)`)}${[58, 142].map(x => _C(x, 64, 34, '#d8dbde') + _C(x, 64, 30, '#7a4a1a') + _C(x, 64, 10, '#e8eaec') + _rep(3, i => _C(x + Math.cos(i * 2.1) * 18, 64 + Math.sin(i * 2.1) * 18, 6, '#9aa1a8'))).join('')}
+${_R(30, 104, 40, 26, 3, '#111')}${_R(34, 108, 32, 18, 1, '#e8e2c9')}${_L('M40 124l16-12', '#c00', 1.4)}${_rep(5, i => _C(92 + i * 18, 116, 6, '#2a2a2a'))}${_R(30, 144, 140, 18, 3, '#2a2a2a')}${_T(100, 157, 9, 'NAGRA', '#e8eaec', 900)}`,
+  'ESL-57 (para)': u => `${SH(100, 186, 92, 6)}${[54, 146].map(x => `<path d="M${x - 40} 176V60q0-40 40-40t40 40v116z" fill="#6b5236"/><path d="M${x - 34} 170V62q0-34 34-34t34 34v108z" fill="#8a6c46"/>${_rep(18, i => _L(`M${x - 32} ${36 + i * 7.5}h64`, '#5a4226', 1.2))}${_R(x - 42, 174, 84, 6, 2, '#3a2a18')}${_L(`M${x - 30} 180v8M${x + 30} 180v8`, '#222', 3)}`).join('')}`,
+  'MC275 lampowy': u => `${SH(100, 176, 92, 6)}<defs>${LG(u + 'c', '#f6f8fa', '#8f969d')}${RG(u + 't', '#ffd27a', '#ff6a00')}</defs>${_R(10, 120, 180, 50, 4, `url(#${u}c)`)}${_R(10, 162, 180, 8, 2, '#1a1a1a')}
+${_R(20, 76, 46, 46, 4, '#1a1a1a')}${_R(134, 76, 46, 46, 4, '#1a1a1a')}${_T(43, 104, 7, 'McIntosh', '#7ec8ff', 700)}${[78, 92, 106, 120].map((x, i) => _P(`M${x - 6} 120v-${30 + (i % 2) * 8}q0-8 6-8t6 8v${30 + (i % 2) * 8}z`, '#fff', 'opacity=".35" stroke="#ccc" stroke-width="1"') + _E(x, 116 - (i % 2) * 4, 4, 8, `url(#${u}t)`, 'opacity=".9"')).join('')}
+${_R(70, 128, 60, 26, 3, '#0d1d33')}${_T(100, 146, 9, 'MC275', '#7ec8ff', 900)}`,
+  'Walkman TPS-L2 (1979)': u => `${SH(100, 180, 84, 6)}${_P('M40 120q0-94 60-94t60 94', 'none', 'stroke="#9aa1a8" stroke-width="5"')}${[40, 160].map(x => _C(x, 122, 16, '#ff7a1a') + _C(x, 122, 8, '#c95a0a')).join('')}
+${_R(46, 96, 108, 80, 8, '#2a5aa8')}${_R(46, 96, 108, 18, 6, '#c9ced4')}${_R(60, 120, 80, 44, 4, '#111')}${_C(82, 142, 9, '#e8e8e8')}${_C(118, 142, 9, '#e8e8e8')}${_R(76, 130, 48, 24, 3, 'none', 'stroke="#555" stroke-width="1"')}${_rep(5, i => _R(54 + i * 19, 99, 14, 10, 2, i === 2 ? '#ff7a1a' : '#e8e8e8'))}${_T(100, 172, 8, 'WALKMAN', '#e8e8e8', 900)}`,
+  'Beosound 9000': u => `${SH(100, 172, 96, 6)}<defs>${LG(u + 'a', '#eef1f4', '#a8b0b8')}</defs>${_R(4, 60, 192, 104, 4, `url(#${u}a)`)}${_R(8, 64, 184, 70, 2, '#1d2228', 'opacity=".15"')}
+${_rep(6, i => `<defs>${RG(u + 'cd' + i, '#ffffff', '#a6b8d8')}</defs>` + _C(24 + i * 30.4, 98, 13, `url(#${u}cd${i})`) + _C(24 + i * 30.4, 98, 3, '#9aa'))}${_L('M8 118h184', '#333', 2)}${_R(64, 140, 72, 14, 2, '#111')}${_T(100, 151, 9, '03 · 12:45', '#ff4a3a', 700, 'monospace')}`,
+  'Radio Daniel': u => `${SH(100, 172, 84, 6)}${_R(18, 64, 164, 100, 10, '#e4dccb')}${_R(18, 64, 164, 22, 10, '#c43a2a')}${_R(28, 96, 82, 58, 4, '#d4cbb8')}${_rep(48, i => _C(34 + (i % 8) * 10, 102 + Math.floor(i / 8) * 9, 1.8, '#8a7d66'))}
+${_R(118, 96, 56, 28, 3, '#1a1a1a')}${_R(121, 99, 50, 22, 1, '#e8d8a8')}${_rep(8, i => _L(`M${125 + i * 6} 101v6`, '#333', .8))}${_L('M146 99v22', '#d33', 1.4)}${_C(132, 140, 8, '#3a3a3a')}${_C(160, 140, 8, '#3a3a3a')}${_T(100, 80, 9, 'UNITRA · DANIEL', '#fff', 900)}${_L('M150 64l26-44', '#c9ced4', 2.5)}`
+});
+
+// ---------- ZEGARKI ----------
+Object.assign(IART, {
+  'F-91W': u => watchArt(u, { shape: 'casio', strap: '#1d1d1f' }),
+  'DW-5600': u => watchArt(u, { shape: 'sq', case: '#1b1b1d', strap: '#1b1b1d' }),
+  '5 Sports': u => watchArt(u, { bracelet: 1, dial: '#1c2c4a', bezel: '#22252b', date: 1, txt: 'SEIKO 5' }),
+  'DS Podium': u => watchArt(u, { strap: '#1a1a1a', dial: '#0d0d0f', sub: 1, txt: 'CERTINA' }),
+  'PRX Powermatic 80': u => watchArt(u, { bracelet: 1, dial: '#1d4f9a', date: 1, txt: 'TISSOT PRX', waves: 1 }),
+  'Conquest vintage 1965': u => watchArt(u, { case: '#d9b45a', strap: '#5a3218', dial: '#efe6cf', idx: '#7a5a1a', hand: '#5a4012', txt: 'LONGINES' }),
+  'Seamaster 300M': u => watchArt(u, { bracelet: 1, bezel: '#1f3f8a', dial: '#1d3c7a', waves: 1, date: 1, txt: 'Ω SEAMASTER' }),
+  'Submariner Date': u => watchArt(u, { bracelet: 1, bezel: '#111', dial: '#0b0b0c', date: 1, cyclops: 1, txt: 'SUBMARINER' }),
+  'Datejust 36 vintage': u => watchArt(u, { bracelet: 1, case: '#e6c66a', flute: 1, dial: '#e8d9a8', idx: '#8a6a1a', hand: '#5a4012', date: 1, cyclops: 1, txt: 'DATEJUST' }),
+  'Nautilus 5711': u => watchArt(u, { shape: 'naut', bracelet: 1, dial: '#24508f' }),
+  'Worldmaster': u => watchArt(u, { strap: '#3a2414', dial: '#e9e6dc', idx: '#333', hand: '#222', txt: 'ATLANTIC' }),
+  'Royal Oak': u => watchArt(u, { shape: 'oct', bracelet: 1, dial: '#1c3566', grid: 1 })
+});
+
+// ---------- VINTAGE ----------
+function jukebox(u, o) {
+  return `${SH(100, 190, 64, 6)}<defs>${LG(u + 'j', o.c1, o.c2)}${LG(u + 'r', '#ff9a3c', '#ff2a6a', 1)}</defs><path d="M38 186V70q0-56 62-56t62 56v116z" fill="url(#${u}j)"/>
+<path d="M46 186V72q0-48 54-48t54 48v114" fill="none" stroke="url(#${u}r)" stroke-width="7" opacity=".9"/><path d="M60 100q0-36 40-36t40 36v30H60z" fill="#1a1020"/>${_rep(5, i => _E(100, 108 + i * 4, 28 - i * 2, 3, '#2a2a2a'))}${_C(100, 96, 14, '#c9a14a')}${_E(100, 96, 30, 6, '#111', 'opacity=".5"')}
+${_R(62, 136, 76, 18, 3, '#f1e3c0')}${_rep(10, i => _R(66 + (i % 5) * 14.4, 139 + Math.floor(i / 5) * 7, 12, 5, 1, '#fff', 'stroke="#999" stroke-width=".5"'))}${_R(56, 160, 88, 22, 3, '#3a1a10')}${_rep(9, i => _L(`M${62 + i * 10} 162v18`, '#c9a14a', 1.6))}${o.lbl ? _T(100, 60, 8, o.lbl, '#ffe8b0', 900) : ''}`;
+}
+Object.assign(IART, {
+  'Maszyna do szycia 1920': u => `${SH(100, 180, 90, 6)}${_R(8, 150, 184, 26, 4, '#6b3e1e')}${_P('M30 150V80q0-28 30-28h86q24 0 24 24v26h-24V82q0-6-6-6H62q-6 0-6 6v68z', '#111')}
+${_P('M146 102h30v48h-30z', '#111')}${_C(176, 104, 16, '#1a1a1a', 'stroke="#c9a14a" stroke-width="2"')}${_L('M150 150v14', '#c9ced4', 3)}${_R(142, 160, 18, 4, 1, '#c9ced4')}
+${_P('M64 66l70 0', 'none', 'stroke="#c9a14a" stroke-width="2" stroke-dasharray="6 3"')}${_T(90, 100, 13, 'SINGER', '#d8b45a', 900, 'Georgia,serif')}${_P('M40 140q20-30 50-12', 'none', 'stroke="#c9a14a" stroke-width="2"')}${_C(64, 50, 6, '#c9a14a')}${_L('M64 44v-14', '#ccc', 3)}`,
+  'Maszyna do pisania Model 12': u => `${SH(100, 182, 92, 6)}${_P('M30 90h140l20 82H10z', '#1b1b1b')}${_R(16, 60, 168, 24, 6, '#151515')}${_C(16, 72, 9, '#c9ced4')}${_C(184, 72, 9, '#c9ced4')}${_R(40, 52, 120, 12, 2, '#e8e6dc')}${_P('M58 20h84v36H58z', '#f8f6ee')}${_rep(4, i => _L(`M66 ${28 + i * 6}h${50 + (i % 2) * 18}`, '#555', 1))}
+${_P('M60 92q40-12 80 0l-12 22q-28-6-56 0z', '#0e0e0e')}${_rep(4, k => _rep(10 - k, i => _C(36 + k * 6 + i * 13.2, 128 + k * 12, 5, '#e9e6da', 'stroke="#333" stroke-width="1.5"')))}${_R(70, 166, 60, 6, 3, '#e9e6da')}${_T(100, 112, 8, 'Remington', '#d8b45a', 700, 'Georgia,serif')}`,
+  'Radio lampowe Opus': u => `${SH(100, 178, 94, 6)}<defs>${LG(u + 'w', '#8a4a22', '#4a2410')}</defs>${_R(8, 50, 184, 124, 10, `url(#${u}w)`)}${_R(18, 60, 164, 66, 6, '#e9d9b0')}${_rep(14, i => _L(`M${24 + i * 11} 62v62`, '#c9b78a', 2))}
+${_R(18, 132, 164, 18, 3, '#1a1a1a')}${_R(22, 135, 156, 12, 1, '#f1e3b8')}${_rep(16, i => _L(`M${28 + i * 9.4} 136v5`, '#333', .8))}${_L('M100 135v12', '#c00', 1.4)}${_C(160, 92, 9, '#1a1a1a')}${_P('M152 92a8 8 0 0 1 16 0z', '#3ef08a')}
+${_rep(4, i => _R(30 + i * 36, 156, 28, 12, 3, '#f3ead2', 'stroke="#8a7a5a" stroke-width="1"'))}${_T(100, 100, 10, 'Telefunken', '#4a2410', 900, 'Georgia,serif')}`,
+  '"BAR" z lat 60.': u => `${SH(100, 186, 80, 5)}${_R(20, 46, 160, 110, 10, '#16121c')}${_R(20, 46, 160, 110, 10, 'none', 'stroke="#3a3040" stroke-width="3"')}
+<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M44 72v58h18q12 0 12-14t-12-14h-18M44 72h16q10 0 10 14" stroke="#ff2a6a" stroke-width="12" opacity=".35"/><path d="M84 130l18-58 18 58M90 112h24" stroke="#2ad8ff" stroke-width="12" opacity=".35"/><path d="M132 130V72h16q12 0 12 14t-12 14h-16l24 30" stroke="#ffe23a" stroke-width="12" opacity=".35"/>
+<path d="M44 72v58h18q12 0 12-14t-12-14h-18M44 72h16q10 0 10 14" stroke="#ffd0e0" stroke-width="4"/><path d="M84 130l18-58 18 58M90 112h24" stroke="#d8f8ff" stroke-width="4"/><path d="M132 130V72h16q12 0 12 14t-12 14h-16l24 30" stroke="#fff8c8" stroke-width="4"/></g>${_L('M60 46V20M140 46V20', '#777', 1.4)}`,
+  'Automat Coca-Cola 81': u => `${SH(100, 192, 54, 6)}<defs>${LG(u + 'v', '#e3262f', '#9a1018', 1)}</defs>${_R(52, 10, 96, 180, 8, `url(#${u}v)`)}${_R(60, 18, 80, 46, 4, '#f3f0e6')}${_T(100, 38, 10, 'ICE COLD', '#c4161c', 900)}${_T(100, 54, 8, 'DRINKS 5¢', '#c4161c', 900)}
+${_R(60, 72, 52, 104, 3, '#1a1a1a')}${_rep(9, i => _R(64, 76 + i * 11, 44, 8, 2, '#2a2a2a') + _P(`M${70 + (i % 3) * 13} ${84 + i * 11}v-6q0-3 2-4v-3h2v3q2 1 2 4v6z`, '#5a2a10', 'opacity=".9"'))}${_R(118, 80, 22, 30, 3, '#c9ced4')}${_R(124, 88, 10, 3, 1, '#333')}${_R(118, 150, 22, 16, 3, '#c9ced4')}${_G(54, 12, 40, 100, .14)}`,
+  'Szafa grająca 1015': u => jukebox(u, { c1: '#9a5a24', c2: '#4a2410', lbl: 'WURLITZER' }),
+  'Mini szafa grająca': u => `<g transform="translate(30 40) scale(.7)">${jukebox(u, { c1: '#e8e2d0', c2: '#9a948a' })}</g>${SH(100, 172, 60, 5)}${_R(26, 166, 148, 8, 3, '#5a3a1a')}${_T(100, 60, 9, 'DUAL MINI', '#e8d0a0', 900)}`,
+  'Maszyna szyfrująca M3': u => `${SH(100, 182, 94, 6)}<defs>${LG(u + 'e', '#6b4a2a', '#3a2614')}</defs>${_R(6, 40, 188, 140, 6, `url(#${u}e)`)}${_R(16, 50, 168, 122, 3, '#1f1f1f')}
+${_rep(3, i => _R(62 + i * 26, 56, 16, 26, 3, '#c9ced4') + _R(65 + i * 26, 62, 10, 10, 1, '#f1e8cf') + _T(70 + i * 26, 70, 7, 'ABQ'[i], '#222', 900))}${_rep(26, i => _C(30 + (i < 9 ? i : i < 17 ? i - 9 + .5 : i - 17) * 17, 96 + (i < 9 ? 0 : i < 17 ? 14 : 28), 5.5, i === 6 ? '#ffe27a' : '#3a3a3a', 'stroke="#555" stroke-width="1"'))}
+${_rep(26, i => _C(30 + (i < 9 ? i : i < 17 ? i - 9 + .5 : i - 17) * 17, 144 + (i < 9 ? 0 : i < 17 ? 9 : 18) - 6, 6, '#141414', 'stroke="#d8d4c8" stroke-width="1.5"'))}${_T(100, 106, 0.1, '', '#fff')}`,
+  'Lampa biurkowa z lat 70.': u => `${SH(100, 186, 50, 6)}${_E(100, 178, 44, 10, '#2a2a2a')}${_E(100, 174, 40, 8, '#3a3a3a')}${_L('M100 172L76 92L128 52', '#c9ced4', 6)}${_C(76, 92, 6, '#555')}${_C(128, 52, 5, '#555')}
+<defs>${LG(u + 'g', '#3ea86a', '#155a33')}</defs>${_P('M110 42l52-18 20 48-60 14z', `url(#${u}g)`)}${_E(152, 80, 32, 8, '#fff6c2', 'transform="rotate(-18 152 80)" opacity=".9"')}${_E(152, 90, 40, 18, '#fff6c2', 'transform="rotate(-18 152 90)" opacity=".15"')}`,
+  'Magnetofon szpulowy': u => `${SH(100, 182, 92, 6)}${_R(12, 22, 176, 156, 6, '#2a2c30')}${_R(18, 28, 164, 144, 4, '#c9ced4')}${[60, 140].map(x => _C(x, 76, 36, '#1a1a1a') + _C(x, 76, 30, '#5a3a1a') + _C(x, 76, 10, '#c9ced4') + _rep(3, i => _P(`M${x} 76l${Math.cos(i * 2.1) * 26} ${Math.sin(i * 2.1) * 26}a26 26 0 0 1 ${Math.cos(i * 2.1 + .8) * 26 - Math.cos(i * 2.1) * 26} ${Math.sin(i * 2.1 + .8) * 26 - Math.sin(i * 2.1) * 26}z`, '#c9ced4'))).join('')}
+${_R(70, 120, 60, 14, 3, '#1a1a1a')}${_rep(5, i => _R(30 + i * 28, 146, 22, 14, 3, i === 4 ? '#c4161c' : '#3a3a3a'))}${_R(150, 118, 24, 18, 2, '#111')}${_L('M154 132l14-10', '#ff9a3a', 1.4)}${_T(100, 168, 7, 'GRUNDIG', '#333', 900)}`
+});
+
+// ---------- BIŻUTERIA ----------
+function ringArt(u, o) {
+  const m = o.metal === 'gold' ? ['#fff1b8', '#c9a14a', '#7a5a14'] : ['#ffffff', '#c9ced4', '#6a7076'];
+  return `${SH(100, 176, 56, 7)}<defs>${LG(u + 'm', m[0], m[2])}${RG(u + 's', o.s1 || '#ffffff', o.s2 || '#9ad0ff')}</defs>
+<ellipse cx="100" cy="128" rx="56" ry="44" fill="none" stroke="url(#${u}m)" stroke-width="${o.band || 10}"/><ellipse cx="100" cy="128" rx="56" ry="44" fill="none" stroke="#fff" stroke-width="1.5" opacity=".4" stroke-dasharray="40 200"/>
+${o.stone ? `${_P('M84 88l16-14 16 14', 'none', `stroke="${m[1]}" stroke-width="4"`)}${_P(`M100 ${88 - o.stone * 1.6}l${o.stone} ${o.stone * .8}-${o.stone} ${o.stone * 1.6}-${o.stone}-${o.stone * 1.6}z`, `url(#${u}s)`)}${_P(`M100 ${88 - o.stone * 1.6}l${o.stone} ${o.stone * .8}h-${o.stone * 2}z`, '#fff', 'opacity=".55"')}${_P(`M${100 - o.stone * .5} ${88 - o.stone * 1.2}l4 4`, 'none', 'stroke="#fff" stroke-width="2"')}${o.halo ? _rep(10, i => _C(100 + Math.cos(i * .63) * (o.stone + 5), 88 + Math.sin(i * .63) * (o.stone * .9 + 4), 2.6, '#fff', 'stroke="#ccd" stroke-width=".6"')) : ''}` : ''}
+${o.box ? _R(30, 150, 140, 34, 4, o.box) + _P('M30 150l10-16h120l10 16z', o.box) + _T(100, 172, 8, o.boxt || '', '#fff', 900) : ''}`;
+}
+function chain(cx, cy, rx, ry, col, n = 26) { return _rep(n, i => { const a = Math.PI * (i / (n - 1)); return _E(cx - Math.cos(a) * rx, cy + Math.sin(a) * ry, 3.2, 2.2, 'none', `stroke="${col}" stroke-width="1.6"`); }); }
+Object.assign(IART, {
+  'Pierścionek z cyrkonią': u => ringArt(u, { stone: 14, s2: '#cfe8ff' }),
+  'Obrączka męska': u => ringArt(u, { metal: 'gold', band: 18 }),
+  'Pierścionek zaręczynowy': u => ringArt(u, { stone: 18, halo: 1, box: '#7ad3c8', boxt: 'TIFFANY & CO.' }),
+  'Pierścionek z szafirem': u => ringArt(u, { metal: 'gold', stone: 17, s1: '#6fa0ff', s2: '#0a2a8a', halo: 1 }),
+  'Bransoletka z charmsami': u => `${SH(100, 176, 70, 6)}${chain(100, 70, 70, 80, '#d8dce0', 30)}${[['#ff7aa8', 'heart'], ['#7ad3ff', 'star'], ['#c9ced4', 'key'], ['#ffd34d', 'clover'], ['#b28dff', 'gem']].map(([c, t], i) => { const a = Math.PI * (.15 + i * .17), x = 100 - Math.cos(a) * 70, y = 70 + Math.sin(a) * 80 + 14; return t === 'heart' ? _P(`M${x} ${y + 8}l-9-9a5 5 0 0 1 9-6a5 5 0 0 1 9 6z`, c) : t === 'star' ? _P(`M${x} ${y - 9}l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7z`, c) : _C(x, y, 8, c, 'stroke="#fff" stroke-width="1.4"'); }).join('')}`,
+  'Naszyjnik kryształowy': u => `${SH(100, 182, 40, 5)}${chain(100, 20, 64, 100, '#e8ebee', 34)}<defs>${RG(u + 'c', '#ffffff', '#7a8cff')}</defs>${_P('M100 112l22 22-22 40-22-40z', `url(#${u}c)`)}${_P('M100 112l22 22H78z', '#fff', 'opacity=".55"')}${_L('M100 112v62M78 134l22 40 22-40', '#fff', 1, 'opacity=".6"')}`,
+  'Serpenti kolczyki': u => `${SH(100, 186, 60, 5)}${[64, 136].map((x, k) => `<g transform="translate(${x} 0) scale(${k ? -1 : 1} 1)">${_C(0, 30, 6, 'none', 'stroke="#c9a14a" stroke-width="3"')}${_P('M0 36q-26 24 0 46t0 46-0 40', 'none', 'stroke="#c9a14a" stroke-width="14" stroke-linecap="round"')}${_rep(10, i => _L(`M-6 ${44 + i * 14}h12`, '#7a5a14', 1.4))}${_E(0, 172, 10, 14, '#d8b45a')}${_C(-4, 170, 2.6, '#1a8a5a')}${_C(4, 170, 2.6, '#1a8a5a')}</g>`).join('')}`,
+  'Naszyjnik Alhambra': u => `${SH(100, 182, 50, 5)}${chain(100, 20, 70, 110, '#d8b45a', 30)}${_rep(5, i => { const a = Math.PI * (.2 + i * .15), x = 100 - Math.cos(a) * 70, y = 20 + Math.sin(a) * 110; return `<g transform="translate(${x} ${y})">${_rep(4, k => _C(Math.cos(k * Math.PI / 2) * 6, Math.sin(k * Math.PI / 2) * 6, 7, '#d8b45a'))}${_rep(4, k => _C(Math.cos(k * Math.PI / 2) * 6, Math.sin(k * Math.PI / 2) * 6, 5, '#1a1a1a'))}${_C(0, 0, 2.2, '#d8b45a')}</g>`; })}`,
+  'Bransoleta Love': u => `${SH(100, 172, 70, 7)}<defs>${LG(u + 'g', '#fff1b8', '#a8801e')}</defs><ellipse cx="100" cy="108" rx="70" ry="50" fill="none" stroke="url(#${u}g)" stroke-width="20"/><ellipse cx="100" cy="108" rx="70" ry="50" fill="none" stroke="#fff" stroke-width="2" opacity=".35" stroke-dasharray="60 300"/>
+${_rep(10, i => { const a = i * Math.PI / 5, x = 100 + Math.cos(a) * 70, y = 108 + Math.sin(a) * 50; return _C(x, y, 4.4, '#e9cf7a', 'stroke="#7a5a14" stroke-width="1"') + _L(`M${x - 3} ${y}h6`, '#7a5a14', 1.4); })}`,
+  'Diadem z diamentami': u => `${SH(100, 172, 80, 6)}<defs>${LG(u + 'p', '#ffffff', '#a8b0b8')}</defs>${_P('M14 150q86-40 172 0', 'none', `stroke="url(#${u}p)" stroke-width="8"`)}
+${_rep(9, i => { const x = 26 + i * 18.5, h = 30 + (4 - Math.abs(i - 4)) * 14, y = 150 - 40 * (1 - ((x - 100) / 86) ** 2) * .5; return _P(`M${x - 8} ${y}Q${x} ${y - h} ${x + 8} ${y}`, 'none', `stroke="url(#${u}p)" stroke-width="3"`) + _C(x, y - h * .55, 4 + (4 - Math.abs(i - 4)) * .6, '#fff', 'stroke="#9ad" stroke-width="1"'); })}${_P('M100 60l7 12-7 12-7-12z', '#fff', 'stroke="#9ad" stroke-width="1"')}${_rep(14, i => _C(20 + i * 12.3, 150 - 40 * (1 - (((20 + i * 12.3) - 100) / 86) ** 2) * .5 + 4, 2, '#fff'))}`,
+  'Kolczyki z perłami': u => `${SH(100, 176, 56, 5)}<defs>${RG(u + 'p', '#ffffff', '#d8cfc0')}</defs>${[66, 134].map(x => _C(x, 52, 7, '#d8dce0', 'stroke="#aaa" stroke-width="1"') + _L(`M${x} 59v22`, '#c9ced4', 2.5) + _C(x, 112, 30, `url(#${u}p)`) + _E(x - 9, 100, 9, 6, '#fff', 'opacity=".8"') + _C(x, 112, 30, 'none', 'stroke="#c4b8a4" stroke-width="1"')).join('')}`,
+  'Happy Diamonds': u => `${SH(100, 186, 40, 5)}${chain(100, 10, 50, 70, '#e8ebee', 24)}<defs>${LG(u + 'w', '#ffffff', '#b8c0c8')}</defs>${_P('M100 176l-46-48a28 28 0 0 1 46-40a28 28 0 0 1 46 40z', 'none', `stroke="url(#${u}w)" stroke-width="8"`)}${_P('M100 164l-38-40a22 22 0 0 1 38-32a22 22 0 0 1 38 32z', '#cfe6ff', 'opacity=".25"')}
+${[[86, 118], [104, 132], [116, 112]].map(([x, y]) => _P(`M${x} ${y - 7}l7 7-7 7-7-7z`, '#fff', 'stroke="#9ad" stroke-width="1"')).join('')}`
+});
+
+// ---------- ZŁOTO I SREBRO ----------
+function barArt(u, o) {
+  const g = o.gold ? ['#fff3b0', '#e0b33a', '#8a6410'] : ['#ffffff', '#c9ced4', '#7a8086'], w = o.w, h = o.h, x = 100 - w / 2, y = 112 - h / 2, d = o.d || 10;
+  return `${SH(100, y + h + d + 10, w * .6, 6)}<defs>${LG(u + 'g', g[0], g[2], 1)}${LG(u + 't', g[0], g[1])}</defs>${_P(`M${x} ${y + d}h${w}v${h}H${x}z`, g[2])}${_P(`M${x + d} ${y}h${w - d * 2}l${d} ${d}v${h - d}l-${d} ${d}H${x + d}l-${d}-${d}V${y + d}z`, `url(#${u}g)`)}
+${_R(x + d * 1.6, y + d * 1.4, w - d * 3.2, h - d * 2.2, 3, `url(#${u}t)`, 'stroke="#fff" stroke-opacity=".5" stroke-width="1"')}${_T(100, y + h * .42, o.fs || 10, o.t1, g[2], 900)}${_T(100, y + h * .42 + (o.fs || 10) + 3, (o.fs || 10) * .8, o.t2, g[2], 700)}${o.t3 ? _T(100, y + h * .42 + (o.fs || 10) * 2 + 4, (o.fs || 10) * .7, o.t3, g[2], 700) : ''}${_G(x + d, y, w * .5, h * .7, .25)}`;
+}
+function coinArt(u, o) {
+  const g = o.metal === 'gold' ? ['#fff3b0', '#e0b33a', '#8a6410'] : o.metal === 'bronze' ? ['#f0c79a', '#b87333', '#6a3a14'] : o.metal === 'alu' ? ['#ffffff', '#d0d4d8', '#9aa0a6'] : ['#ffffff', '#c9ced4', '#6a7076'];
+  const r = o.r || 64, edge = o.rough ? `M${_rep(24, i => { const a = i * Math.PI / 12, rr = r + (i % 3 ? 2 : -3); return (i ? 'L' : '') + (100 + Math.cos(a) * rr).toFixed(1) + ' ' + (100 + Math.sin(a) * rr).toFixed(1); })}z` : null;
+  return `${SH(100, 100 + r + 12, r * .8, 6)}<defs>${RG(u + 'c', g[0], g[2])}${LG(u + 'e', g[1], g[2])}</defs>${edge ? _P(edge, `url(#${u}e)`, 'transform="translate(0 5)"') + _P(edge, `url(#${u}c)`) : _C(100, 105, r, `url(#${u}e)`) + _C(100, 100, r, `url(#${u}c)`) + _C(100, 100, r - 5, 'none', `stroke="${g[2]}" stroke-width="1.5" stroke-dasharray="2 2" opacity=".6"`)}
+<g fill="${g[2]}" opacity=".85">${o.motif}</g>${o.txt ? `<path id="${u}a" d="M${100 - r + 12} 100a${r - 12} ${r - 12} 0 0 1 ${2 * (r - 12)} 0" fill="none"/><text font-family="Georgia,serif" font-weight="700" font-size="${o.ts || 9}" fill="${g[2]}" opacity=".9"><textPath href="#${u}a" startOffset="50%" text-anchor="middle">${o.txt}</textPath></text>` : ''}${o.bot ? _T(100, 100 + r - 16, o.bs || 12, o.bot, g[2], 900, 'Georgia,serif') : ''}${_E(100 - r * .35, 100 - r * .4, r * .4, r * .22, '#fff', 'opacity=".35"')}`;
+}
+const M_EAGLE = '<path d="M100 66l6 8 14-6-4 14 14 4-12 8 6 14-14-4-4 16h-12l-4-16-14 4 6-14-12-8 14-4-4-14 14 6z"/>';
+const M_CROWN = '<path d="M80 84l8-14 6 10 6-14 6 14 6-10 8 14v8H80z"/>';
+Object.assign(IART, {
+  'Sztabka srebra 100 g': u => barArt(u, { w: 120, h: 72, t1: '100 g', t2: 'Ag 999', t3: 'MENNICA' }),
+  'Sztabka złota 10 g': u => barArt(u, { gold: 1, w: 70, h: 104, t1: '10 g', t2: 'FINE GOLD', t3: '999.9', fs: 11, d: 6 }),
+  'Sztabka złota 100 g': u => barArt(u, { gold: 1, w: 92, h: 140, t1: '100 g', t2: 'PERTH MINT', t3: '999.9', fs: 13 }),
+  'Sztabka złota 250 g': u => barArt(u, { gold: 1, w: 130, h: 80, t1: '250 g', t2: 'VALCAMBI SUISSE', t3: '999.9', fs: 13 }),
+  'Sztaba złota 1 kg': u => barArt(u, { gold: 1, w: 176, h: 92, d: 18, t1: '1 KILO', t2: 'FINE GOLD 999.9', t3: 'GOOD DELIVERY', fs: 16 }),
+  'Moneta złota 1/4 oz': u => coinArt(u, { metal: 'gold', r: 48, motif: `<g transform="translate(100 100) scale(.7) translate(-100 -100)">${M_EAGLE}</g>`, txt: 'RZECZPOSPOLITA POLSKA', ts: 7, bot: '1/4 oz' }),
+  'Moneta srebrna 1 oz': u => coinArt(u, { r: 66, motif: '<path d="M70 120q20-50 60-60q-10 20-6 30q10-2 18 4q-14 6-18 20q-20 4-30 22q-6-14-24-16z"/>', txt: 'MENNICA · 1 OZ · AG 999', bot: '1 OZ' }),
+  'Moneta 1 oz złota': u => coinArt(u, { metal: 'gold', r: 66, motif: '<path d="M78 130l10-30 20-8 6-22 4 2-2 18 8 4-4 10 16 26-6 2-14-18-16 4-10 16z"/><path d="M110 68q-4-10 4-16M116 70q4-10 12-12"/>', txt: 'SUID-AFRIKA · SOUTH AFRICA', ts: 7.5, bot: 'FYNGOUD 1 OZ', bs: 9 }),
+  'Łańcuch 40 g': u => `${SH(100, 176, 70, 6)}<defs>${LG(u + 'g', '#fff3b0', '#8a6410')}</defs>${_rep(40, i => { const a = i / 40 * Math.PI * 2, x = 100 + Math.cos(a) * 66, y = 104 + Math.sin(a) * 58; return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="7" ry="4" fill="none" stroke="url(#${u}g)" stroke-width="3" transform="rotate(${(a * 180 / Math.PI + (i % 2) * 60).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`; })}${_R(90, 156, 20, 10, 3, '#d8b45a')}`,
+  'Sztućce 12 osób': u => `${SH(100, 182, 92, 6)}<defs>${LG(u + 's', '#ffffff', '#9aa1a8', 1)}</defs>${_R(6, 40, 188, 140, 6, '#5a2a14')}${_R(14, 48, 172, 124, 3, '#4a1a26')}
+${_rep(12, i => { const x = 24 + i * 13.6; return i % 3 === 0 ? _R(x - 2, 80, 4, 80, 2, `url(#${u}s)`) + _rep(4, k => _R(x - 4.5 + k * 3, 58, 1.6, 24, .8, `url(#${u}s)`)) : i % 3 === 1 ? _R(x - 2, 90, 4, 72, 2, `url(#${u}s)`) + _P(`M${x - 4} 92q0-36 4-36q4 0 4 36z`, `url(#${u}s)`) : _R(x - 2, 88, 4, 74, 2, `url(#${u}s)`) + _E(x, 70, 6, 14, `url(#${u}s)`); })}`
+});
+
+// ---------- INSTRUMENTY ----------
+function guitar(u, o) {
+  const body = o.shape === 'strat' ? 'M70 112q-18-8-14-24q6-12 20-6q6-16 24-14q18-2 24 14q14-6 20 6q4 16-14 24q22 14 18 40q-6 30-48 34q-42-4-48-34q-4-26 18-40z'
+    : o.shape === 'lp' ? 'M100 96q-30-10-38 14q-6 18 6 30q-14 14-6 34q12 20 38 20t38-20q8-20-6-34q12-12 6-30q-8-24-38-14z'
+      : 'M100 94q-34-6-40 20q-4 16 10 28q-18 12-14 32q8 22 44 24q36-2 44-24q4-20-14-32q14-12 10-28q-6-26-40-20z';
+  return `${SH(100, 196, 50, 4)}<g transform="translate(10 22) scale(.9)"><g transform="rotate(${o.rot || -10} 100 110)"><defs>${RG(u + 'b', o.c1, o.c2)}</defs>${_R(94, 6, 12, 112, 3, o.neck || '#c48a4a')}${_P(o.head || 'M92 4h16l2-8h-20z', o.headc || o.neck || '#c48a4a')}${o.shape === 'strat' ? _P('M92 12q-10-16 4-22h18v22z', o.neck || '#e8c48a') : _R(90, -14, 20, 24, 4, o.headc || '#2a1a10')}
+${_P(body, `url(#${u}b)`)}${o.pg ? _P(o.shape === 'strat' ? 'M88 122q12-8 22 0q6 10 4 24l-12 10q-16-2-16-18z' : 'M108 128q14 2 16 14l-8 20q-10 0-12-10z', o.pg) : ''}${o.shape === 'acoustic' || o.shape === 'classical' ? _C(100, 132, 14, '#1a0f08') + _C(100, 132, 16, 'none', 'stroke="#d8c08a" stroke-width="2"') + _R(84, 162, 32, 6, 2, '#2a1a10') : _R(88, 158, 24, 5, 1, '#c9ced4')}
+${o.shape === 'strat' ? _rep(3, i => _R(92, 122 + i * 12, 16, 4, 1, '#f1efe8')) : o.shape === 'lp' ? _R(90, 122, 20, 9, 2, '#d8b45a') + _R(90, 140, 20, 9, 2, '#d8b45a') + _rep(4, i => _C(120 + (i % 2) * 8, 156 + Math.floor(i / 2) * 9, 3, '#d8b45a')) : ''}
+${_rep(6, i => _L(`M${96 + i * 1.6} 0V164`, '#eee', .4))}${_rep(10, i => _L(`M94 ${18 + i * 10}h12`, '#ccc', .7))}</g></g>`;
+}
+function keysArt(u, o) {
+  const n = o.n || 28, w = 184 / n;
+  return `${SH(100, 172, 96, 6)}${_R(4, o.top || 90, 192, o.h || 70, 6, o.body)}${o.panel || ''}${_R(8, 132, 184, 34, 2, '#f8f8f4')}${_rep(n, i => _L(`M${8 + i * w} 132v34`, '#999', .8))}${_rep(n, i => [1, 2, 4, 5, 6].includes(i % 7) ? _R(8 + i * w - w * .32, 132, w * .64, 20, 1, '#111') : '')}`;
+}
+Object.assign(IART, {
+  'C40 gitara klasyczna': u => guitar(u, { shape: 'classical', c1: '#f1d49a', c2: '#c48a4a', neck: '#6a3a1a', headc: '#4a2410' }),
+  'D-28': u => guitar(u, { shape: 'acoustic', c1: '#f6dfa8', c2: '#b8834a', neck: '#4a2a14', headc: '#1a1a1a', rot: 8, pg: '#1a1a1a' }),
+  'Stratocaster Player': u => guitar(u, { shape: 'strat', c1: '#4aa8ff', c2: '#1a5abf', neck: '#e8c48a', pg: '#f6f4ee' }),
+  'Stratocaster 1957': u => guitar(u, { shape: 'strat', c1: '#f3c24a', c2: '#2a1206', neck: '#efd4a0', pg: '#f6f4ee', rot: 10 }),
+  'Les Paul Standard': u => guitar(u, { shape: 'lp', c1: '#ffcf6a', c2: '#8a0f12', neck: '#5a2a10', headc: '#1a1a1a', pg: '#f3e6c8' }),
+  'Skrzypce mistrzowskie': u => `${SH(100, 194, 36, 4)}<g transform="rotate(-14 100 100)"><defs>${RG(u + 'v', '#e88a3a', '#6a2a08')}</defs>${_R(96, 2, 8, 84, 2, '#1a1a1a')}${_P('M94 2q0-10 6-10t6 10', '#6a2a08')}${_C(100, -6, 4, '#6a2a08')}
+${_P('M100 70q-30 0-30 24q0 12 10 18q-6 6-6 14q-8 4-8 22q0 28 34 34q34-6 34-34q0-18-8-22q0-8-6-14q10-6 10-18q0-24-30-24z', `url(#${u}v)`)}${_P('M86 118q-6 6 0 14M114 118q6 6 0 14', 'none', 'stroke="#2a0e02" stroke-width="2.4"')}${_R(92, 140, 16, 4, 1, '#e8d8b0')}${_P('M92 162h16l-2 22h-12z', '#1a1a1a')}
+${_rep(4, i => _L(`M${97.5 + i * 1.7} 0V170`, '#eee', .4))}</g>${_L('M150 20L60 186', '#8a5a2a', 2.5)}${_L('M152 22L62 188', '#f3efe2', 1)}`,
+  'Mark VI altowy': u => `${SH(100, 190, 40, 5)}<defs>${LG(u + 's', '#fff1b8', '#a8801e', 1)}</defs>${_P('M96 14q20-6 24 10l2 8', 'none', 'stroke="#222" stroke-width="5"')}${_P('M108 26l-4 110q0 40 24 46q30 6 34-22l2-22q-8 0-12 10q-4 18-16 16q-12-4-12-26l4-112z', `url(#${u}s)`)}
+${_E(158, 140, 16, 8, '#e0b33a', 'transform="rotate(-70 158 140)"')}${_E(158, 140, 10, 5, '#5a3a0a', 'transform="rotate(-70 158 140)"')}${_rep(7, i => _C(112 - i * .3, 50 + i * 13, 4.2, '#f6f0d8', 'stroke="#8a6410" stroke-width="1"'))}${_L('M118 56q14 30 0 70', '#8a6410', 2)}`,
+  'TR-808': u => `${SH(100, 172, 96, 6)}${_R(4, 70, 192, 100, 4, '#3a3a38')}${_R(4, 70, 192, 30, 4, '#2a2a28')}${_rep(16, i => _C(16 + i * 11.5, 86, 4, '#d8d6cf'))}${_T(40, 114, 9, 'Rhythm Composer', '#e8e6df', 700)}${_T(160, 114, 12, 'TR-808', '#ff6a2a', 900)}
+${_rep(16, i => _R(8 + i * 11.8, 140, 10, 22, 2, ['#e03a1a', '#e03a1a', '#e03a1a', '#e03a1a', '#ff8a1a', '#ff8a1a', '#ff8a1a', '#ff8a1a', '#f6d41a', '#f6d41a', '#f6d41a', '#f6d41a', '#f2f0ea', '#f2f0ea', '#f2f0ea', '#f2f0ea'][i]))}${_rep(16, i => _C(13 + i * 11.8, 132, 2, i % 4 ? '#5a1a0a' : '#ff3a1a'))}`,
+  'P-125': u => keysArt(u, { body: '#1a1a1c', n: 32, top: 112, h: 58, panel: _R(70, 116, 60, 10, 2, '#0a0a0c') + _T(100, 124, 7, 'YAMAHA', '#ddd', 900) + _rep(6, i => _C(24 + i * 8, 121, 2, '#555')) }),
+  'Keyboard CTK': u => keysArt(u, { body: '#2a2c30', n: 26, top: 84, h: 86, panel: _R(70, 94, 60, 22, 2, '#7ab87a') + _T(100, 109, 9, 'CASIO', '#1a2a1a', 900, 'monospace') + _rep(16, i => _R(14 + (i % 8) * 6, 94 + Math.floor(i / 8) * 10, 4, 6, 1, ['#d33', '#3a8ad8', '#e8c43a', '#4ab84a'][i % 4])) + _rep(28, i => _C(146 + (i % 7) * 6, 96 + Math.floor(i / 7) * 6, 1.2, '#111')) }),
+  'Minimoog Model D (1972)': u => `${SH(100, 178, 96, 6)}${_P('M14 40h172l8 70H6z', '#6b3e1e')}${_P('M20 46h160l6 58H14z', '#1a1a1a')}${_rep(18, i => _C(30 + (i % 9) * 18.5, 62 + Math.floor(i / 9) * 24, 6, '#111', 'stroke="#ddd" stroke-width="1.5"') + _L(`M${30 + (i % 9) * 18.5} ${62 + Math.floor(i / 9) * 24}l0 -5`, '#fff', 1.4))}
+${_rep(4, i => _R(150 + (i % 2) * 14, 90 + Math.floor(i / 2) * 0, 10, 6, 1, i % 2 ? '#2a6ad8' : '#f2f0ea'))}${_T(100, 102, 8, 'minimoog', '#e8e6df', 700, 'Georgia,serif')}${keysArt(u, { body: '#6b3e1e', n: 26, top: 120, h: 50 }).replace(/^[^]*?<rect/, '<rect')}`,
+  'Pianino Model K': u => `${SH(100, 186, 84, 6)}<defs>${LG(u + 'p', '#2a2a2c', '#0a0a0b', 1)}</defs>${_R(16, 20, 168, 120, 4, `url(#${u}p)`)}${_R(24, 30, 152, 60, 2, '#141416')}${_R(80, 46, 40, 24, 2, '#e8e2cf', 'opacity=".2"')}${_T(100, 104, 9, 'STEINWAY & SONS', '#d8b45a', 700, 'Georgia,serif')}
+${_R(10, 112, 180, 8, 2, '#1a1a1c')}${_R(14, 120, 172, 22, 1, '#f8f8f4')}${_rep(36, i => _L(`M${14 + i * 4.8} 120v22`, '#aaa', .5))}${_rep(36, i => [1, 2, 4, 5, 6].includes(i % 7) ? _R(14 + i * 4.8 - 1.5, 120, 3, 13, .5, '#111') : '')}${_R(16, 142, 168, 6, 1, '#141416')}${_R(22, 148, 10, 34, 2, '#141416')}${_R(168, 148, 10, 34, 2, '#141416')}${_rep(3, i => _R(84 + i * 12, 168, 6, 12, 1, '#d8b45a'))}${_G(18, 22, 80, 60, .1)}`,
+  'Harmonijka ustna': u => `${SH(100, 140, 90, 6)}<defs>${LG(u + 'h', '#ffffff', '#8f969d')}</defs>${_R(10, 76, 180, 50, 6, `url(#${u}h)`)}${_R(14, 96, 172, 14, 1, '#5a3a1a')}${_rep(10, i => _R(20 + i * 17, 98, 10, 10, 1, '#1a1a1a'))}${_T(100, 90, 10, 'HOHNER', '#2a2a2a', 900)}${_T(100, 122, 7, 'Special 20 · C', '#2a2a2a', 700)}${_rep(10, i => _T(25 + i * 17, 118, 5, i + 1, '#333', 700))}`
+});
+
+// ---------- LUKSUS ----------
+function bagArt(u, o) {
+  const c = o.c, d = o.d || '#000';
+  let s = `<defs>${LG(u + 'b', o.c, o.c2 || o.c)}</defs>`;
+  if (o.shape === 'speedy') s += _L('M70 70q0-34 30-34t30 34', o.h || '#c98a4a', 6) + _P('M36 78q64-16 128 0l10 84q-74 18-148 0z', `url(#${u}b)`) + _P('M36 78q64-16 128 0l2 16q-66-14-132 0z', o.h || '#c98a4a') + _L('M40 100q60-12 120 0', '#c9a14a', 2, 'stroke-dasharray="3 3"') + _R(92, 98, 16, 12, 2, '#d8b45a');
+  else if (o.shape === 'flap') s += _L('M56 92q-10-80 44-80t44 80', '#d8b45a', 3, 'stroke-dasharray="5 2"') + _R(36, 80, 128, 90, 8, `url(#${u}b)`) + _rep(7, i => _L(`M${36 + i * 22} 80l-30 30M${36 + i * 22} 80l40 40`, '#000', 1, 'opacity=".25"')) + _P('M36 80h128v44q-64 12-128 0z', `url(#${u}b)`) + _rep(6, i => _L(`M${40 + i * 22} 82l22 22M${62 + i * 22} 82l-22 22`, '#000', 1, 'opacity=".3"')) + _R(88, 112, 24, 14, 3, '#d8b45a');
+  else if (o.shape === 'birkin') s += _L('M66 78q0-40 34-40t34 40', c, 7) + _L('M66 78q0-40 34-40t34 40', '#000', 1, 'opacity=".3"') + _P('M30 80h140l8 90H22z', `url(#${u}b)`) + _P('M30 80h140v30q-70 18-140 0z', o.c2 || c) + _L('M40 112q60 14 120 0', '#fff', 1.2, 'stroke-dasharray="2 3" opacity=".5"') + _R(90, 108, 20, 8, 2, o.hw || '#d8b45a') + _R(92, 118, 16, 18, 3, o.hw || '#d8b45a') + _C(100, 132, 3, '#7a5a14');
+  else if (o.shape === 'pliage') s += _L('M62 84q0-52 38-52t38 52', '#7a4a22', 5) + _P('M40 84h120l-14 92H54z', `url(#${u}b)`) + _P('M84 84h32v40q-16 6-32 0z', '#7a4a22') + _C(100, 118, 4, '#d8b45a') + _rep(6, i => _L(`M${52 + i * 20} 90l${(i - 2.5) * 2} 80`, '#000', 1, 'opacity=".15"'));
+  else if (o.shape === 'saddle') s += _L('M60 70q40-60 90 10', '#c9a14a', 4) + _P('M40 74q60-20 120 10q20 40-10 80q-40 20-70 0q-36-24-40-90z', `url(#${u}b)`) + _P('M120 90q20 20 16 50', '#000', 'opacity=".15"') + _T(120, 126, 28, 'D', '#d8b45a', 900, 'Georgia,serif') + _rep(30, i => _P(`M${50 + (i % 6) * 18} ${86 + Math.floor(i / 6) * 16}l4 -6 4 6`, 'none', 'stroke="#fff" stroke-width="1" opacity=".25"'));
+  else if (o.shape === 'dio') s += _L('M54 84q0-70 46-70t46 70', '#c9a14a', 3) + _R(32, 82, 136, 88, 10, `url(#${u}b)`) + _P('M32 82h136v50q-68 12-136 0z', o.c2) + _rep(5, i => _P(`M${50 + i * 25} 100l4 -8 4 8z`, '#d8b45a', 'opacity=".6"')) + _R(84, 116, 32, 22, 6, '#d8b45a') + _C(100, 127, 7, '#7a5a14') + _C(92, 127, 3, '#d8b45a') + _C(108, 127, 3, '#d8b45a');
+  else if (o.shape === 'pack') s += _L('M76 48q0-30 24-30t24 30', '#1a1a1a', 6) + _R(42, 44, 116, 136, 22, `url(#${u}b)`) + _R(56, 110, 88, 58, 12, '#161616') + _L('M60 110q40 10 80 0', '#2a2a2a', 3) + _P('M88 70h24l-12 20z', '#f2f2f2') + _P('M91 72h18l-9 15z', '#111') + _rep(6, i => _L(`M46 ${60 + i * 18}h108`, '#000', .8, 'opacity=".35"'));
+  if (o.mono) s += _rep(30, i => `<g transform="translate(${44 + (i % 6) * 22} ${92 + Math.floor(i / 6) * 16}) scale(.6)" fill="#d8b45a" opacity=".55">${i % 2 ? '<path d="M0-6l2 4 4 2-4 2-2 4-2-4-4-2 4-2z"/>' : '<circle r="3.5"/><circle r="1.4" fill="#5a3a1a"/>'}</g>`);
+  return SH(100, 180, 70, 6) + s + _G(36, 82, 60, 50, .12);
+}
+Object.assign(IART, {
+  'Speedy 30 Monogram': u => bagArt(u, { shape: 'speedy', c: '#6b4426', c2: '#4a2c16', mono: 1 }),
+  'Classic Flap Medium': u => bagArt(u, { shape: 'flap', c: '#1d1d1f', c2: '#0d0d0f' }),
+  'Birkin 30 Togo': u => bagArt(u, { shape: 'birkin', c: '#d0752a', c2: '#a8551a' }),
+  'Birkin Himalaya': u => bagArt(u, { shape: 'birkin', c: '#f6f4f0', c2: '#9a9690', hw: '#e8ebee' }),
+  'Torba Le Pliage': u => bagArt(u, { shape: 'pliage', c: '#1f2d55', c2: '#15203f' }),
+  'Saddle Bag': u => bagArt(u, { shape: 'saddle', c: '#2a4a7a', c2: '#1a2f55' }),
+  'Dionysus': u => bagArt(u, { shape: 'dio', c: '#e9dcc2', c2: '#6b4426' }),
+  'Plecak Re-Nylon': u => bagArt(u, { shape: 'pack', c: '#26272b', c2: '#141416' }),
+  'Aviator': u => `${SH(100, 150, 80, 5)}<defs>${LG(u + 'l', '#3a5a3a', '#0d1a0d')}</defs>${_P('M22 84q0-12 14-12h48q14 0 12 14q-4 40-36 42q-34-2-38-44z', `url(#${u}l)`)}${_P('M178 84q0-12-14-12h-48q-14 0-12 14q4 40 36 42q34-2 38-44z', `url(#${u}l)`)}
+${_P('M22 84q0-12 14-12h48q14 0 12 14q-4 40-36 42q-34-2-38-44z', 'none', 'stroke="#d8b45a" stroke-width="3"')}${_P('M178 84q0-12-14-12h-48q-14 0-12 14q4 40 36 42q34-2 38-44z', 'none', 'stroke="#d8b45a" stroke-width="3"')}${_L('M96 80q4-6 8 0M84 72q16-6 32 0', '#d8b45a', 3)}${_L('M22 80l-14 6M178 80l14 6', '#d8b45a', 3)}${_E(48, 86, 12, 6, '#fff', 'opacity=".25"')}${_E(128, 86, 12, 6, '#fff', 'opacity=".25"')}`,
+  'Zapalniczka Rollagas': u => `${SH(100, 182, 40, 5)}<defs>${LG(u + 'z', '#fff3b0', '#8a6410', 1)}</defs>${_R(66, 50, 68, 128, 8, `url(#${u}z)`)}${_rep(20, i => _L(`M66 ${56 + i * 6}h68`, '#7a5a14', 1, 'opacity=".5"'))}${_P('M66 50q0-20 20-20h30v26H66z', '#c9a14a')}${_R(104, 28, 30, 24, 5, `url(#${u}z)`)}${_C(119, 40, 6, '#7a5a14')}${_T(100, 168, 7, 'dunhill', '#5a3a0a', 900, 'Georgia,serif')}`,
+  'Meisterstück 149': u => `${SH(100, 168, 86, 5)}<g transform="rotate(-24 100 100)">${_P('M14 92h112v16H14q-6-8 0-16z', '#0d0d0f')}${_P('M126 90h44q12 10 0 20h-44z', '#141416')}${_R(120, 88, 8, 24, 1, '#d8b45a')}${_R(30, 88, 4, 24, 1, '#d8b45a')}${_R(40, 86, 50, 4, 2, '#d8b45a')}
+${_C(16, 100, 5, '#f4f4f2')}${_P('M170 92l22 8-22 8z', '#d8b45a')}${_E(70, 94, 50, 2, '#fff', 'opacity=".3"')}</g>`
+});
+
+// ---------- PORCELANA ----------
+function vaseArt(u, o) {
+  return `${SH(100, 186, 50, 6)}<defs>${LG(u + 'v', o.c1, o.c2, 1)}</defs>${_P(o.path || 'M84 20h32v12q-2 10 10 24q30 34 26 78q-4 40-36 50H84q-32-10-36-50q-4-44 26-78q12-14 10-24z', `url(#${u}v)`)}${o.deco || ''}${_E(100, 20, 16, 4, o.rim || o.c2)}${_G(56, 40, 30, 120, .15)}`;
+}
+function plateArt(u, o) {
+  return `${SH(100, 178, 80, 6)}<defs>${RG(u + 'p', '#ffffff', '#dcd8cf')}</defs>${_C(100, 100, 80, `url(#${u}p)`)}${_C(100, 100, 80, 'none', `stroke="${o.rim || '#c9a14a'}" stroke-width="4"`)}${_C(100, 100, 56, 'none', 'stroke="#000" stroke-width="1" opacity=".08"')}${o.deco}${_E(70, 64, 30, 14, '#fff', 'opacity=".5"')}`;
+}
+function cupArt(x, y, s, deco, rim = '#c9a14a') {
+  return `<g transform="translate(${x} ${y}) scale(${s})">${_E(0, 30, 30, 7, '#f2f0ea', 'stroke="#ccc" stroke-width="1"')}${_P('M-22 -8h44q-2 34-22 36q-20-2-22-36z', '#fbfaf6')}${_P('M22 0q14 0 12 12q-2 10-14 8', 'none', 'stroke="#f2f0ea" stroke-width="4"')}${deco}${_E(0, -8, 22, 5, '#f2f0ea', `stroke="${rim}" stroke-width="2"`)}</g>`;
+}
+const ONION = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="#2a4a9a" stroke-width="2.2"><path d="M0 -10q8 8 0 18q-8-10 0-18z"/><path d="M-12 6q6-10 12-2q6-8 12 2"/><path d="M-8 -4l-6-6M8 -4l6-6"/></g>`;
+Object.assign(IART, {
+  'Dzbanek malowany ręcznie': u => `${SH(100, 186, 54, 6)}${_P('M60 40h80q6 0 4 10q-10 30 2 60q12 40-8 62q-6 8-38 8t-38-8q-20-22-8-62q12-30 2-60q-2-10 4-10z', '#f3efe4')}${_P('M140 60q36 10 20 50q-8 14-20 14', 'none', 'stroke="#f3efe4" stroke-width="10"')}${_P('M60 40q-16-8-24 4l20 10z', '#f3efe4')}
+${_rep(12, i => { const x = 66 + (i % 4) * 22, y = 84 + Math.floor(i / 4) * 30; return _C(x, y, 9, '#2a4a9a') + _C(x, y, 5, '#f3efe4') + _C(x, y, 2.4, '#3a7a3a') + _rep(8, k => _C(x + Math.cos(k * .79) * 12, y + Math.sin(k * .79) * 12, 1.5, '#2a4a9a')); })}${_L('M60 50h80', '#2a4a9a', 4)}`,
+  'Filiżanki (komplet 6)': u => `${SH(100, 182, 90, 6)}${[[44, 70], [100, 70], [156, 70], [44, 140], [100, 140], [156, 140]].map(([x, y]) => cupArt(x, y, .78, _P('M-18 4h36', 'none', 'stroke="#c4162a" stroke-width="3"') + _C(0, 12, 3, '#c4162a'))).join('')}`,
+  'Serwis obiadowy Maria': u => `${SH(100, 178, 86, 6)}${_rep(6, i => _E(100, 160 - i * 9, 80 - i * 2, 18, '#fbfaf6', 'stroke="#ddd" stroke-width="1.2"'))}${_E(100, 115, 60, 12, 'none', 'stroke="#000" stroke-width=".8" opacity=".08"')}${_P('M150 40h30q4 30-4 50h-22q-8-20-4-50z', '#fbfaf6', 'stroke="#ddd"')}${_E(165, 40, 15, 4, '#f2f0ea')}${_P('M30 50q20-14 40 0q4 30-20 36q-24-6-20-36z', '#fbfaf6', 'stroke="#ddd"')}${_T(100, 120, 8, 'Rosenthal', '#bbb', 700, 'Georgia,serif')}`,
+  'Waza Jasperware': u => vaseArt(u, { c1: '#8aa8d8', c2: '#4a6aa8', rim: '#3a5a98', deco: _E(100, 110, 30, 34, '#fff', 'opacity=".85"') + _E(100, 110, 26, 30, '#6a8ac8') + _P('M92 92q8-8 12 2v24l6 12h-20l6-12z', '#fff') + _C(98, 90, 5, '#fff') + _rep(10, i => _C(56 + i * 9.8, 62, 2.4, '#fff')) + _rep(10, i => _C(56 + i * 9.8, 162, 2.4, '#fff')) }),
+  'Waza sewrska XIX w.': u => vaseArt(u, { c1: '#8ac8ea', c2: '#3a8ab8', rim: '#d8b45a', deco: _R(70, 90, 60, 50, 8, '#fff8ea', 'stroke="#d8b45a" stroke-width="3"') + _C(92, 112, 6, '#e87a8a') + _C(104, 120, 6, '#e8a84a') + _C(110, 108, 5, '#d85a7a') + _L('M80 128q20-6 40 4', '#3a8a3a', 2) + _L('M56 70h88M52 160h96', '#d8b45a', 3) + _P('M40 60q-10 20 6 30M160 60q10 20-6 30', 'none', 'stroke="#d8b45a" stroke-width="4"') }),
+  'Waza Qianlong': u => vaseArt(u, { c1: '#ffe27a', c2: '#d8a01a', rim: '#3a7aa8', path: 'M80 16h40v20q0 10 16 24q22 26 18 64q-4 48-54 62q-50-14-54-62q-4-38 18-64q16-14 16-24z', deco: _P('M70 100q30-20 60 0q-10 30-30 34q-20-4-30-34z', '#e85a4a', 'opacity=".85"') + _C(100, 108, 8, '#ffb0b8') + _L('M60 150q40 14 80 0', '#3a7aa8', 3) + _rep(8, i => _P(`M${64 + i * 10} 54l5 -6 5 6`, 'none', 'stroke="#3a7aa8" stroke-width="2"')) + _L('M84 40h32', '#3a7aa8', 3) }),
+  'Talerz Flora Danica': u => plateArt(u, { rim: '#c9a14a', deco: _rep(24, i => _P(`M${100 + Math.cos(i * .26) * 70} ${100 + Math.sin(i * .26) * 70}l3 -4 3 4`, 'none', 'stroke="#c9a14a" stroke-width="1.4"')) + _L('M100 140q-4-30 2-56', '#3a6a2a', 2.5) + _P('M100 110q-24-8-26-26q22 2 26 26z', '#5a8a3a') + _P('M102 98q20-10 28-2q-12 14-28 2z', '#6a9a4a') + _C(102, 78, 8, '#d85a8a') + _C(102, 78, 3, '#ffd84a') + _T(100, 160, 6, 'Flora Danica', '#555', 700, 'Georgia,serif') }),
+  'Talerz fajansowy': u => plateArt(u, { rim: '#2a4a9a', deco: _rep(8, i => { const a = i * Math.PI / 4; return _P(`M100 100l${Math.cos(a - .2) * 40} ${Math.sin(a - .2) * 40}q${Math.cos(a) * 14} ${Math.sin(a) * 14} ${Math.cos(a + .2) * 40 - Math.cos(a - .2) * 40} ${Math.sin(a + .2) * 40 - Math.sin(a - .2) * 40}z`, i % 2 ? '#e8a01a' : '#2a6aa8', 'opacity=".85"'); }) + _C(100, 100, 12, '#c4362a') + _C(100, 100, 5, '#ffd84a') + _rep(16, i => _C(100 + Math.cos(i * .39) * 66, 100 + Math.sin(i * .39) * 66, 3.5, '#3a8a3a')) }),
+  'Serwis kawowy Cebulowy': u => `${SH(100, 182, 90, 6)}${_P('M70 40h40q4 20 12 30q10 30-6 70q-10 20-26 20t-26-20q-16-40-6-70q8-10 12-30z', '#fbfaf6', 'stroke="#ddd"')}${_P('M118 80q30-10 34-40', 'none', 'stroke="#fbfaf6" stroke-width="7"')}${_E(90, 40, 20, 5, '#f2f0ea')}${_C(90, 32, 5, '#fbfaf6')}${ONION(90, 110, 1.4)}${ONION(80, 70, .8)}
+${cupArt(150, 146, .7, ONION(0, 8, .7), '#2a4a9a')}${cupArt(40, 148, .7, ONION(0, 8, .7), '#2a4a9a')}`,
+  'Figura Kurland': u => `${SH(100, 186, 40, 5)}${_E(100, 178, 40, 8, '#f2f0ea', 'stroke="#d8b45a" stroke-width="2"')}${_P('M76 176q2-46 16-64h18q14 18 16 64z', '#fbfaf6')}${_P('M86 112q-4-24 14-30q18 6 14 30z', '#fbfaf6')}${_C(100, 70, 12, '#f6ece0')}${_P('M88 64q12-16 24 0q-4-12-12-12t-12 12z', '#7a5a3a')}
+${_P('M80 130q-20-6-24 20', 'none', 'stroke="#fbfaf6" stroke-width="7"')}${_P('M120 124q18-10 22 14', 'none', 'stroke="#fbfaf6" stroke-width="7"')}${_R(136, 134, 20, 14, 2, '#e87a3a')}${_L('M80 150h40M84 164h32', '#3a6ab8', 2)}${_C(100, 134, 3, '#d8b45a')}`,
+  'Figurka papugi': u => `${SH(100, 186, 46, 5)}${_P('M60 186q0-20 40-24q40 4 40 24z', '#fbfaf6', 'stroke="#d8b45a" stroke-width="2"')}${_L('M70 168q30-10 60 0', '#5a3a1a', 7)}${_P('M90 170q-30-40-10-86q12-30 36-20q14 14 6 40q-6 30 8 66z', '#3ab86a')}${_P('M108 120q16 20 26 70l-10 2q-12-40-24-58z', '#2a6ab8')}
+${_rep(8, i => _P(`M${96 + (i % 2) * 6} ${100 + i * 8}q8 2 10 8`, 'none', 'stroke="#2a8a4a" stroke-width="2"'))}${_C(104, 76, 13, '#e84a3a')}${_P('M112 70q14 4 10 18l-8-4z', '#f2e6c8')}${_C(104, 72, 3.5, '#111')}${_P('M84 100q-10 30 6 60', 'none', 'stroke="#ffd84a" stroke-width="6"')}`
+});
+
+// ---------- FIGURKI ----------
+function porcelainFig(u, o) { return `${SH(100, 188, 42, 5)}${_E(100, 180, 44, 9, o.base || '#e8e4d8')}${o.body}`; }
+Object.assign(IART, {
+  'Pop! Vaulted Edition': u => `${SH(100, 188, 64, 6)}${_R(36, 18, 128, 166, 6, '#f6f2e8')}${_R(36, 18, 128, 32, 6, '#1a1a1a')}${_T(100, 40, 13, 'POP!', '#fff', 900)}${_R(48, 58, 104, 116, 4, '#e8f4ff')}
+${_P('M80 160v-18h40v18z', '#4a6ab8')}${_R(76, 120, 48, 26, 6, '#c4362a')}${_R(60, 66, 80, 60, 20, '#f2d4b8')}${_C(84, 96, 7, '#111')}${_C(116, 96, 7, '#111')}${_P('M60 82q40-30 80 0v-6q-40-24-80 0z', '#3a2a1a')}${_R(120, 150, 30, 16, 2, '#ffd84a')}${_T(135, 161, 6, 'VAULTED', '#1a1a1a', 900)}${_P('M36 18h40L36 80z', '#fff', 'opacity=".2"')}`,
+  'Chłopiec z harmonią': u => porcelainFig(u, { body: _P('M76 178l6-50h36l6 50z', '#6a8a4a') + _P('M80 130q-6-30 20-34q26 4 20 34z', '#d8c49a') + _C(100, 80, 16, '#f6dcc4') + _P('M82 74q18-22 36 0q-6-14-18-14t-18 14z', '#7a5a3a') + _E(100, 66, 22, 6, '#3a5a2a') + _R(78, 110, 44, 22, 3, '#c4362a') + _rep(7, i => _L(`M${82 + i * 6} 110v22`, '#7a1a12', 1.2)) + _C(94, 80, 1.6, '#333') + _C(106, 80, 1.6, '#333') + _P('M96 88q4 3 8 0', 'none', 'stroke="#a33" stroke-width="1.4"') }),
+  "Top o' the Hill": u => porcelainFig(u, { body: _P('M58 178q10-60 30-80h24q20 20 30 80z', '#e86a8a') + _P('M70 178q10-50 22-74', 'none', 'stroke="#c94a6a" stroke-width="2"') + _P('M84 100q-4-20 16-24q20 4 16 24z', '#e86a8a') + _C(100, 64, 13, '#f6dcc4') + _P('M80 58q20-26 40 0q-4 8-20 6t-20-6z', '#7a3a5a') + _E(100, 54, 26, 6, '#7a3a5a') + _P('M116 96q20 10 20 40', 'none', 'stroke="#f6f0f6" stroke-width="6"') }),
+  'Dziewczynka z gąską': u => porcelainFig(u, { base: '#eaf0f6', body: _P('M74 178l8-60h36l8 60z', '#bcd4ea') + _P('M82 118q-4-24 18-26q22 2 18 26z', '#eaf0f6') + _C(100, 76, 14, '#f8efe6') + _P('M84 74q16-24 32 0q0-14-16-14t-16 14z', '#c8b8a0') + _P('M120 160q30-6 34-30q-14 10-20 0q-6-14 4-24', '#fbfbf8', 'stroke="#d8dde2" stroke-width="1.5"') + _P('M128 100l10 -4-6 8z', '#e8a84a') + _C(132, 102, 1.4, '#333') + _P('M84 120q-10 20 6 34', 'none', 'stroke="#f8efe6" stroke-width="6"') }),
+  'Dama z wachlarzem': u => porcelainFig(u, { body: _P('M50 178q8-56 34-78h32q26 22 34 78z', '#f4e6f0') + _rep(6, i => _L(`M${58 + i * 17} 176q${(i - 2.5) * 3}-40 ${(i - 2.5) * 6}-70`, '#d8b45a', 1.4)) + _rep(12, i => _C(60 + (i % 6) * 16, 150 + Math.floor(i / 6) * 14, 3, ['#e87a9a', '#7ab8e8'][i % 2])) + _P('M84 100q-2-18 16-20q18 2 16 20z', '#f4e6f0') + _C(100, 64, 12, '#fbf2ea') + _P('M86 62q14-30 28 0q4-14-14-18q-18 4-14 18z', '#f8f8f8') + _P('M118 88l30-26 4 24z', '#e87a9a', 'stroke="#d8b45a" stroke-width="1.2"') + _rep(5, i => _L(`M120 88l${28 - i * 2} ${-26 + i * 6}`, '#d8b45a', .8)) }),
+  'Jeździec': u => `${SH(100, 190, 70, 5)}<defs>${LG(u + 'z', '#c88a4a', '#4a2a10', 1)}</defs>${_R(34, 172, 132, 16, 3, '#2a1a10')}<g fill="url(#${u}z)">${_P('M50 150q0-30 30-36h46q18-24 34-20q8 4 4 14l-12 4q-6 20-20 30l2 30h-8l-6-26h-46l-10 26h-8l2-28q-8 8-8 24h-6q-2-16 6-26z')}${_P('M60 116q-14-6-18 10l8-4z')}${_P('M92 112q-6-24 6-40q10-4 14 6l-2 32z')}${_C(104, 64, 8)}${_L('M108 80l24-14', 'url(#' + u + 'z)', 4)}</g>${_L('M132 66l14-30', '#4a2a10', 2)}${_G(60, 70, 60, 60, .14)}`,
+  'Tancerka z brązu i kości': u => `${SH(100, 190, 40, 5)}<defs>${LG(u + 'z', '#d8a85a', '#3a2a10', 1)}</defs>${_R(70, 168, 60, 22, 3, '#1a3a2a')}${_R(66, 164, 68, 6, 2, '#2a5a3a')}${_P('M96 164l4-40 6 40z', '#efe4cc')}${_P('M84 124q16-8 32 0l-6-34h-20z', `url(#${u}z)`)}
+${_P('M92 90q8-26 16 0z', `url(#${u}z)`)}${_C(100, 56, 9, '#efe4cc')}${_P('M92 52q8-10 16 0z', `url(#${u}z)`)}${_L('M94 72l-30-30M106 72l30-30', '#efe4cc', 4)}${_P('M60 34l10 10-14 2z', `url(#${u}z)`)}${_P('M140 34l-10 10 14 2z', `url(#${u}z)`)}`,
+  'Millennium Falcon UCS': u => `${SH(100, 172, 90, 6)}${_P('M30 120a70 36 0 0 1 120-22l36-6v24l-30 4a70 36 0 0 1-126 0z', '#b8bcc0')}${_E(92, 112, 60, 28, '#c8ccd0')}${_E(92, 112, 22, 11, '#9aa0a6')}${_rep(8, i => _R(52 + i * 10, 100 + (i % 3) * 8, 6, 4, 1, '#7a8086'))}${_P('M128 98l38-6v8l-36 6z', '#a8aeb4')}${_P('M128 122l38 4v8l-36-4z', '#a8aeb4')}
+${_C(152, 112, 8, '#9aa0a6')}${_E(92, 112, 60, 28, 'none', 'stroke="#7ec8ff" stroke-width="2" opacity=".5" stroke-dasharray="4 30"')}${_R(30, 150, 52, 22, 2, '#1a1a1a')}${_T(56, 164, 7, 'UCS 75192', '#ffd84a', 900)}${_rep(6, i => _R(30 + i * 8, 150, 6, 4, 1, '#c4362a'))}`,
+  'Boba Fett prototyp': u => `${SH(100, 188, 54, 6)}<defs>${LG(u + 'b', '#ffffff', '#cfd8e0')}</defs>${_P('M52 22h96l8 158H44z', `url(#${u}b)`, 'opacity=".85" stroke="#aab" stroke-width="1.5"')}${_R(64, 30, 72, 18, 2, '#fff', 'stroke="#c33" stroke-width="1.5"')}${_T(100, 43, 8, 'PROTOTYP', '#c33', 900)}
+${_P('M86 170l4-46h20l4 46z', '#6a7a5a')}${_P('M84 126q-4-26 16-28q20 2 16 28z', '#6a7a5a')}${_C(100, 82, 13, '#8a9aa8')}${_E(100, 82, 10, 6, '#1a2a3a', 'opacity=".8"')}${_L('M84 110l-14 30M116 110l14 30', '#6a7a5a', 7)}${_R(96, 98, 8, 14, 1, '#8a6a3a')}${_T(100, 162, 6, 'J-SLOT', '#333', 700)}${_P('M52 22l30 0-30 70z', '#fff', 'opacity=".4"')}`,
+  'Figurki z jajek (kolekcja)': u => `${SH(100, 184, 90, 6)}${[[40, 140, '#ffd84a'], [100, 150, '#ff7a3a'], [160, 140, '#7ad3ff'], [70, 84, '#e8f0ff'], [130, 84, '#ffd84a']].map(([x, y, c], i) => i < 3 ? _E(x, y, 22, 28, c) + _L(`M${x - 22} ${y}h44`, '#000', 1.2, 'opacity=".3"') + _E(x - 7, y - 12, 6, 9, '#fff', 'opacity=".5"') : _P(`M${x - 14} ${y + 26}v-20q0-18 14-18t14 18v20z`, ['#3ab86a', '#e85a8a'][i - 3]) + _C(x, y - 18, 12, '#f6dcc4') + _C(x - 4, y - 20, 1.6, '#111') + _C(x + 4, y - 20, 1.6, '#111')).join('')}`,
+  'Kryształowy łabędź': u => `${SH(100, 182, 60, 6)}<defs>${LG(u + 'k', '#ffffff', '#9ab8d8', 1)}</defs><g opacity=".92">${_P('M40 150q10-30 60-30l24-40q4-30-14-36q-14-4-20 8l-8-2q8-20 30-14q26 8 20 46l-16 40q40 0 44 34q-30 22-80 14q-36-6-40-20z', `url(#${u}k)`, 'stroke="#fff" stroke-width="1.5"')}
+${_P('M60 140q30-40 90-20q-20 10-30 30q-30 8-60-10z', '#fff', 'opacity=".6"')}${_rep(8, i => _L(`M${60 + i * 10} 150l10 -20`, '#7aa0c8', 1, 'opacity=".6"'))}${_P('M84 44l-10 4 10 2z', '#9ab8d8')}</g>${_C(96, 50, 2, '#1a2a4a')}${_P('M124 120l8 -6', 'none', 'stroke="#fff" stroke-width="3"')}`
+});
+
+// ---------- KARTY ----------
+function tcard(u, o) {
+  const inner = `${_R(-42, -60, 84, 120, 5, o.border || '#f2d03a')}${_R(-36, -54, 72, 108, 3, o.bg || '#f6f2e2')}${_R(-32, -44, 64, 48, 2, o.art || '#7ab8e8')}${o.pic || ''}${_R(-32, -54, 64, 8, 1, o.bar || 'none')}${o.name ? _T(0, -47, 6, o.name, o.nc || '#222', 900) : ''}${_rep(3, i => _R(-30, 12 + i * 10, 60 - (i % 2) * 14, 3, 1, '#000', 'opacity=".25"'))}${o.foot || ''}`;
+  return `${SH(100, 182, 52, 6)}${o.slab ? _R(44, 12, 112, 172, 8, '#e8f0f6', 'opacity=".8" stroke="#aab" stroke-width="2"') + _R(52, 18, 96, 26, 3, '#fff', 'stroke="#c33" stroke-width="2"') + _T(100, 30, 8, 'PSA', '#c33', 900) + _T(100, 40, 7, 'GEM MT 10', '#222', 900) : ''}<g transform="translate(100 ${o.slab ? 114 : 100}) rotate(${o.rot || -6}) scale(${o.slab ? .95 : 1.2})">${inner}${o.holo ? `<defs>${LG(u + 'h', '#ff9ad8', '#7ae8ff', 1)}</defs>` + _R(-32, -44, 64, 48, 2, `url(#${u}h)`, 'opacity=".35"') : ''}${_P('M-42 -60h30L-42 0z', '#fff', 'opacity=".2"')}</g>`;
+}
+const BOLT = '<path d="M4 -40l-16 22h10l-8 18 18-24h-10l8-16z" fill="#ffe23a" stroke="#c88a0a" stroke-width="1.2"/>';
+const FLAME = '<path d="M0 -10q-16-10-6-32q2 10 8 12q-2-12 10-18q-4 12 6 22q8 10 0 18q-8 6-18-2z" fill="#ff7a1a" stroke="#c43a0a" stroke-width="1.2"/>';
+Object.assign(IART, {
+  'Pikachu Base Set': u => tcard(u, { border: '#f2d03a', bg: '#fbf0a8', art: '#bfe3ff', pic: BOLT.replace('-40', '-38'), name: 'ELECTRIC · 60 HP', holo: 0 }),
+  'Charizard Base Set': u => tcard(u, { border: '#f2d03a', bg: '#f8c8a0', art: '#ffd8a8', pic: FLAME, name: 'FIRE · 120 HP', holo: 1, rot: 5 }),
+  'Charizard Base PSA 10': u => tcard(u, { border: '#f2d03a', bg: '#f8c8a0', art: '#ffd8a8', pic: FLAME, name: 'FIRE · 120 HP', holo: 1, slab: 1, rot: 0 }),
+  'Lightning Bolt (Beta)': u => tcard(u, { border: '#111', bg: '#e8a088', art: '#3a1a1a', bar: '#d8b8a8', pic: '<path d="M6 -42l-18 24h12l-10 18 22-26h-12l10-16z" fill="#ffe23a"/>', name: 'Lightning Bolt', foot: _C(24, -50, 3, '#c33') }),
+  'Mox Sapphire (Beta)': u => tcard(u, { border: '#111', bg: '#c8ccd0', art: '#1a2a4a', bar: '#e8eaec', pic: '<path d="M0 -36l12 10-12 18-12-18z" fill="#3a7aff" stroke="#bfe0ff" stroke-width="1.5"/><path d="M-14 -26h28" stroke="#d8b45a" stroke-width="2"/>', name: 'Mox Sapphire', rot: 4 }),
+  'Black Lotus (Alpha)': u => tcard(u, { border: '#111', bg: '#c8ccd0', art: '#1a1a2a', bar: '#e8eaec', pic: '<g fill="#1a0a2a" stroke="#8a6ab8" stroke-width="1.4"><path d="M0 -14q-6-16 0-26q6 10 0 26z"/><path d="M0 -14q-16-6-20-20q14 0 20 20z"/><path d="M0 -14q16-6 20-20q-14 0-20 20z"/></g>', name: 'Black Lotus', rot: -3 }),
+  'Blue-Eyes White Dragon LOB': u => tcard(u, { border: '#8a5a2a', bg: '#e8c88a', art: '#2a4a8a', bar: '#f6e8c8', pic: '<path d="M-24 -10q10-20 30-26q-6 8-2 12q14-4 22-14q-2 18-18 24q8 2 14 10q-20-2-30 6z" fill="#e8f0ff"/><circle cx="6" cy="-30" r="2" fill="#3a8aff"/>', name: 'DRAGON ★★★★★★★★', nc: '#4a2a10' }),
+  'Rookie Messi (limitowana)': u => tcard(u, { border: '#1a4a9a', bg: '#e8f0ff', art: '#3aa86a', pic: '<rect x="-12" y="-30" width="24" height="26" rx="4" fill="#fff"/><path d="M-6 -30v26M0 -30v26M6 -30v26" stroke="#6ab4ff" stroke-width="3"/><text x="0" y="-12" text-anchor="middle" font-size="10" font-weight="900" fill="#1a3a8a" font-family="Arial">10</text><circle cx="0" cy="-36" r="6" fill="#d8b49a"/>', name: 'ROOKIE · LIMITED', foot: '<text x="0" y="48" text-anchor="middle" font-size="7" font-weight="900" fill="#c4162a" font-family="Arial">#/99</text>' }),
+  'Michael Jordan 1986 RC': u => tcard(u, { border: '#e8ecf2', bg: '#c4162a', art: '#e8eef6', bar: '#1a3a8a', pic: '<circle cx="0" cy="-20" r="14" fill="#e86a1a"/><path d="M-14 -20h28M0 -34v28M-10 -30q10 10 0 20M10 -30q-10 10 0 20" stroke="#5a2a0a" stroke-width="1.2" fill="none"/>', name: 'ROOKIE 1986', nc: '#fff', foot: '<text x="0" y="48" text-anchor="middle" font-size="12" font-weight="900" fill="#fff" font-family="Arial">23</text>' }),
+  'Karty piłkarskie (pudło)': u => `${SH(100, 182, 84, 6)}${_P('M20 80h160l-10 100H30z', '#c4162a')}${_rep(14, i => _R(28 + i * 10.4, 60 - (i % 3) * 6, 9, 60, 1.5, ['#1a4a9a', '#f2f2f2', '#3aa86a', '#f2d03a'][i % 4], 'stroke="#333" stroke-width=".6"'))}${_P('M20 80h160l-4 20H24z', '#a8101e')}${_T(100, 146, 16, 'TOPPS', '#fff', 900)}${_T(100, 164, 7, 'FOOTBALL CARDS', '#ffd84a', 900)}`,
+  'Album Mundial 1982 (pełny)': u => `${SH(100, 184, 76, 6)}${_R(30, 16, 140, 166, 4, '#f8f6ee')}${_R(30, 16, 14, 166, 2, '#c4162a')}${_C(110, 88, 38, '#fff', 'stroke="#222" stroke-width="2"')}${_rep(5, i => _P(`M${110 + Math.cos(i * 1.26) * 18} ${88 + Math.sin(i * 1.26) * 18}l${Math.cos(i * 1.26) * 10} ${Math.sin(i * 1.26) * 10}`, 'none', 'stroke="#222" stroke-width="2"'))}${_P('M104 80l12 0 4 12-10 8-10-8z', '#222')}
+${_T(110, 148, 14, 'MUNDIAL', '#c4162a', 900)}${_T(110, 166, 12, 'ESPAÑA 82', '#f2b81a', 900)}${_T(110, 36, 9, 'PANINI', '#1a3a8a', 900)}${_R(140, 170, 28, 10, 2, '#3aa86a')}${_T(154, 178, 6, '100%', '#fff', 900)}`,
+  'Booster Base Set w folii': u => `${SH(100, 186, 48, 6)}<defs>${LG(u + 'f', '#3a6ad8', '#1a2a8a', 1)}${LG(u + 's', '#ffffff', '#8a9aa8')}</defs>${_P('M58 14h84v174H58z', `url(#${u}f)`)}${_rep(16, i => _L(`M58 ${16 + (i % 2) * 2}h84`, '#fff', .6, `transform="translate(0 ${i * .6})"`))}${_R(58, 14, 84, 10, 0, `url(#${u}s)`)}${_R(58, 178, 84, 10, 0, `url(#${u}s)`)}
+${_C(100, 92, 26, '#ffd84a')}${FLAME.replace('<path', '<path transform="translate(100 112)"')}${_T(100, 144, 9, 'BASE SET', '#ffd84a', 900)}${_T(100, 158, 6, '11 TRADING CARDS', '#fff', 700)}${_P('M58 14h30L58 120z', '#fff', 'opacity=".25"')}`
+});
+
+// ---------- MONETY ----------
+Object.assign(IART, {
+  'Zestaw monet obiegowych 1949–1990': u => `${SH(100, 182, 90, 6)}${_R(8, 30, 184, 150, 6, '#1d2a4a')}${_R(14, 36, 172, 138, 3, '#14203a')}${_rep(12, i => { const x = 40 + (i % 4) * 40, y = 70 + Math.floor(i / 4) * 40, r = 10 + (i % 3) * 3, m = [['#f6e6a8', '#b8901e'], ['#ffffff', '#8a9096'], ['#f0c79a', '#8a4a14']][i % 3]; return `<defs>${RG(u + 'z' + i, m[0], m[1])}</defs>` + _C(x, y, r + 3, '#0d1528') + _C(x, y, r, `url(#${u}z${i})`) + _T(x, y + 3, 7, [1, 2, 5, 10, 20, 50][i % 6], m[1], 900); })}${_T(100, 52, 8, 'PRL 1949–1990', '#d8b45a', 900)}`,
+  '100 zł Papież 1982': u => coinArt(u, { r: 62, motif: '<path d="M88 62h24l-4 14h-16z"/><path d="M84 78h32l6 60H78z"/><path d="M98 52v10M93 57h14" stroke="#6a7076" stroke-width="3"/>', txt: 'POLSKA RZECZPOSPOLITA LUDOWA', ts: 7, bot: '100 ZŁ', bs: 11 }),
+  '2 zł Polonia 1932': u => coinArt(u, { r: 52, motif: '<path d="M78 128q-4-30 10-46q4-18 18-20q16 2 14 22q-2 10 6 16q-6 6-14 4l2 24z"/><path d="M96 60q-14-10-6-22q10 6 18 0q6 12-6 20z"/>', txt: 'RZECZPOSPOLITA POLSKA', ts: 7, bot: '2 ZŁ', bs: 10 }),
+  '5 zł Piłsudski 1934': u => coinArt(u, { r: 60, motif: M_EAGLE + '<path d="M84 128h32v6H84z"/>', txt: 'RZECZPOSPOLITA POLSKA · 1934', ts: 7, bot: '5 ZŁOTYCH', bs: 10 }),
+  '10 zł Głowa Kobiety 1932': u => coinArt(u, { r: 64, motif: '<path d="M76 140q-6-36 12-52q2-24 22-26q20 4 16 28l8 14-10 4 2 12-10 4q0 10-6 16z"/><path d="M90 64q4-14 22-12q12 4 16 16" stroke="#6a7076" stroke-width="3" fill="none"/>', txt: 'POLSKA · 10 ZŁ · 1932', ts: 7.5 }),
+  '20 zł Bolesław Chrobry 1925': u => coinArt(u, { metal: 'gold', r: 54, motif: M_CROWN + '<path d="M80 142q-4-30 8-46q4-10 12-10t12 10q12 16 8 46z"/><path d="M90 104l-14 34M110 104l14 34" stroke="#8a6410" stroke-width="3"/>', txt: 'BOLESŁAW CHROBRY', ts: 7, bot: '' }),
+  'Dukat Zygmunta III Wazy 1612': u => coinArt(u, { metal: 'gold', r: 56, rough: 1, motif: M_CROWN.replace('M80 84', 'M80 74') + '<path d="M78 86h44v30q0 22-22 30q-22-8-22-30z"/><path d="M100 88v54M80 112h40" stroke="#fff3b0" stroke-width="2"/>', txt: 'SIGIS III D G REX POL', ts: 7 }),
+  'Denar Juliusza Cezara': u => coinArt(u, { r: 48, rough: 1, motif: '<path d="M64 120q0-26 24-28h22q20 0 26 14l12 2-4 6-8-2v22h-8l-2-14h-28l-2 14h-8l-2-14q-6 2-8 12h-6z"/><path d="M136 106q10 10 6 22" stroke="#6a7076" stroke-width="3" fill="none"/><path d="M70 138l-6 10 16-4z"/>', bot: 'CAESAR', bs: 11 }),
+  'Dekadrachma z Syrakuz': u => coinArt(u, { r: 66, rough: 1, motif: '<path d="M84 136q-8-26 6-44q4-20 18-22q14 4 12 20l6 12-8 4 2 10-8 4q0 10-4 16z"/><path d="M92 74q10-8 24 0" stroke="#6a7076" stroke-width="4" fill="none"/>' + _rep(4, i => { const a = i * Math.PI / 2 + .6, x = 100 + Math.cos(a) * 46, y = 100 + Math.sin(a) * 46; return `<path transform="rotate(${a * 57 + 90} ${x} ${y})" d="M${x - 10} ${y}q10-8 20 0q-4 2-6 6q-6-4-14-6z"/>`; }), txt: 'ΣΥΡΑΚΟΣΙΩΝ', ts: 9 }),
+  'Double Eagle 1933': u => coinArt(u, { metal: 'gold', r: 66, motif: _rep(14, i => `<path d="M100 150L${100 + Math.cos(Math.PI + i * Math.PI / 13) * 60} ${150 + Math.sin(Math.PI + i * Math.PI / 13) * 60}" stroke="#8a6410" stroke-width="1.2" opacity=".6"/>`) + '<path d="M60 90q30-6 40 6q10-14 40-8q-16 4-20 12q14 0 18 6q-16 2-26 10l-8 14-6-14q-12-6-24-8q6-6 18-6q-4-8-32-12z"/>', txt: 'UNITED STATES OF AMERICA', ts: 7, bot: 'TWENTY D.', bs: 9 }),
+  '20 zł Nowotko 1974': u => coinArt(u, { metal: 'alu', r: 54, motif: M_EAGLE, txt: 'POLSKA RZECZPOSPOLITA LUDOWA', ts: 6, bot: '20 ZŁ', bs: 11 }),
+  'Marka 1900': u => coinArt(u, { r: 50, motif: '<path d="M100 66l6 6 12-4-2 10 10 6-10 4 4 12-12-2-4 16h-8l-4-16-12 2 4-12-10-4 10-6-2-10 12 4z"/><path d="M92 62h16l-2-8h-12z"/>', txt: 'DEUTSCHES REICH 1900', ts: 7, bot: '1 MARK', bs: 9 })
+});
+
+// ---------- ANTYKI ----------
+Object.assign(IART, {
+  'Lampa nocna z abażurem': u => `${SH(100, 188, 40, 6)}<defs>${LG(u + 'b', '#c8a05a', '#4a3214', 1)}</defs>${_E(100, 180, 34, 8, `url(#${u}b)`)}${_P('M94 178q-10-40 2-80h8q12 40 2 80z', `url(#${u}b)`)}${_P('M30 100q10-60 70-70q60 10 70 70z', '#1f3a2a')}
+${_rep(18, i => _P(`M${34 + i * 7.4} ${100 - Math.sin(i / 17 * Math.PI) * 4}l4 -${18 + Math.sin(i / 17 * Math.PI) * 30}`, 'none', 'stroke="#c8a05a" stroke-width="1.3"'))}${_rep(14, i => _C(42 + (i % 7) * 19, 74 + Math.floor(i / 7) * 16 - (i % 7 === 3 ? 6 : 0), 7, ['#e8a01a', '#d85a2a', '#6ab84a', '#3a8ad8'][i % 4], 'opacity=".9"'))}${_P('M30 100q70 10 140 0', 'none', 'stroke="#c8a05a" stroke-width="3"')}${_E(100, 104, 40, 8, '#ffe8a8', 'opacity=".3"')}`,
+  'Zegar kominkowy': u => `${SH(100, 182, 76, 6)}<defs>${LG(u + 'g', '#fff1b8', '#8a6410', 1)}</defs>${_R(28, 160, 144, 20, 4, `url(#${u}g)`)}${_P('M44 160V90q0-56 56-60q56 4 56 60v70z', `url(#${u}g)`)}${_C(100, 100, 34, '#f8f4ea', 'stroke="#8a6410" stroke-width="4"')}
+${_rep(12, i => _T(100 + Math.sin(i * Math.PI / 6) * 26, 103 - Math.cos(i * Math.PI / 6) * 26, 6, ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'][i], '#222', 700, 'Georgia,serif'))}${_L('M100 100L100 78M100 100L114 108', '#222', 2.4)}${_P('M88 30q12-24 24 0', '#d8b45a')}${_C(100, 18, 8, `url(#${u}g)`)}${_rep(2, i => _P(`M${i ? 160 : 40} 160q${i ? 16 : -16}-10 ${i ? 8 : -8}-30`, 'none', `stroke="url(#${u}g)" stroke-width="6"`))}`,
+  'Srebrna tabakierka': u => `${SH(100, 160, 76, 6)}<defs>${LG(u + 's', '#ffffff', '#7a8086', 1)}</defs>${_P('M24 100h152v40q0 14-14 14H38q-14 0-14-14z', '#8a9096')}${_P('M24 100q0-14 14-14h124q14 0 14 14v10H24z', `url(#${u}s)`)}${_R(24, 96, 152, 14, 6, `url(#${u}s)`)}
+${_P('M40 120q20-10 40 0t40 0 40 0', 'none', 'stroke="#5a6066" stroke-width="1.5"')}${_rep(10, i => _C(40 + i * 13, 132, 2.4, '#5a6066'))}${_R(60, 66, 80, 34, 6, `url(#${u}s)`, 'transform="rotate(-6 100 83)"')}${_P('M76 84q12-14 24 0q12 14 24 0', 'none', 'stroke="#5a6066" stroke-width="2" transform="rotate(-6 100 83)"')}${_C(92, 76, 4, '#3a7aff', 'transform="rotate(-6 100 83)"')}`,
+  'Komoda orzechowa': u => `${SH(100, 186, 86, 6)}<defs>${LG(u + 'w', '#b8743a', '#5a2a10')}</defs>${_R(14, 40, 172, 14, 3, '#7a4420')}${_R(20, 54, 160, 116, 3, `url(#${u}w)`)}${_rep(3, i => _R(28, 62 + i * 36, 144, 30, 3, '#a8642a', 'stroke="#5a2a10" stroke-width="1.5"') + _C(70, 77 + i * 36, 4, '#e8c06a') + _C(130, 77 + i * 36, 4, '#e8c06a') + _P(`M92 ${72 + i * 36}h16l-2 10h-12z`, '#2a1408'))}${_P('M24 170l4 16h8l2-16M162 170l2 16h8l4-16', '#5a2a10')}${_rep(6, i => _P(`M${30 + i * 26} 64q10 4 16 0`, 'none', 'stroke="#7a3a14" stroke-width="1" opacity=".5"'))}`,
+  'Fotel rokokowy': u => `${SH(100, 188, 70, 6)}<defs>${LG(u + 'g', '#fff1b8', '#8a6410', 1)}</defs>${_P('M52 110q-10-80 48-90q58 10 48 90z', `url(#${u}g)`)}${_P('M60 104q-8-66 40-74q48 8 40 74z', '#a8c4e0')}${_rep(10, i => _C(76 + (i % 3) * 24 - (Math.floor(i / 3) % 2) * 12, 48 + Math.floor(i / 3) * 16, 3, '#e8f0f8'))}
+${_P('M40 112q60-14 120 0l-4 28q-56 10-112 0z', '#a8c4e0')}${_P('M40 112q60-14 120 0', 'none', `stroke="url(#${u}g)" stroke-width="5"`)}${_P('M30 104q-6 20 14 34M170 104q6 20-14 34', 'none', `stroke="url(#${u}g)" stroke-width="7"`)}${_P('M50 140q-10 20 0 44M150 140q10 20 0 44M76 146q-2 20 2 36M124 146q2 20-2 36', 'none', `stroke="url(#${u}g)" stroke-width="6"`)}`,
+  'Para kandelabrów XIX w.': u => `${SH(100, 188, 84, 6)}${[56, 144].map(x => `<g><defs>${LG(u + 'k' + x, '#ffffff', '#c9b88a', 1)}</defs>${_E(x, 180, 22, 6, `url(#${u}k${x})`)}${_P(`M${x - 6} 178q-4-50 6-80q10 30 6 80z`, `url(#${u}k${x})`)}${_L(`M${x} 100q-30 0-30-24M${x} 100q30 0 30-24`, `url(#${u}k${x})`, 5)}${[-30, 0, 30].map(d => _R(x + d - 4, d ? 56 : 46, 8, 24, 1, '#fbf6e6') + _P(`M${x + d} ${(d ? 52 : 42)}q-5-8 0-14q5 6 0 14z`, '#ffb43a') + _E(x + d, d ? 80 : 70, 9, 3, '#d8c08a')).join('')}${_C(x, 110, 6, '#e87a9a')}</g>`).join('')}`,
+  'Zegar Longcase 1790': u => `${SH(100, 194, 40, 5)}<defs>${LG(u + 'w', '#8a4a22', '#3a1a08', 1)}</defs>${_P('M64 30q0-24 36-24t36 24v40H64z', `url(#${u}w)`)}${_C(100, 46, 22, '#f8f2e2', 'stroke="#c9a14a" stroke-width="3"')}${_rep(12, i => _L(`M${100 + Math.sin(i * Math.PI / 6) * 16} ${46 - Math.cos(i * Math.PI / 6) * 16}l${Math.sin(i * Math.PI / 6) * 3} ${-Math.cos(i * Math.PI / 6) * 3}`, '#222', 1.5))}${_L('M100 46V32M100 46l10 4', '#222', 1.8)}
+${_R(72, 70, 56, 100, 2, `url(#${u}w)`)}${_R(82, 80, 36, 76, 18, '#2a1408')}${_L('M100 84v54', '#c9a14a', 2)}${_C(100, 140, 9, '#e8c06a')}${_R(62, 168, 76, 26, 2, `url(#${u}w)`)}${_P('M76 6l8-6h32l8 6', '#c9a14a')}`,
+  'Sekretarzyk angielski': u => `${SH(100, 190, 70, 6)}<defs>${LG(u + 'w', '#a8562a', '#4a1a08')}</defs>${_R(36, 16, 128, 64, 2, `url(#${u}w)`)}${_rep(2, i => _R(44 + i * 58, 22, 54, 52, 2, '#c8dce0', 'opacity=".35" stroke="#4a1a08" stroke-width="3"'))}${_rep(6, i => _L(`M${44 + i * 22} 22l10 52`, '#4a1a08', 1.5))}
+${_P('M30 80h140l-14 40H44z', '#7a3412')}${_R(30, 120, 140, 60, 2, `url(#${u}w)`)}${_rep(3, i => _R(36, 126 + i * 18, 128, 14, 2, '#8a3a16', 'stroke="#3a1408" stroke-width="1"') + _P(`M64 ${133 + i * 18}h10M126 ${133 + i * 18}h10`, 'none', 'stroke="#e8c06a" stroke-width="3"'))}${_P('M36 180q-4 6 4 10M164 180q4 6-4 10', 'none', 'stroke="#4a1a08" stroke-width="6"')}${_P('M36 16q64-20 128 0', '#5a2008')}`,
+  'Jajko wielkanocne': u => `${SH(100, 190, 40, 5)}<defs>${RG(u + 'e', '#c8a8f8', '#4a1a8a')}${LG(u + 'g', '#fff1b8', '#8a6410', 1)}</defs>${_P('M80 186h40l-6-18H86z', `url(#${u}g)`)}${_E(100, 104, 50, 66, `url(#${u}e)`)}
+${_rep(5, i => _L(`M${52 + i * 3} ${70 + i * 24}q48 ${i % 2 ? -12 : 12} ${96 - i * 6} 0`, `url(#${u}g)`, 2.5))}${_rep(6, i => _L(`M${60 + i * 16} 44q-6 60 0 124`, `url(#${u}g)`, 1.5, 'opacity=".7"'))}${_rep(14, i => _C(56 + (i % 7) * 15, 70 + Math.floor(i / 7) * 58, 3, '#fff', 'stroke="#d8b45a" stroke-width="1"'))}${_C(100, 38, 6, `url(#${u}g)`)}${_C(100, 104, 10, '#e83a6a', 'stroke="#ffe8a8" stroke-width="2"')}${_E(80, 74, 12, 18, '#fff', 'opacity=".35"')}`,
+  'Kredens z lat 60.': u => `${SH(100, 190, 76, 6)}<defs>${LG(u + 'w', '#d8a46a', '#8a5a2a')}</defs>${_R(26, 16, 148, 76, 3, `url(#${u}w)`)}${_rep(3, i => _R(32 + i * 46, 22, 42, 64, 2, '#c8dce0', 'opacity=".45" stroke="#6a3a14" stroke-width="2.5"'))}${_rep(6, i => _P(`M${40 + (i % 3) * 46} ${44 + Math.floor(i / 3) * 24}h22v10h-22z`, ['#e8f0f2', '#e87a6a', '#7ab8d8'][i % 3], 'opacity=".7"'))}
+${_R(18, 92, 164, 10, 2, '#6a3a14')}${_R(24, 102, 152, 70, 3, `url(#${u}w)`)}${_rep(2, i => _R(30 + i * 72, 108, 68, 58, 2, '#c88e52', 'stroke="#6a3a14" stroke-width="1.5"') + _R(56 + i * 72 + (i ? -20 : 36), 130, 4, 14, 1, '#e8e2d2'))}${_L('M36 172l-6 18M164 172l6 18', '#3a2414', 5)}`,
+  'Krzesło gięte z Wiednia': u => `${SH(100, 192, 46, 5)}<g fill="none" stroke="#3a1c0c" stroke-linecap="round">${_P('M74 120q-10-80 26-100q36 20 26 100', 'none', 'stroke="#3a1c0c" stroke-width="7"')}${_P('M84 100q-6-50 16-64q22 14 16 64', 'none', 'stroke="#3a1c0c" stroke-width="4"')}${_P('M80 70q20 10 40 0', 'none', 'stroke="#3a1c0c" stroke-width="4"')}
+<path d="M70 126L60 190M130 126l10 64M84 130l-6 60M116 130l6 60" stroke-width="6"/><ellipse cx="100" cy="160" rx="34" ry="8" stroke-width="4"/></g>${_E(100, 122, 40, 12, '#c8a46a')}${_E(100, 122, 40, 12, 'none', 'stroke="#3a1c0c" stroke-width="5"')}${_rep(30, i => _L(`M${68 + (i % 10) * 6.4} ${115 + Math.floor(i / 10) * 5}l4 3`, '#8a6a3a', .8))}`
+});
+
+// ---------- OBRAZY ----------
+function framed(u, inner, o = {}) {
+  const w = o.w || 150, h = o.h || 116, x = 100 - w / 2, y = 96 - h / 2, f = o.f || 12;
+  return `${SH(100, y + h + 14, w * .55, 6)}<defs>${LG(u + 'fr', o.fc1 || '#f1d07a', o.fc2 || '#7a5414', 1)}<clipPath id="${u}cl"><rect x="${x + f}" y="${y + f}" width="${w - 2 * f}" height="${h - 2 * f}"/></clipPath></defs>${_R(x, y, w, h, 2, `url(#${u}fr)`)}${_R(x + 4, y + 4, w - 8, h - 8, 1, 'none', `stroke="${o.fc2 || '#7a5414'}" stroke-width="1.5" opacity=".6"`)}<g clip-path="url(#${u}cl)"><g transform="translate(${x + f} ${y + f})">${inner(w - 2 * f, h - 2 * f)}</g></g>${_R(x + f, y + f, w - 2 * f, h - 2 * f, 0, 'none', 'stroke="#000" stroke-width="2" opacity=".35"')}`;
+}
+Object.assign(IART, {
+  'Pejzaż olejny': u => framed(u, (w, h) => `<defs>${LG(u + 'sk', '#9ac8e8', '#f8e0b0')}</defs>${_R(0, 0, w, h, 0, `url(#${u}sk)`)}${_P(`M0 ${h * .55}q30-24 60-6t70-14v${h}H0z`, '#7a9a5a')}${_P(`M0 ${h * .7}q40-14 80 0t50-6v${h}H0z`, '#5a7a3a')}${_P(`M0 ${h * .85}q60-10 ${w} 0V${h}H0z`, '#c8a45a')}${_rep(4, i => _C(14 + i * 9, h * .6 - i * 2, 6, '#3a5a2a'))}${_C(w * .78, h * .25, 9, '#fff4c8', 'opacity=".9"')}`),
+  'Martwa natura w ramie': u => framed(u, (w, h) => `${_R(0, 0, w, h, 0, '#3a2a1a')}${_R(0, h * .7, w, h * .3, 0, '#6a4a2a')}${_E(w / 2, h * .72, 40, 8, '#d8d0b8')}${_C(w / 2 - 16, h * .6, 12, '#c4362a')}${_C(w / 2 + 8, h * .58, 13, '#e8b43a')}${_C(w / 2 - 2, h * .5, 10, '#7a9a3a')}${_rep(5, i => _C(w / 2 + 24 + (i % 2) * 6, h * .54 + i * 4, 3.5, '#5a2a6a'))}${_P(`M${w * .2} ${h * .7}v-40q0-8 6-8h4q6 0 6 8v40z`, '#2a4a3a', 'opacity=".9"')}`, { fc1: '#2a1a10', fc2: '#0d0805' }),
+  'Portret kobiety': u => framed(u, (w, h) => `${_R(0, 0, w, h, 0, '#4a5a3a')}${_P(`M${w * .2} ${h}q0-30 ${w * .3}-36q${w * .3} 6 ${w * .3} 36z`, '#2a3a5a')}${_E(w / 2, h * .42, 14, 18, '#f0cbb0')}${_P(`M${w / 2 - 16} ${h * .4}q0-24 16-24t16 24q-4-14-16-14t-16 14z`, '#5a3a1a')}${_C(w / 2 - 5, h * .4, 1.4, '#222')}${_C(w / 2 + 5, h * .4, 1.4, '#222')}${_P(`M${w / 2 - 4} ${h * .5}q4 2 8 0`, 'none', 'stroke="#a33" stroke-width="1.2"')}${_P(`M${w * .62} ${h * .2}q20 10 10 40`, 'none', 'stroke="#8a6a3a" stroke-width="4" opacity=".6"')}`, { w: 110, h: 140 }),
+  'Cerkiew': u => framed(u, (w, h) => `${_R(0, 0, w, h, 0, '#e8d8a0')}${_P(`M0 ${h * .8}q${w / 2}-10 ${w} 0V${h}H0z`, '#8ab85a')}${_R(w * .3, h * .42, w * .4, h * .4, 0, '#c8a05a')}${_P(`M${w * .3} ${h * .42}l${w * .2}-${h * .14} ${w * .2} ${h * .14}z`, '#5a8a6a')}${_E(w * .5, h * .22, 9, 11, '#3a7a5a')}${_L(`M${w * .5} ${h * .11}v-8M${w * .5 - 4} ${h * .08}h8`, '#c8a43a', 2)}${_E(w * .34, h * .34, 6, 8, '#3a7a5a')}${_E(w * .66, h * .34, 6, 8, '#3a7a5a')}${_R(w * .45, h * .64, w * .1, h * .18, 4, '#5a3a1a')}${_rep(3, i => _C(18 + i * 40, h * .76, 6, '#3a6a2a'))}`, { fc1: '#9a7a4a', fc2: '#4a3a1a', f: 9 }),
+  'Autoportret': u => framed(u, (w, h) => `${_R(0, 0, w, h, 0, '#f2c23a')}${_rep(10, i => _R((i * 23) % w, h * .55 + (i % 3) * 6, 10, h * .45, 0, ['#3a6ad8', '#e84a3a', '#3ab86a', '#1a1a1a'][i % 4]))}${_C(w / 2, h * .38, 22, '#f0a888', 'stroke="#1a1a1a" stroke-width="2.5"')}${_C(w / 2 - 8, h * .35, 3, '#1a1a1a')}${_C(w / 2 + 8, h * .35, 3, '#1a1a1a')}${_P(`M${w / 2 - 8} ${h * .46}q8 6 16 0`, 'none', 'stroke="#1a1a1a" stroke-width="2.5"')}${_P(`M${w / 2 - 22} ${h * .3}q22-24 44 0`, 'none', 'stroke="#1a1a1a" stroke-width="5"')}`, { w: 120, h: 140, fc1: '#e8e8e8', fc2: '#8a8a8a', f: 8 }),
+  'Szarża ułanów': u => framed(u, (w, h) => `<defs>${LG(u + 'sk', '#b8c8d0', '#e8d8b0')}</defs>${_R(0, 0, w, h, 0, `url(#${u}sk)`)}${_R(0, h * .7, w, h * .3, 0, '#8a7a4a')}${[[30, 0], [70, 6], [104, -4]].map(([x, d]) => `<g transform="translate(${x} ${h * .62 + d})">${_P('M-20 6q0-12 12-14h20q8-10 14-8l-4 8q0 8-8 12l2 14h-4l-4-12h-16l-6 12h-4l2-14q-6 4-6 10h-2z', '#3a2414')}${_R(-6, -22, 8, 14, 2, '#2a3a6a')}${_C(-2, -26, 4, '#e8c4a0')}${_R(-6, -34, 8, 6, 1, '#c4162a')}${_L('M2 -20l20 -26', '#6a5a3a', 1.6)}${_P('M20 -46l6 -2-2 6z', '#c4162a')}</g>`).join('')}${_E(w * .7, h * .7, 40, 8, '#c8b88a', 'opacity=".6"')}`),
+  'Dzieci w ogrodzie': u => framed(u, (w, h) => `${_R(0, 0, w, h, 0, '#5a8a5a')}${_rep(8, i => _C(10 + i * 18, 14 + (i % 2) * 10, 12, '#3a6a3a'))}${[w * .3, w * .55, w * .78].map((x, i) => _P(`M${x - 10} ${h * .88}l4-${h * .32}h12l4 ${h * .32}z`, ['#e85a5a', '#3a6ad8', '#f2c23a'][i]) + _C(x, h * .46, 10, '#f6dcc4') + _C(x - 3, h * .45, 1.4, '#222') + _C(x + 3, h * .45, 1.4, '#222') + _E(x, h * .38, 12, 5, ['#2a2a2a', '#c8a43a', '#6a3a1a'][i])).join('')}${_rep(6, i => _C(12 + i * 22, h * .92, 4, ['#ff7a9a', '#ffe84a'][i % 2]))}`, { fc1: '#e8e8d8', fc2: '#8a8a7a' }),
+  'Kuropatwy': u => framed(u, (w, h) => `<defs>${LG(u + 'sn', '#c8ccd8', '#f6f6f8')}</defs>${_R(0, 0, w, h, 0, `url(#${u}sn)`)}${_P(`M0 ${h * .55}q${w * .5}-8 ${w} 0V${h}H0z`, '#f8f8fa')}${_rep(8, i => _L(`M${8 + i * 16} ${h * .6}l${(i % 2) * 4 - 2} -${16 + (i % 3) * 8}`, '#6a5a3a', 1.4))}${_rep(5, i => { const x = 20 + i * 24, y = h * .74 + (i % 2) * 8; return _E(x, y, 10, 6, '#8a6a4a') + _C(x + 8, y - 4, 4, '#a87a4a') + _E(x - 2, y + 1, 6, 3, '#c8a88a'); })}`, { fc1: '#c8b88a', fc2: '#5a4a2a' }),
+  'Bez tytułu': u => framed(u, (w, h) => `<defs>${RG(u + 'bk', '#e8a03a', '#3a1a08')}</defs>${_R(0, 0, w, h, 0, `url(#${u}bk)`)}${_P(`M${w * .45} ${h}l4-${h * .7}q4-12 8 0l4 ${h * .7}z`, '#1a0d05')}${_P(`M${w * .3} ${h * .4}q${w * .2}-30 ${w * .4} 0`, 'none', 'stroke="#1a0d05" stroke-width="5"')}${_rep(6, i => _L(`M${w * .5} ${h * .3}l${(i - 2.5) * 14} -30`, '#1a0d05', 1.6))}${_P(`M0 ${h * .9}q${w / 2}-20 ${w} 0V${h}H0z`, '#2a1206')}${_C(w * .5, h * .2, 6, '#ffe8a8', 'opacity=".7"')}`, { fc1: '#2a2a2a', fc2: '#0a0a0a', f: 8 }),
+  'Abstrakcja na płótnie': u => framed(u, (w, h) => `${_R(0, 0, w, h, 0, '#f4f0e6')}${_C(w * .3, h * .4, 26, '#e84a3a', 'opacity=".85"')}${_R(w * .45, h * .15, 40, 56, 0, '#3a6ad8', 'opacity=".8"')}${_P(`M${w * .1} ${h * .9}L${w * .6} ${h * .5}L${w * .9} ${h * .95}z`, '#f2c23a', 'opacity=".85"')}${_L(`M0 ${h * .7}q${w * .5}-40 ${w} 10`, '#1a1a1a', 4)}`, { f: 5, fc1: '#e8e4d8', fc2: '#c8c4b8' }),
+  'Kompozycja M': u => framed(u, (w, h) => `<defs>${RG(u + 'op', '#ff3a6a', '#1a1a5a')}${RG(u + 'op2', '#3affc8', '#1a1a5a')}</defs>${_R(0, 0, w, h, 0, '#14143a')}${_C(w * .4, h * .5, 44, `url(#${u}op)`, 'opacity=".9"')}${_C(w * .62, h * .48, 30, `url(#${u}op2)`, 'opacity=".75"')}${_C(w * .4, h * .5, 18, '#ffe8a8', 'opacity=".5"')}`, { f: 6, fc1: '#e8e8e8', fc2: '#9a9a9a' })
+});
+
+// ---------- OSOBLIWOŚCI ----------
+Object.assign(IART, {
+  'Kula kryształowa': u => `${SH(100, 188, 50, 6)}<defs>${RG(u + 'k', '#e8f0ff', '#5a3a9a')}${LG(u + 'g', '#e8c06a', '#5a3a0a', 1)}</defs>${_P('M60 186l10-30h60l10 30z', `url(#${u}g)`)}${_C(100, 96, 60, `url(#${u}k)`, 'opacity=".9"')}${_P('M70 100q30-40 60 0q-30 30-60 0z', '#c8a8ff', 'opacity=".35"')}${_C(100, 100, 12, '#fff', 'opacity=".4"')}${_E(76, 64, 18, 10, '#fff', 'opacity=".6" transform="rotate(-30 76 64)"')}${_rep(8, i => _C(70 + (i * 37) % 60, 80 + (i * 23) % 40, 1.5, '#fff', 'opacity=".8"'))}`,
+  'Kompas okrętowy z 1890': u => `${SH(100, 186, 70, 6)}<defs>${LG(u + 'b', '#f6d07a', '#7a5414', 1)}</defs>${_R(24, 120, 152, 62, 4, '#5a2a10')}${_C(100, 100, 70, `url(#${u}b)`)}${_C(100, 100, 60, '#f4ead2')}${_rep(32, i => _L(`M${100 + Math.cos(i * .196) * 54} ${100 + Math.sin(i * .196) * 54}l${Math.cos(i * .196) * (i % 4 ? 4 : 8)} ${Math.sin(i * .196) * (i % 4 ? 4 : 8)}`, '#333', 1.2))}
+${_P('M100 50l8 50-8 50-8-50z', '#c4162a')}${_P('M100 100l8 0-8 50-8-50z', '#1a1a1a')}${_P('M50 100l50-8 50 8-50 8z', '#555', 'opacity=".5"')}${_T(100, 64, 10, 'N', '#c4162a', 900, 'Georgia,serif')}${_C(100, 100, 5, `url(#${u}b)`)}${_E(76, 70, 24, 12, '#fff', 'opacity=".35"')}`,
+  'Mapa skarbów na pergaminie': u => `${SH(100, 172, 90, 6)}<defs>${LG(u + 'p', '#f2dca0', '#b88a4a', 1)}</defs>${_P('M14 40q40-10 86 0t86 0v120q-40 10-86 0t-86 0z', `url(#${u}p)`)}${_E(14, 100, 8, 60, '#c89a5a')}${_E(186, 100, 8, 60, '#c89a5a')}${_P('M40 80q20-20 50-10q20 10 30-4q20-10 40 10q10 30-20 40q-30 20-60 6q-40-10-40-42z', '#c8b07a', 'stroke="#7a5a2a" stroke-width="2"')}
+${_L('M56 130q30-40 56-20t40-30', '#7a2a1a', 2.2, 'stroke-dasharray="5 4"')}${_P('M146 74l8 8M154 74l-8 8', 'none', 'stroke="#c4162a" stroke-width="4"')}${_C(52, 134, 4, '#7a2a1a')}${_C(166, 136, 12, 'none', 'stroke="#7a5a2a" stroke-width="1.4"')}${_P('M166 124v24M154 136h24', 'none', 'stroke="#7a5a2a" stroke-width="1.4"')}${_rep(3, i => _P(`M${60 + i * 14} 70l6-10 6 10z`, '#7a5a2a'))}`,
+  'Cewka Tesli (replika)': u => `${SH(100, 190, 50, 6)}${_R(56, 168, 88, 20, 3, '#2a2a2a')}<defs>${LG(u + 'c', '#e8a05a', '#7a3a0a', 1)}</defs>${_R(80, 70, 40, 98, 4, `url(#${u}c)`)}${_rep(24, i => _L(`M80 ${74 + i * 4}h40`, '#5a2a0a', .8))}${_E(100, 54, 42, 16, '#c9ced4')}${_E(100, 50, 42, 16, '#e8ebee')}
+${_L('M140 46l20-20l-6 14 16-12-10 18 14-6', '#bfe0ff', 2.4)}${_L('M60 46l-22-18l8 14-16-10 10 18-14-4', '#bfe0ff', 2.4)}${_L('M100 34l-4-24 8 10 2-14', '#dfeaff', 2)}${_C(100, 40, 30, '#9ac8ff', 'opacity=".15"')}`,
+  'Meteoryt żelazny 2 kg': u => `${SH(100, 172, 74, 6)}<defs>${RG(u + 'm', '#9aa0a8', '#2a2c30')}</defs>${_P('M30 120q-6-40 30-60q30-20 60-10q40 10 50 50q6 40-30 54q-40 12-80 0q-28-10-30-34z', `url(#${u}m)`)}${_rep(12, i => _E(50 + (i * 31) % 110, 74 + (i * 17) % 80, 5 + i % 4, 4 + i % 3, '#1a1c20', 'opacity=".55"'))}${_P('M120 60q30 10 36 40q-20-20-36-40z', '#e8ebee', 'opacity=".45"')}${_rep(6, i => _L(`M128 ${68 + i * 6}l${10 + i * 2} ${i * 3}`, '#c9ced4', .8, 'opacity=".7"'))}`,
+  'Automat z wróżbami': u => `${SH(100, 194, 50, 5)}<defs>${LG(u + 'w', '#8a2a3a', '#3a0a14', 1)}${LG(u + 'g', '#f6d07a', '#8a6414', 1)}</defs>${_P('M50 194V40q0-30 50-30t50 30v154z', `url(#${u}w)`)}${_P('M60 130V50q0-26 40-26t40 26v80z', '#2a1a3a')}${_P('M60 130V50q0-26 40-26t40 26v80z', '#9ac8ff', 'opacity=".2"')}
+${_P('M76 130q0-30 24-34q24 4 24 34z', '#3a6a3a')}${_C(100, 80, 14, '#e8c4a0')}${_P('M84 76q16-24 32 0l-4-12q-12-10-24 0z', '#c4162a')}${_C(100, 70, 3, '#ffd84a')}${_C(95, 80, 1.6, '#222')}${_C(105, 80, 1.6, '#222')}${_C(100, 110, 8, '#9ac8ff', 'opacity=".7"')}
+${_R(70, 140, 60, 16, 3, `url(#${u}g)`)}${_T(100, 152, 8, 'WRÓŻBY', '#5a0a14', 900)}${_R(92, 164, 16, 6, 2, '#111')}${_L('M50 40q50-40 100 0', `url(#${u}g)`, 4)}`,
+  'Automat z śpiewającym ptaszkiem': u => `${SH(100, 190, 60, 6)}<defs>${LG(u + 'g', '#f6d07a', '#7a5414', 1)}</defs>${_R(46, 156, 108, 30, 4, `url(#${u}g)`)}${_rep(6, i => _C(60 + i * 16, 171, 4, '#3a7aff', 'stroke="#fff" stroke-width="1"'))}${_P('M54 156V80q0-60 46-60t46 60v76', 'none', `stroke="url(#${u}g)" stroke-width="3"`)}${_rep(9, i => _L(`M${60 + i * 10} 156V${80 - Math.sin((i + .5) / 9 * Math.PI) * 50}`, '#d8b45a', 1.4))}${_C(100, 20, 6, `url(#${u}g)`)}
+${_L('M70 120h60', '#7a5414', 3)}${_E(100, 108, 14, 10, '#e8a03a')}${_C(112, 100, 7, '#e8a03a')}${_P('M118 98l10 2-10 4z', '#7a4a1a')}${_C(114, 98, 1.6, '#111')}${_P('M86 108l-14 8 14 2z', '#3a6ad8')}${_P('M96 106q6-10 12 0', '#c4362a', 'opacity=".7"')}${_L('M132 84q8-6 4-14M140 90q10-10 4-24', '#fff', 1.4, 'opacity=".7"')}`,
+  'Skarabeusz z fajansu': u => `${SH(100, 172, 56, 6)}<defs>${RG(u + 's', '#7ae8d8', '#1a6a7a')}</defs>${_E(100, 108, 50, 58, `url(#${u}s)`)}${_P('M66 70q34-30 68 0q-34 10-68 0z', '#1a6a7a')}${_L('M100 72v90', '#0d4a54', 3)}${_P('M60 100q40 10 80 0', 'none', 'stroke="#0d4a54" stroke-width="2"')}
+${_rep(6, i => _L(`M${i < 3 ? 54 : 146} ${92 + (i % 3) * 22}l${i < 3 ? -18 : 18} ${(i % 3 - 1) * 8}`, '#1a6a7a', 4))}${_P('M84 120l6 10 6-10M104 120l6 10 6-10M90 142h20', 'none', 'stroke="#0d4a54" stroke-width="2"')}${_E(84, 86, 12, 8, '#fff', 'opacity=".4"')}`,
+  'Szkatułka z tajemnym mechanizmem': u => `${SH(100, 178, 84, 6)}<defs>${LG(u + 'w', '#c8844a', '#4a2008', 1)}</defs>${_P('M20 90l80-30 80 30-80 30z', `url(#${u}w)`)}${_P('M20 90v60l80 30v-60z', '#7a3a14')}${_P('M180 90v60l-80 30v-60z', '#5a2a0a')}
+${_rep(4, i => _P(`M${36 + i * 16} ${96 + i * 6}l0 40`, 'none', 'stroke="#c8844a" stroke-width="1.2" opacity=".6"'))}${_P('M60 90l40-15 40 15-40 15z', '#e8c06a', 'opacity=".55"')}${_P('M80 90l20-7 20 7-20 7z', '#4a2008')}${_rep(5, i => _C(116 + i * 13, 120 + i * 4, 4, '#c9a14a', 'stroke="#5a3a0a" stroke-width="1"'))}${_C(142, 124, 8, 'none', 'stroke="#c9a14a" stroke-width="2" stroke-dasharray="3 2"')}`,
+  'Fragment meteorytu marsjańskiego': u => `${SH(100, 182, 70, 6)}${_R(32, 150, 136, 32, 4, '#1a1a1a')}${_R(40, 156, 120, 18, 2, '#2a2a2a')}${_T(100, 168, 8, 'MARS · NWA', '#d8b45a', 900)}${_P('M46 150V60q0-30 54-30t54 30v90z', '#e8f0f6', 'opacity=".22" stroke="#cfd8e0" stroke-width="2"')}
+<defs>${RG(u + 'm', '#e8885a', '#5a1a0a')}</defs>${_P('M66 140q-10-30 10-50q20-24 44-14q24 12 18 40q-4 24-30 28q-28 6-42-4z', `url(#${u}m)`)}${_rep(8, i => _C(76 + (i * 19) % 50, 96 + (i * 13) % 40, 2 + i % 3, '#3a0a04', 'opacity=".5"'))}${_P('M50 60q10-24 40-26L50 120z', '#fff', 'opacity=".25"')}`
+});
+
+// ---------- ZABAWKI ----------
+function carSide(x, y, s, c, w = '#1a1a1a') { return `<g transform="translate(${x} ${y}) scale(${s})">${_P('M-30 4q0-10 10-12l10-10h22l12 10q14 2 14 12v6h-68z', c)}${_P('M-8 -16h18l8 8h-30z', '#bfe0ff', 'opacity=".85"')}${_C(-16, 10, 7, w)}${_C(20, 10, 7, w)}${_C(-16, 10, 3, '#c9ced4')}${_C(20, 10, 3, '#c9ced4')}${_R(32, 0, 6, 3, 1, '#ffd84a')}</g>`; }
+Object.assign(IART, {
+  'Hot Wheels w blistrze': u => `${SH(100, 188, 60, 6)}${_P('M40 12h120v176H40z', '#f8761a')}${_C(100, 22, 6, '#fff')}${_P('M44 32h112v44H44z', '#d8261a')}${_P('M48 60q30-30 104-16q-40 2-64 22z', '#ffd84a')}${_T(100, 58, 13, 'HOT WHEELS', '#fff', 900)}
+${_R(52, 88, 96, 80, 14, '#e8f4ff', 'opacity=".45" stroke="#fff" stroke-width="2"')}${carSide(100, 128, 1.15, '#2a6ad8')}${_P('M58 92h30L58 140z', '#fff', 'opacity=".45"')}${_R(116, 168, 34, 12, 2, '#1a1a1a')}${_T(133, 177, 7, '1:64', '#fff', 900)}`,
+  'Kolekcja 40 resoraków': u => `${SH(100, 186, 92, 6)}<defs>${LG(u + 'c', '#c4362a', '#7a1a10')}</defs>${_P('M10 40h180v20H10z', '#7a1a10')}${_P('M10 60h180l-6 120H16z', `url(#${u}c)`)}${_R(18, 66, 164, 108, 3, '#f2e6c8')}${_rep(4, i => _L(`M18 ${93 + i * 27}h164`, '#c8b88a', 1.5))}${_rep(3, i => _L(`M${59 + i * 41} 66v108`, '#c8b88a', 1.5))}
+${_rep(16, i => carSide(38 + (i % 4) * 41, 82 + Math.floor(i / 4) * 27, .42, ['#e84a3a', '#3a8ad8', '#3ab86a', '#f2c23a', '#8a4ad8', '#1a1a1a', '#e87a1a', '#e8e8e8'][i % 8]))}${_R(88, 34, 24, 10, 3, '#c9ced4')}${_T(100, 54, 9, 'MATCHBOX', '#f2d03a', 900)}${_rep(2, i => _R(30 + i * 124, 42, 16, 12, 2, '#c9ced4'))}`,
+  'Furby (1998)': u => `${SH(100, 186, 56, 6)}<defs>${RG(u + 'f', '#7ad8c8', '#1a7a7a')}</defs>${_C(100, 112, 62, `url(#${u}f)`)}${_rep(60, i => _L(`M${48 + (i * 13) % 104} ${56 + (i * 29) % 110}l${(i % 3) - 1} 7`, '#0d5a5a', 1.2, 'opacity=".55"'))}${_C(62, 62, 12, `url(#${u}f)`)}${_C(138, 62, 12, `url(#${u}f)`)}${_C(62, 62, 6, '#f2b8c8')}${_C(138, 62, 6, '#f2b8c8')}
+${_C(82, 104, 15, '#fff')}${_C(118, 104, 15, '#fff')}${_C(84, 106, 7, '#5a3a1a')}${_C(116, 106, 7, '#5a3a1a')}${_C(86, 103, 2.4, '#fff')}${_C(118, 103, 2.4, '#fff')}${_E(100, 130, 8, 5, '#f27aa0')}${_P('M90 140q10 8 20 0', 'none', 'stroke="#0d4a4a" stroke-width="2.4"')}${_R(70, 168, 60, 14, 3, '#f2d03a')}${_T(100, 179, 8, 'MÓWI! 1998', '#5a3a0a', 900)}`,
+  'Tamagotchi pierwszej generacji': u => `${SH(100, 186, 48, 6)}<defs>${RG(u + 't', '#7ad3ff', '#1a5aa8')}</defs>${_L('M100 22q-10-18 10-18', '#c4362a', 3)}${_C(100, 22, 8, 'none', 'stroke="#c4362a" stroke-width="3"')}${_P('M100 30q60 4 60 80q0 70-60 72q-60-2-60-72q0-76 60-80z', `url(#${u}t)`)}${_rep(16, i => _C(60 + (i * 17) % 80, 50 + (i * 31) % 120, 3, ['#ffd84a', '#ff7aa8', '#fff'][i % 3], 'opacity=".75"'))}
+${_R(66, 72, 68, 58, 10, '#e8eef0')}${_R(74, 80, 52, 42, 3, '#b8c8a0')}${_rep(12, i => _R(90 + (i % 4) * 5, 92 + Math.floor(i / 4) * 5, 4.5, 4.5, 0, [1, 2, 5, 6, 8, 9, 10, 11].includes(i) ? '#1a2a10' : 'none'))}${_C(78, 150, 7, '#ffd84a')}${_C(100, 156, 7, '#ffd84a')}${_C(122, 150, 7, '#ffd84a')}`,
+  'Pirate Ship 6285': u => `${SH(100, 186, 90, 6)}${_P('M14 128h172l-22 48H36z', '#5a3a1a')}${_rep(4, i => _R(36 + i * 34, 140, 22, 8, 1, '#3a2410'))}${_rep(9, i => _C(28 + i * 18, 130, 3, '#7a5a3a'))}${_R(14, 116, 36, 14, 1, '#5a3a1a')}${_R(150, 112, 36, 18, 1, '#5a3a1a')}
+${_L('M70 128V30M130 128V40', '#3a2410', 4)}${_rep(2, i => _P(`M${46 + i * 60} ${42 + i * 10}h48q6 24 0 50h-48q6-24 0-50z`, '#f6f2e4') + _rep(4, k => _R(46 + i * 60, 46 + i * 10 + k * 12, 48, 5, 0, '#c4362a')))}${_P('M70 30l18 6-18 6z', '#1a1a1a')}${_rep(12, i => _C(18 + i * 15, 178, 3, '#2a6ad8', 'opacity=".6"'))}${_R(150, 98, 10, 14, 2, '#ffd84a')}${_C(155, 94, 4, '#ffd84a')}`,
+  'Figurka Luke 12-back': u => `${SH(100, 190, 56, 6)}${_R(42, 10, 116, 178, 6, '#1a1a3a')}${_rep(30, i => _C(48 + (i * 37) % 104, 16 + (i * 23) % 60, .9, '#fff'))}${_T(100, 40, 11, 'SPACE PILOT', '#ffd84a', 900)}${_rep(12, i => _R(50 + (i % 6) * 17, 54 + Math.floor(i / 6) * 10, 13, 7, 1, '#3a3a6a'))}${_T(140, 180, 6, '12 BACK', '#ffd84a', 900)}
+${_P('M56 86h88v84H56z', '#e8f4ff', 'opacity=".4" stroke="#fff" stroke-width="2"')}${_P('M88 164l2-36h20l2 36z', '#e8762a')}${_P('M86 130q-4-22 14-24q18 2 14 24z', '#e8762a')}${_C(100, 98, 10, '#f2f2f2')}${_R(93, 94, 14, 7, 3, '#2a3a5a')}${_L('M86 116l-10 20M114 116l10 20', '#e8762a', 5)}${_R(94, 118, 12, 8, 1, '#c9ced4')}${_P('M58 90h30L58 130z', '#fff', 'opacity=".4"')}`,
+  'Barbie z 1959': u => `${SH(100, 190, 56, 6)}${_R(44, 10, 112, 178, 4, '#ff7ab8')}${_R(52, 34, 96, 146, 3, '#fbe8f2')}${_T(100, 28, 11, 'LALKA 1959', '#fff', 900, 'Georgia,serif')}
+${_P('M76 170q6-50 24-62q18 12 24 62z', '#3ab8c8')}${_P('M88 108q-2-14 12-16q14 2 12 16z', '#3ab8c8')}${_C(100, 74, 12, '#f6d8c4')}${_P('M86 76q0-24 14-24t14 24q-4-12-14-12t-14 12z', '#7a4a2a')}${_L('M88 96l-10 24M112 96l10 24', '#f6d8c4', 5)}${_C(96, 74, 1.4, '#1a3a8a')}${_C(104, 74, 1.4, '#1a3a8a')}${_P('M97 80q3 2 6 0', 'none', 'stroke="#d8264a" stroke-width="1.6"')}${_rep(5, i => _C(82 + i * 9, 150, 3, '#fff', 'opacity=".8"'))}${_P('M52 34h28L52 90z', '#fff', 'opacity=".4"')}`,
+  'Miś pluszowy z 1905': u => `${SH(100, 188, 56, 6)}<defs>${RG(u + 'f', '#e8b878', '#8a5a2a')}</defs>${_E(54, 130, 14, 26, `url(#${u}f)`, 'transform="rotate(25 54 130)"')}${_E(146, 130, 14, 26, `url(#${u}f)`, 'transform="rotate(-25 146 130)"')}${_E(100, 136, 44, 44, `url(#${u}f)`)}${_E(100, 142, 24, 24, '#f2d8a8', 'opacity=".6"')}
+${_E(70, 176, 20, 11, `url(#${u}f)`)}${_E(130, 176, 20, 11, `url(#${u}f)`)}${_C(66, 40, 14, `url(#${u}f)`)}${_C(134, 40, 14, `url(#${u}f)`)}${_C(66, 40, 7, '#c88a4a')}${_C(100, 70, 36, `url(#${u}f)`)}${_E(100, 84, 15, 11, '#f2d8a8')}${_E(100, 78, 6, 4.5, '#2a1a10')}
+${_C(86, 64, 4, '#1a1a1a')}${_C(114, 64, 4, '#1a1a1a')}${_P('M94 90q6 5 12 0', 'none', 'stroke="#2a1a10" stroke-width="2.4"')}${_C(134, 42, 4, '#d8dce0', 'stroke="#888" stroke-width="1"')}${_R(130, 48, 10, 6, 1, '#f2e8a8')}`,
+  'Kolejka parowa z 1910': u => `${SH(100, 178, 94, 6)}${_L('M4 168h192', '#5a5a5a', 3)}${_rep(16, i => _R(6 + i * 12, 166, 8, 6, 1, '#5a3a1a'))}${_R(14, 98, 70, 54, 3, '#2a5a3a')}${_R(24, 70, 50, 30, 3, '#1a1a1a')}${_C(110, 124, 30, '#1d1d1f', 'transform="scale(1 .9)"')}${_R(82, 104, 64, 44, 14, '#2a5a3a')}${_R(124, 76, 12, 30, 2, '#1a1a1a')}${_P('M118 76h24l-4-10h-16z', '#1a1a1a')}
+${_rep(3, i => _C(30 + i * 36 + (i > 1 ? 32 : 0), 156, i === 0 ? 12 : 14, '#c4362a', 'stroke="#1a1a1a" stroke-width="3"'))}${_L('M30 156h102', '#c9ced4', 3)}${_R(14, 98, 70, 6, 1, '#c9a14a')}${_R(82, 120, 64, 4, 1, '#c9a14a')}${_T(50, 132, 8, 'MÄRKLIN', '#f2d03a', 900)}${_C(150, 120, 5, '#ffe8a8')}${_C(130, 58, 8, '#ddd', 'opacity=".5"')}${_C(140, 44, 11, '#ddd', 'opacity=".35"')}`,
+  'Prototyp Game Boya': u => `${SH(100, 186, 50, 6)}${_R(52, 12, 96, 168, 10, '#b8b4aa')}${_R(60, 22, 80, 64, 6, '#4a4a52')}${_R(70, 30, 60, 46, 0, '#8aa83a')}${_rep(6, i => _L(`M74 ${36 + i * 7}h${30 + (i * 7) % 20}`, '#2a3a10', 2))}${_R(66, 96, 68, 8, 2, '#fff', 'stroke="#c33" stroke-width="1"')}${_T(100, 102, 6, 'PROTOTYPE · TEST', '#c33', 900)}
+${_R(68, 118, 8, 26, 2, '#2a2a2a')}${_R(59, 127, 26, 8, 2, '#2a2a2a')}${_C(126, 122, 8, '#6a1a3a')}${_C(110, 134, 8, '#6a1a3a')}${_L('M140 160q30 10 40 30', '#c4362a', 2.5)}${_L('M144 164q24 4 30 26', '#3a6ad8', 2.5)}${_R(130, 150, 16, 20, 2, '#1d6a3a')}${_rep(6, i => _R(132, 152 + i * 3, 12, 1.5, 0, '#c9a14a'))}`
+});
+
 /* ===== Realistyczna scena lombardu ===== */
 function sceneBG(t, shelfItems) {
   // t: 0..1 pora dnia
@@ -1510,7 +2167,7 @@ function genItem(o = {}) {
 function itemInner(it, pfx = '', noWear) {
   const u = 'g' + pfx + it.uid.replace(/\W/g, '');
   const p = PAL[it.ci % PAL.length].c;
-  const fn = it.cat === 'consoles' ? (uu => consoleArt(it, uu)) : (ART[it.cat] || ART.vintage);
+  const fn = it.cat === 'consoles' ? (uu => consoleArt(it, uu)) : IART[it.model] ? (uu => IART[it.model](uu, p)) : (ART[it.cat] || ART.vintage);
   const r = seeded(hashStr(it.uid));
   let wear = '';
   const n = Math.round(Math.max(0, 75 - it.cond) / 12);
@@ -2150,6 +2807,14 @@ function tutHint() {
   else if (S.tut === 3 && c.kind === 'buy' && S.stats.sold === 0 && S.day === 1) t = 'Klient chce kupić Twój telefon! <b>Żądaj więcej</b>, niż zapłaciłeś – zysk to różnica.';
   return t ? `<div class="tut">${icon('info')}<p>${t}</p></div>` : '';
 }
+const INTENT = {
+  sell: ['💰', 'CHCE SPRZEDAĆ', 'Ty kupujesz – płacisz klientowi'],
+  buy: ['🛒', 'CHCE KUPIĆ', 'Ty sprzedajesz – klient płaci Tobie'],
+  pawn: ['⏳', 'CHCE ZASTAWIĆ', 'Pożyczasz pieniądze pod zastaw przedmiotu'],
+  redeem: ['🔓', 'CHCE WYKUPIĆ ZASTAW', 'Oddaje pożyczkę z odsetkami'],
+  quest: ['✉️', 'MA DLA CIEBIE ZLECENIE', 'Specjalne zadanie z nagrodą']
+};
+function intentHTML(k) { const t = INTENT[k]; return `<div class="intent in-${k}"><span class="ie">${t[0]}</span><div><b>${t[1]}</b><small>${t[2]}</small></div></div>`; }
 function ladaHTML() {
   const c = S.cust;
   if (!c) {
@@ -2178,7 +2843,7 @@ ${pawnNewsHTML()}${S.event ? `<div class="evbox ${S.event.bad ? 'bad' : ''}">${i
   const btn = (k, ic, n) => `<button class="chk ${ch[k] ? 'done' : ''} ${S.tut === 0 ? 'pulse' : ''}" data-a="check" data-v="${k}" ${ch[k] || ui.phase !== 'talk' ? 'disabled' : ''}>${icon(ch[k] ? 'check' : ic)}<span>${n}</span></button>`;
   return `${sceneHTML()}
 <div class="talk card">
-  ${goalHTML()}${teamRowHTML()}
+  ${intentHTML(c.pawn ? 'pawn' : sell ? 'sell' : 'buy')}${goalHTML()}${teamRowHTML()}
   <div class="who"><div><b>${esc(c.name)}</b><small>${sell ? TYPE_N[c.type] : 'Chce kupić'}</small></div>${dots(c)}</div>
   ${c.pawn ? `<div class="pawninfo">${icon('clock')}<span><b>Pożyczka pod zastaw</b> na ${c.days} dni. Klient odda pożyczkę + 20% (za ${fmt(c.cur)} odda ${fmt(repayOf(c.cur))}) – albo nie wróci i przedmiot zostanie u Ciebie.</span></div>` : ''}
   <div class="say m${c.mood}">${esc(c.said)}</div>
@@ -2610,7 +3275,7 @@ ${a.steps.map(st => `<div class="qs"><span>${esc(st.txt)}</span><em>${qStepTxt(s
 function questCardHTML(c) {
   const q = QUESTS.find(x => x.id === c.qid);
   return `<div class="talk card qtalk">
-  <div class="who"><div><b>${esc(c.name)}</b><small>${esc(QG[q.g].who)}</small></div><span class="qbadge">${icon('star')} Zlecenie</span></div>
+  ${intentHTML('quest')}<div class="who"><div><b>${esc(c.name)}</b><small>${esc(QG[q.g].who)}</small></div><span class="qbadge">${icon('star')} Zlecenie</span></div>
   <div class="say m1">${esc(c.said)}</div>
   <h3 class="qt">${esc(q.t)}</h3>
   <ul class="qsteps">${c.steps.map(s => `<li>${icon('check')}<span>${esc(s.txt)}</span></li>`).join('')}</ul>
@@ -2717,7 +3382,7 @@ function pawnsPageHTML() {
 }
 function redeemCardHTML(c) {
   const p = S.pawns.find(x => x.item.uid === c.pid);
-  return `<div class="talk card"><div class="who"><div><b>${esc(c.name)}</b><small>Wykup zastawu</small></div><span class="qbadge">${icon('lock')} Zastaw</span></div>
+  return `<div class="talk card">${intentHTML('redeem')}<div class="who"><div><b>${esc(c.name)}</b><small>Wykup zastawu</small></div><span class="qbadge">${icon('lock')} Zastaw</span></div>
 <div class="say m1">${esc(c.said)}</div>
 <div class="item"><div class="ttl"><span class="rar" style="--rc:${RAR[c.item.rar].c}">${RAR[c.item.rar].n}</span><span class="cat">${esc(CAT[c.item.cat].n)}</span></div><h3>${esc(itemName(c.item))}</h3></div>
 ${p ? `<div class="facts"><div><small>Pożyczyłeś</small><b>${fmt(p.loan)}</b></div><div class="ok"><small>Oddaje z odsetkami</small><b>${fmt(p.repay)}</b></div></div>` : ''}</div>
@@ -3239,7 +3904,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '5bcc7e906f';
+const BUILD = '158dd4859b';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
