@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="ccd615027b">
+<meta name="build" content="1606085e67">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -843,6 +843,47 @@ body { background: var(--grain), radial-gradient(130% 70% at 50% -10%, #33291d 0
 .drows { text-align: left; margin: 10px 0; display: flex; flex-direction: column; gap: 4px; } .drows > div { display: flex; justify-content: space-between; gap: 8px; padding: 6px 8px; border-radius: 6px; background: rgba(0, 0, 0, .2); font-size: 13px; }
 .drows em { color: #ff8f7c; font-style: normal; font-size: 11px; } .drows b.good { color: #8fe0a6; } .drows b.bad { color: #ff8f7c; }
 #toast .tst { pointer-events: none; }
+
+/* ======================================================================
+   UKŁAD NA KOMPUTER (szeroki ekran)
+   ====================================================================== */
+@media (min-width: 980px) {
+  #app { max-width: 1320px; padding: 0 28px 40px 148px; }
+  #hud { margin: 0 -28px 0 -148px; padding: 12px 28px 12px 148px; }
+  #hud .cash b { font-size: 26px; }
+  #annbar:not(:empty) { margin-top: 12px; }
+  /* menu z lewej */
+  #nav { left: max(16px, calc(50vw - 660px + 16px)); right: auto; top: 96px; bottom: auto; width: 116px; flex-direction: column; gap: 6px; padding: 10px 8px; border: 1px solid var(--line2); border-radius: 18px; background: var(--grain), rgba(26, 22, 17, .96); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+  #nav button { flex: none; max-width: none; padding: 14px 0 10px; font-size: 14px; gap: 4px; }
+  #nav button svg, #nav button .ic { width: 26px; height: 26px; }
+  #nav i { left: calc(50% + 12px); }
+  /* lada: scena z lewej, rozmowa z prawej */
+  #main.tab-lada { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(380px, 1fr); column-gap: 26px; align-items: start; padding-top: 20px; }
+  #main.tab-lada > * { grid-column: 2; }
+  #main.tab-lada > .scene { grid-column: 1; grid-row: 1 / span 40; position: sticky; top: 86px; border-radius: 18px; box-shadow: 0 18px 50px rgba(0, 0, 0, .5), 0 0 0 1px var(--line2); }
+  #main.tab-lada > .dbar { grid-column: 1 / -1; position: static; margin-bottom: 14px; border-radius: 10px; }
+  #main.tab-lada .talk, #main.tab-lada .idle { margin: 0; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); }
+  #main.tab-lada .actbar { position: static; margin: 12px 0 0; }
+  .say { font-size: 23px; }
+  /* pozostałe zakładki: scena z lewej, treść z prawej */
+  .page { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(400px, 1fr); column-gap: 26px; align-items: start; padding: 20px 0 30px; }
+  .page > * { grid-column: 2; }
+  .page > .hscene { grid-column: 1; grid-row: 1 / span 80; position: sticky; top: 86px; margin: 0; height: auto; padding-top: 0; aspect-ratio: 400 / 210; border-radius: 18px; border: 0; box-shadow: 0 18px 50px rgba(0, 0, 0, .5), 0 0 0 1px var(--line2); }
+  .page > .sec:first-of-type, .page > .ph:first-child + * { margin-top: 0; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+  .achs { grid-template-columns: repeat(4, 1fr); }
+  /* okna i arkusze */
+  .sheet { border-radius: 22px; margin-bottom: 24px; }
+  .modal { max-width: 460px; }
+  .wsboard { max-width: 380px; }
+  #toast { top: 84px; }
+}
+@media (min-width: 1400px) {
+  #main.tab-lada { grid-template-columns: minmax(0, 1.5fr) minmax(420px, 1fr); }
+}
+@media (min-width: 980px) {
+  #hud { box-shadow: 0 0 0 100vmax rgba(20, 18, 15, .92); clip-path: inset(0 -100vmax); }
+}
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -4823,7 +4864,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = 'ccd615027b';
+const BUILD = '1606085e67';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
