@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="1905eaaa60">
+<meta name="build" content="19781b0ffc">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -1087,6 +1087,7 @@ body { background: var(--grain), radial-gradient(130% 70% at 50% -10%, #33291d 0
 .dshift { margin: 10px 0 0; text-align: center; font-size: 13px; color: var(--mut); }
 .dqchip { position: absolute; right: 8px; top: 44px; z-index: 6; padding: 4px 10px; border-radius: 99px; background: rgba(20,14,8,.8); border: 1px solid rgba(241,207,124,.5); color: #f1cf7c; font: 700 13px var(--hd); animation: recGlow 1.6s infinite; }
 @media (max-width: 420px) { .dq { grid-template-columns: 44px 1fr auto; } .dqav { width: 44px; height: 44px; } .dqart { display: none; } }
+.dqcall { margin-top: 8px; }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -4617,7 +4618,7 @@ const HAGGLE_SELL = {
 const SB_URL = 'https://uqnplsqlvjltuxjrleza.supabase.co';
 const SB_KEY = 'sb_publishable_ZgXWQtYc56YIbrozDVGDRQ_jwHorPVa'; // klucz publishable (bezpieczny w kodzie strony)
 
-const SHARED = ['money', 'xp', 'level', 'rep', 'debt', 'up', 'shelf', 'stats', 'day', 'market', 'event', 'goal', 'seen', 'catDone', 'best', 'contrib', 'door'];
+const SHARED = ['money', 'xp', 'level', 'rep', 'debt', 'up', 'shelf', 'stats', 'day', 'market', 'event', 'goal', 'seen', 'catDone', 'best', 'contrib', 'door', 'doorTook'];
 const MODE_KEY = 'lombard-v2-mode';
 const PCOL = ['#c9942f', '#3a8fb7', '#5fb37a', '#c25a7a', '#8a6ad1', '#d0703a', '#4bb3a8', '#b8b04a', '#e06b5b', '#7d8fa3'];
 const NET = {
@@ -4876,9 +4877,10 @@ function applyOp(st0, op) {
   const st = clone(st0);
   if (op.day) { if (st.day !== op.day.from) return null; st.day = op.day.to; st.market = op.day.market; st.event = op.day.event; st.goal = op.day.goal; }
   for (const u of op.rm) if (!st.shelf.some(x => x.uid === u)) return null;
-  st.door = (st.door || []).filter(e => e.exp > Date.now() - 3000);
+  st.door = (st.door || []).filter(e => e.exp > Date.now() - 180000).slice(-8);
   for (const id of (op.qtake || [])) if (!st.door.some(e => e.id === id)) return null;
   st.door = st.door.filter(e => !(op.qtake || []).includes(e.id));
+  if ((op.qtake || []).length) { const tk = Object.assign({}, st.doorTook || {}); op.qtake.forEach(id => { const e = (st0.door || []).find(x => x.id === id); tk[id] = { by: op.by, it: e && e.c && e.c.item ? itemName(e.c.item) : '', t: Date.now() }; }); st.doorTook = Object.fromEntries(Object.entries(tk).sort((a, b) => b[1].t - a[1].t).slice(0, 10)); }
   (op.qadd || []).forEach(e => { if (!st.door.some(x => x.id === e.id) && st.door.length < 6) st.door.push(clone(e)); });
   for (const k in op.up) if ((st.up[k] || 0) !== op.up[k][0]) return null;
   const buying = op.add.length || Object.keys(op.up).length;
@@ -5147,7 +5149,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '1905eaaa60';
+const BUILD = '19781b0ffc';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -5793,19 +5795,23 @@ Object.assign(ACT, {
 })();
 
 /* ---------- Ekipa: wspólna kolejka klientów przy drzwiach – kto pierwszy, ten lepszy ---------- */
-const DOOR = { last: 0, seen: new Set() };
+const DOOR = { last: 0, seen: new Set(), at: {} };
+function doorSeenAt(e) { if (!DOOR.at[e.id]) DOOR.at[e.id] = Math.min(Date.now(), e.at + 4000 > Date.now() ? e.at : Date.now()); return DOOR.at[e.id]; }
+function doorExp(e) { return doorSeenAt(e) + (e.exp - e.at); }
 let DOOR_NV = null;
 function coopOn() { return typeof NET !== 'undefined' && NET.on && NET.user && NET.shop && S.tut >= 3 && !S.challenge; }
 function doorList() {
   const now = Date.now();
-  return (S.door || []).filter(e => e.exp > now + 800 && (e.c.kind !== 'buy' || S.shelf.some(x => x.uid === e.c.item.uid)));
+  return (S.door || []).filter(e => doorExp(e) > now + 800 && (e.c.kind !== 'buy' || S.shelf.some(x => x.uid === e.c.item.uid)));
 }
 function doorActive() {
   const on = online(), ids = Object.entries(on).filter(([k, p]) => !p.done).map(([k]) => k);
   if (!S.shiftDone && !ids.includes(NET.user.id)) ids.push(NET.user.id);
   return ids.sort();
 }
-function doorHost() { const a = doorActive(); return a.length && a[0] === NET.user.id; }
+function doorShiftSync() {
+  if (coopOn() && S.pday && S.day > S.pday && !ui.summary && (!S.cust || S.cust.done)) { resetShift(); S.cust = null; ui.phase = 'open'; toast('Ekipa otworzyła dzień ' + S.day + ' – zaczynasz nową zmianę', 'gold'); save(); netTrack(); render(); }
+}
 function doorGen() {
   if (!DOOR_NV || (S.pday && S.day > S.pday)) return null;
   const keep = { cust: S.cust, visit: S.visit, vc: S.vc, tut: S.tut }, uk = { phase: ui.phase, anim: ui.anim, custom: ui.custom, my: ui.my, myVal: ui.myVal };
@@ -5823,14 +5829,25 @@ function doorGen() {
   if (!c || (c.kind !== 'sell' && c.kind !== 'buy')) return null;
   return clone(c);
 }
-function doorTick() {
-  if (!coopOn() || NET.busy || !doorHost()) return;
-  const list = doorList(), target = Math.min(4, doorActive().length + 1);
-  if (list.length >= target || Date.now() - DOOR.last < (list.length ? 6500 : 2200)) return;
-  const c = doorGen(); if (!c) return;
+function doorAdd(force) {
+  const c = doorGen(); if (!c) return false;
   DOOR.last = Date.now();
-  S.door = (S.door || []).concat([{ id: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), c, at: Date.now(), exp: Date.now() + 55000 + Math.floor(Math.random() * 25000) }]);
-  save(); doorRefresh();
+  const id = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), life = 60000 + Math.floor(Math.random() * 25000);
+  DOOR.at[id] = Date.now();
+  S.door = (S.door || []).concat([{ id, c, at: Date.now(), exp: Date.now() + life }]);
+  save(); netFlushSoon(30); doorRefresh(); return true;
+}
+function doorTick() {
+  if (!coopOn()) return;
+  doorShiftSync();
+  if (NET.busy || S.shiftDone || document.visibilityState === 'hidden') return;
+  const list = doorList(), target = Math.min(4, doorActive().length + 1);
+  if (list.length >= target) return;
+  // każdy aktywny gracz może wpuścić klienta – nie zależy to od jednej osoby
+  const newest = Math.max(0, ...(S.door || []).map(doorSeenAt)), gap = list.length ? 7000 : 3000;
+  if (Date.now() - newest < gap || Date.now() - DOOR.last < gap) return;
+  if (Math.random() < .45) return; // rozproszenie, żeby kilku graczy nie dodało klienta naraz
+  doorAdd();
 }
 setInterval(doorTick, 1500);
 setInterval(() => { if (coopOn() && !S.cust && ui.tab === 'lada' && !ui.reveal) doorRefresh(); }, 4000);
@@ -5868,7 +5885,7 @@ function doorCardHTML() {
 <p class="dsub"><b>Kto pierwszy, ten lepszy!</b> Klienci czekają dla całej ekipy – kliknij <b>Obsłuż</b>, zanim zrobi to ktoś inny. Jak nikt nie podejdzie, klient się zniecierpliwi i wyjdzie.</p>
 <div class="dteam">${team}</div>
 ${S.shiftDone ? `<div class="evbox">${icon('clock')}<div><b>Twoja zmiana się skończyła</b><span>Reszta ekipy jeszcze obsługuje klientów. Nowy dzień zacznie się, gdy wszyscy skończą.</span></div></div>` :
-  `<div class="dqs">${rows || `<div class="dqempty"><i class="bspin"></i> Nikt nie czeka… zaraz ktoś wejdzie.</div>`}</div>
+  `<div class="dqs">${rows || `<div class="dqempty"><i class="bspin"></i> Nikt nie czeka… zaraz ktoś wejdzie.</div><button class="btn alt wide dqcall" data-a="doorCall">🔔 Zawołaj klienta z ulicy</button>`}</div>
 <p class="dshift">Twoja zmiana: obsłużono <b>${S.visit}/${vp}</b> klientów</p>`}
 ${S.event ? `<div class="evbox ${S.event.bad ? 'bad' : ''}">${icon(S.event.ic)}<div><b>${esc(S.event.t)}</b><span>${esc(S.event.d)}</span></div></div>` : ''}${pawnNewsHTML()}</div>`;
 }
@@ -5878,6 +5895,7 @@ function doorSceneHTML() {
   return `<div class="dqchip">🚪 ${n} ${n === 1 ? 'czeka' : 'czekają'}</div>`;
 }
 Object.assign(ACT, {
+  doorCall: () => { if (!coopOn() || S.shiftDone) return; if (Date.now() - DOOR.last < 1500) return; if (!doorAdd(true)) toast('Nikt nie chce teraz wejść – spróbuj za chwilę', 'bad'); },
   doorTake: id => {
     if (!coopOn() || (S.cust && !S.cust.done)) return;
     const e = doorList().find(x => x.id === id);
@@ -5913,6 +5931,20 @@ Object.assign(ACT, {
   const _sc = sceneHTML;
   sceneHTML = function () { const h = _sc.apply(this, arguments), d = doorSceneHTML(); return d ? h.replace(/<div class="clock">/, d + '<div class="clock">') : h; };
 })();
+
+/* kto złapał klienta – krótka informacja dla reszty ekipy */
+DOOR.took = null;
+setInterval(() => {
+  if (!coopOn()) return;
+  const tk = S.doorTook || {};
+  if (!DOOR.took) { DOOR.took = new Set(Object.keys(tk)); return; }
+  Object.entries(tk).forEach(([id, v]) => {
+    if (DOOR.took.has(id)) return; DOOR.took.add(id);
+    if (!v || v.by === NET.user.id || Date.now() - v.t > 20000) return;
+    const m = NET.members.find(x => x.user_id === v.by), p = online()[v.by], nick = (p && p.nick) || (m && m.nick) || 'Ktoś';
+    toast('⚡ ' + nick + ' złapał(a) klienta' + (v.it ? ': ' + v.it : ''), '', { nick, color: memberColor(v.by) });
+  });
+}, 1000);
 
 /* ---------- Układ na komputer: pełny ekran jak aplikacja ---------- */
 const DESK_MQ = window.matchMedia('(min-width: 980px)');
