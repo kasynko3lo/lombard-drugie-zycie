@@ -655,7 +655,7 @@ function pageHTML() {
   if (NET.state === 'loading') return `<div class="gate"><div class="spin"></div></div>`;
   if (NET.state === 'login' || NET.state === 'denied') return `<div class="gate"><div class="card nbox auth">
 <div class="nhero">${icon('shield')}</div><h3>Panel administratora</h3><p>Lombard Drugie Życie · dostęp tylko dla kont z rangą administratora.</p>
-${NET.state === 'denied' ? `<div class="fmsg bad">${icon('lock')}<span>Konto <b>${esc(NET.email)}</b> nie ma rangi administratora.</span></div><button class="btn ghost lg" data-a="admLogout">Wyloguj i zmień konto</button>` : `
+${NET.state === 'denied' ? `<div class="fmsg bad">${icon('lock')}<span>Konto <b>${esc(NET.email)}</b> nie ma rangi administratora.${NET.why ? `<br><small>Szczegóły: ${esc(NET.why)}</small>` : ''}</span></div><button class="btn main lg" data-a="admRecheck">Sprawdź ponownie</button><button class="btn ghost lg" data-a="admLogout">Wyloguj i zmień konto</button>` : `
 <label class="fld"><span>E-mail</span><input id="aEmail" type="email" autocomplete="email" autocapitalize="off" placeholder="admin@email.pl"></label>
 <label class="fld"><span>Hasło</span><input id="aPass" type="password" autocomplete="current-password"></label>
 ${NET.msg ? `<div class="fmsg bad shake">${icon('info')}<span>${esc(NET.msg)}</span></div>` : ''}
@@ -674,8 +674,15 @@ async function check() {
   const u = data && data.session && data.session.user;
   if (!u) { NET.state = 'login'; return render(); }
   NET.uid = u.id; NET.email = u.email;
-  const p = await NET.sb.from('profiles').select('is_admin').eq('id', u.id).maybeSingle();
-  if (!(p.data && p.data.is_admin)) { NET.state = 'denied'; return render(); }
+  let ok = false; NET.why = '';
+  const r = await NET.sb.rpc('is_admin');
+  if (r.error) {
+    // zapasowo: odczyt z tabeli
+    const p = await NET.sb.from('profiles').select('is_admin').eq('id', u.id).maybeSingle();
+    if (p.error) NET.why = (r.error.message || '') + ' / ' + (p.error.message || '');
+    ok = !!(p.data && p.data.is_admin);
+  } else ok = r.data === true;
+  if (!ok) { NET.state = 'denied'; return render(); }
   NET.state = 'ok'; lastAdm = ''; render(); admLoad();
 }
 Object.assign(ACT, {
@@ -686,6 +693,7 @@ Object.assign(ACT, {
     if (error) { NET.msg = plErr(error); return render(); }
     check();
   },
+  admRecheck: () => { NET.state = 'loading'; render(); check(); },
   admLogout: async () => { try { await NET.sb.auth.signOut(); } catch (e) { } NET.state = 'login'; NET.msg = ''; render(); }
 });
 document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (!el || el.disabled) return; const f = ACT[el.dataset.a]; if (f) f(el.dataset.v, e); });
