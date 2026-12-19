@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="0b84e539dc">
+<meta name="build" content="ccd615027b">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -789,6 +789,60 @@ body { background: var(--grain), radial-gradient(130% 70% at 50% -10%, #33291d 0
 .clcmp .btn { min-height: 40px; font-size: 14px; }
 .cloudask { position: relative; } .cloudask > .x { position: absolute; top: 10px; right: 10px; } .clhead h2 { padding-right: 36px; }
 .orhello { padding: 8px 12px; border-radius: 8px; background: rgba(255, 240, 210, .06); border: 1px dashed var(--line2); font: 600 19px/1.15 var(--hand); color: #e8dcc0; } .orhello small { display: block; font: 600 11.5px var(--bd); color: var(--mut); margin-bottom: 2px; }
+/* warsztat */
+.wsgo { flex-direction: column; gap: 2px; line-height: 1.15; padding: 8px 12px; } .wsgo small { font-weight: 500; font-size: 11.5px; opacity: .85; }
+.wsgame { text-align: center; } .wshead { display: flex; justify-content: space-between; align-items: center; font: 700 22px var(--hd); }
+.wshead span { font: 700 22px var(--hd); color: var(--brass2); } .wshead span.low { color: #ff8f7c; animation: blink 1s steps(2) infinite; }
+.wsboard { display: block; width: 100%; max-width: 340px; aspect-ratio: 1; margin: 8px auto; border-radius: 14px; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: inset 0 0 0 3px #0b0907; }
+.polishbox { position: relative; overflow: hidden; background: radial-gradient(circle at 40% 30%, #4a3a2a, #1a1410); }
+.polishbox .wsart { position: absolute; inset: 8%; } .polishbox .wsart .art { width: 100%; height: 100%; }
+.polishbox canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.wsbar { height: 10px; border-radius: 5px; background: rgba(0, 0, 0, .35); overflow: hidden; margin: 6px 0 10px; } .wsbar i { display: block; height: 100%; background: linear-gradient(90deg, #d6a94a, #5fe08a); transition: width .2s; }
+.wsgame .btns { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+.wsres { text-align: center; } .wsres h2 { font: 700 34px var(--hand); margin: 0; } .wspic { width: 140px; height: 140px; margin: 6px auto; } .wspic .art { width: 100%; height: 100%; }
+/* licytacje */
+.aubanner { display: flex; align-items: center; gap: 10px; margin: 10px 0; padding: 10px 12px; border-radius: 10px; border: 2px dashed #f1cf7c; background: rgba(241, 207, 124, .08); text-align: left; animation: pulseB 2.4s ease-in-out infinite; }
+.aubanner > span { font-size: 28px; } .aubanner b { display: block; font: 700 22px var(--hand); color: #f1cf7c; } .aubanner small { color: var(--mut); font-size: 12.5px; } .aubanner .btn { flex: none; }
+@keyframes pulseB { 50% { box-shadow: 0 0 18px rgba(241, 207, 124, .25); } }
+.auction { text-align: center; } .auhead { display: flex; justify-content: space-between; align-items: center; font: 700 20px var(--hd); }
+.austage { font: 700 20px var(--hand); color: #ff8f7c; }
+.aurow { display: flex; gap: 12px; align-items: center; margin: 8px 0; text-align: left; } .aupic { width: 96px; height: 96px; flex: none; border-radius: 10px; background: radial-gradient(circle, #3a3328, #1a1611); } .aupic .art { width: 100%; height: 100%; }
+.auinfo b { display: block; font: 700 18px var(--hd); margin: 3px 0; } .auinfo small { display: block; color: var(--mut); font-size: 12px; } .auinfo .warn { color: #ff8f7c; }
+.auprice { padding: 10px; border-radius: 10px; background: rgba(0, 0, 0, .3); } .auprice small { color: var(--mut); } .auprice b { display: block; font: 800 40px var(--hd); color: var(--brass2); } .auprice b.pop { animation: inPop .3s; }
+.auprice span { font-weight: 700; } .auprice span.me { color: #8fe0a6; } .autimer { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .1); margin-top: 8px; overflow: hidden; } .autimer i { display: block; height: 100%; background: linear-gradient(90deg, #e0533f, #f1cf7c); }
+.aurivals { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; } .aurv { display: flex; gap: 6px; align-items: center; padding: 6px; border-radius: 8px; background: rgba(0, 0, 0, .2); border: 1px solid var(--line); text-align: left; }
+.aurv .qav { width: 38px; height: 38px; flex: none; } .aurv .qav .avatar { width: 100%; height: 100%; } .aurv b { font-size: 13px; display: block; } .aurv small { font-size: 10.5px; color: var(--mut); }
+.aurv.lead { border-color: #f1cf7c; box-shadow: 0 0 10px rgba(241, 207, 124, .3); } .aurv.out { opacity: .4; }
+.aulog { min-height: 70px; text-align: left; font-size: 13px; color: var(--mut); } .aulog b { color: var(--tx); }
+.aubtns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 6px 0; } .aubtns .btn { font-size: 18px; }
+.aures { text-align: center; } .aures h2 { font: 700 32px var(--hand); margin: 0; }
+/* stali klienci */
+.regchip { display: inline-block; margin-top: 3px; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; border: 1.5px solid #c9a14a; color: #f1cf7c; transform: rotate(-1deg); }
+.regchip.hi { border-color: #5fb37a; color: #8fe0a6; } .regchip.lo { border-color: #e0533f; color: #ff8f7c; }
+/* odznaki */
+.achs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.ach { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; padding: 8px 4px; border-radius: 8px; background: rgba(0, 0, 0, .22); border: 1px dashed var(--line2); opacity: .55; }
+.ach span { width: 46px; height: 46px; display: grid; place-items: center; font-size: 22px; border-radius: 50%; border: 3px double #6a5a3a; background: #1a1612; filter: grayscale(1); }
+.ach b { font-size: 11.5px; line-height: 1.1; } .ach small { font-size: 9.5px; color: var(--mut); line-height: 1.1; }
+.ach.on { opacity: 1; border-style: solid; border-color: rgba(241, 207, 124, .4); } .ach.on span { filter: none; border-color: #f1cf7c; background: radial-gradient(circle, #4a3a1a, #241a0c); transform: rotate(-6deg); }
+/* wystrój */
+.scene .decor { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+.decor .tail { transform-origin: 2px 14px; animation: tail 2.6s ease-in-out infinite; } @keyframes tail { 50% { transform: rotate(-18deg); } }
+.decor .eyes { animation: blinkE 4s infinite; transform-origin: 35px 6px; } @keyframes blinkE { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+.decor .bird { animation: bob 2.2s ease-in-out infinite; }
+.pbub { position: absolute; right: 6%; top: 26%; z-index: 6; padding: 4px 9px; border-radius: 10px 10px 10px 2px; background: #f3ead3; color: #2a2118; font: 700 16px var(--hand); opacity: 0; pointer-events: none; white-space: nowrap; }
+.pbub.show { animation: pbub 2.8s ease-out; } @keyframes pbub { 0% { opacity: 0; transform: translateY(6px) scale(.8); } 12%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+/* ranking i wyzwanie */
+.rankbox { padding: 12px; } .rklist { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 10px; }
+.rk { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 6px; background: repeating-linear-gradient(0deg, transparent 0 21px, rgba(140, 170, 200, .06) 21px 22px), rgba(0, 0, 0, .2); }
+.rk .pos { font: 700 16px var(--hd); text-align: center; } .rk b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rk em { font-style: normal; font: 700 16px var(--hd); color: var(--brass2); }
+.rk.me { outline: 2px solid #5fb37a; } .rankbox .seg { margin-bottom: 6px; }
+.dbar { position: sticky; top: 58px; z-index: 10; margin: 0 0 6px; padding: 7px 12px; text-align: center; font: 700 15px var(--hd); letter-spacing: .5px; color: #24180a; background: #dcae4c; box-shadow: inset 0 -3px 0 #9a6f1c; }
+.dgo { margin-top: 10px; font-size: 13.5px; }
+.dailyres { text-align: center; } .dailyres h2 { font: 700 34px var(--hand); margin: 0; } .dscore { font: 800 48px var(--hd); } .dscore.good { color: #8fe0a6; } .dscore.bad { color: #ff8f7c; }
+.drows { text-align: left; margin: 10px 0; display: flex; flex-direction: column; gap: 4px; } .drows > div { display: flex; justify-content: space-between; gap: 8px; padding: 6px 8px; border-radius: 6px; background: rgba(0, 0, 0, .2); font-size: 13px; }
+.drows em { color: #ff8f7c; font-style: normal; font-size: 11px; } .drows b.good { color: #8fe0a6; } .drows b.bad { color: #ff8f7c; }
+#toast .tst { pointer-events: none; }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -2230,7 +2284,7 @@ function shortZl(v) { return v >= 10000 ? Math.round(v / 1000) + 'k' : v >= 1000
 /* ===== LOMBARD 2.0 — silnik ===== */
 const SAVE_KEY = 'lombard-v2';
 const $ = s => document.querySelector(s);
-const rnd = Math.random;
+let RNG = Math.random; const rnd = () => RNG();
 const ri = (a, b) => Math.floor(a + rnd() * (b - a + 1));
 const pick = a => a[Math.floor(rnd() * a.length)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -2261,7 +2315,7 @@ const UPS = [
   { id: 'guard', n: 'Ochrona i monitoring', d: 'Mniej oszustów i kradzionego towaru.', ic: 'shield', cost: [800, 4000] }
 ];
 const slots = () => 6 + S.up.shelf * 3;
-const visitorsPerDay = () => 6 + S.up.ads + Math.min(3, Math.floor(S.level / 3));
+const visitorsPerDay = () => Math.max(3, 6 + S.up.ads + Math.min(3, Math.floor(S.level / 3)) + ((S.event && S.event.vis) || 0));
 const rent = () => nice(60 + S.day * 6 + S.up.shelf * 25);
 
 /* ---------- stan ---------- */
@@ -2981,7 +3035,7 @@ function ladaHTML() {
     return `${sceneHTML()}<div class="idle card">
 ${goalHTML()}${questsMiniHTML()}${teamRowHTML()}<h2>${first ? 'Twój lombard jest gotowy' : ui.phase === 'closed' ? 'Lombard zamknięty' : 'Dzień ' + S.day}</h2>
 <p>${first ? 'Klienci przyniosą swoje rzeczy. Kupuj tanio, sprawdzaj podróbki i sprzedawaj z zyskiem.' : 'Dziś odwiedzi Cię ' + visitorsPerDay() + ' klientów. Czynsz na koniec dnia: ' + fmt(rent()) + '.'}</p>
-${pawnNewsHTML()}${S.event ? `<div class="evbox ${S.event.bad ? 'bad' : ''}">${icon(S.event.ic)}<div><b>${esc(S.event.t)}</b><span>${esc(S.event.d)}</span></div></div>` : ''}
+${auBannerHTML()}${!S.challenge && !(typeof NET !== 'undefined' && NET.on) && !((dailyDone() || {}).date === warsawDate()) ? `<button class="btn ghost wide dgo" data-a="dailyStart">🎯 Wyzwanie dnia – ten sam zestaw klientów dla wszystkich</button>` : ''}${pawnNewsHTML()}${S.event ? `<div class="evbox ${S.event.bad ? 'bad' : ''}">${icon(S.event.ic)}<div><b>${esc(S.event.t)}</b><span>${esc(S.event.d)}</span></div></div>` : ''}
 <button class="btn main lg" data-a="open">${icon('bell')} Wpuść klienta</button></div>`;
   }
   if (c.kind === 'quest') return sceneHTML() + questCardHTML(c);
@@ -3004,7 +3058,7 @@ ${pawnNewsHTML()}${S.event ? `<div class="evbox ${S.event.bad ? 'bad' : ''}">${i
   return `${sceneHTML()}
 <div class="talk card">
   ${intentHTML(c.pawn ? 'pawn' : sell ? 'sell' : 'buy')}${goalHTML()}${teamRowHTML()}
-  <div class="who"><div><b>${esc(c.name)}</b><small class="${c.type === 'menel' ? 'menel' : ''}">${sell ? TYPE_N[c.type] : 'Chce kupić'}</small></div>${dots(c)}</div>
+  <div class="who"><div><b>${esc(c.name)}</b><small class="${c.type === 'menel' ? 'menel' : ''}">${sell ? TYPE_N[c.type] : 'Chce kupić'}</small>${regChipHTML(c)}</div>${dots(c)}</div>
   ${c.pawn ? `<div class="pawninfo">${icon('clock')}<span><b>Pożyczka pod zastaw</b> na ${c.days} dni. Klient odda pożyczkę + 20% (za ${fmt(c.cur)} odda ${fmt(repayOf(c.cur))}) – albo nie wróci i przedmiot zostanie u Ciebie.</span></div>` : ''}
   <div class="say m${c.mood}">${esc(c.said)}</div>
   ${tutHint()}
@@ -3115,7 +3169,7 @@ function sheetHTML(it) {
 <div class="tagedit"><small>Cena na metce</small><output id="tagV">${fmt(it.tag)}</output><span id="tagP" class="${it.tag - it.paid >= 0 ? 'good' : 'bad'}">${it.tag - it.paid >= 0 ? '+' : '−'}${fmt(Math.abs(it.tag - it.paid))}</span>
 <input type="range" data-in="tag" data-v="${it.uid}" min="1" max="${mx}" value="${Math.min(it.tag, mx)}" aria-label="Cena na metce"></div>
 <div class="chips">${[[1, 'Rynek'], [1.25, '+25%'], [1.5, '+50%']].map(([f, l]) => `<button data-a="tagSet" data-v="${it.uid}:${nice(mv * f)}"><b>${l}</b>${fmt(nice(mv * f))}</button>`).join('')}</div>
-<button class="btn ghost wide" data-a="quick" data-v="${it.uid}">Sprzedaj hurtownikowi od ręki za ${fmt(qs)}</button></div>`;
+${wsBtnHTML(it)}<button class="btn ghost wide" data-a="quick" data-v="${it.uid}">Sprzedaj hurtownikowi od ręki za ${fmt(qs)}</button></div>`;
 }
 
 /* ---------- Rozwój ---------- */
@@ -3152,6 +3206,7 @@ ${questsPageHTML()}
 <h2 class="sec">Katalog kolekcji</h2>
 <p class="hint left">Każdy nowy model, który kupisz, trafia do katalogu. Za komplet w kategorii dostaniesz nagrodę.</p>
 ${catalogHTML()}
+${rankHTMLBox()}${achPageHTML()}
 <h2 class="sec">Finanse</h2>
 <div class="card fin"><div class="finr"><div><small>Gotówka</small><b>${fmt(S.money)}</b></div><div><small>Dług w banku</small><b class="${S.debt ? 'bad' : ''}">${fmt(S.debt)}</b></div></div>
 <div class="btns">${S.debt ? `<button class="btn alt sm" data-a="repay" ${S.money > 0 ? '' : 'disabled'}>Spłać ${fmt(Math.min(S.debt, Math.max(0, S.money)))}</button>` : ''}<button class="btn ghost sm" data-a="loan" ${S.debt >= 6000 ? 'disabled' : ''}>Pożycz 2 000 zł</button></div>
@@ -3162,6 +3217,9 @@ ${catalogHTML()}
 /* ---------- nakładki ---------- */
 function overlayHTML() {
   if (ui.coopWait) { const slow = Date.now() - ui.coopWait > 6000; return `<div class="ov"><div class="card modal cwait"><div class="spin"></div><h2>Łączę z ekipą…</h2><p>Wczytuję wspólny lombard, żeby nic Ci nie zniknęło.</p>${slow ? `<p class="note">To trwa dłużej niż zwykle. Sprawdź internet.</p><button class="btn main lg" data-a="cwRetry">Spróbuj ponownie</button><button class="btn ghost lg" data-a="cwSolo">Graj solo</button>` : ''}</div></div>`; }
+  if (ui.daily) return dailyResHTML();
+  if (ui.ws && WS) return wsHTML();
+  if (ui.au && AU) return auHTML();
   if (ui.cloudConflict) return cloudConflictHTML();
   if (ui.cloudAsk && !ui.summary) return cloudAskHTML();
   if (INST.sheet) return installSheetHTML();
@@ -3198,6 +3256,7 @@ ${summaryBtn(s)}</div></div>`;
   if (ui.sheet) { const it = S.shelf.find(x => x.uid === ui.sheet); if (it) return `<div class="ov low" data-a="closeOver">${sheetHTML(it)}</div>`; }
   if (ui.settings) return `<div class="ov low" data-a="closeOver"><div class="sheet card"><button class="x" data-a="closeOver" aria-label="Zamknij">${icon('x')}</button><h3>Ustawienia</h3>
 <button class="row" data-a="snd">${icon(S.set.snd ? 'vol' : 'mute')}<span>Dźwięki</span><b>${S.set.snd ? 'Włączone' : 'Wyłączone'}</b></button>
+<button class="row" data-a="voice">${icon('users')}<span>Głosy klientów</span><b>${S.set.voice === false ? 'Wyłączone' : 'Włączone'}</b></button>
 <button class="row" data-a="music">${icon('play')}<span>Muzyka w tle</span><b>${S.set.music ? 'Włączona' : 'Wyłączona'}</b></button>
 ${isStandalone() ? '' : `<button class="row" data-a="instFromSettings">${icon('plus')}<span>Dodaj do ekranu głównego</span><b>Graj jak w aplikacji</b></button>`}
 ${typeof NET !== 'undefined' && !NET.on && netConfigured() ? (NET.user ? `<div class="row">${icon('check')}<span>Zapis na koncie</span><b>${esc(NET.nick || NET.user.email || '')}${CLOUD.last ? ' · ' + new Date(CLOUD.last).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }) : ''}</b></div>${CLOUD.err ? `<p class="hint">${esc(CLOUD.err)}</p>` : ''}` : `<button class="row" data-a="clOpen">${icon('lock')}<span>Zapisz postęp na koncie</span><b>Załóż konto</b></button>`) : ''}
@@ -3247,6 +3306,7 @@ const ACT = {
   closeReveal: () => closeReveal(),
   nextDay: () => startDay(),
   closeEv: () => { ui.eventCard = null; render(); },
+  voice: () => { S.set.voice = S.set.voice === false; save(); render(); },
   cwRetry: () => location.reload(),
   cwSolo: () => { ui.coopWait = 0; netExit(); },
   closeLv: () => { ui.levelUp = null; render(); },
@@ -3717,7 +3777,7 @@ const OR_Q = [
     const tell = it.stolen ? .75 : ({ cheater: .35, urgent: .12, menel: .15 }[c.type] || .04);
     const st = OR_ST[c.story];
     if (rnd() < tell && !c.pawn) c.said = pick(OR_TELL);
-    else if (!c.pawn && st.hello.length && (rnd() < .5 || /spadku|szafie|kolekcj|egzemplarz/.test(c.said))) c.said = pick(st.hello);
+    else if (!c.pawn && !c.reg && st.hello.length && (rnd() < .5 || /spadku|szafie|kolekcj|egzemplarz/.test(c.said))) c.said = pick(st.hello);
     c.hello = c.said;
     c.nervous = it.stolen ? rnd() < .8 : rnd() < (c.type === 'cheater' ? .3 : .06);
     render();
@@ -3787,6 +3847,456 @@ Object.assign(ACT, {
     }
   }
 });
+
+/* ===== Warsztat napraw: prawdziwa robota palcem ===== */
+const WS_MAX = () => 2 + Math.min(2, Math.floor(S.level / 4));
+const WS_KIND = { phones: 'solder', consoles: 'solder', laptops: 'solder', cameras: 'solder', hifi: 'solder',
+  bikes: 'polish', tools: 'polish', sport: 'polish', watches: 'polish', jewelry: 'polish', goldsilver: 'polish', coins: 'polish', luxury: 'polish', instruments: 'polish', zlom: 'polish' };
+const WS_INFO = {
+  solder: ['Lutowanie', 'Przytrzymaj lutownicę na każdym punkcie, aż zaświeci na zielono. Nie trzymaj za długo – przepalisz płytkę!'],
+  polish: ['Polerowanie', 'Pocieraj palcem brud i rdzę, aż cały przedmiot zabłyśnie.'],
+  glue: ['Klejenie', 'Prowadź palcem dokładnie po pęknięciu – od kropki do kropki. Nie wyjeżdżaj klejem poza rysę!']
+};
+const wsKind = it => WS_KIND[it.cat] || 'glue';
+function wsToday() { if (S.wsDay !== S.day) { S.wsDay = S.day; S.wsCount = 0; } return S.wsCount || 0; }
+function wsCan(it) { return it && (it.cond < 92 || it.flaw) && !it.fake; }
+function wsCost(it) { return nice(Math.max(10, marketVal(it) * .04)); }
+function wsBtnHTML(it) {
+  if (!it || it.fake) return '';
+  if (!wsCan(it)) return `<p class="hint">${icon('check')} Przedmiot w świetnym stanie – nie trzeba naprawiać.</p>`;
+  const left = WS_MAX() - wsToday(), k = wsKind(it);
+  return `<button class="btn alt wide wsgo" data-a="wsStart" data-v="${it.uid}" ${left > 0 && S.money >= wsCost(it) ? '' : 'disabled'}>🔧 ${WS_INFO[k][0]} w warsztacie · materiały ${fmt(wsCost(it))}<small>${left > 0 ? 'Dziś możesz jeszcze ' + left + '×' : 'Warsztat na dziś zamknięty'}${it.flaw ? ' · usuniesz wadę: ' + esc(it.flaw.n) : ''}</small></button>`;
+}
+
+let WS = null;
+function wsStart(uid) {
+  const it = S.shelf.find(x => x.uid === uid); if (!it || !wsCan(it)) return;
+  if (wsToday() >= WS_MAX()) { toast('Warsztat na dziś zamknięty', 'bad'); return; }
+  const cost = wsCost(it); if (S.money < cost) { toast('Brakuje na materiały', 'bad'); return; }
+  const kind = wsKind(it), r = seeded(hashStr(it.uid + S.day + (it.repairs || 0)));
+  WS = { uid, kind, cost, t0: 0, time: kind === 'solder' ? 22 : 16, left: 0, done: false, started: false };
+  if (kind === 'solder') {
+    const n = 4 + (it.cond < 50 ? 1 : 0) + (it.flaw ? 1 : 0); WS.pts = [];
+    for (let i = 0; i < n; i++) { for (let k = 0; k < 60; k++) { const x = 40 + r() * 220, y = 50 + r() * 200; if (WS.pts.every(p => Math.hypot(p.x - x, p.y - y) > 58)) { WS.pts.push({ x, y, p: 0, over: 0, st: 0 }); break; } } }
+  } else if (kind === 'glue') {
+    const pts = [], n = 7; let x = 40 + r() * 40, y = 60 + r() * 40;
+    for (let i = 0; i < n; i++) { pts.push([x, y]); x += 28 + r() * 10; y += (r() - .4) * 60; y = clamp(y, 40, 260); }
+    WS.crack = pts; WS.samp = []; for (let i = 0; i < pts.length - 1; i++) for (let t = 0; t < 1; t += .1) WS.samp.push({ x: pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t, y: pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t, hit: false });
+    WS.trail = []; WS.spill = 0;
+  } else { WS.clean = 0; }
+  ui.ws = true; render(); setTimeout(wsMount, 30);
+}
+function wsHTML() {
+  const it = S.shelf.find(x => x.uid === WS.uid); if (!it) return '';
+  const [title, help] = WS_INFO[WS.kind];
+  if (WS.done) {
+    const q = WS.q, st = q >= .85 ? 3 : q >= .55 ? 2 : q >= .25 ? 1 : 0;
+    return `<div class="ov"><div class="card modal wsres"><h2>${['Spartaczone…', 'Może być', 'Dobra robota!', 'Mistrzostwo!'][st]}</h2>
+<div class="stars">${[0, 1, 2].map(i => `<span class="${i < st ? 'on' : ''}">${icon('star')}</span>`).join('')}</div>
+<div class="wspic">${itemArt(it, 'wr', true)}</div>
+<div class="facts"><div><small>Stan</small><b>${WS.before}% → ${it.cond}%</b></div><div class="${WS.after >= WS.mv0 ? 'ok' : 'bad'}"><small>Wartość</small><b>${fmt(WS.mv0)} → ${fmt(WS.after)}</b></div></div>
+${WS.fixedFlaw ? `<p class="note good">${icon('check')} Usunięto wadę: ${esc(WS.fixedFlaw)}</p>` : ''}${WS.burnt ? `<p class="note bad">Przepalone punkty: ${WS.burnt}</p>` : ''}
+<button class="btn main lg" data-a="wsClose">Gotowe</button></div></div>`;
+  }
+  const board = WS.kind === 'solder' ? `<svg class="wsboard" viewBox="0 0 300 300"><rect width="300" height="300" rx="14" fill="#1f6b3a"/>${_rep(14, i => `<path d="M${10 + i * 21} 10v280" stroke="#c9a14a" stroke-width="1.2" opacity=".35"/>`)}${_rep(6, i => _R(30 + (i % 3) * 90, 30 + Math.floor(i / 3) * 210, 50, 36, 3, '#1a1a1a'))}
+${WS.pts.map((p, i) => `<g id="sp${i}"><circle cx="${p.x}" cy="${p.y}" r="22" fill="none" stroke="#c9ced4" stroke-width="3" stroke-dasharray="4 4"/><circle class="sdot" cx="${p.x}" cy="${p.y}" r="12" fill="#8a8f95"/></g>`).join('')}
+<g id="iron" style="display:none"><path d="M0 0l40 -46" stroke="#c9ced4" stroke-width="6" stroke-linecap="round"/><path d="M34 -40l40 -46" stroke="#d23f2c" stroke-width="14" stroke-linecap="round"/><circle r="4" fill="#ffb43a"/></g></svg>`
+    : WS.kind === 'glue' ? `<svg class="wsboard" viewBox="0 0 300 300"><rect width="300" height="300" rx="14" fill="#efe3c4"/><g opacity=".35">${itemInner(it, 'wg', true).replace('<g filter="url(#matF)">', '<g transform="translate(50 50)">')}</g>
+<path d="M${WS.crack.map(p => p.join(' ')).join('L')}" fill="none" stroke="#2a1a0e" stroke-width="5" stroke-linejoin="round"/><path d="M${WS.crack.map(p => p.join(' ')).join('L')}" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 5" opacity=".6"/>
+<circle cx="${WS.crack[0][0]}" cy="${WS.crack[0][1]}" r="9" fill="#3a8a3a"/><circle cx="${WS.crack[WS.crack.length - 1][0]}" cy="${WS.crack[WS.crack.length - 1][1]}" r="9" fill="#d23f2c"/>
+<polyline id="trail" points="" fill="none" stroke="#e8a83a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/></svg>`
+      : `<div class="wsboard polishbox"><div class="wsart">${itemArt(it, 'wp', true)}</div><canvas id="dirt" width="300" height="300"></canvas></div>`;
+  return `<div class="ov"><div class="card modal wsgame"><div class="wshead"><b>🔧 ${title}</b><span id="wsT">${WS.time}s</span></div>
+<p class="hint">${help}</p>${board}<div class="wsbar"><i id="wsP" style="width:0%"></i></div>
+<div class="btns"><button class="btn ghost" data-a="wsGiveUp">Przerwij</button><button class="btn main" data-a="wsFinish">Skończone</button></div></div></div>`;
+}
+function wsXY(el, e) { const b = el.getBoundingClientRect(); return { x: (e.clientX - b.left) / b.width * 300, y: (e.clientY - b.top) / b.height * 300 }; }
+function wsMount() {
+  if (!WS || WS.done) return;
+  const el = document.querySelector('.wsboard'); if (!el) return;
+  let down = false, pos = null, last = performance.now();
+  const start = () => { if (!WS.started) { WS.started = true; WS.t0 = performance.now(); } };
+  el.addEventListener('pointerdown', e => { down = true; start(); pos = wsXY(el, e); try { el.setPointerCapture(e.pointerId); } catch (x) { } wsMove(pos, true); e.preventDefault(); });
+  el.addEventListener('pointermove', e => { if (!down) return; pos = wsXY(el, e); wsMove(pos, false); e.preventDefault(); });
+  const up = () => { down = false; pos = null; if (WS && WS.kind === 'solder') { const ir = document.getElementById('iron'); if (ir) ir.style.display = 'none'; } };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('pointerleave', up);
+  if (WS.kind === 'polish') wsDirt();
+  const loop = now => {
+    if (!WS || WS.done || !document.querySelector('.wsboard')) return;
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (WS.kind === 'solder' && down && pos) wsSolderTick(pos, dt);
+    if (WS.started) { WS.left = Math.max(0, WS.time - (now - WS.t0) / 1000); const t = document.getElementById('wsT'); if (t) { t.textContent = Math.ceil(WS.left) + 's'; t.className = WS.left < 5 ? 'low' : ''; } if (WS.left <= 0) { wsEnd(); return; } }
+    if (WS.kind === 'polish' && WS.started && now - (WS.lastScan || 0) > 250) { WS.lastScan = now; wsScan(); }
+    const p = document.getElementById('wsP'); if (p) p.style.width = Math.round(wsScore() * 100) + '%';
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+function wsMove(pos, first) {
+  if (WS.kind === 'solder') { const ir = document.getElementById('iron'); if (ir) { ir.style.display = ''; ir.setAttribute('transform', `translate(${pos.x} ${pos.y})`); } }
+  if (WS.kind === 'glue') {
+    WS.trail.push([Math.round(pos.x), Math.round(pos.y)]); if (WS.trail.length > 400) WS.trail.shift();
+    const tr = document.getElementById('trail'); if (tr) tr.setAttribute('points', WS.trail.map(p => p.join(',')).join(' '));
+    let best = 1e9; WS.samp.forEach(s => { const d = Math.hypot(s.x - pos.x, s.y - pos.y); if (d < best) best = d; if (d < 16) s.hit = true; });
+    if (best > 28) { WS.spill += 1; if (WS.spill % 12 === 0) sfx('tick'); }
+  }
+  if (WS.kind === 'polish') {
+    const c = document.getElementById('dirt'); if (!c) return; const g = c.getContext('2d');
+    g.globalCompositeOperation = 'destination-out'; g.beginPath();
+    if (WS.lp && !first) { g.lineWidth = 46; g.lineCap = 'round'; g.moveTo(WS.lp.x, WS.lp.y); g.lineTo(pos.x, pos.y); g.stroke(); }
+    g.arc(pos.x, pos.y, 23, 0, Math.PI * 2); g.fill(); WS.lp = pos;
+  }
+}
+function wsSolderTick(pos, dt) {
+  WS.pts.forEach((p, i) => {
+    if (p.st === 2) return;
+    if (Math.hypot(p.x - pos.x, p.y - pos.y) < 26) {
+      if (p.st === 0) { p.p += dt / .8; if (p.p >= 1) { p.st = 1; sfx('check'); } }
+      else if (p.st === 1) { p.over += dt; if (p.over > 1.1) { p.st = 2; sfx('bad'); } }
+    }
+    const d = document.querySelector(`#sp${i} .sdot`); if (!d) return;
+    const col = p.st === 2 ? '#1a1a1a' : p.st === 1 ? (p.over > .5 ? '#ff7a3a' : '#5fe08a') : `hsl(${40 + p.p * 20},90%,${50 + p.p * 20}%)`;
+    d.setAttribute('fill', col); d.setAttribute('r', p.st === 2 ? 15 : 12 + p.p * 3);
+  });
+}
+function wsDirt() {
+  const c = document.getElementById('dirt'); if (!c) return; const g = c.getContext('2d'), r = seeded(hashStr(WS.uid));
+  g.fillStyle = '#6b4a2a'; g.fillRect(0, 0, 300, 300);
+  for (let i = 0; i < 900; i++) { g.fillStyle = ['#5a3a1e', '#7a5a2e', '#4a3a2a', '#8a6a3a', '#3a2a1a'][i % 5]; g.globalAlpha = .5; g.beginPath(); g.arc(r() * 300, r() * 300, 3 + r() * 10, 0, Math.PI * 2); g.fill(); }
+  g.globalAlpha = 1; g.fillStyle = 'rgba(255,240,200,.75)'; g.font = '700 22px Caveat, cursive'; g.textAlign = 'center'; g.fillText('pocieraj palcem!', 150, 160);
+}
+function wsScan() {
+  const c = document.getElementById('dirt'); if (!c) return; const d = c.getContext('2d').getImageData(0, 0, 300, 300).data; let left = 0, n = 0;
+  for (let i = 3; i < d.length; i += 4 * 37) { n++; if (d[i] > 40) left++; }
+  WS.clean = 1 - left / n;
+}
+function wsScore() {
+  if (!WS) return 0;
+  if (WS.kind === 'solder') { const ok = WS.pts.filter(p => p.st === 1).length, bad = WS.pts.filter(p => p.st === 2).length; return clamp((ok - bad * .5) / WS.pts.length, 0, 1); }
+  if (WS.kind === 'glue') { const hit = WS.samp.filter(s => s.hit).length / WS.samp.length; return clamp(hit - WS.spill / 400, 0, 1); }
+  return clamp((WS.clean - .05) / .85, 0, 1);
+}
+function wsEnd() {
+  if (!WS || WS.done) return;
+  if (WS.kind === 'polish') wsScan();
+  const it = S.shelf.find(x => x.uid === WS.uid); if (!it) { WS = null; ui.ws = false; render(); return; }
+  const q = wsScore(); WS.q = q; WS.done = true; WS.before = it.cond; WS.mv0 = marketVal(it);
+  WS.burnt = WS.kind === 'solder' ? WS.pts.filter(p => p.st === 2).length : 0;
+  S.money -= WS.cost; S.dayLog.spent += WS.cost; S.wsCount = wsToday() + 1;
+  if (q < .2) it.cond = Math.max(5, it.cond - 6);
+  else it.cond = Math.min(99, Math.round(it.cond + (98 - it.cond) * q * .85));
+  if (it.flaw && q >= .7) { WS.fixedFlaw = it.flaw.n; it.flaw = null; }
+  it.repairs = (it.repairs || 0) + 1;
+  S.stats.repairs = (S.stats.repairs || 0) + 1; if (q >= .85) S.stats.perfectRepairs = (S.stats.perfectRepairs || 0) + 1;
+  WS.after = marketVal(it);
+  sfx(q >= .55 ? 'level' : q < .2 ? 'fail' : 'check');
+  if (typeof netLog === 'function') netLog('info', 'naprawił(a) w warsztacie: ' + itemName(it) + ' (stan ' + WS.before + '% → ' + it.cond + '%)');
+  save(); render();
+}
+Object.assign(ACT, {
+  wsStart: v => { ui.sheet = null; wsStart(v); },
+  wsFinish: () => wsEnd(),
+  wsGiveUp: () => { WS = null; ui.ws = false; render(); },
+  wsClose: () => { WS = null; ui.ws = false; render(); }
+});
+
+/* ===== Licytacje na zapleczu ===== */
+const RIVALS = [
+  { n: 'Pan Ryszard', d: 'antykwariusz z Mokotowa', seed: 3301, type: 'collector', greed: 1.05 },
+  { n: 'Pani Elżbieta', d: 'kolekcjonerka', seed: 3417, type: 'demanding', greed: .95 },
+  { n: 'Młody Marek', d: 'kupuje, żeby odsprzedać', seed: 3523, type: 'trader', greed: .85 },
+  { n: 'Baron', d: 'tajemniczy bogacz', seed: 3689, type: 'cheater', greed: 1.2 }
+];
+let AU = null;
+function auMake() {
+  const open = cats().filter(c => CAT_ITEMS[c.id].some(m => m.rar >= 2));
+  const c = pick(open.length ? open : cats());
+  const pool = CAT_ITEMS[c.id].filter(m => m.rar >= Math.min(2, maxRar()) && m.rar <= Math.min(5, maxRar() + 1));
+  const it = genItem({ model: pick(pool.length ? pool : CAT_ITEMS[c.id]), fakeMul: 1.6 });
+  it.cond = Math.max(it.cond, 45);
+  const mv = marketVal(it), rv = RIVALS.slice().sort(() => rnd() - .5).slice(0, 2);
+  const est = [nice(appearVal(it) * .75), nice(appearVal(it) * 1.25)];
+  return { it, est, price: nice(Math.max(20, appearVal(it) * .3)), leader: null, t: 4.5, log: [{ w: 'Licytator', t: 'Zaczynamy od ' + fmt(nice(Math.max(20, appearVal(it) * .3))) + '!' }],
+    rivals: rv.map(r => Object.assign({}, r, { max: nice(appearVal(it) * (.55 + rnd() * .55) * r.greed), next: 1 + rnd() * 1.5 })), done: false, stage: 0 };
+}
+function auInc(p, f) { return nice(Math.max(10, p * f)); }
+function auHTML() {
+  const a = AU, it = a.it;
+  if (a.done) {
+    const won = a.leader === 'me';
+    return `<div class="ov"><div class="card modal aures"><h2>${won ? 'Wygrałeś licytację!' : a.leader == null ? 'Nikt nie licytował' : 'Przegrałeś…'}</h2>
+<div class="wspic">${itemArt(it, 'ar', true)}</div><h3>${esc(itemName(it))}</h3>
+${won ? `<p>Zapłaciłeś <b>${fmt(a.price)}</b>. Przedmiot czeka na półce – sprawdź go dokładnie, aukcje też miewają podróbki!</p>` : a.leader != null ? `<p>${esc(a.rivals[a.leader].n)} kupił za <b>${fmt(a.price)}</b>.</p>` : ''}
+<button class="btn main lg" data-a="auClose">Wracam za ladę</button></div></div>`;
+  }
+  const full = S.shelf.length >= slots();
+  return `<div class="ov"><div class="card modal auction">
+<div class="auhead"><b>🔨 Licytacja na zapleczu</b><span id="auStage" class="austage">Licytujemy!</span></div>
+<div class="aurow"><div class="aupic r${it.rar}">${itemArt(it, 'au', true)}</div><div class="auinfo"><span class="rar" style="--rc:${RAR[it.rar].c}">${RAR[it.rar].n}</span><b>${esc(itemName(it))}</b><small>Wycena domu aukcyjnego:<br>${fmt(a.est[0])} – ${fmt(a.est[1])}</small><small class="warn">Bez gwarancji autentyczności</small></div></div>
+<div class="auprice"><small>Aktualna cena</small><b id="auPrice">${fmt(a.price)}</b><span id="auLead">—</span><div class="autimer"><i id="auBar"></i></div></div>
+<div class="aurivals">${a.rivals.map((r, i) => `<div class="aurv" id="auR${i}"><span class="qav">${avatar(r.seed, r.type, 0)}</span><div><b>${esc(r.n)}</b><small>${esc(r.d)}</small></div></div>`).join('')}</div>
+<div class="aulog" id="auLog"></div>
+${full ? `<p class="note bad">Półki pełne – zwolnij miejsce, żeby licytować.</p>` : ''}
+<div class="aubtns">${[.05, .1, .25].map(f => `<button class="btn main" data-a="auBid" data-v="${f}" ${full ? 'disabled' : ''}>+${Math.round(f * 100)}%</button>`).join('')}</div>
+<div class="btns"><button class="btn ghost" data-a="auPass">Pasuję</button></div>
+<p class="hint">Twoja kasa: <b id="auCash">${fmt(S.money)}</b></p></div></div>`;
+}
+function auSay(w, t) { AU.log.unshift({ w, t }); AU.log = AU.log.slice(0, 5); const el = document.getElementById('auLog'); if (el) el.innerHTML = AU.log.map(l => `<div><b>${esc(l.w)}:</b> ${esc(l.t)}</div>`).join(''); }
+function auBid(who, f) {
+  const a = AU; if (!a || a.done) return;
+  const np = a.price + auInc(a.price, f);
+  if (who === 'me') { if (np > S.money) { toast('Nie masz tyle gotówki', 'bad'); return; } if (a.leader === 'me') return; }
+  a.price = np; a.leader = who; a.t = 4.5; a.stage = 0; sfx('tick');
+  if (who === 'me') auSay('Ty', 'Daję ' + fmt(np) + '!');
+  else auSay(a.rivals[who].n, pick(['Podbijam: ', 'Moje: ', 'Dam ', 'No to ']) + fmt(np) + pick(['.', '!', '. Nie odpuszczę.']));
+  auPaint();
+}
+function auPaint() {
+  const a = AU; if (!a) return;
+  const p = document.getElementById('auPrice'); if (p) { p.textContent = fmt(a.price); p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop'); }
+  const l = document.getElementById('auLead'); if (l) { l.textContent = a.leader === 'me' ? 'Prowadzisz Ty!' : a.leader == null ? 'Nikt jeszcze nie licytował' : 'Prowadzi: ' + a.rivals[a.leader].n; l.className = a.leader === 'me' ? 'me' : ''; }
+  a.rivals.forEach((r, i) => { const e = document.getElementById('auR' + i); if (e) { e.classList.toggle('lead', a.leader === i); e.classList.toggle('out', !!r.out); } });
+  const c = document.getElementById('auCash'); if (c) c.textContent = fmt(S.money);
+  document.querySelectorAll('[data-a=auBid]').forEach(b => { b.disabled = a.leader === 'me' || a.price + auInc(a.price, +b.dataset.v) > S.money || S.shelf.length >= slots(); });
+}
+function auLoop() {
+  let last = performance.now();
+  const step = now => {
+    const a = AU; if (!a || a.done || !document.getElementById('auPrice')) return;
+    const dt = Math.min(.1, (now - last) / 1000); last = now;
+    a.t -= dt;
+    a.rivals.forEach((r, i) => {
+      if (a.leader === i || r.out) return;
+      r.next -= dt;
+      if (r.next <= 0) {
+        const f = pick([.05, .1, .1, .25]), np = a.price + auInc(a.price, f);
+        if (np <= r.max) auBid(i, f); else { r.out = true; auSay(r.n, pick(['Za drogo jak dla mnie.', 'Pasuję.', 'Niech Pan bierze.'])); auPaint(); }
+        r.next = .7 + rnd() * 1.8;
+      }
+    });
+    const st = a.t < 1.5 ? 2 : a.t < 3 ? 1 : 0;
+    if (st !== a.stage) { a.stage = st; const e = document.getElementById('auStage'); if (e) e.textContent = st === 1 ? 'Po raz pierwszy…' : 'Po raz drugi…'; sfx('tick'); }
+    const bar = document.getElementById('auBar'); if (bar) bar.style.width = Math.max(0, a.t / 4.5 * 100) + '%';
+    if (a.t <= 0) { auEnd(); return; }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function auEnd() {
+  const a = AU; a.done = true; sfx(a.leader === 'me' ? 'cash' : 'fail');
+  if (a.leader === 'me') {
+    const it = a.it; S.money -= a.price; it.paid = a.price; it.tag = nice(Math.max(a.price * 1.2, marketVal(it) * 1.2)); it.days = 0;
+    S.shelf.unshift(it); S.stats.bought++; S.dayLog.buy++; S.dayLog.spent += a.price; S.stats.auctions = (S.stats.auctions || 0) + 1;
+    if (typeof logSeen === 'function') logSeen(it);
+    if (typeof netLog === 'function') netLog('buy', 'wygrał(a) licytację: ' + itemName(it) + ' za ' + fmt(a.price));
+  }
+  S.auction = null; save(); render();
+}
+Object.assign(ACT, {
+  auOpen: () => { if (!S.auction) return; AU = auMake(); ui.au = true; render(); setTimeout(() => { auPaint(); auLoop(); }, 60); },
+  auBid: v => auBid('me', +v),
+  auPass: () => { if (!AU) return; AU.rivals.forEach(r => { r.max = Math.max(r.max, AU.price + 10); }); auSay('Ty', 'Pasuję.'); document.querySelectorAll('[data-a=auBid]').forEach(b => b.disabled = true); if (AU.leader == null) AU.leader = 0; },
+  auClose: () => { AU = null; ui.au = false; render(); }
+});
+// zaproszenie na licytację: co kilka dni, na początku dnia
+(function () {
+  const _sd = startDay;
+  startDay = function () { _sd.apply(this, arguments); if (S.day >= 3 && (S.lastAuction || 0) < S.day - 1 && rnd() < .38) { S.auction = { day: S.day }; S.lastAuction = S.day; save(); render(); } };
+})();
+function auBannerHTML() {
+  if (!S.auction || S.auction.day !== S.day || S.cust) return '';
+  return `<div class="aubanner"><span>🔨</span><div><b>Licytacja na zapleczu!</b><small>Dziś licytujemy rzadki przedmiot. Ty i dwóch rywali – kto da więcej?</small></div><button class="btn main sm" data-a="auOpen">Licytuj</button></div>`;
+}
+
+/* ===== Stali klienci z pamięcią ===== */
+const REGS = [
+  { id: 'krysia', n: 'Pani Krysia', role: 'emerytka z trzeciego piętra', seed: 1201, type: 'regular', fav: ['porcelain', 'vintage', 'jewelry', 'antiques'] },
+  { id: 'waldek', n: 'Pan Waldemar', role: 'kolekcjoner monet', seed: 1311, type: 'collector', fav: ['coins', 'goldsilver', 'watches'] },
+  { id: 'seba', n: 'Seba z bloku', role: 'handluje elektroniką', seed: 1424, type: 'trader', fav: ['phones', 'consoles', 'laptops', 'hifi'] },
+  { id: 'profesor', n: 'Profesor Nowicki', role: 'emerytowany wykładowca', seed: 1533, type: 'demanding', fav: ['paintings', 'antiques', 'instruments', 'cameras'] },
+  { id: 'zosia', n: 'Zosia', role: 'studentka, wiecznie bez kasy', seed: 1648, type: 'urgent', fav: ['cameras', 'hifi', 'luxury', 'phones'] },
+  { id: 'mietek', n: 'Pan Mietek', role: 'emeryt z działki', seed: 1759, type: 'ignorant', fav: ['tools', 'bikes', 'sport', 'toys'] }
+];
+const REG_L = {
+  hi: ['Dzień dobry, mój ulubiony lombard! U Pana zawsze uczciwie.', 'Wracam do Pana, bo ostatnio było naprawdę w porządku.', 'Dla Pana zawsze mam dobrą cenę.'],
+  mid: ['Dzień dobry, to znowu ja.', 'Zajrzałem, może coś razem zrobimy.', 'Mam coś, może się dogadamy.'],
+  lo: ['Ostatnio mnie Pan skroił… Tym razem będę uważał.', 'Hmm. Po ostatnim razie liczę na lepsze traktowanie.', 'Nie zapomniałem, jak mnie Pan ostatnio potraktował.']
+};
+function regState(id) { S.reg = S.reg || {}; return S.reg[id] = S.reg[id] || { trust: 50, visits: 0, last: '' }; }
+function regTrustTxt(t) { return t >= 75 ? 'ufa Ci' : t >= 45 ? 'neutralnie' : 'nie ufa Ci'; }
+function regApply(c, r) {
+  const st = regState(r.id); st.visits++;
+  c.reg = r.id; c.name = r.n; c.seed = r.seed; c.type = r.type;
+  const t = st.trust;
+  if (c.kind === 'sell') {
+    const f = t >= 75 ? .9 : t <= 30 ? 1.12 : 1;
+    c.ask = nice(c.ask * f); c.cur = c.ask; c.res = nice(Math.min(c.ask * .97, c.res * (t >= 75 ? .92 : t <= 30 ? 1.08 : 1)));
+  } else { c.max = nice(c.max * (t >= 75 ? 1.1 : t <= 30 ? .92 : 1)); }
+  const d = t >= 75 ? 1 : t <= 30 ? -1 : 0; c.pat = Math.max(2, c.pat + d); c.patMax = c.pat;
+  if (!c.knowsFake && !(c.item && c.item.stolen)) c.said = pick(t >= 75 ? REG_L.hi : t <= 30 ? REG_L.lo : REG_L.mid) + (c.kind === 'buy' ? ' Interesuje mnie ' + itemName(c.item) + '.' : '');
+  return c;
+}
+(function () {
+  const _ms = makeSeller;
+  makeSeller = function (force = {}) {
+    if (!force.type && !force.model && S.day >= 2 && rnd() < .18) {
+      const r = pick(REGS), open = cats().map(x => x.id), favs = r.fav.filter(x => open.includes(x));
+      const c = _ms({ type: r.type, model: pickModel(maxRar(), favs.length ? pick(favs) : undefined) });
+      return regApply(c, r);
+    }
+    return _ms(force);
+  };
+  const _mb = makeBuyer;
+  makeBuyer = function (forceItem) {
+    const c = _mb(forceItem); if (!c || forceItem || S.day < 2 || rnd() > .22) return c;
+    const r = REGS.find(x => x.fav.includes(c.item.cat)) || pick(REGS);
+    return regApply(c, r);
+  };
+  const adj = (c, d, why) => { if (!c || !c.reg) return; const st = regState(c.reg); const before = st.trust; st.trust = clamp(st.trust + d, 0, 100); st.last = why; if (Math.floor(before / 25) !== Math.floor(st.trust / 25)) toast(c.name + ': ' + (d > 0 ? 'coraz bardziej Ci ufa' : 'traci do Ciebie zaufanie'), d > 0 ? 'good' : 'bad'); };
+  const _buy = buy;
+  buy = function (price) { const c = S.cust; if (c && c.reg && !c.done) { const f = price / Math.max(1, marketVal(c.item)); adj(c, f >= .7 ? 9 : f >= .45 ? 2 : -9, f >= .7 ? 'fair' : 'cheap'); } return _buy.apply(this, arguments); };
+  const _sell = sell;
+  sell = function (price) { const c = S.cust; if (c && c.reg && !c.done) { const f = price / Math.max(1, marketVal(c.item)); adj(c, f <= 1.2 ? 8 : f <= 1.5 ? 1 : -8, f <= 1.2 ? 'fair' : 'pricey'); } return _sell.apply(this, arguments); };
+  const _leave = leave;
+  leave = function (msg, mood) { const c = S.cust; if (c && c.reg && !c.done) adj(c, -5, 'left'); return _leave.apply(this, arguments); };
+})();
+function regChipHTML(c) {
+  if (!c || !c.reg) return '';
+  const r = REGS.find(x => x.id === c.reg), t = regState(c.reg).trust;
+  return `<span class="regchip ${t >= 75 ? 'hi' : t <= 30 ? 'lo' : ''}">★ Stały klient · ${esc(r.role)} · ${regTrustTxt(t)}</span>`;
+}
+
+/* ===== Nowe wydarzenia losowe ===== */
+const EV2 = [
+  { id: 'skarbowka', w: 3, ok: () => S.money > 600, run: () => { const f = nice(Math.min(S.money * .07, 250 + S.day * 25)); S.money -= f; S.dayLog.profit -= f; return { ic: 'shield', t: 'Kontrola skarbówki', d: 'Urzędnik znalazł brak w papierach. Kara: ' + fmt(f) + '.', bad: true }; } },
+  { id: 'zalanie', w: 3, ok: () => S.shelf.length > 0, run: () => { const it = pick(S.shelf); it.cond = Math.max(5, it.cond - 22); return { ic: 'info', t: 'Zalanie magazynu', d: 'Sąsiad z góry zalał zaplecze. Ucierpiał: ' + itemName(it) + ' (stan ' + it.cond + '%). Może warsztat coś poradzi?', bad: true }; } },
+  { id: 'influ', w: 2, ok: () => S.day >= 3, run: () => { CATS.forEach(c => { S.market[c.id] = +clamp((S.market[c.id] || 1) * 1.12, .75, 1.45).toFixed(3); }); return { ic: 'mega', t: 'Influencer w lombardzie!', d: 'Znany youtuber nagrał u Ciebie film. Dziś więcej klientów i lepsze ceny.', vis: 2 }; } },
+  { id: 'prad', w: 2, ok: () => true, run: () => ({ ic: 'info', t: 'Awaria prądu', d: 'Pół dnia bez prądu – dziś przyjdzie mniej klientów.', bad: true, vis: -2 }) },
+  { id: 'festyn', w: 2, ok: () => true, run: () => { CATS.forEach(c => { S.market[c.id] = +clamp((S.market[c.id] || 1) * 1.05, .75, 1.45).toFixed(3); }); return { ic: 'sparkle', t: 'Festyn na osiedlu', d: 'Ludzie mają gotówkę i dobry humor. Dziś przyjdzie więcej osób.', vis: 1 }; } },
+  { id: 'zlodziej', w: 2, ok: () => S.day >= 2, run: () => ({ ic: 'shield', t: 'Policja ostrzega', d: 'W okolicy grasuje złodziej. Dziś łatwiej trafić na kradziony towar – wypytuj klientów!', bad: true, thief: true }) },
+  { id: 'spadek', w: 1, ok: () => S.day >= 4, run: () => { const g = nice(200 + S.day * 30); S.money += g; return { ic: 'coin', t: 'Zwrot podatku', d: 'Urząd skarbowy oddał Ci nadpłatę: +' + fmt(g) + '.' }; } }
+];
+(function () {
+  const _ad = advanceDay;
+  advanceDay = function () {
+    _ad.apply(this, arguments);
+    if (!S.event && rnd() < .38) { const pool = EV2.filter(e => e.ok()); if (pool.length) { const e = wpick(pool.map(x => [x, x.w])); S.event = Object.assign({ id: e.id }, e.run()); } }
+  };
+})();
+// ostrzeżenie o złodzieju: więcej kradzionego towaru
+(function () {
+  const _nv = nextVisitor;
+  nextVisitor = function () {
+    _nv.apply(this, arguments);
+    const c = S.cust; if (S.event && S.event.thief && c && c.kind === 'sell' && !c.pawn && !c.quest && !c.item.stolen && rnd() < .12) { c.item.stolen = true; c.nervous = true; if (rnd() < .7) c.said = c.hello = pick(OR_TELL); render(); }
+  };
+})();
+
+/* ===== Osiągnięcia z odznakami ===== */
+const ACH = [
+  ['first_buy', '🤝', 'Pierwszy interes', 'Kup pierwszy przedmiot', s => s.stats.bought >= 1],
+  ['first_sell', '💰', 'Pierwsza sprzedaż', 'Sprzedaj pierwszy przedmiot', s => s.stats.sold >= 1],
+  ['sold50', '📦', 'Obrót towarem', 'Sprzedaj 50 przedmiotów', s => s.stats.sold >= 50],
+  ['profit10k', '📈', 'Pierwsze 10 tysięcy', 'Zarób łącznie 10 000 zł', s => s.stats.profit >= 10000],
+  ['profit100k', '🏦', 'Grube ryby', 'Zarób łącznie 100 000 zł', s => s.stats.profit >= 100000],
+  ['rich', '🤑', 'Kasa jak lodu', 'Miej w kasie 50 000 zł', s => s.money >= 50000],
+  ['jackpot', '💎', 'Jackpot!', 'Kup coś za ułamek wartości', s => s.stats.jackpots >= 1],
+  ['jackpot5', '👑', 'Nos do okazji', 'Trafiaj jackpoty 5 razy', s => s.stats.jackpots >= 5],
+  ['fake', '🤡', 'Frajer', 'Kup podróbkę (zdarza się najlepszym)', s => s.stats.fakes >= 1],
+  ['caught', '🚓', 'Obywatelska czujność', 'Złap złodzieja i wezwij policję', s => (s.stats.caught || 0) >= 1],
+  ['caught5', '🕵️', 'Detektyw', 'Złap 5 złodziei', s => (s.stats.caught || 0) >= 5],
+  ['menel', '🍺', 'Przyjaciel osiedla', 'Kup 5 rzeczy od meneli', s => (s.stats.menel || 0) >= 5],
+  ['safe', '🔐', 'Co jest w sejfie?', 'Kup stary sejf od menela', s => !!s.stats.safe],
+  ['repair', '🔧', 'Złota rączka', 'Napraw coś w warsztacie', s => (s.stats.repairs || 0) >= 1],
+  ['repair_pro', '⭐', 'Mistrz warsztatu', 'Wykonaj perfekcyjną naprawę', s => (s.stats.perfectRepairs || 0) >= 1],
+  ['repair20', '🛠️', 'Warsztat pełną parą', 'Wykonaj 20 napraw', s => (s.stats.repairs || 0) >= 20],
+  ['auction', '🔨', 'Sprzedane!', 'Wygraj licytację', s => (s.stats.auctions || 0) >= 1],
+  ['auction5', '🏆', 'Król licytacji', 'Wygraj 5 licytacji', s => (s.stats.auctions || 0) >= 5],
+  ['trust', '❤️', 'Ulubiony lombard', 'Zdobądź pełne zaufanie stałego klienta', s => Object.values(s.reg || {}).some(r => r.trust >= 90)],
+  ['pawns10', '⏳', 'Bank osiedlowy', 'Udziel 10 pożyczek pod zastaw', s => (s.stats.pawns || 0) >= 10],
+  ['quests5', '✉️', 'Zaufany wspólnik', 'Wykonaj 5 zleceń', s => (s.stats.quests || 0) >= 5],
+  ['catalog', '📚', 'Kolekcjoner', 'Zbierz pełną kategorię w katalogu', s => Object.keys(s.catDone || {}).length >= 1],
+  ['lvl5', '🏪', 'Znany w dzielnicy', 'Osiągnij poziom 5', s => s.level >= 5],
+  ['lvl10', '🌆', 'Legenda miasta', 'Osiągnij poziom 10', s => s.level >= 10],
+  ['day30', '📅', 'Miesiąc za ladą', 'Przetrwaj 30 dni', s => s.day >= 30]
+];
+function achCheck() {
+  if (!S || !S.stats) return;
+  S.ach = S.ach || {}; const fresh = [];
+  ACH.forEach(a => { if (!S.ach[a[0]]) { let ok = false; try { ok = a[4](S); } catch (e) { } if (ok) { S.ach[a[0]] = S.day; fresh.push(a); } } });
+  fresh.forEach((a, i) => setTimeout(() => { toast(a[1] + ' Odznaka: ' + a[2], 'gold'); sfx('level'); }, 600 + i * 900));
+}
+(function () {
+  const _save = save; let busy = false;
+  save = function () { if (!busy) { busy = true; try { achCheck(); } finally { busy = false; } } return _save.apply(this, arguments); };
+  const _buy = buy;
+  buy = function (price) { const c = S.cust; if (c && !c.done && c.type === 'menel') { S.stats.menel = (S.stats.menel || 0) + 1; if (/sejf/i.test(c.item.model)) S.stats.safe = 1; } return _buy.apply(this, arguments); };
+})();
+function achPageHTML() {
+  S.ach = S.ach || {}; const got = ACH.filter(a => S.ach[a[0]]).length;
+  return `<h2 class="sec">Odznaki (${got}/${ACH.length})</h2><div class="achs">${ACH.map(a => { const h = S.ach[a[0]]; return `<div class="ach ${h ? 'on' : ''}" title="${esc(a[3])}"><span>${h ? a[1] : '?'}</span><b>${esc(a[2])}</b><small>${esc(a[3])}</small></div>`; }).join('')}</div>`;
+}
+
+/* ===== Wystrój lombardu rośnie z poziomem ===== */
+const PARROT = ['Kup pan! Kup pan!', 'Podróbka! Podróbka!', 'Gotówka! Gotówka!', 'Dzień dobry!', 'Rrrabat? Nie ma!', 'Uważaj na złodzieja!', 'Szefie, kawa!', 'Sprzedane!'];
+function decorHTML() {
+  const L = S.level; let s = '';
+  if (L >= 2) s += `<g transform="translate(118 18)"><rect width="34" height="24" rx="2" fill="#c9a14a"/><rect x="3" y="3" width="28" height="18" fill="#e8f0d8"/><rect x="7" y="7" width="20" height="10" fill="#7ab87a"/><text x="17" y="15" text-anchor="middle" font-size="6" font-weight="800" fill="#1a3a1a" font-family="Arial">10 ZŁ</text></g>`;
+  if (L >= 3) s += `<g transform="translate(372 128)"><path d="M-8 22q0-14 8-16q8 2 8 16z" fill="#a8743a" stroke="#4a2c14" stroke-width="1.5"/><path d="M0 8q-14-16-4-30M0 8q12-20 4-34M0 8q16-6 14-24" fill="none" stroke="#3a8a3a" stroke-width="4" stroke-linecap="round"/><ellipse cx="-4" cy="-22" rx="5" ry="9" fill="#4aa84a"/><ellipse cx="5" cy="-26" rx="5" ry="9" fill="#5ab85a"/></g>`;
+  if (L >= 4) s += `<g transform="translate(16 172)" class="cat"><ellipse cx="18" cy="16" rx="18" ry="10" fill="#e8a05a" stroke="#4a2c14" stroke-width="1.5"/><circle cx="34" cy="6" r="9" fill="#e8a05a" stroke="#4a2c14" stroke-width="1.5"/><path d="M28 -1l2 -7 4 5M36 -2l4 -6 2 7" fill="#e8a05a" stroke="#4a2c14" stroke-width="1.5"/><path class="eyes" d="M31 6h3M37 6h3" stroke="#1a1a1a" stroke-width="1.6" stroke-linecap="round"/><path class="tail" d="M2 14q-12-2-10-14" fill="none" stroke="#e8a05a" stroke-width="5" stroke-linecap="round"/><path d="M10 12l4 6M20 12l3 6" stroke="#c87a3a" stroke-width="2"/></g>`;
+  if (L >= 5) s += `<g transform="translate(318 0)" class="parrot"><path d="M0 0v18" stroke="#888" stroke-width="1.5"/><path d="M-16 56v-26q16-14 32 0v26z" fill="none" stroke="#c9a14a" stroke-width="2"/>${[-10, -4, 2, 8, 14].map(x => `<path d="M${x} 56v-${x === 2 ? 38 : 30}" stroke="#c9a14a" stroke-width="1"/>`).join('')}<path d="M-18 56h36" stroke="#8a6a2a" stroke-width="3"/><g class="bird"><ellipse cx="0" cy="40" rx="6" ry="9" fill="#3ab86a"/><circle cx="1" cy="30" r="5" fill="#e84a3a"/><path d="M5 30l4 1-4 2z" fill="#f2c23a"/><circle cx="2" cy="29" r="1" fill="#111"/><path d="M-2 48l-3 7M2 48l1 7" stroke="#2a6ad8" stroke-width="2"/></g></g>`;
+  if (L >= 6) s += `<g transform="translate(166 66)"><rect width="30" height="22" rx="1" fill="#f6ecd6" stroke="#c9a14a" stroke-width="2.5"/><text x="15" y="10" text-anchor="middle" font-size="4.5" font-weight="800" fill="#7a1a10" font-family="Georgia">DYPLOM</text><path d="M7 14h16M7 17h12" stroke="#888" stroke-width="1"/><circle cx="23" cy="18" r="3" fill="#d23f2c"/></g>`;
+  if (L >= 7) s += `<g transform="translate(250 0)"><path d="M0 0v12" stroke="#c9a14a" stroke-width="1.5"/><path d="M-18 22q18-16 36 0" fill="none" stroke="#c9a14a" stroke-width="2.5"/>${[-16, -6, 6, 16].map(x => `<path d="M${x} 20v6" stroke="#c9a14a" stroke-width="1.5"/><circle cx="${x}" cy="29" r="3" fill="#fff6c8" class="flick"/>`).join('')}</g>`;
+  return s ? `<svg class="decor" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${s}</svg>${L >= 5 ? `<div class="pbub" id="pbub"></div>` : ''}` : '';
+}
+(function () {
+  const _sc = sceneHTML;
+  sceneHTML = function () { return _sc().replace(/<\/div>\s*$/, decorHTML() + '</div>'); };
+  setInterval(() => {
+    if (!S || S.level < 5 || ui.tab !== 'lada' || document.hidden) return;
+    if (rnd() < .35) { const b = document.getElementById('pbub'); if (!b) return; b.textContent = pick(PARROT); b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); if (S.set.snd && typeof voiceBabble === 'function') voiceBabble(3, 900, .03); }
+  }, 9000);
+})();
+
+/* ===== Głosy klientów: gaworzenie przy mówieniu ===== */
+function voiceBabble(n, base, vol = .045, wob = .25) {
+  const a = typeof ac === 'function' ? ac() : null; if (!a || !S.set.snd || S.set.voice === false) return;
+  for (let i = 0; i < n; i++) {
+    const t = a.currentTime + i * .085, o = a.createOscillator(), g = a.createGain(), f = a.createBiquadFilter();
+    o.type = i % 3 ? 'triangle' : 'square'; const fr = base * (1 + (rnd() - .5) * wob * 2);
+    o.frequency.setValueAtTime(fr, t); o.frequency.linearRampToValueAtTime(fr * (rnd() < .5 ? 1.12 : .9), t + .07);
+    f.type = 'bandpass'; f.frequency.value = 900 + rnd() * 900; f.Q.value = 1.2;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + .075);
+    o.connect(f); f.connect(g); g.connect(a.destination); o.start(t); o.stop(t + .09);
+  }
+}
+let lastSaid = '';
+function voiceFor(c) {
+  if (!c || !c.said || c.said === lastSaid) return; lastSaid = c.said;
+  const male = avatarMale(c.seed), r = seeded(c.seed)();
+  let base = male ? 130 + r * 70 : 220 + r * 90; if (c.type === 'menel') base *= .85; if (c.type === 'demanding') base *= 1.08;
+  const words = c.said.split(/\s+/).length; voiceBabble(Math.min(14, Math.max(3, Math.round(words * 1.2))), base, .045, c.type === 'menel' ? .4 : .22);
+}
+(function () { const _r = render; render = function () { const out = _r.apply(this, arguments); try { if (ui.tab === 'lada' && S.cust && ui.phase === 'talk') voiceFor(S.cust); } catch (e) { } return out; }; })();
+// więcej reakcji przy targowaniu – zależnie od charakteru klienta
+const HAGGLE_SELL = {
+  urgent: ['Ech, dobra, potrzebuję tych pieniędzy… ', 'No trudno, niech będzie '],
+  trader: ['Twardy z Pana negocjator. ', 'Dobra, dla Pana wyjątkowo '],
+  collector: ['Boli mnie serce, ale… ', 'Tylko dlatego, że trafi w dobre ręce: '],
+  ignorant: ['A, nie znam się, niech będzie ', 'Dobra, może być '],
+  cheater: ['Szefie, okazja! Dla Pana ', 'Dobra, dobra, niech stracę: '],
+  regular: ['Dla stałego klienta… ', 'Niech będzie po sąsiedzku: '],
+  demanding: ['Niechętnie, ale zejdę do ', 'Ostatecznie mogę przyjąć '],
+  menel: ['Panie, z serca mi to wyrywasz… ', 'No dobra, na bułki starczy: ']
+};
+(function () {
+  const _h = haggle;
+  haggle = function () {
+    const c = S.cust, before = c && c.cur; _h.apply(this, arguments);
+    if (c && !c.done && c.kind === 'sell' && c.cur !== before && c.cur > c.res && HAGGLE_SELL[c.type] && rnd() < .7) c.said = pick(HAGGLE_SELL[c.type]) + fmt(c.cur) + '.';
+    if (c && !c.done) render();
+  };
+})();
 
 /* ===== GRA ZE ZNAJOMYMI (Supabase) ===== */
 const SB_URL = 'https://uqnplsqlvjltuxjrleza.supabase.co';
@@ -4313,7 +4823,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '0b84e539dc';
+const BUILD = 'ccd615027b';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -4330,7 +4840,7 @@ function updateSafe() {
   const ae = document.activeElement;
   // aktualizuj tylko między klientami: nikt nie stoi przy ladzie, nic nie jest otwarte
   const between = !S.cust || ui.summary;
-  return between && !ui.reveal && !ui.mini && !ui.questDone && !ui.levelUp && !(ae && /INPUT|TEXTAREA/.test(ae.tagName)) && !(typeof NET !== 'undefined' && NET.busy);
+  return between && !ui.reveal && !ui.ws && !ui.au && !ui.mini && !ui.questDone && !ui.levelUp && !(ae && /INPUT|TEXTAREA/.test(ae.tagName)) && !(typeof NET !== 'undefined' && NET.busy);
 }
 async function tryApplyUpdate() {
   if (!UPD.pending || UPD.busy) return;
@@ -4598,6 +5108,107 @@ Object.assign(ACT, {
     const askNow = (!no && S.day >= 2) || (no && no < 5 && S.day >= no + 4);
     if (askNow) { ui.cloudAsk = true; NET.form.mode = 'register'; netInit(); render(); }
   };
+})();
+
+/* ===== Ranking tygodniowy i wyzwanie dnia ===== */
+const RANK = { tab: 'week', data: {}, at: {}, busy: false, err: '' };
+function warsawDate() { try { return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw' }).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); } }
+function rankReady() { return typeof NET !== 'undefined' && netConfigured() && NET.sb; }
+async function rankLoad(kind, force) {
+  if (!rankReady() || RANK.busy) return;
+  if (!force && RANK.at[kind] && Date.now() - RANK.at[kind] < 60000) return;
+  RANK.busy = true;
+  try { RANK.data[kind] = await rpc('leaderboard', { p_kind: kind }); RANK.err = ''; }
+  catch (e) { RANK.err = /leaderboard|function|schema cache/i.test(e.message || '') ? 'Ranking nie jest jeszcze włączony na serwerze.' : 'Nie udało się wczytać rankingu.'; }
+  RANK.at[kind] = Date.now(); RANK.busy = false; if (ui.tab === 'up') render();
+}
+async function rankSubmit(kind, score) {
+  if (!rankReady() || !NET.user) return null;
+  try { const d = await rpc('submit_score', { p_kind: kind, p_score: Math.round(score) }); RANK.data[kind] = d; RANK.at[kind] = Date.now(); return d; } catch (e) { return null; }
+}
+function rankHTMLBox() {
+  if (typeof NET === 'undefined' || !netConfigured()) return '';
+  if (!NET.sb) { netInit(); }
+  else rankLoad(RANK.tab);
+  const d = RANK.data[RANK.tab], wk = RANK.tab === 'week';
+  const rows = d && d.top && d.top.length ? d.top.map(r => `<div class="rk ${r.me ? 'me' : ''}"><span class="pos">${r.pos <= 3 ? ['🥇', '🥈', '🥉'][r.pos - 1] : r.pos + '.'}</span><b>${esc(r.nick)}</b><em>${(r.score >= 0 ? '+' : '−') + fmt(Math.abs(r.score))}</em></div>`).join('')
+    : `<p class="hint">${RANK.err ? esc(RANK.err) : RANK.busy || !d ? 'Wczytuję…' : wk ? 'W tym tygodniu jeszcze nikt nie ma wyniku. Bądź pierwszy!' : 'Dziś jeszcze nikt nie zagrał wyzwania.'}</p>`;
+  const me = d && d.me && !(d.top || []).some(r => r.me) ? `<div class="rk me"><span class="pos">${d.me.pos}.</span><b>Ty</b><em>${fmt(d.me.score)}</em></div>` : '';
+  return `<h2 class="sec">Ranking</h2><div class="card rankbox">
+<div class="seg"><button class="${wk ? 'on' : ''}" data-a="rkTab" data-v="week">Tydzień</button><button class="${wk ? '' : 'on'}" data-a="rkTab" data-v="daily">Wyzwanie dnia</button></div>
+<p class="hint">${wk ? 'Najlepszy wynik jednego dnia w tym tygodniu (gra solo).' : 'Ten sam zestaw klientów dla wszystkich. Liczy się pierwsze podejście.'}</p>
+<div class="rklist">${rows}${me}</div>
+${NET.user ? '' : `<button class="btn ghost wide" data-a="clOpen">Zaloguj się, żeby trafić do rankingu</button>`}
+${!wk ? dailyBtnHTML() : ''}</div>`;
+}
+Object.assign(ACT, { rkTab: v => { RANK.tab = v; render(); rankLoad(v); } });
+// wynik dnia do rankingu tygodniowego (gra solo)
+(function () {
+  const _ed = endDay;
+  endDay = function () { const r = _ed.apply(this, arguments); if (!S.challenge && !(typeof NET !== 'undefined' && NET.on) && S.summ) rankSubmit('week', S.summ.net); return r; };
+})();
+
+/* ---------- wyzwanie dnia ---------- */
+const DAILY_N = 6;
+let DAILY = null;
+function dailyDone() { try { return JSON.parse(localStorage.getItem('lombard-daily') || 'null'); } catch (e) { return null; } }
+function dailyBtnHTML() {
+  const d = dailyDone(), today = warsawDate();
+  if (d && d.date === today) return `<p class="note">${d.score == null ? 'Dzisiejsze wyzwanie przerwane – wróć jutro!' : 'Twój dzisiejszy wynik: <b>' + (d.score >= 0 ? '+' : '−') + fmt(Math.abs(d.score)) + '</b>. Nowe wyzwanie jutro.'}</p>`;
+  return `<button class="btn main wide" data-a="dailyStart">🎯 Zagraj wyzwanie dnia</button><p class="hint">${DAILY_N} klientów, 3000 zł na start. Wynik = ile zyskałeś na kupionych rzeczach (wartość minus cena). Masz jedno podejście.</p>`;
+}
+function dailyStart() {
+  if (S.challenge || (typeof NET !== 'undefined' && NET.on)) { toast('Wyzwanie dnia jest dostępne w grze solo', 'bad'); return; }
+  const today = warsawDate(), d = dailyDone(); if (d && d.date === today) return;
+  try { localStorage.setItem('lombard-daily', JSON.stringify({ date: today, score: null })); } catch (e) { }
+  DAILY = { backup: JSON.stringify(S), date: today, seed: hashStr('lombard-daily-' + today) };
+  RNG = seeded(DAILY.seed);
+  S = fresh(); S.tut = 3; S.level = 5; S.money = 3000; S.day = 1; S.visit = 0; S.challenge = { date: today, i: 0 };
+  S.market = {}; rollMarket(); S.goal = null; S.q = { active: [], done: QUESTS.map(q => q.id), declined: {} };
+  RNG = Math.random;
+  ui.intro = false; ui.summary = null; ui.tab = 'lada'; ui.phase = 'open';
+  toast('Wyzwanie dnia! ' + DAILY_N + ' klientów – kupuj mądrze.', 'gold');
+  nextVisitor();
+}
+function dailyScore() { return S.shelf.reduce((s, it) => s + (marketVal(it) - it.paid), 0); }
+async function dailyEnd() {
+  const score = Math.round(dailyScore()), items = S.shelf.slice();
+  try { localStorage.setItem('lombard-daily', JSON.stringify({ date: DAILY.date, score })); } catch (e) { }
+  const backup = DAILY.backup; DAILY = null;
+  S = JSON.parse(backup); RNG = Math.random;
+  ui.daily = { score, items: items.map(it => ({ n: itemName(it), paid: it.paid, mv: marketVal(it), fake: it.fake, stolen: it.stolen })), rank: null };
+  ui.tab = 'lada'; ui.phase = S.summ ? 'closed' : S.cust && !S.cust.done ? 'talk' : 'open'; render();
+  const d = await rankSubmit('daily', score); if (d && ui.daily) { ui.daily.rank = d.me; render(); }
+}
+function dailyResHTML() {
+  const r = ui.daily;
+  return `<div class="ov"><div class="card modal dailyres"><h2>Wyzwanie dnia</h2><p class="hint">Twój wynik</p><div class="dscore ${r.score >= 0 ? 'good' : 'bad'}">${r.score >= 0 ? '+' : '−'}${fmt(Math.abs(r.score))}</div>
+${r.rank ? `<p class="note">Miejsce w dzisiejszym rankingu: <b>${r.rank.pos}</b></p>` : (typeof NET !== 'undefined' && NET.user ? '' : `<p class="note">Zaloguj się, a następnym razem trafisz do rankingu.</p>`)}
+<div class="drows">${r.items.length ? r.items.map(i => `<div><span>${esc(i.n)}${i.fake ? ' <em>podróbka</em>' : i.stolen ? ' <em>kradzione</em>' : ''}</span><b class="${i.mv - i.paid >= 0 ? 'good' : 'bad'}">${i.mv - i.paid >= 0 ? '+' : '−'}${fmt(Math.abs(i.mv - i.paid))}</b></div>`).join('') : '<p class="hint">Nic nie kupiłeś.</p>'}</div>
+<button class="btn main lg" data-a="dailyClose">Wracam do swojego lombardu</button></div></div>`;
+}
+Object.assign(ACT, { dailyStart: () => dailyStart(), dailyClose: () => { ui.daily = null; ui.tab = 'up'; RANK.tab = 'daily'; render(); } });
+(function () {
+  // zapis gry nie dotyka głównego zapisu w trakcie wyzwania
+  const _save = save; save = function () { if (S.challenge) return; return _save.apply(this, arguments); };
+  // ci sami klienci dla wszystkich: każdy klient losowany z ziarna dnia, tylko sprzedający
+  const _nv = nextVisitor;
+  nextVisitor = function () {
+    if (!S.challenge) return _nv.apply(this, arguments);
+    if (S.challenge.i >= DAILY_N) { clearTimeout(nextT); S.cust = null; dailyEnd(); return; }
+    const keep = { makeBuyer, pawnVisitor, qDeliverVisitor, qOfferVisitor };
+    makeBuyer = () => null; pawnVisitor = () => null; qDeliverVisitor = () => null; qOfferVisitor = () => null;
+    RNG = seeded(hashStr(DAILY.date + ':' + S.challenge.i));
+    S.visit = S.challenge.i; S.challenge.i++;
+    try { _nv.apply(this, arguments); } finally { RNG = Math.random; makeBuyer = keep.makeBuyer; pawnVisitor = keep.pawnVisitor; qDeliverVisitor = keep.qDeliverVisitor; qOfferVisitor = keep.qOfferVisitor; }
+  };
+  const _ed = endDay; endDay = function () { if (S.challenge) { dailyEnd(); return; } return _ed.apply(this, arguments); };
+})();
+function dailyBarHTML() { return S.challenge ? `<div class="dbar">🎯 Wyzwanie dnia · klient ${S.challenge.i}/${DAILY_N} · wynik ${(dailyScore() >= 0 ? '+' : '−') + fmt(Math.abs(dailyScore()))}</div>` : ''; }
+(function () {
+  const _l = ladaHTML; ladaHTML = function () { return dailyBarHTML() + _l.apply(this, arguments); };
+  const block = k => { const f = ACT[k]; ACT[k] = function () { if (S.challenge) { toast('W wyzwaniu dnia to niedostępne', 'bad'); return; } return f.apply(this, arguments); }; };
+  ['loan', 'repay', 'up', 'auOpen', 'tab'].forEach(k => { if (k !== 'tab') block(k); });
 })();
 
 boot();
