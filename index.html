@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="6a4030db69">
+<meta name="build" content="22f00c3fe1">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -1025,6 +1025,32 @@ body { background: var(--grain), radial-gradient(130% 70% at 50% -10%, #33291d 0
 .vline { margin-bottom: 20px; }
 .actbar .btn.rec::before { top: -25px; font-size: 20px; }
 @media (max-width: 979px) { .talk.simple .intent { padding: 6px 12px; margin-bottom: 8px; } .talk.simple .intent b { font-size: 17px; } .talk.simple .intent small { font-size: 11.5px; } .talk.simple .say { font-size: 19px; } }
+/* ---------- sejf ---------- */
+.safebtn { position: absolute; left: 1.5%; bottom: 25.5%; width: 11%; z-index: 4; padding: 0; background: none; border: 0; cursor: pointer; transition: transform .15s; }
+.safebtn .safeart { width: 100%; height: auto; display: block; filter: drop-shadow(0 4px 6px rgba(0,0,0,.5)); }
+.safebtn:hover { transform: scale(1.06); }
+.safebtn .sfn { position: absolute; top: -6%; right: -8%; min-width: 22px; padding: 1px 6px; border-radius: 99px; background: #c9a24a; color: #1d1711; font: 800 13px/18px var(--hd); text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,.5); }
+.safebtn .sfn.due { background: #e0533f; color: #fff; animation: recGlow 1.2s infinite; }
+.safebtn.empty .sfn { display: none; }
+.safebtn em { position: absolute; left: 0; right: 0; bottom: -18%; text-align: center; font: 700 clamp(9px, 2.6vw, 14px) var(--hd); font-style: normal; letter-spacing: 1px; text-transform: uppercase; color: #e9dcc0; text-shadow: 0 1px 3px #000; }
+.safeov { max-width: 520px; }
+.sfhead { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.sfhead .safeart { width: 64px; height: 64px; flex: none; }
+.sfhead h2 { margin: 0; } .sfhead small { color: var(--mut); }
+.sfgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin: 10px 0; }
+.sfit { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px; border-radius: 12px; background: var(--grain), #241d16; border: 1px solid var(--line2); color: var(--tx); text-align: center; cursor: pointer; }
+.sfit .pic { width: 80%; aspect-ratio: 1; } .sfit .pic .art { width: 100%; height: 100%; }
+.sfit b { font-size: 13px; line-height: 1.2; } .sfit .due { font-size: 11.5px; color: var(--mut); } .sfit .due.now { color: #ff8a7a; font-weight: 700; }
+.sfit:hover { border-color: var(--brass2); }
+.sfdet .hero { width: 52%; margin: 0 auto; aspect-ratio: 1; } .sfdet .hero .art { width: 100%; height: 100%; }
+.sfdet h3 { text-align: center; margin: 4px 0 10px; }
+.sfdet .note { margin: 10px 0; }
+.sfempty { margin: 18px 0 8px; text-align: center; color: var(--mut); line-height: 1.5; }
+.safecard { display: flex; align-items: center; gap: 12px; width: 100%; margin: 14px 0 4px; padding: 10px 14px; border-radius: 14px; background: var(--grain), #221c15; border: 1px solid var(--line2); color: var(--tx); text-align: left; cursor: pointer; }
+.safecard .safeart { width: 52px; height: 52px; flex: none; }
+.safecard b { display: block; font-size: 16px; } .safecard small { color: var(--mut); font-size: 13px; }
+.safecard .go { margin-left: auto; font-size: 28px; color: var(--brass2); }
+.dsafe { float: right; margin-top: -3px; padding: 2px 10px; border-radius: 99px; background: rgba(201,162,74,.15); border: 1px solid rgba(201,162,74,.5); color: #f1cf7c; font: 700 11px var(--hd); letter-spacing: .5px; cursor: pointer; }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -3862,7 +3888,7 @@ function pawnsPageHTML() {
   pInit(); if (!S.pawns.length) return '';
   return `<h2 class="sec">Zastawy w sejfie (${S.pawns.length}/${PAWN.max()})</h2><div class="grid">${S.pawns.map(p => {
     const left = p.due - S.day;
-    return `<div class="tile pawn r${p.item.rar}"><div class="pic">${itemArt(p.item, 'p')}<span class="lockic">${icon('lock')}</span></div>
+    return `<div class="tile pawn r${p.item.rar}" data-a="safeOpen" data-v="${p.item.uid}"><div class="pic">${itemArt(p.item, 'p')}<span class="lockic">${icon('lock')}</span></div>
 <b>${esc(itemName(p.item))}</b><small>${esc(p.name)} · pożyczka ${fmt(p.loan)}</small>
 <span class="due ${left <= 0 ? 'now' : ''}">${left > 0 ? 'wykup za ' + left + ' ' + (left === 1 ? 'dzień' : 'dni') : 'termin dziś'} · ${fmt(p.repay)}</span></div>`;
   }).join('')}</div><p class="hint">Jeśli klient nie wykupi zastawu w terminie, przedmiot trafi na Twoje półki.</p>`;
@@ -5078,7 +5104,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '6a4030db69';
+const BUILD = '22f00c3fe1';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -5665,6 +5691,64 @@ Object.assign(ACT, { howto: () => { ui.howto = 1; render(); }, howtoClose: (v, e
   overlayHTML = function () { if (!navigator.webdriver && !ui.howto && !ui.intro && S.day === 1 && S.visit === 0 && !S.cust && !(S.seen || {}).howto && !S.challenge) ui.howto = 1; if (ui.howto) return howtoHTML(); return _ov.apply(this, arguments); };
 })();
 
+/* ---------- Sejf z zastawami: podgląd ---------- */
+function safeArtSVG(open) {
+  return `<svg viewBox="0 0 120 120" class="safeart"><defs><linearGradient id="sfg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b6066"/><stop offset="1" stop-color="#2c3035"/></linearGradient><linearGradient id="sfd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6c7279"/><stop offset="1" stop-color="#3a3f45"/></linearGradient></defs>
+<ellipse cx="60" cy="114" rx="50" ry="5" fill="#000" opacity=".4"/>
+<rect x="8" y="8" width="104" height="102" rx="9" fill="url(#sfg)" stroke="#1b1e21" stroke-width="3"/>
+${open ? `<rect x="18" y="18" width="84" height="82" rx="4" fill="#15171a"/><rect x="22" y="56" width="76" height="3" fill="#3a3f45"/><path d="M18 18 2 12v94l16-6z" fill="url(#sfd)" stroke="#1b1e21" stroke-width="2"/>` :
+  `<rect x="16" y="16" width="88" height="86" rx="6" fill="url(#sfd)" stroke="#23272b" stroke-width="2"/>
+<circle cx="60" cy="56" r="20" fill="#2a2e33" stroke="#c9a24a" stroke-width="3"/><circle cx="60" cy="56" r="13" fill="#3d4248"/>
+${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<line x1="60" y1="38" x2="60" y2="41" stroke="#c9a24a" stroke-width="1.6" transform="rotate(${a} 60 56)"/>`).join('')}
+<path d="M60 56l9-6" stroke="#e8c870" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="56" r="3" fill="#e8c870"/>
+<rect x="86" y="44" width="7" height="24" rx="3" fill="#c9a24a"/>`}
+<rect x="14" y="104" width="12" height="6" rx="1" fill="#1b1e21"/><rect x="94" y="104" width="12" height="6" rx="1" fill="#1b1e21"/></svg>`;
+}
+function safeBtnHTML() {
+  pInit(); const n = S.pawns.length, due = S.pawns.filter(p => p.due - S.day <= 0).length;
+  return `<button class="safebtn ${n ? '' : 'empty'}" data-a="safeOpen" title="Sejf z zastawami">${safeArtSVG(false)}<span class="sfn ${due ? 'due' : ''}">${n}</span><em>Sejf</em></button>`;
+}
+function safeHTML() {
+  pInit(); const sel = ui.safe && ui.safe !== 1 ? S.pawns.find(p => p.item.uid === ui.safe) : null;
+  const list = S.pawns.map(p => {
+    const left = p.due - S.day;
+    return `<button class="sfit r${p.item.rar} ${sel === p ? 'on' : ''}" data-a="safeSel" data-v="${p.item.uid}"><div class="pic">${itemArt(p.item, 'sf')}</div><b>${esc(itemName(p.item))}</b><span class="due ${left <= 0 ? 'now' : ''}">${left > 0 ? 'wykup za ' + left + ' ' + (left === 1 ? 'dzień' : 'dni') : 'termin dziś'}</span></button>`;
+  }).join('');
+  let det = '';
+  if (sel) {
+    const it = sel.item, left = sel.due - S.day, mv = marketVal(it), safe = mv >= sel.repay;
+    det = `<div class="sfdet"><div class="hero r${it.rar}">${itemArt(it, 'sfd')}</div><h3>${esc(itemName(it))}</h3>
+<div class="facts">
+<div><small>Właściciel</small><b>${esc(sel.name)}</b></div><div><small>Stan</small><b>${it.cond}% · ${condTxt(it.cond)}</b></div>
+<div><small>Pożyczyłeś</small><b>${fmt(sel.loan)}</b></div><div class="ok"><small>Odda z odsetkami</small><b>${fmt(sel.repay)}</b></div>
+<div><small>Termin wykupu</small><b>${left > 0 ? 'za ' + left + ' ' + (left === 1 ? 'dzień' : 'dni') : 'dziś'}</b></div><div class="${safe ? 'ok' : 'bad'}"><small>Warte ok.</small><b>${fmt(mv)}</b></div></div>
+<p class="note">${safe ? '✅ Spokojnie: nawet jak klient nie wróci, rzecz jest warta więcej niż pożyczka.' : '⚠️ Ryzyko: jeśli klient nie wróci, rzecz jest warta mniej niż pożyczka.'} Jeśli nie wykupi w terminie, przedmiot trafi na Twoje półki.</p>
+<button class="btn ghost wide" data-a="safeSel" data-v="">← Wróć do sejfu</button></div>`;
+  }
+  const inv = S.pawns.reduce((a, p) => a + p.loan, 0), back = S.pawns.reduce((a, p) => a + p.repay, 0);
+  return `<div class="ov" data-a="safeClose"><div class="card modal safeov"><button class="x" data-a="safeClose" aria-label="Zamknij">${icon('x')}</button>
+<div class="sfhead">${safeArtSVG(true)}<div><h2>Sejf z zastawami</h2><small>${S.pawns.length}/${PAWN.max()} miejsc zajętych</small></div></div>
+${sel ? det : S.pawns.length ? `<div class="sumrow"><div><small>Pożyczone</small><b>${fmt(inv)}</b></div><div><small>Wróci z odsetkami</small><b>${fmt(back)}</b></div></div><div class="sfgrid">${list}</div><p class="hint">Stuknij przedmiot, żeby zobaczyć szczegóły.</p>` : `<p class="sfempty">Sejf jest pusty.<br>Gdy klient zostawi coś <b>w zastaw</b>, przedmiot trafi tutaj, a klient wróci go wykupić z odsetkami.</p>`}
+</div></div>`;
+}
+Object.assign(ACT, {
+  safeOpen: v => { ui.safe = v || 1; sfx('tick'); render(); },
+  safeSel: v => { ui.safe = v || 1; render(); },
+  safeClose: (v, e) => { if (e && e.target.closest('.safeov') && !e.target.closest('[data-a=safeClose]')) return; ui.safe = 0; render(); }
+});
+(function () {
+  const _ov = overlayHTML;
+  overlayHTML = function () { if (ui.safe) return safeHTML(); return _ov.apply(this, arguments); };
+  const _sc = sceneHTML;
+  sceneHTML = function () { return _sc.apply(this, arguments).replace(/<div class="clock">/, safeBtnHTML() + '<div class="clock">'); };
+  const _pp = pawnsPageHTML;
+  pawnsPageHTML = function () {
+    pInit();
+    const h = _pp.apply(this, arguments);
+    return `<button class="safecard" data-a="safeOpen">${safeArtSVG(false)}<div><b>Sejf z zastawami</b><small>${S.pawns.length ? S.pawns.length + ' ' + (S.pawns.length === 1 ? 'przedmiot' : S.pawns.length < 5 ? 'przedmioty' : 'przedmiotów') + ' · stuknij, żeby otworzyć' : 'pusty · stuknij, żeby zajrzeć'}</small></div><span class="go">›</span></button>` + h;
+  };
+})();
+
 /* ---------- Układ na komputer: pełny ekran jak aplikacja ---------- */
 const DESK_MQ = window.matchMedia('(min-width: 980px)');
 const isDesk = () => DESK_MQ.matches;
@@ -5680,7 +5764,7 @@ function deskStripHTML() {
 <div class="dbox dday"><small>Dzień ${S.day} · ${clock()}</small><b>Klient ${Math.max(0, v)}/${vp}</b><div class="dbar2"><i style="width:${Math.round(v / Math.max(1, vp) * 100)}%"></i></div>
 <div class="dnums"><span><em>${L.buy || 0}</em>kupione</span><span><em>${L.sell || 0}</em>sprzedane</span><span class="${prof < 0 ? 'neg' : 'pos'}"><em>${prof < 0 ? '−' : '+'}${fmt(Math.abs(prof))}</em>zysk dziś</span></div></div>
 <div class="dbox dlv"><small>Poziom ${S.level} · Reputacja ${Math.round(S.rep)}</small><b>${Math.round(S.xp).toLocaleString('pl-PL')} XP</b><div class="dbar2 xp"><i style="width:${Math.round(pct * 100)}%"></i></div><div class="dnums"><span><em>${S.stats.sold || 0}</em>sprzedanych łącznie</span><span><em>${fmt(Math.round(S.stats.profit || 0))}</em>zysk łącznie</span></div></div>
-<div class="dbox dshelf"><small>Na półkach · ${S.shelf.length}/${n}</small><div class="dwood"><div class="dslots">${cells.join('')}</div></div></div>
+<div class="dbox dshelf"><small>Na półkach · ${S.shelf.length}/${n}<button class="dsafe" data-a="safeOpen">🔒 Sejf (${(S.pawns || []).length})</button></small><div class="dwood"><div class="dslots">${cells.join('')}</div></div></div>
 </div>`;
 }
 const _renderDesk = render;
