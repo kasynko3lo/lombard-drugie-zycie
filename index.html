@@ -2,6 +2,15 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
+<meta name="build" content="08e20dc0cb">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Lombard">
+<meta name="description" content="Lombard Drugie Życie – symulator lombardu. Kupuj tanio, wykrywaj podróbki, sprzedawaj z zyskiem. Graj solo albo z ekipą znajomych.">
 <title>Lombard Drugie Życie</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -492,6 +501,22 @@ body.has-over #toast { top: auto; bottom: calc(16px + var(--safe-b)); flex-direc
 .btn .av { line-height: 1; display: inline-grid; }
 .btn.danger { background: rgba(224, 83, 63, .1); border: 1px solid rgba(224, 83, 63, .45); color: #ff8f7c; }
 .btns .btn .av { display: inline-grid; place-items: center; flex-direction: row; line-height: 1; width: 28px; height: 28px; font: 800 14px/1 var(--hd); margin-right: 2px; }
+
+/* --- aktualizacja i instalacja --- */
+#hud { padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
+.updscreen { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: rgba(12, 10, 8, .92); backdrop-filter: blur(6px); animation: fadeIn .25s; text-align: center; }
+.updscreen b { display: block; font: 700 24px var(--hd); margin-top: 6px; } .updscreen small { color: var(--mut); }
+.ann.inst img { width: 44px; height: 44px; border-radius: 11px; flex: none; box-shadow: 0 4px 10px rgba(0, 0, 0, .4); }
+.ann.inst p { font-size: 13px; font-weight: 400; color: #e8dcc0; } .ann.inst p b { font-size: 14px; color: var(--tx); }
+.ann.inst .btn { flex: none; }
+.instsheet .appic { width: 76px; height: 76px; border-radius: 18px; margin: 4px auto 0; display: block; box-shadow: 0 8px 20px rgba(0, 0, 0, .5); }
+.isteps { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; text-align: left; }
+.isteps li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(0, 0, 0, .22); border: 1px solid var(--line); animation: rise .35s both; }
+.isteps li:nth-child(2) { animation-delay: .08s; } .isteps li:nth-child(3) { animation-delay: .16s; }
+.isteps .n { width: 24px; height: 24px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--brass); color: #1d1408; font: 800 14px var(--hd); }
+.isteps .ii { width: 36px; height: 36px; flex: none; border-radius: 10px; display: grid; place-items: center; background: rgba(255, 255, 255, .06); color: #6aa7ff; }
+.isteps p { margin: 0; font-size: 14px; }
+.arrowhint { margin-top: 10px; color: var(--brass2); font-weight: 700; font-size: 13.5px; animation: pulseT 1.4s infinite; }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -1937,7 +1962,8 @@ function render() {
   m.className = 'tab-' + ui.tab + (tabChanged ? ' fade' : '');
   m.innerHTML = ui.tab === 'lada' ? ladaHTML() : ui.tab === 'polki' ? polkiHTML() : ui.tab === 'ekipa' ? ekipaHTML() : upHTML();
   if (NET.on) netTrackSoon();
-  const an = annHTML(); let ab = $('#annbar'); if (ab) ab.innerHTML = an;
+  const an = annHTML() + installBarHTML(); let ab = $('#annbar'); if (ab && ab.innerHTML !== an) ab.innerHTML = an;
+  if (UPD.pending) setTimeout(tryApplyUpdate, 0);
   const oh = overlayHTML(); if (oh !== lastOver) { $('#over').innerHTML = oh; lastOver = oh; }
   document.body.classList.toggle('has-over', !!oh.trim());
   ui.anim = '';
@@ -2112,6 +2138,7 @@ ${catalogHTML()}
 }
 /* ---------- nakładki ---------- */
 function overlayHTML() {
+  if (INST.sheet) return installSheetHTML();
   if (NET.sheet) return netSheetHTML();
   if (ui.mini && S.cust) return miniHTML();
   if (ui.intro) return `<div class="ov"><div class="card modal intro"><div class="sign">LOMBARD</div><h2>Witaj za ladą</h2>
@@ -2143,6 +2170,7 @@ ${summaryBtn(s)}</div></div>`;
   if (ui.settings) return `<div class="ov low" data-a="closeOver"><div class="sheet card"><button class="x" data-a="closeOver" aria-label="Zamknij">${icon('x')}</button><h3>Ustawienia</h3>
 <button class="row" data-a="snd">${icon(S.set.snd ? 'vol' : 'mute')}<span>Dźwięki</span><b>${S.set.snd ? 'Włączone' : 'Wyłączone'}</b></button>
 <button class="row" data-a="music">${icon('play')}<span>Muzyka w tle</span><b>${S.set.music ? 'Włączona' : 'Wyłączona'}</b></button>
+${isStandalone() ? '' : `<button class="row" data-a="instFromSettings">${icon('plus')}<span>Dodaj do ekranu głównego</span><b>Graj jak w aplikacji</b></button>`}
 <button class="row" data-a="help">${icon('info')}<span>Jak grać</span><b>Pokaż</b></button>
 <button class="row danger" data-a="reset">${icon('repeat')}<span>Zacznij od nowa</span><b>${ui.confirmReset ? 'Stuknij ponownie' : ''}</b></button></div></div>`;
   return '';
@@ -2739,6 +2767,97 @@ document.addEventListener('keydown', e => {
   else if (e.target.id === 'nCode') netJoin();
   else if (e.target.id === 'nShop') netCreate();
   else if (e.target.id === 'chatIn') netChat();
+});
+
+/* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
+const BUILD = '08e20dc0cb';
+const UPD = { pending: null, busy: false, last: 0 };
+async function checkUpdate(force) {
+  if (location.protocol === 'file:' || UPD.busy) return;
+  if (!force && Date.now() - UPD.last < 60000) return;
+  UPD.last = Date.now();
+  try {
+    const r = await fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    const m = (await r.text()).match(/<meta name="build" content="([^"]+)"/);
+    if (m && m[1] && m[1] !== BUILD) { UPD.pending = m[1]; tryApplyUpdate(); }
+  } catch (e) { }
+}
+function updateSafe() {
+  const ae = document.activeElement;
+  return !ui.mini && !(ae && /INPUT|TEXTAREA/.test(ae.tagName)) && !(typeof NET !== 'undefined' && NET.busy);
+}
+async function tryApplyUpdate() {
+  if (!UPD.pending || UPD.busy) return;
+  if (!updateSafe()) return;
+  UPD.busy = true;
+  try { save(); } catch (e) { }
+  if (typeof NET !== 'undefined' && NET.on && NET.pending.length) { try { await netFlush(); } catch (e) { } }
+  const el = document.createElement('div'); el.className = 'updscreen';
+  el.innerHTML = `<div><div class="spin"></div><b>Nowa wersja gry</b><small>Aktualizuję… Twoje postępy są zapisane.</small></div>`;
+  document.body.appendChild(el);
+  setTimeout(() => {
+    const q = new URLSearchParams(location.search); q.delete('check'); q.set('v', UPD.pending);
+    location.replace(location.pathname + '?' + q.toString() + location.hash);
+  }, 900);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(true); });
+window.addEventListener('pageshow', e => { if (e.persisted) checkUpdate(true); });
+window.addEventListener('focus', () => checkUpdate());
+setInterval(() => checkUpdate(true), 3 * 60 * 1000);
+setTimeout(() => checkUpdate(true), 4000);
+
+/* --- przypinanie do ekranu głównego --- */
+const INST = { evt: null, show: false, sheet: false, t0: Date.now() };
+const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INST.evt = e; maybeOfferInstall(); });
+window.addEventListener('appinstalled', () => { INST.evt = null; INST.show = false; try { localStorage.setItem('lombard-inst', 'done'); } catch (e) { } toast('Lombard jest na ekranie głównym!', 'good'); render(); });
+function installDismissed() { try { const v = localStorage.getItem('lombard-inst'); if (v === 'done') return true; return v && Date.now() - +v < 5 * 864e5; } catch (e) { return false; } }
+function maybeOfferInstall() {
+  if (isStandalone() || installDismissed() || INST.show) return;
+  if (!(INST.evt || isIOS())) return;
+  const played = (S && (S.stats.bought + S.stats.sold >= 1 || S.day > 1)) || Date.now() - INST.t0 > 45000;
+  if (!played) return;
+  INST.show = true; render();
+}
+setInterval(maybeOfferInstall, 15000);
+function installBarHTML() {
+  if (!INST.show || isStandalone()) return '';
+  return `<div class="ann inst"><img src="apple-touch-icon.png" alt="" onerror="this.style.display='none'"><p><b>Graj jak w aplikacji</b><br>Dodaj Lombard do ekranu głównego – jedno stuknięcie i grasz.</p><button class="btn main sm" data-a="instGo">Dodaj</button><button class="x" data-a="instNo" aria-label="Nie teraz">${icon('x')}</button></div>`;
+}
+async function installGo() {
+  if (INST.evt) {
+    INST.evt.prompt();
+    try { const r = await INST.evt.userChoice; if (r && r.outcome === 'accepted') { INST.show = false; try { localStorage.setItem('lombard-inst', 'done'); } catch (e) { } } } catch (e) { }
+    INST.evt = null; render(); return;
+  }
+  INST.sheet = true; render();
+}
+function installSheetHTML() {
+  if (!INST.sheet) return '';
+  const ios = isIOS(), safari = ios && !/crios|fxios|edgios/i.test(navigator.userAgent);
+  const share = `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>`;
+  const steps = ios ? [
+    [share, `Stuknij <b>Udostępnij</b> ${safari ? 'na dolnym pasku Safari' : 'w menu przeglądarki (⋯ lub ikona udostępniania)'}.`],
+    [icon('plus'), 'Przewiń w dół i wybierz <b>Do ekranu początkowego</b>.'],
+    [icon('check'), 'Stuknij <b>Dodaj</b> w prawym górnym rogu. Gotowe!']
+  ] : [
+    [icon('more'), 'Otwórz <b>menu przeglądarki</b> (⋮ w prawym górnym rogu).'],
+    [icon('plus'), 'Wybierz <b>Zainstaluj aplikację</b> lub <b>Dodaj do ekranu głównego</b>.'],
+    [icon('check'), 'Potwierdź – ikona Lombardu pojawi się na ekranie.']
+  ];
+  return `<div class="ov low" data-a="instClose"><div class="sheet card instsheet"><button class="x" data-a="instClose" aria-label="Zamknij">${icon('x')}</button>
+<img class="appic" src="apple-touch-icon.png" alt="" onerror="this.style.display='none'"><h3>Dodaj Lombard do ekranu</h3><p class="hint">Gra otworzy się na pełnym ekranie, bez paska przeglądarki, i sama zaktualizuje się po każdej nowej wersji.</p>
+<ol class="isteps">${steps.map(([ic, t], i) => `<li><span class="n">${i + 1}</span><span class="ii">${ic}</span><p>${t}</p></li>`).join('')}</ol>
+${ios ? `<div class="arrowhint">${safari ? 'Przycisk Udostępnij jest na dole ekranu ↓' : ''}</div>` : ''}
+<button class="btn main lg" data-a="instClose">Rozumiem</button></div></div>`;
+}
+Object.assign(ACT, {
+  instGo: () => installGo(),
+  instNo: () => { INST.show = false; try { localStorage.setItem('lombard-inst', String(Date.now())); } catch (e) { } render(); },
+  instClose: (v, e) => { if (e && e.target.closest('.sheet') && !e.target.closest('[data-a=instClose]')) return; INST.sheet = false; render(); },
+  instFromSettings: () => { ui.settings = false; if (isStandalone()) { toast('Gra już jest na ekranie głównym', 'good'); render(); return; } installGo(); }
 });
 
 boot();
