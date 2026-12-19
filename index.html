@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="03dcbd30a6">
+<meta name="build" content="246c92e83e">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -945,6 +945,47 @@ body { background: var(--grain), radial-gradient(130% 70% at 50% -10%, #33291d 0
 }
 @media (min-width: 2200px) { .dside > :not(.actbar), #nav, #hud { zoom: 1.25; } }
 @media (min-width: 980px) and (max-height: 760px) { .dslot em { font-size: 12px; padding: 1px 4px 1px 8px; top: 0; } .dslot .dpic { height: 92%; } }
+/* ---------- passa i tajemnicze pudło ---------- */
+.intent.in-box { --ic: #e0a050; }
+.passa { position: absolute; left: 8px; top: 8px; z-index: 6; display: flex; align-items: center; gap: 6px; padding: 5px 12px 6px 6px; border-radius: 12px; background: rgba(20, 12, 6, .78); border: 1px solid rgba(255, 140, 40, .45); box-shadow: 0 4px 14px rgba(0,0,0,.45); color: #ffe2b0; backdrop-filter: blur(3px); }
+.passa.low { top: 40px; }
+.passa .flame { width: 26px; height: 26px; animation: flick 1.1s ease-in-out infinite; transform-origin: 50% 90%; }
+.passa b { display: block; font: 800 15px/1 var(--hd); letter-spacing: .5px; }
+.passa small { display: block; font-size: 10.5px; opacity: .85; margin-top: 2px; white-space: nowrap; }
+.passa i { display: block; height: 3px; margin-top: 4px; border-radius: 3px; background: linear-gradient(90deg, #ff4d1a, #ffd84a); }
+.passa.t12 { border-color: rgba(255, 170, 60, .7); }
+.passa.t15 { border-color: #ff9a1f; box-shadow: 0 0 16px rgba(255, 140, 40, .45); }
+.passa.t2 { border-color: #ff7a1a; box-shadow: 0 0 22px rgba(255, 110, 30, .6); }
+.passa.t2 .flame, .passa.t3 .flame { width: 32px; height: 32px; }
+.passa.t3 { border-color: #ff4d1a; background: linear-gradient(90deg, rgba(120, 30, 5, .85), rgba(40, 10, 2, .85)); box-shadow: 0 0 28px rgba(255, 80, 20, .8); animation: hotGlow 1.2s ease-in-out infinite; }
+.passa.pop { animation: passaPop .6s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes flick { 0%, 100% { transform: scale(1) rotate(-2deg); } 50% { transform: scale(1.08, .94) rotate(3deg); } }
+@keyframes passaPop { 0% { transform: scale(.6); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@keyframes hotGlow { 50% { box-shadow: 0 0 40px rgba(255, 90, 20, 1); } }
+.onctr.box { width: 30%; bottom: 12%; }
+.onctr.box.shk, .boxbig.shk { animation: boxShake .5s; }
+@keyframes boxShake { 0%, 100% { transform: translateX(-50%) rotate(0); } 20% { transform: translateX(-54%) rotate(-5deg); } 40% { transform: translateX(-46%) rotate(5deg); } 60% { transform: translateX(-53%) rotate(-3deg); } 80% { transform: translateX(-48%) rotate(2deg); } }
+.boxhints { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; background: rgba(224, 160, 80, .1); border: 1px dashed rgba(224, 160, 80, .4); }
+.boxhints p { margin: 3px 0; font: 600 18px 'Caveat', cursive; color: #f0d6a8; }
+.boxov { text-align: center; max-width: 520px; }
+.boxov h2 { margin: 0 0 6px; }
+.boxbig { display: block; width: 62%; margin: 0 auto; background: none; border: 0; padding: 0; cursor: pointer; }
+.boxbig .boxart { width: 100%; height: auto; display: block; }
+.boxbig em { display: block; margin-top: -4px; font: 700 22px 'Caveat', cursive; font-style: normal; color: var(--brass2); animation: pulseT 1.2s ease-in-out infinite; }
+.boxbig.st0:hover .boxart, .boxbig.st1:hover .boxart { transform: rotate(-2deg) scale(1.03); transition: transform .15s; }
+.boxbig.open { width: 42%; margin-bottom: -36px; position: relative; z-index: 0; }
+@keyframes pulseT { 50% { opacity: .55; } }
+.bxgrid { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 8px; margin: 6px 0 10px; }
+.bxit { overflow: hidden; padding: 8px 6px; border-radius: 12px; background: var(--grain), #241d16; border: 1px solid var(--line2); animation: bxIn .5s cubic-bezier(.2, 1.5, .4, 1) both; }
+.bxit .art { width: 80%; height: auto; display: block; margin: 0 auto 4px; }
+.bxit b { display: block; font-size: 12px; line-height: 1.2; }
+.bxit span { display: block; font: 700 16px var(--hd); color: var(--brass2); margin-top: 2px; }
+.bxit.r3, .bxit.r4, .bxit.r5 { border-color: var(--brass2); box-shadow: 0 0 18px rgba(241, 207, 124, .35); }
+@keyframes bxIn { 0% { transform: translateY(-40px) scale(.4); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.bxsum { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 4px 0 6px; }
+.bxsum small { display: block; font-size: 12px; color: var(--mut); } .bxsum b { font: 800 22px var(--hd); }
+.bxsum .bxst { padding: 4px 12px; border: 3px double currentColor; border-radius: 6px; font: 900 22px var(--hd); letter-spacing: 2px; transform: rotate(-6deg); animation: stamp .35s cubic-bezier(.2, 1.6, .4, 1); }
+.bxsum .bxst.gold { color: #f1cf7c; } .bxsum .bxst.good { color: #7fe0b0; } .bxsum .bxst.bad { color: #ff8a7a; }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -4978,7 +5019,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '03dcbd30a6';
+const BUILD = '246c92e83e';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -5365,6 +5406,185 @@ function dailyBarHTML() { return S.challenge ? `<div class="dbar">🎯 Wyzwanie 
   const block = k => { const f = ACT[k]; ACT[k] = function () { if (S.challenge) { toast('W wyzwaniu dnia to niedostępne', 'bad'); return; } return f.apply(this, arguments); }; };
   ['loan', 'repay', 'up', 'auOpen', 'tab'].forEach(k => { if (k !== 'tab') block(k); });
 })();
+
+/* ---------- Lada: PASSA (seria dobrych transakcji) i TAJEMNICZE PUDŁA ---------- */
+const PASSA_T = [[9, 3, 'W OGNIU'], [6, 2, 'GORĄCA RĘKA'], [4, 1.5, 'NA FALI'], [2, 1.2, 'ROZGRZANY']];
+function passaTier(n = S.combo || 0) { return PASSA_T.find(t => n >= t[0]) || null; }
+function passaMult() { const t = passaTier(); return t ? t[1] : 1; }
+const PASSA_FLAME = `<svg viewBox="0 0 24 24" class="flame"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-3 0-6 1-9.5z" fill="url(#flg)"/><path d="M12 12c1 1.5 2 2.5 2 4a2 2 0 0 1-4 0c0-1 .5-2 2-4z" fill="#fff6c8"/><defs><linearGradient id="flg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff4d1a"/><stop offset=".6" stop-color="#ff9a1f"/><stop offset="1" stop-color="#ffd84a"/></linearGradient></defs></svg>`;
+function passaChipHTML() {
+  const n = S.combo || 0; if (n < 1) return '';
+  const t = passaTier(), next = PASSA_T.slice().reverse().find(x => x[0] > n);
+  return `<div class="passa ${t ? 't' + t[1].toString().replace('.', '') : ''} ${ui.passaPop ? 'pop' : ''} ${S.event ? 'low' : ''}">${PASSA_FLAME}<div><b>Passa ${n}</b><small>${t ? t[2] + ' · premia x' + t[1] : 'jeszcze ' + (2 - n) + ' do premii'}</small>${next ? `<i style="width:${Math.round(n / next[0] * 100)}%"></i>` : ''}</div></div>`;
+}
+function passaUp(k, why) {
+  const before = passaTier(); S.combo = (S.combo || 0) + k; S.comboDay = Math.max(S.comboDay || 0, S.combo); S.comboBest = Math.max(S.comboBest || 0, S.combo);
+  const t = passaTier(); ui.passaPop = 1; setTimeout(() => { ui.passaPop = 0; }, 900);
+  if (t && t !== before) { setTimeout(() => { toast('🔥 ' + t[2] + '! Zyski x' + t[1], 'gold'); sfx('level'); }, 650); }
+  else if (S.combo === 1 && !S.seen.passa) { S.seen.passa = 1; setTimeout(() => toast('🔥 Passa! Kolejne dobre interesy dają premię do zysku i XP', 'gold'), 650); }
+}
+function passaBreak(why) {
+  if ((S.combo || 0) >= 2) setTimeout(() => toast('💔 Passa przerwana (' + S.combo + ') – ' + why, 'bad'), 650);
+  S.combo = 0;
+}
+(function () {
+  const _buy = buy;
+  buy = function (price) {
+    const c = S.cust, had = ui.reveal; _buy.apply(this, arguments);
+    const r = ui.reveal; if (!r || r === had || !c || r.it !== c.item) return;
+    const s = r.stamp[0];
+    if (s === 'JACKPOT') passaUp(2); else if (s === 'OKAZJA') passaUp(1);
+    else if (s === 'PRZEPŁACONE') passaBreak('przepłaciłeś'); else if (s === 'PODRÓBKA') passaBreak('kupiłeś podróbkę'); else if (s === 'KRADZIONE') passaBreak('kradziony towar');
+  };
+  const _sell = sell;
+  sell = function (price) {
+    const c = S.cust, it = c && S.shelf.find(x => x.uid === c.item.uid), paid = it ? it.paid : 0, m = passaMult();
+    _sell.apply(this, arguments);
+    if (!it || S.shelf.some(x => x.uid === it.uid)) return;
+    const prof = price - paid;
+    if (prof > 0 && m > 1) {
+      const bonus = nice(prof * (m - 1) * .5); S.money += bonus; S.dayLog.profit += bonus; gainXP(prof * .8 * (m - 1));
+      setTimeout(() => toast('🔥 Premia za passę +' + fmt(bonus), 'gold'), 500);
+    }
+    if (prof >= Math.max(20, paid * .2)) passaUp(1); else if (prof < 0) passaBreak('sprzedaż na stracie');
+    save(); render();
+  };
+  const _ed = endDay;
+  endDay = function () {
+    const best = S.comboDay || 0; S.comboDay = 0; S.combo = 0;
+    const r = _ed.apply(this, arguments);
+    if (best >= 3) setTimeout(() => toast('🔥 Najlepsza passa dnia: ' + best, 'gold'), 900);
+    return r;
+  };
+  const _sc = sceneHTML;
+  sceneHTML = function () {
+    let h = _sc.apply(this, arguments);
+    const c = S.cust;
+    const add = passaChipHTML() + (c && c.kind === 'box' ? `<div class="onctr box ${ui.anim}">${boxSVG(0, 'c')}</div>` : '');
+    return add ? h.replace(/<div class="clock">/, add + '<div class="clock">') : h;
+  };
+})();
+
+/* ---------- Tajemnicze pudło ---------- */
+INTENT.box = ['📦', 'PUDŁO W CIEMNO', 'Nie wiesz, co jest w środku – ryzyko po Twojej stronie'];
+const BOX_STORY = [
+  'Robiłem porządki w piwnicy po dziadku. Nie chce mi się tego przeglądać – całe pudło za {p}.',
+  'Wyprowadzam się jutro. Nie wiem nawet, co tam jest. Oddam za {p}, byle szybko.',
+  'Znalazłem to na strychu w kamienicy. Zaklejone od lat. {p} i jest Pana.',
+  'Licytacja z przechowalni, nie mam miejsca. Za {p} bierze Pan w ciemno?',
+  'Babcia kazała wynieść. Coś tam grzechocze. Dam za {p}.'
+];
+function boxItem() {
+  const r = rnd();
+  if (r < .55) return genItem({ model: pick(CAT_ITEMS.zlom), real: true });
+  if (r < .93) return genItem({ real: true });
+  return genItem({ real: true, maxR: Math.min(5, maxRar() + 1) });
+}
+function makeBox() {
+  const n = 2 + Math.floor(rnd() * 3), items = []; for (let i = 0; i < n; i++) items.push(boxItem());
+  const val = items.reduce((a, it) => a + marketVal(it), 0);
+  const seed = ri(1, 1e9), ask = nice(Math.max(40, val * (.45 + rnd() * .85)));
+  const c = { kind: 'box', type: rnd() < .5 ? 'urgent' : 'ignorant', seed, name: newName(seed), box: items, val, ask, cur: ask, pat: 3, patMax: 3, mood: 0, shaken: 0, hints: [], said: pick(BOX_STORY).replace('{p}', fmt(ask)) };
+  return c;
+}
+(function () {
+  const _nv = nextVisitor;
+  nextVisitor = function () {
+    const ok = !S.challenge && !(typeof NET !== 'undefined' && NET.on) && S.tut >= 3 && S.day >= 2 && S.visit < visitorsPerDay() && S.shelf.length < slots() && !(S.pday && S.day > S.pday);
+    if (!ok || rnd() > .09) return _nv.apply(this, arguments);
+    clearTimeout(nextT); S.cust = null; S.visit++; S.vc = (S.vc || 0) + 1;
+    S.cust = makeBox(); ui.phase = 'talk'; ui.anim = 'enter'; ui.custom = false; ui.my = false;
+    sfx('door'); setTimeout(() => toast('📦 Tajemnicze pudło przy ladzie!', 'gold'), 700);
+    save(); render();
+  };
+  const _lada = ladaHTML;
+  ladaHTML = function () { const c = S.cust; if (c && c.kind === 'box') return sceneHTML() + boxCardHTML(c); return _lada.apply(this, arguments); };
+  const _ov = overlayHTML;
+  overlayHTML = function () { if (ui.box) return boxOpenHTML(); return _ov.apply(this, arguments); };
+})();
+function boxSVG(st, p) {
+  const tape = st === 0 ? `<rect x="92" y="62" width="16" height="96" fill="#c9b27a" opacity=".92"/><rect x="92" y="62" width="16" height="96" fill="url(#${p}bt)"/>` : st === 1 ? `<path d="M92 62h16v40l-8 6-8-6z" fill="#c9b27a" opacity=".85"/><path d="M92 158h16v-42l-8-5-8 5z" fill="#c9b27a" opacity=".85"/>` : '';
+  const lid = st >= 2 ? `<path d="M30 70 4 40 92 40 100 70z" fill="#b98b52"/><path d="M170 70 196 40 108 40 100 70z" fill="#a87a45"/><path d="M30 70h140l-12 10H42z" fill="#3a2613" opacity=".8"/>` : `<path d="M30 62h140v10H30z" fill="#a87a45"/><path d="M100 62v10" stroke="#7a5228" stroke-width="2"/>`;
+  return `<svg class="art boxart" viewBox="0 0 200 200"><defs><linearGradient id="${p}bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c99a5c"/><stop offset="1" stop-color="#9a6c38"/></linearGradient><pattern id="${p}bt" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6 6 0" stroke="#fff" stroke-width=".6" opacity=".25"/></pattern></defs>
+<ellipse cx="100" cy="176" rx="82" ry="9" fill="#000" opacity=".35"/>
+<path d="M30 70h140v100H30z" fill="url(#${p}bg)"/><path d="M30 70h140v6H30z" fill="#000" opacity=".15"/><path d="M152 70h18v100h-18z" fill="#000" opacity=".12"/>
+<path d="M38 110q20-6 40 0M118 140q16 4 34-2" stroke="#6e4a22" stroke-width="1" fill="none" opacity=".5"/>
+${lid}${tape}
+${st < 2 ? `<text x="60" y="128" font-family="Caveat, cursive" font-size="34" fill="#3a2410" transform="rotate(-8 60 128)">???</text><text x="118" y="150" font-family="Caveat, cursive" font-size="15" fill="#3a2410" opacity=".8" transform="rotate(4 118 150)">NIE RUSZAĆ</text>` : `<path d="M44 80h112v8H44z" fill="#1d130a" opacity=".7"/>`}
+<path d="M30 70h140v100H30z" fill="none" stroke="#5c3d1c" stroke-width="2"/></svg>`;
+}
+function boxCardHTML(c) {
+  const hint = c.hints.length ? `<div class="boxhints">${c.hints.map(h => `<p>👂 ${esc(h)}</p>`).join('')}</div>` : '';
+  return `<div class="talk card boxcard">${intentHTML('box')}
+<div class="who"><b>${esc(c.name)}</b><span>Sprzedaje pudło w ciemno</span><span class="pat">${'♥'.repeat(Math.max(0, c.pat))}</span></div>
+<div class="say">${esc(c.said)}</div>
+<div class="facts"><div><small>Cena za całość</small><b>${fmt(c.cur)}</b></div><div><small>W środku</small><b>${c.box.length > 3 ? 'sporo rzeczy' : c.box.length > 2 ? 'kilka rzeczy' : 'parę rzeczy'}</b></div></div>
+${hint}
+<p class="note">Nie da się niczego sprawdzić. Możesz potrząsnąć pudłem – ale klient traci cierpliwość.</p></div>
+<div class="actbar"><div class="btns">
+<button class="btn ghost" data-a="boxNo">${icon('x')} Nie</button>
+<button class="btn ghost" data-a="boxShake" ${c.pat <= 1 || c.shaken >= 2 ? 'disabled' : ''}>📦 Potrząśnij</button>
+<button class="btn main" data-a="boxBuy">Biorę w ciemno<br><b>${fmt(c.cur)}</b></button></div></div>`;
+}
+const BOX_SND = { electronics: 'coś stuka jak plastikowa obudowa', watches: 'słychać ciche tykanie', jewelry: 'coś drobnego brzęczy jak łańcuszek', cameras: 'coś ciężkiego, szklanego – może obiektyw', music: 'coś dudni, jak pudło rezonansowe', toys: 'coś grzechocze jak plastikowe zabawki', vintage: 'coś starego, owiniętego w gazetę', zlom: 'dużo żelastwa i rupieci' };
+function boxSound(it) { const c = CAT[it.cat] || {}; return BOX_SND[it.cat] || BOX_SND[c.g] || ('chyba coś z działu „' + (c.n || 'różne') + '”'); }
+Object.assign(ACT, {
+  boxNo: () => { const c = S.cust; if (!c || c.kind !== 'box' || c.done) return; c.said = 'No trudno, wyniosę na śmietnik.'; c.done = true; ui.phase = 'gone'; ui.anim = 'leave'; sfx('fail'); render(); goNext(1200); },
+  boxShake: () => {
+    const c = S.cust; if (!c || c.kind !== 'box' || c.done || c.pat <= 1 || c.shaken >= 2) return;
+    c.pat--; c.shaken++;
+    const best = c.box.slice().sort((a, b) => marketVal(b) - marketVal(a));
+    const tgt = c.shaken === 1 ? best[0] : best[best.length - 1], truth = rnd() < .75;
+    c.hints.push((c.shaken === 1 ? 'Największe: ' : 'Do tego: ') + boxSound(truth ? tgt : boxItem()));
+    c.said = pick(['Ej, ostrożnie z tym!', 'Niech Pan nie rzuca, jeszcze coś się stłucze.', 'No i co, słychać skarb?']);
+    sfx('tick'); const sc = document.querySelector('.onctr.box'); if (sc) { sc.classList.remove('shk'); void sc.offsetWidth; sc.classList.add('shk'); }
+    render(); setTimeout(() => { const e = document.querySelector('.onctr.box'); if (e) e.classList.add('shk'); }, 0);
+  },
+  boxBuy: () => {
+    const c = S.cust; if (!c || c.kind !== 'box' || c.done) return;
+    if (c.cur > S.money) { toast('Nie masz tyle gotówki', 'bad'); return; }
+    if (S.shelf.length >= slots()) { toast('Półki są pełne!', 'bad'); return; }
+    S.money -= c.cur; S.dayLog.spent += c.cur; c.done = true; c.said = 'Dobra, Pana ryzyko! Do widzenia.'; c.mood = 1; ui.phase = 'done';
+    ui.box = { c, st: 0, shown: 0 }; sfx('cash'); save(); render();
+  },
+  boxTap: () => {
+    const b = ui.box; if (!b) return;
+    if (b.st < 2) { b.st++; sfx(b.st === 2 ? 'stamp' : 'tick'); if (b.st === 2) boxReveal(); render(); }
+  },
+  boxTake: () => boxFinish()
+});
+function boxReveal() {
+  const b = ui.box; b.shown = 0;
+  const step = () => { if (!ui.box || ui.box !== b) return; b.shown++; sfx(b.shown === b.c.box.length && boxTotal(b) >= b.c.cur * 1.3 ? 'level' : 'check'); render(); if (b.shown < b.c.box.length) setTimeout(step, 650); else if (boxTotal(b) >= b.c.cur * 1.6) coinBurst(14); };
+  setTimeout(step, 450);
+}
+function boxTotal(b) { return b.c.box.reduce((a, it) => a + marketVal(it), 0); }
+function boxOpenHTML() {
+  const b = ui.box, c = b.c, tot = boxTotal(b), done = b.shown >= c.box.length, prof = tot - c.cur;
+  const items = c.box.slice(0, b.shown).map((it, i) => `<div class="bxit r${it.rar}" style="animation-delay:${i ? 0 : 0}s">${itemArt(it, 'bx' + i)}<b>${esc(itemName(it))}</b><span>~${fmt(marketVal(it))}</span></div>`).join('');
+  const st = !done ? '' : prof >= c.cur * .6 ? ['JACKPOT', 'gold'] : prof >= 0 ? ['ZYSK', 'good'] : ['STRATA', 'bad'];
+  return `<div class="ov"><div class="card modal boxov">
+<h2>${b.st < 2 ? 'Otwórz pudło' : done ? 'Zawartość pudła' : 'Wyciągasz…'}</h2>
+${b.st < 2 ? `<button class="boxbig st${b.st}" data-a="boxTap">${boxSVG(b.st, 'o')}<em>${b.st === 0 ? 'Kliknij, żeby przeciąć taśmę' : 'Kliknij, żeby otworzyć'}</em></button>` : `<div class="boxbig open">${boxSVG(2, 'o')}</div>`}
+${b.st >= 2 ? `<div class="bxgrid">${items}</div>` : ''}
+${done ? `<div class="bxsum"><div><small>Zapłaciłeś</small><b>${fmt(c.cur)}</b></div><div><small>Warte razem</small><b>~${fmt(tot)}</b></div><div class="bxst ${st[1]}">${st[0]}</div></div>
+<p class="note">${c.box.length > slots() - S.shelf.length ? 'Nie wszystko zmieści się na półkach – resztę od razu weźmie hurtownik za pół ceny.' : 'Wszystko trafi na Twoje półki z metkami.'}</p>
+<button class="btn main lg" data-a="boxTake">Na półki</button>` : ''}
+</div></div>`;
+}
+function boxFinish() {
+  const b = ui.box; if (!b) return; const c = b.c, tot = Math.max(1, boxTotal(b)); let sold = 0;
+  c.box.forEach(it => {
+    const v = marketVal(it); it.paid = nice(Math.max(1, c.cur * v / tot)); it.tag = nice(Math.max(it.paid * 1.15, v * 1.25)); it.days = 0; it.bv = S.vc || 0;
+    if (S.shelf.length < slots()) { S.shelf.unshift(it); logSeen(it); } else { const g = nice(v * .5); S.money += g; S.dayLog.earned += g; S.dayLog.profit += g - it.paid; sold += g; }
+  });
+  S.stats.bought += c.box.length; S.dayLog.buy += c.box.length; S.stats.boxes = (S.stats.boxes || 0) + 1;
+  const prof = tot - c.cur;
+  if (prof >= c.cur * .6) { passaUp(2); S.stats.jackpots++; } else if (prof >= c.cur * .3) passaUp(1); else if (prof < 0) passaBreak('pudło okazało się słabe');
+  gainXP(Math.max(15, prof * .3));
+  if (sold) toast('Hurtownik wziął resztę za ' + fmt(sold), 'good');
+  ui.box = null; ui.anim = 'leave'; ui.phase = 'gone'; save(); render(); goNext(900);
+}
 
 /* ---------- Układ na komputer: pełny ekran jak aplikacja ---------- */
 const DESK_MQ = window.matchMedia('(min-width: 980px)');
