@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="73fdb1de59">
+<meta name="build" content="6a4030db69">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -4653,7 +4653,9 @@ function plErr(e) {
   const m = (e && (e.message || e.error_description || e)) + '';
   for (const k in ERR_PL) if (m.includes(k)) return ERR_PL[k];
   if (/password/i.test(m) && /6|short|weak/i.test(m)) return 'Hasło musi mieć co najmniej 6 znaków.';
-  if (/rate limit|too many|security purposes/i.test(m)) return 'Za dużo prób. Odczekaj minutę i spróbuj ponownie.';
+  if (/email rate limit|over_email_send/i.test(m)) return 'Serwer wysłał już limit maili z potwierdzeniem na tę godzinę. Spróbuj za godzinę. Jeśli konto już zakładałeś – po prostu się zaloguj.';
+  if (/security purposes/i.test(m)) return 'Poczekaj chwilę przed kolejną próbą (ok. 1 minuty).';
+  if (/rate limit|too many/i.test(m)) return 'Za dużo prób naraz. Odczekaj chwilę i spróbuj ponownie.';
   if (/valid email|invalid email|email address/i.test(m)) return 'Podaj poprawny adres e-mail.';
   if (/fetch|network|Failed|Load failed/i.test(m)) return 'Brak połączenia z internetem.';
   return 'Coś poszło nie tak: ' + m.slice(0, 80);
@@ -5076,7 +5078,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '73fdb1de59';
+const BUILD = '6a4030db69';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
