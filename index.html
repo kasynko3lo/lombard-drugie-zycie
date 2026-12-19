@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="f5ae37c372">
+<meta name="build" content="0fa03d7cf0">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -4234,7 +4234,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = 'f5ae37c372';
+const BUILD = '0fa03d7cf0';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -4249,7 +4249,9 @@ async function checkUpdate(force) {
 }
 function updateSafe() {
   const ae = document.activeElement;
-  return !ui.mini && !(ae && /INPUT|TEXTAREA/.test(ae.tagName)) && !(typeof NET !== 'undefined' && NET.busy);
+  // aktualizuj tylko między klientami: nikt nie stoi przy ladzie, nic nie jest otwarte
+  const between = !S.cust || ui.summary;
+  return between && !ui.reveal && !ui.mini && !ui.questDone && !ui.levelUp && !(ae && /INPUT|TEXTAREA/.test(ae.tagName)) && !(typeof NET !== 'undefined' && NET.busy);
 }
 async function tryApplyUpdate() {
   if (!UPD.pending || UPD.busy) return;
