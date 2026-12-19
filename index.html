@@ -438,7 +438,6 @@ body.has-over #toast { top: auto; bottom: calc(16px + var(--safe-b)); flex-direc
 .feat3 > div:nth-child(2) { animation-delay: .08s; } .feat3 > div:nth-child(3) { animation-delay: .16s; }
 .feat3 .ic { color: var(--brass2); width: 22px; height: 22px; } .feat3 b { display: block; font-size: 12.5px; margin-top: 4px; } .feat3 small { display: block; color: var(--mut); font-size: 11px; }
 .nbox.me { cursor: pointer; } .chev { color: var(--mut); font-size: 13px; white-space: nowrap; }
-.adm-open { margin-top: 10px; width: 100%; }
 .shoprow > .ic { color: var(--brass2); width: 26px; height: 26px; flex: none; }
 .shtop { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; text-align: left; }
 .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
@@ -486,71 +485,13 @@ body.has-over #toast { top: auto; bottom: calc(16px + var(--safe-b)); flex-direc
 .ann .x { position: static; width: 32px; height: 32px; flex: none; }
 .ann.static { margin: 8px 0 0; }
 
-/* ===== Panel administratora ===== */
-#admin:empty { display: none; }
-body.admin-on { overflow: hidden; }
-.adm { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; background: #12100d; }
-.adm.enter { animation: admIn .25s ease-out; }
-@keyframes admIn { from { transform: translateY(14px); opacity: .6; } }
-.adm-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px; border-bottom: 1px solid var(--line); background: #1a1713; }
-.adm-t { display: flex; align-items: center; gap: 10px; } .adm-t > .ic { width: 28px; height: 28px; color: var(--brass2); }
-.adm-t b { display: block; font: 700 20px var(--hd); letter-spacing: .3px; } .adm-t small { color: var(--mut); font-size: 12px; }
-.adm-act { display: flex; gap: 6px; }
-.adm-tabs { display: flex; gap: 4px; padding: 8px 10px; overflow-x: auto; border-bottom: 1px solid var(--line); scrollbar-width: none; } .adm-tabs::-webkit-scrollbar { display: none; }
-.adm-tabs button { flex: none; display: flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 12px; font-weight: 600; font-size: 14px; color: var(--mut); }
-.adm-tabs button.on { background: rgba(214, 169, 74, .14); color: var(--brass2); }
-.adm-tabs .ic { width: 18px; height: 18px; }
-.adm-body { flex: 1; overflow-y: auto; padding: 14px 12px calc(24px + var(--safe-b)); }
-.adm-body > * { max-width: 1100px; margin-left: auto; margin-right: auto; }
-.adm-h { font: 700 14px var(--hd); letter-spacing: 1.4px; text-transform: uppercase; color: var(--mut); margin: 6px 2px 8px; }
-.kgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
-.kpi { position: relative; padding: 12px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
-.kpi .ic { position: absolute; right: 10px; top: 10px; width: 18px; height: 18px; color: var(--brass); opacity: .7; }
-.kpi small { display: block; color: var(--mut); font-size: 12px; padding-right: 22px; } .kpi b { display: block; font: 700 28px var(--hd); letter-spacing: .3px; margin-top: 2px; }
-.kpi em { display: block; font-style: normal; font-size: 11.5px; color: #9fdcb2; }
-.kpi.hi { background: linear-gradient(160deg, #3a2f1e, #231d15 70%); border-color: rgba(214, 169, 74, .35); } .kpi.hi b { color: var(--brass2); }
-.adm-card { padding: 14px; margin-bottom: 14px; } .adm-card h3 { margin: 0 0 8px; font: 700 18px var(--hd); letter-spacing: .3px; } .adm-card h3.mt { margin-top: 16px; }
-.chart { width: 100%; height: auto; display: block; }
-.chart .gl { stroke: rgba(255, 255, 255, .07); } .chart .ax { fill: var(--mut); font: 10px var(--bd); }
-.chart .bar { fill: rgba(214, 169, 74, .75); } .chart .bar:hover { fill: var(--brass2); }
-.chart .ln { fill: none; stroke: #6fd09a; stroke-width: 2.5; } .chart .dot { fill: #6fd09a; }
-.legend { display: flex; gap: 14px; font-size: 12px; color: var(--mut); margin-top: 4px; } .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
-.legend .lb { background: var(--brass); } .legend .ll { background: #6fd09a; border-radius: 50%; }
-.adm-search { display: flex; gap: 6px; margin-bottom: 8px; }
-.adm-search input { flex: 1; min-width: 0; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line2); background: rgba(0, 0, 0, .3); color: var(--tx); font: 500 16px var(--bd); outline: none; }
-.adm-cnt { color: var(--mut); font-size: 12.5px; margin: 0 2px 8px; }
-.alist { display: grid; gap: 8px; }
-.arow2 { padding: 12px; } .arow2.ban { border-color: rgba(224, 83, 63, .4); }
-.ar-h { display: flex; align-items: center; gap: 10px; } .ar-m { min-width: 0; flex: 1; } .ar-m b { display: block; font-size: 15px; } .ar-m small { display: block; color: var(--mut); font-size: 12.5px; overflow-wrap: anywhere; }
-.tag { font-style: normal; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; padding: 1px 6px; border-radius: 99px; border: 1px solid var(--line2); color: var(--mut); }
-.tag.gold { color: var(--brass2); border-color: rgba(214, 169, 74, .5); } .tag.red { color: #ff8f7c; border-color: rgba(224, 83, 63, .5); }
-.ar-f { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; margin-top: 8px; font-size: 12px; color: var(--mut); }
-.ar-k { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
-.ar-k > div { padding: 6px 8px; border-radius: 10px; background: rgba(0, 0, 0, .22); } .ar-k small { display: block; font-size: 11px; color: var(--mut); } .ar-k b { font: 700 15px var(--hd); white-space: nowrap; }
-.chips2 { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.mch { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; border-radius: 99px; background: rgba(255, 255, 255, .05); border: 1px solid var(--line2); font-size: 12.5px; }
-.mch button { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; color: #ff8f7c; } .mch .ic { width: 13px; height: 13px; }
-.ar-b { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.adm textarea { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line2); background: rgba(0, 0, 0, .3); color: var(--tx); font: 500 16px/1.4 var(--bd); resize: vertical; outline: none; }
-.tgl { display: flex; align-items: center; gap: 10px; margin: 12px 0; font-weight: 600; cursor: pointer; }
-.tgl input { display: none; }
-.tgl span { position: relative; width: 46px; height: 26px; border-radius: 99px; background: rgba(255, 255, 255, .12); transition: .2s; }
-.tgl span::after { content: ''; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: .2s; }
-.tgl input:checked + span { background: var(--green); } .tgl input:checked + span::after { left: 23px; }
-.feed.big { max-height: none; }
-@media (min-width: 760px) {
-  .kgrid { grid-template-columns: repeat(4, 1fr); }
-  .alist { grid-template-columns: 1fr 1fr; }
-  .adm-tabs { justify-content: center; }
-}
-@media (min-width: 1100px) { .alist { grid-template-columns: 1fr 1fr 1fr; } }
 .day { min-width: 0; overflow: hidden; }
 .day span { white-space: nowrap; }
 .day small { max-width: 100%; display: block; }
 #hud .cash { flex: none; } #hud .lvl, #hud .ico { flex: none; }
-.adm-h { margin: 6px auto 8px !important; padding-left: 2px; }
 .btn .av { line-height: 1; display: inline-grid; }
 .btn.danger { background: rgba(224, 83, 63, .1); border: 1px solid rgba(224, 83, 63, .45); color: #ff8f7c; }
+.btns .btn .av { display: inline-grid; place-items: center; flex-direction: row; line-height: 1; width: 28px; height: 28px; font: 800 14px/1 var(--hd); margin-right: 2px; }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -564,7 +505,7 @@ body.admin-on { overflow: hidden; }
 <feComposite in="gl" in2="SourceAlpha" operator="in"/>
 </filter></defs></svg>
 <div id="app"><header id="hud"></header><div id="annbar"></div><main id="main"></main></div>
-<nav id="nav" aria-label="Nawigacja"></nav><div id="over"></div><div id="admin"></div><div id="toast" aria-live="polite"></div>
+<nav id="nav" aria-label="Nawigacja"></nav><div id="over"></div><div id="toast" aria-live="polite"></div>
 <script>
 const ICON_PATHS = {
   dash: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
@@ -1997,7 +1938,6 @@ function render() {
   m.innerHTML = ui.tab === 'lada' ? ladaHTML() : ui.tab === 'polki' ? polkiHTML() : ui.tab === 'ekipa' ? ekipaHTML() : upHTML();
   if (NET.on) netTrackSoon();
   const an = annHTML(); let ab = $('#annbar'); if (ab) ab.innerHTML = an;
-  renderAdmin();
   const oh = overlayHTML(); if (oh !== lastOver) { $('#over').innerHTML = oh; lastOver = oh; }
   document.body.classList.toggle('has-over', !!oh.trim());
   ui.anim = '';
@@ -2342,8 +2282,7 @@ function writeMode(m) { try { if (m) localStorage.setItem(MODE_KEY, JSON.stringi
 function netBoot() {
   const q = new URLSearchParams(location.search), code = (q.get('join') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
   if (code.length === 6) { NET.joinCode = code; NET.form.f.nCode = code; ui.tab = 'ekipa'; ui.intro = false; }
-  if (location.hash === '#admin') ui.tab = 'ekipa';
-  if (netConfigured() && (readMode() || NET.joinCode || location.hash === '#admin' || /type=recovery|access_token/.test(location.hash))) netInit();
+  if (netConfigured() && (readMode() || NET.joinCode || /type=recovery|access_token/.test(location.hash))) netInit();
   trackVisit(); loadAnnouncement();
 }
 
@@ -2435,15 +2374,13 @@ async function netNewPass() {
   try { const { error } = await NET.sb.auth.updateUser({ password: p }); if (error) throw error; NET.form.recovery = false; NET.form.busy = false; NET.form.f.nNewPass = ''; history.replaceState(null, '', location.pathname); await netLoadShops(); formMsg('Hasło zmienione. Jesteś zalogowany.', false); }
   catch (e) { NET.form.busy = false; formMsg(plErr(e)); }
 }
-async function netLogout() { if (NET.on) netExit(); try { await NET.sb.auth.signOut(); } catch (e) { } NET.user = null; NET.shops = null; NET.isAdmin = false; writeMode(null); ui.admin = false; render(); }
+async function netLogout() { if (NET.on) netExit(); try { await NET.sb.auth.signOut(); } catch (e) { } NET.user = null; NET.shops = null; writeMode(null); render(); }
 async function netLoadShops() {
   try { NET.shops = await rpc('my_shops'); } catch (e) { NET.shops = []; if (/banned/.test(e.message || '')) { NET.err = ''; NET.form.msg = plErr(e); NET.form.bad = true; } }
   try {
-    const p = await NET.sb.from('profiles').select('nick,color,is_admin,banned').eq('id', NET.user.id).maybeSingle();
-    const d = p.data || {}; NET.nick = d.nick || (NET.user.user_metadata && NET.user.user_metadata.nick) || 'Gracz'; NET.color = d.color || 0; NET.isAdmin = !!d.is_admin; NET.banned = !!d.banned;
+    const p = await NET.sb.from('profiles').select('nick,color,banned').eq('id', NET.user.id).maybeSingle();
+    const d = p.data || {}; NET.nick = d.nick || (NET.user.user_metadata && NET.user.user_metadata.nick) || 'Gracz'; NET.color = d.color || 0; NET.banned = !!d.banned;
   } catch (e) { NET.nick = NET.nick || 'Gracz'; }
-  if (!NET.isAdmin) { try { NET.adminExists = await rpc('admin_exists'); } catch (e) { NET.adminExists = true; } }
-  if (location.hash === '#admin' && NET.isAdmin) { ui.admin = true; admOpen(); }
 }
 async function netSaveProfile() {
   const nick = fv('pNick').trim(), color = +(NET.form.f.pColor ?? NET.color);
@@ -2710,10 +2647,9 @@ function ekipaHTML() {
   if (!NET.ready) return `<div class="page">${head}<div class="card nbox">${NET.err ? `<div class="fmsg bad">${icon('info')}<span>${esc(NET.err)}</span></div><button class="btn main lg" data-a="netRetry">Spróbuj ponownie</button>` : `<div class="spin"></div><p>Łączenie z serwerem gry…</p>`}</div></div>`;
   if (!NET.user || NET.form.recovery) return `<div class="page">${head}${authHTML()}${!NET.user ? `<div class="feat3"><div>${icon('coin')}<b>Wspólna kasa</b><small>i półki dla całej ekipy</small></div><div>${icon('hand')}<b>Każdy przy swojej ladzie</b><small>klienci przychodzą do każdego</small></div><div>${icon('mega')}<b>Czat i ranking</b><small>kto zarobił najwięcej?</small></div></div>` : ''}</div>`;
   const me = `<div class="card nbox me" data-a="sheetProfile">${avHTML(NET.user.id, NET.nick)}<div><b>${esc(NET.nick)}</b><small>${esc(NET.user.email || '')}</small></div><span class="chev">Profil ›</span></div>`;
-  const adminBtn = NET.isAdmin ? `<button class="btn alt wide adm-open" data-a="admOpen">${icon('shield')} Panel administratora</button>` : !NET.adminExists ? `<button class="btn ghost wide" data-a="admClaim">${icon('shield')} Zostań administratorem gry</button>` : '';
   if (!NET.on) {
     const list = NET.shops || [];
-    return `<div class="page">${head}${me}${adminBtn}
+    return `<div class="page">${head}${me}
 ${list.length ? `<h2 class="sec">Twoje lombardy</h2><div class="ups">${list.map(s => `<div class="card shoprow">${icon('store')}<div class="upb"><b>${esc(s.name)}</b><small>${s.members}/4 graczy · dzień ${s.day} · ${fmt(s.money || 0)}</small></div><button class="btn main sm" data-a="netEnter" data-v="${s.id}">Graj</button></div>`).join('')}</div>` : ''}
 <h2 class="sec">Dołącz do znajomych</h2>
 <div class="card nbox"><label class="fld"><span>Kod zaproszenia od znajomego</span>${inp('nCode', 'class="code" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="ABC123"')}</label>
@@ -2740,7 +2676,6 @@ ${list.length ? `<h2 class="sec">Twoje lombardy</h2><div class="ups">${list.map(
 <div class="card chat"><div class="qr">${['👍 Dobra robota!', '💰 Kasa!', '🔥 Jackpot!', '⏰ Otwieram dzień', '🙏 Pomocy!'].map(t => `<button data-a="chatQuick" data-v="${esc(t)}">${t}</button>`).join('')}</div>
 <div class="cin"><input id="chatIn" data-f="chat" maxlength="140" placeholder="Napisz do ekipy…" value="${esc(fv('chat'))}" enterkeyhint="send"><button class="btn main sm" data-a="chatSend" aria-label="Wyślij">${icon('play')}</button></div>
 <div id="feed" class="feed">${feedHTML()}</div></div>
-${adminBtn}
 <div class="btns col"><button class="btn ghost" data-a="sheetProfile">${avHTML(NET.user.id, NET.nick, 'xs')} Mój profil: ${esc(NET.nick)}</button><button class="btn ghost" data-a="netSolo">${icon('user')} Wróć do gry solo</button>
 <button class="btn ghost danger" data-a="netLeave">${ui.confirmLeave ? 'Na pewno? Stuknij ponownie' : 'Opuść ten lombard'}</button>
 <button class="btn ghost" data-a="netLogout">Wyloguj (${esc(NET.nick)})</button></div></div>`;
@@ -2793,8 +2728,7 @@ Object.assign(ACT, {
   closeNetSheet: (v, e) => { if (e && e.target.closest('.sheet') && !e.target.closest('.x')) return; NET.sheet = null; ui.confirmKick = null; render(); },
   pColor: v => { NET.form.f.pColor = +v; render(); },
   chatSend: () => netChat(), chatQuick: v => netChat(v),
-  annClose: v => { try { localStorage.setItem('lombard-ann', v); } catch (e) { } render(); },
-  admOpen: () => { ui.admin = true; admOpen(); }, admClaim: () => admClaim()
+  annClose: v => { try { localStorage.setItem('lombard-ann', v); } catch (e) { } render(); }
 });
 document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.f; if (k) { NET.form.f[k] = e.target.value; if (k === 'pNick') { const a = $('.pprev .av'); if (a) a.textContent = (e.target.value || '?').slice(0, 1).toUpperCase(); } } });
 document.addEventListener('keydown', e => {
@@ -2805,120 +2739,6 @@ document.addEventListener('keydown', e => {
   else if (e.target.id === 'nShop') netCreate();
   else if (e.target.id === 'chatIn') netChat();
 });
-
-/* ===== PANEL ADMINISTRATORA ===== */
-const ADM = { tab: 'start', data: null, users: null, shops: null, log: null, loading: false, err: '', q: { users: '', shops: '' }, confirm: null, ann: null };
-async function admClaim() {
-  try { const ok = await rpc('claim_admin'); if (ok) { NET.isAdmin = true; toast('Jesteś administratorem gry', 'gold'); ui.admin = true; admOpen(); } else { NET.adminExists = true; toast('Gra ma już administratora', 'bad'); render(); } }
-  catch (e) { toast(plErr(e), 'bad'); }
-}
-async function admOpen() { ui.admin = true; history.replaceState(null, '', location.pathname + location.search + '#admin'); render(); await admLoad(); }
-function admClose() { ui.admin = false; history.replaceState(null, '', location.pathname + location.search); render(); }
-async function admLoad(which) {
-  ADM.loading = true; ADM.err = ''; renderAdmin();
-  try {
-    const t = which || ADM.tab;
-    if (t === 'start' || t === 'ann') { ADM.data = await rpc('admin_overview'); if (!ADM.ann) ADM.ann = clone(ADM.data.announcement || { text: '', active: false }); }
-    if (t === 'users') ADM.users = await rpc('admin_users', { p_search: ADM.q.users });
-    if (t === 'shops') ADM.shops = await rpc('admin_shops', { p_search: ADM.q.shops });
-    if (t === 'log') ADM.log = await rpc('admin_log');
-  } catch (e) { ADM.err = plErr(e); }
-  ADM.loading = false; renderAdmin();
-}
-let lastAdm = '';
-function renderAdmin() {
-  const el = $('#admin'); if (!el) return;
-  const h = ui.admin ? adminHTML() : '';
-  if (h !== lastAdm) {
-    const body = el.querySelector('.adm-body'), sc = body ? body.scrollTop : 0, fresh = !lastAdm && h;
-    el.innerHTML = h; lastAdm = h;
-    const nb = el.querySelector('.adm-body'); if (nb && !fresh) nb.scrollTop = sc;
-    const a = el.querySelector('.adm'); if (a && fresh) a.classList.add('enter');
-  }
-  document.body.classList.toggle('admin-on', !!ui.admin);
-}
-const dt = t => t ? new Date(t).toLocaleString('pl-PL', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
-const num = v => (+v || 0).toLocaleString('pl-PL');
-const pl3 = (n, a, b, c) => n === 1 ? a : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? b : c;
-function chartSVG(series) {
-  if (!series || !series.length) return '';
-  const W = 640, H = 190, pad = 26, n = series.length, bw = (W - pad * 2) / n;
-  const maxV = Math.max(1, ...series.map(s => s.visitors)), maxS = Math.max(1, ...series.map(s => s.signups));
-  const ys = v => H - pad - (v / maxV) * (H - pad * 2), ys2 = v => H - pad - (v / maxS) * (H - pad * 2);
-  const line = series.map((s, i) => `${pad + bw * i + bw / 2},${ys2(s.signups)}`).join(' ');
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Wykres odwiedzin i rejestracji z 14 dni">
-${[0, .5, 1].map(f => `<line x1="${pad}" x2="${W - pad}" y1="${ys(maxV * f)}" y2="${ys(maxV * f)}" class="gl"/><text x="${pad - 6}" y="${ys(maxV * f) + 4}" class="ax" text-anchor="end">${Math.round(maxV * f)}</text>`).join('')}
-${series.map((s, i) => `<rect x="${pad + bw * i + bw * .18}" y="${ys(s.visitors)}" width="${bw * .64}" height="${H - pad - ys(s.visitors)}" rx="3" class="bar"><title>${s.day}: ${s.visitors} odwiedzających</title></rect>
-<text x="${pad + bw * i + bw / 2}" y="${H - 8}" class="ax" text-anchor="middle">${String(s.day).slice(8, 10)}</text>`).join('')}
-<polyline points="${line}" class="ln"/>${series.map((s, i) => `<circle cx="${pad + bw * i + bw / 2}" cy="${ys2(s.signups)}" r="3.5" class="dot"><title>${s.day}: ${s.signups} rejestracji</title></circle>`).join('')}
-</svg><div class="legend"><span><i class="lb"></i>Odwiedzający</span><span><i class="ll"></i>Nowe konta</span></div>`;
-}
-function adminHTML() {
-  const tabs = [['start', 'chart', 'Przegląd'], ['users', 'users', 'Gracze'], ['shops', 'store', 'Lombardy'], ['ann', 'mega', 'Ogłoszenie'], ['log', 'clock', 'Dziennik']];
-  return `<div class="adm"><header class="adm-top"><div class="adm-t">${icon('shield')}<div><b>Panel administratora</b><small>Lombard Drugie Życie</small></div></div>
-<div class="adm-act"><button class="ico" data-a="admRefresh" aria-label="Odśwież">${icon('repeat')}</button><button class="ico" data-a="admClose" aria-label="Zamknij panel">${icon('x')}</button></div></header>
-<nav class="adm-tabs">${tabs.map(([id, ic, n]) => `<button class="${ADM.tab === id ? 'on' : ''}" data-a="admTab" data-v="${id}">${icon(ic)}<span>${n}</span></button>`).join('')}</nav>
-<main class="adm-body">${ADM.err ? `<div class="fmsg bad">${icon('info')}<span>${esc(ADM.err)}</span></div>` : ''}${ADM.loading && !admHasData() ? '<div class="spin"></div>' : admTabHTML()}</main></div>`;
-}
-function admHasData() { return { start: ADM.data, ann: ADM.data, users: ADM.users, shops: ADM.shops, log: ADM.log }[ADM.tab]; }
-function admTabHTML() {
-  const t = ADM.tab;
-  if (t === 'start' && ADM.data) {
-    const d = ADM.data, k = (ic, n, v, sub, cls = '') => `<div class="kpi ${cls}">${icon(ic)}<small>${n}</small><b>${num(v)}</b>${sub ? `<em>${sub}</em>` : ''}</div>`;
-    return `<h2 class="adm-h">Strona</h2><div class="kgrid">
-${k('users', 'Odwiedzający dziś', d.visitors_today, num(d.visits_today) + ' wejść', 'hi')}${k('trend', 'Odwiedzający 7 dni', d.visitors_7d)}${k('chart', 'Odwiedzający 30 dni', d.visitors_30d)}${k('repeat', 'Wszystkie wejścia', d.visits_total)}</div>
-<div class="card adm-card"><h3>Ostatnie 14 dni</h3>${chartSVG(d.series)}</div>
-<h2 class="adm-h">Konta i gra</h2><div class="kgrid">
-${k('user', 'Wszystkie konta', d.users_total, '+' + num(d.users_today) + ' dziś · +' + num(d.users_7d) + ' w 7 dni', 'hi')}${k('flame', 'Aktywni 24 h', d.active_24h)}${k('info', 'Niepotwierdzone', d.users_unconfirmed)}${k('lock', 'Zablokowane', d.banned)}
-${k('store', 'Wspólne lombardy', d.shops_total)}${k('sparkle', 'Aktywne 24 h', d.shops_active_24h)}${k('users', 'Gracze w lombardach', d.players_in_shops)}</div>`;
-  }
-  if (t === 'users') {
-    const list = ADM.users || [];
-    return `<div class="adm-search"><input id="admQ" data-aq="users" value="${esc(ADM.q.users)}" placeholder="Szukaj po nicku lub e-mailu" enterkeyhint="search"><button class="btn main sm" data-a="admSearch" data-v="users">${icon('search')}</button></div>
-<p class="adm-cnt">${list.length} ${pl3(list.length, 'konto', 'konta', 'kont')}${list.length === 200 ? ' (pierwsze 200)' : ''}</p>
-<div class="alist">${list.map(u => `<div class="card arow2 ${u.banned ? 'ban' : ''}"><div class="ar-h">${avHTMLadm(u.id, u.nick)}<div class="ar-m"><b>${esc(u.nick || '—')}${u.is_admin ? ' <em class="tag gold">admin</em>' : ''}${u.banned ? ' <em class="tag red">zablokowany</em>' : ''}${u.confirmed ? '' : ' <em class="tag">niepotwierdzony</em>'}</b><small>${esc(u.email || '')}</small></div></div>
-<div class="ar-f"><span>Konto: ${dt(u.created_at)}</span><span>Logowanie: ${dt(u.last_sign_in_at)}</span><span>W grze: ${dt(u.last_seen)}</span><span>Lombardy: ${u.shops}</span></div>
-${u.id === NET.user.id ? '<p class="hint left">To Twoje konto.</p>' : `<div class="ar-b">${admBtn(u.banned ? 'Odblokuj' : 'Zablokuj', 'admBan', u.id + ':' + (u.banned ? 0 : 1), u.banned ? 'alt' : 'danger')}${admBtn(u.is_admin ? 'Odbierz admina' : 'Nadaj admina', 'admAdmin', u.id + ':' + (u.is_admin ? 0 : 1), 'ghost')}</div>`}</div>`).join('') || '<p class="hint">Brak wyników.</p>'}</div>`;
-  }
-  if (t === 'shops') {
-    const list = ADM.shops || [];
-    return `<div class="adm-search"><input id="admQ" data-aq="shops" value="${esc(ADM.q.shops)}" placeholder="Szukaj po nazwie lub kodzie" enterkeyhint="search"><button class="btn main sm" data-a="admSearch" data-v="shops">${icon('search')}</button></div>
-<p class="adm-cnt">${list.length} ${pl3(list.length, 'lombard', 'lombardy', 'lombardów')}</p>
-<div class="alist">${list.map(s => `<div class="card arow2"><div class="ar-h"><div class="upi">${icon('store')}</div><div class="ar-m"><b>${esc(s.name)}</b><small>kod ${esc(s.code)} · aktywność ${dt(s.updated_at)}</small></div></div>
-<div class="ar-k"><div><small>Kasa</small><b>${fmt(s.money)}</b></div><div><small>Dzień</small><b>${s.day}</b></div><div><small>Poziom</small><b>${s.level}</b></div><div><small>Gracze</small><b>${(s.members || []).length}/4</b></div></div>
-<div class="chips2">${(s.members || []).map(m => `<span class="mch">${esc(m.nick || '?')}${m.role === 'owner' ? ' ★' : ''}<button data-a="admKick" data-v="${s.id}:${m.user_id}" aria-label="Usuń ${esc(m.nick || '')}">${icon('x')}</button></span>`).join('')}</div>
-<div class="ar-b">${admBtn('+1 000 zł', 'admMoney', s.id + ':1000', 'alt')}${admBtn('Nowy kod', 'admRegen', s.id, 'ghost')}${admBtn('Usuń lombard', 'admDelShop', s.id, 'danger')}</div></div>`).join('') || '<p class="hint">Brak lombardów.</p>'}</div>`;
-  }
-  if (t === 'ann') {
-    const a = ADM.ann || { text: '', active: false };
-    return `<div class="card adm-card"><h3>Ogłoszenie dla wszystkich graczy</h3><p class="hint left">Wyświetla się na górze gry każdemu, także niezalogowanym. Gracz może je zamknąć.</p>
-<textarea id="admAnn" maxlength="300" rows="4" placeholder="np. W weekend podwójne zyski z jackpotów!">${esc(a.text)}</textarea>
-<label class="tgl"><input type="checkbox" id="admAnnOn" ${a.active ? 'checked' : ''}><span></span>Pokazuj ogłoszenie</label>
-<div class="btns"><button class="btn main" data-a="admAnnSave">Zapisz ogłoszenie</button></div>
-${a.text ? `<h3 class="mt">Podgląd</h3><div class="ann static">${icon('mega')}<p>${esc(a.text)}</p></div>` : ''}</div>`;
-  }
-  if (t === 'log') {
-    return `<div class="card adm-card feed big">${(ADM.log || []).map(l => `<div class="fl k-${esc(l.kind)}"><span class="av xs" style="background:${PCOL[hashStr(l.nick || 'x') % PCOL.length]}">${ini(l.nick)}</span><p><b>${esc(l.nick || '?')}</b> ${esc(l.text)}<br><small>${esc(l.shop || '')}</small></p><time>${timeAgo(l.created_at)}</time></div>`).join('') || '<p class="hint">Brak wpisów.</p>'}</div>`;
-  }
-  return '';
-}
-function avHTMLadm(id, nick) { return `<span class="av" style="background:${PCOL[hashStr(id || 'x') % PCOL.length]}">${ini(nick)}</span>`; }
-function admBtn(txt, a, v, cls) { const c = ADM.confirm === a + v; return `<button class="btn ${cls} sm" data-a="${a}" data-v="${esc(v)}">${c ? 'Na pewno?' : txt}</button>`; }
-function admNeedConfirm(a, v) { if (ADM.confirm === a + v) { ADM.confirm = null; return false; } ADM.confirm = a + v; renderAdmin(); return true; }
-async function admDo(fn, msg, reload) { try { await fn(); toast(msg, 'good'); } catch (e) { toast(plErr(e), 'bad'); } await admLoad(reload); }
-Object.assign(ACT, {
-  admClose: () => admClose(), admRefresh: () => admLoad(),
-  admTab: v => { ADM.tab = v; ADM.confirm = null; renderAdmin(); admLoad(); },
-  admSearch: v => { const i = $('#admQ'); ADM.q[v] = i ? i.value.trim() : ''; admLoad(v); },
-  admBan: v => { const [id, f] = v.split(':'); if (f === '1' && admNeedConfirm('admBan', v)) return; admDo(() => rpc('admin_set_ban', { p_user: id, p_ban: f === '1' }), f === '1' ? 'Konto zablokowane' : 'Konto odblokowane', 'users'); },
-  admAdmin: v => { const [id, f] = v.split(':'); if (admNeedConfirm('admAdmin', v)) return; admDo(() => rpc('admin_set_admin', { p_user: id, p_flag: f === '1' }), 'Zmieniono uprawnienia', 'users'); },
-  admKick: v => { const [s, u] = v.split(':'); if (admNeedConfirm('admKick', v)) return; admDo(() => rpc('admin_kick', { p_shop: s, p_user: u }), 'Gracz usunięty z lombardu', 'shops'); },
-  admMoney: v => { const [s, a] = v.split(':'); admDo(() => rpc('admin_add_money', { p_shop: s, p_amount: +a }), 'Dodano ' + fmt(+a), 'shops'); },
-  admRegen: v => admDo(() => rpc('regen_code', { p_shop: v }), 'Nowy kod wygenerowany', 'shops'),
-  admDelShop: v => { if (admNeedConfirm('admDelShop', v)) return; admDo(() => rpc('admin_delete_shop', { p_shop: v }), 'Lombard usunięty', 'shops'); },
-  admAnnSave: () => { const text = ($('#admAnn') || {}).value || '', active = !!($('#admAnnOn') || {}).checked; ADM.ann = { text, active }; admDo(() => rpc('admin_set_announcement', { p_text: text, p_active: active }), active ? 'Ogłoszenie opublikowane' : 'Ogłoszenie zapisane (ukryte)', 'ann').then(() => { ANN = active && text ? { text, active, at: Date.now() } : null; render(); }); }
-});
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'admQ') ACT.admSearch(e.target.dataset.aq); });
 
 boot();
 setTimeout(() => document.body.classList.add('ready'), 50);
