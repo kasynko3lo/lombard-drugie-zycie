@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="246c92e83e">
+<meta name="build" content="73fdb1de59">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -986,6 +986,45 @@ body { background: var(--grain), radial-gradient(130% 70% at 50% -10%, #33291d 0
 .bxsum small { display: block; font-size: 12px; color: var(--mut); } .bxsum b { font: 800 22px var(--hd); }
 .bxsum .bxst { padding: 4px 12px; border: 3px double currentColor; border-radius: 6px; font: 900 22px var(--hd); letter-spacing: 2px; transform: rotate(-6deg); animation: stamp .35s cubic-bezier(.2, 1.6, .4, 1); }
 .bxsum .bxst.gold { color: #f1cf7c; } .bxsum .bxst.good { color: #7fe0b0; } .bxsum .bxst.bad { color: #ff8a7a; }
+/* ---------- prosta lada ---------- */
+.talk.simple .item { margin: 10px 0 6px; }
+.talk.simple .item h3 { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0; font-size: 24px; }
+.talk.simple .item h3 .rar { font-size: 11px; }
+.patw { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.patw > small { font-size: 10px; letter-spacing: .5px; text-transform: uppercase; color: var(--mut); }
+.talk.simple .deal { margin: 8px 0 4px; box-shadow: none; }
+.deal .dnums { display: flex; align-items: center; }
+.deal .dnums > div:not(.vs) { flex: 1; }
+.deal .dnums .vs { flex: none; padding: 0 6px; font: 700 14px var(--hd); color: var(--mut); text-transform: uppercase; }
+.adv { margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: rgba(241, 207, 124, .12); border: 1px dashed rgba(241, 207, 124, .5); font-size: 15px; color: #f3ead6; text-align: center; }
+.adv b { color: var(--brass2); letter-spacing: .5px; }
+.checkbox { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line2); }
+.ckh { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; font-size: 15px; }
+.ckh small { font-size: 12px; color: var(--mut); }
+.checkbox .facts { margin-top: 8px; }
+.actbar .btn small { display: block; font-size: 10.5px; font-weight: 600; opacity: .75; margin-top: 1px; }
+.actbar .btn { position: relative; }
+.actbar .btn.rec { outline: 3px solid #f1cf7c; outline-offset: 2px; animation: recGlow 1.4s ease-in-out infinite; z-index: 1; }
+.actbar .btn.rec::before { content: '👇'; position: absolute; top: -30px; left: 50%; transform: translateX(-50%); font-size: 22px; animation: recBob 1s ease-in-out infinite; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+@keyframes recGlow { 50% { box-shadow: 0 0 22px rgba(241, 207, 124, .75); } }
+@keyframes recBob { 50% { transform: translate(-50%, -6px); } }
+.howbtn { display: block; margin: 8px auto 12px; padding: 6px 14px; border-radius: 99px; background: rgba(255,255,255,.06); border: 1px solid var(--line2); color: var(--tx); font-size: 14px; font-weight: 600; }
+.howto { max-width: 460px; text-align: left; }
+.howto h2 { text-align: center; margin: 0 0 12px; }
+.hsteps { display: grid; gap: 8px; margin-bottom: 14px; }
+.hstep { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid var(--line2); }
+.hstep .hic { flex: none; width: 36px; text-align: center; font-size: 26px; color: #ff6b6b; }
+.hstep div > b { display: block; font-size: 15px; } .hstep div > span { display: block; font-size: 13.5px; color: var(--mut); } .hstep div > span b { color: var(--tx); }
+.mypv.empty { display: none; }
+.vline { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin: -2px 0 8px; padding: 5px 10px; border-radius: 9px; font-size: 13.5px; }
+.vline b { font: 800 16px var(--hd); letter-spacing: .5px; }
+.vline.good { background: rgba(80, 190, 120, .16); color: #9fe8bb; } .vline.mid { background: rgba(240, 200, 90, .14); color: #f5d98a; } .vline.bad { background: rgba(230, 90, 70, .18); color: #ffaa9a; }
+.vline span { color: #f3ead6; opacity: .9; }
+.actbar .btn.rec::before { top: -26px; }
+@media (min-width: 980px) { .actbar .vline { display: none; } }
+.vline { margin-bottom: 20px; }
+.actbar .btn.rec::before { top: -25px; font-size: 20px; }
+@media (max-width: 979px) { .talk.simple .intent { padding: 6px 12px; margin-bottom: 8px; } .talk.simple .intent b { font-size: 17px; } .talk.simple .intent small { font-size: 11.5px; } .talk.simple .say { font-size: 19px; } }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -3230,7 +3269,7 @@ function ladaHTML() {
     const first = S.day === 1 && S.visit === 0;
     return `${sceneHTML()}<div class="idle card">
 ${goalHTML()}${questsMiniHTML()}${teamRowHTML()}<h2>${first ? 'Twój lombard jest gotowy' : ui.phase === 'closed' ? 'Lombard zamknięty' : 'Dzień ' + S.day}</h2>
-<p>${first ? 'Klienci przyniosą swoje rzeczy. Kupuj tanio, sprawdzaj podróbki i sprzedawaj z zyskiem.' : 'Dziś odwiedzi Cię ' + visitorsPerDay() + ' klientów. Czynsz na koniec dnia: ' + fmt(rent()) + '.'}</p>
+<p>${first ? 'Kupuj taniej, niż coś jest warte. Sprzedawaj drożej, niż kupiłeś. Różnica to Twój zysk.' : 'Dziś przyjdzie ' + visitorsPerDay() + ' klientów. Na koniec dnia czynsz: ' + fmt(rent()) + '.'}</p><button class="howbtn" data-a="howto">❓ Jak grać? (30 sekund)</button>
 ${auBannerHTML()}${!S.challenge && !(typeof NET !== 'undefined' && NET.on) && !((dailyDone() || {}).date === warsawDate()) ? `<button class="btn ghost wide dgo" data-a="dailyStart">🎯 Wyzwanie dnia – ten sam zestaw klientów dla wszystkich</button>` : ''}${pawnNewsHTML()}${S.event ? `<div class="evbox ${S.event.bad ? 'bad' : ''}">${icon(S.event.ic)}<div><b>${esc(S.event.t)}</b><span>${esc(S.event.d)}</span></div></div>` : ''}
 <button class="btn main lg" data-a="open">${icon('bell')} Wpuść klienta</button></div>`;
   }
@@ -3251,20 +3290,19 @@ ${auBannerHTML()}${!S.challenge && !(typeof NET !== 'undefined' && NET.on) && !(
     ['Wartość rynkowa', '~' + fmt(marketVal(it)), '']
   ];
   const btn = (k, ic, n) => `<button class="chk ${ch[k] ? 'done' : ''} ${S.tut === 0 ? 'pulse' : ''}" data-a="check" data-v="${k}" ${ch[k] || ui.phase !== 'talk' ? 'disabled' : ''}>${icon(ch[k] ? 'check' : ic)}<span>${n}</span></button>`;
+  const known = sell ? facts.slice(1).filter(f => f[1] !== '?' && f[1] !== '–' && f[1]) : [];
   return `${sceneHTML()}
-<div class="talk card">
-  ${intentHTML(c.pawn ? 'pawn' : sell ? 'sell' : 'buy')}${goalHTML()}${teamRowHTML()}
-  <div class="who"><div><b>${esc(c.name)}</b><small class="${c.type === 'menel' ? 'menel' : ''}">${sell ? TYPE_N[c.type] : 'Chce kupić'}</small>${regChipHTML(c)}</div>${dots(c)}</div>
-  ${c.pawn ? `<div class="pawninfo">${icon('clock')}<span><b>Pożyczka pod zastaw</b> na ${c.days} dni. Klient odda pożyczkę + 20% (za ${fmt(c.cur)} odda ${fmt(repayOf(c.cur))}) – albo nie wróci i przedmiot zostanie u Ciebie.</span></div>` : ''}
+<div class="talk card simple">
+  ${intentHTML(c.pawn ? 'pawn' : sell ? 'sell' : 'buy')}${teamRowHTML()}
+  <div class="who"><div><b>${esc(c.name)}</b><small class="${c.type === 'menel' ? 'menel' : ''}">${sell ? TYPE_N[c.type] : 'Chce kupić'}</small>${regChipHTML(c)}</div><div class="patw">${dots(c)}<small>cierpliwość</small></div></div>
+  ${c.pawn ? `<div class="pawninfo">${icon('clock')}<span>Pożyczasz <b>${fmt(c.cur)}</b> na ${c.days} dni. Klient odda <b>${fmt(repayOf(c.cur))}</b> – a jak nie wróci, rzecz zostaje u Ciebie.</span></div>` : ''}
   <div class="say m${c.mood}">${esc(c.said)}</div>
   ${tutHint()}
-  <div class="item">
-    <div class="ttl"><span class="rar" style="--rc:${RAR[it.rar].c}">${RAR[it.rar].n}</span><span class="cat">${esc(CAT[it.cat].n)}</span></div>
-    <h3>${esc(itemName(it))}</h3>
-    <p>${esc(it.note)}</p>
-  </div>
-  <div class="facts">${facts.map(f => `<div class="${f[2]}"><small>${f[0]}</small><b>${f[1]}</b></div>`).join('')}</div>
-  ${sell ? `<div class="checks">${btn('cond', 'search', 'Szukaj usterek')}${btn('auth', 'shield', 'Porównaj ze wzorem')}${btn('web', 'chart', 'Ceny w sieci')}<button class="chk ${ch.origin && (ch.origin.db != null || ch.origin.log.length >= 3) ? 'done' : ''}" data-a="orOpen" ${ui.phase !== 'talk' ? 'disabled' : ''}>${icon('users')}<span>Wypytaj</span></button></div><p class="hint">Każde badanie to krótka gra i zabiera klientowi trochę cierpliwości.</p>` : ''}
+  <div class="item"><h3>${esc(itemName(it))} <span class="rar" style="--rc:${RAR[it.rar].c}">${RAR[it.rar].n}</span></h3></div>
+  ${ui.phase === 'talk' ? dealHTML(c) : ''}
+  ${sell ? `<div class="checkbox"><div class="ckh">🔍 <b>Sprawdź przedmiot</b> <small>nie musisz, ale chroni przed podróbką · −1 ♥</small></div>
+  <div class="checks">${btn('web', 'chart', 'Ile to warte?')}${btn('cond', 'search', 'Usterki')}${btn('auth', 'shield', 'Podróbka?')}<button class="chk ${ch.origin && (ch.origin.db != null || ch.origin.log.length >= 3) ? 'done' : ''}" data-a="orOpen" ${ui.phase !== 'talk' ? 'disabled' : ''}>${icon('users')}<span>Kradzione?</span></button></div>
+  ${known.length ? `<div class="facts">${known.map(f => `<div class="${f[2]}"><small>${f[0]}</small><b>${f[1]}</b></div>`).join('')}</div>` : ''}</div>` : `<div class="facts">${facts.map(f => `<div class="${f[2]}"><small>${f[0]}</small><b>${f[1]}</b></div>`).join('')}</div>`}
 </div>
 ${actbarHTML(c)}`;
 }
@@ -3283,10 +3321,10 @@ function myPreview(c, o) {
 }
 function myRowHTML(c) {
   const o = ui.myVal || 0, pv = myPreview(c, o), sell = c.kind === 'sell';
-  return `<div class="myrow"><label for="myIn">✏️ Albo wpisz swoją cenę:</label>
+  return `<div class="myrow"><label for="myIn">✏️ Albo zaproponuj własną cenę</label>
 <div class="myline"><div class="myin2"><input id="myIn" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="send" placeholder="np. ${fmt(nice(sell ? c.cur * .8 : c.cur * 1.15)).replace(' zł', '')}" value="${o || ''}"><span>zł</span></div>
 <button class="btn main" data-a="mySend" id="mySend" ${o >= 1 && !(sell && o > S.money) ? '' : 'disabled'}>Zaproponuj</button></div>
-<div class="mypv small ${o ? pv.cls : 'empty'}" id="myPv">${o ? `<b>${pv.t}</b><span class="${pv.pcls || ''}">${pv.d}</span>` : '<b>Wpisz kwotę – zobaczysz, ile zarobisz i czy klient się zgodzi.</b>'}</div></div>`;
+<div class="mypv small ${o ? pv.cls : 'empty'}" id="myPv">${o ? `<b>${pv.t}</b><span class="${pv.pcls || ''}">${pv.d}</span>` : ''}</div></div>`;
 }
 function mySheetHTML() {
   const c = S.cust; if (!c) return '';
@@ -3302,40 +3340,59 @@ function mySheetHTML() {
 }
 function myUpdate() {
   const c = S.cust; if (!c) return; const o = ui.myVal || 0, pv = myPreview(c, o), sell = c.kind === 'sell';
-  const el = $('#myPv'); if (el) { el.className = 'mypv small ' + (o ? pv.cls : 'empty'); el.innerHTML = o ? `<b>${pv.t}</b><span class="${pv.pcls || ''}">${pv.d}</span>` : '<b>Wpisz kwotę – zobaczysz, ile zarobisz i czy klient się zgodzi.</b>'; }
+  const el = $('#myPv'); if (el) { el.className = 'mypv small ' + (o ? pv.cls : 'empty'); el.innerHTML = o ? `<b>${pv.t}</b><span class="${pv.pcls || ''}">${pv.d}</span>` : ''; }
   const b = $('#mySend'); if (b) b.disabled = !(o >= 1 && !(sell && o > S.money));
 }
 function priceGuess(c) { return c.est ? Math.round((c.est.lo + c.est.hi) / 2) : marketVal(c.item); }
+const REC_TXT = { theirs: c => c.pawn ? 'POŻYCZ' : c.kind === 'sell' ? 'KUP' : 'SPRZEDAJ', haggle: c => c.kind === 'sell' ? 'ZBIJ CENĘ' : 'PODBIJ CENĘ', dismiss: () => 'NIE' };
 function dealHTML(c) {
-  const sell = c.kind === 'sell';
+  const sell = c.kind === 'sell', rec = recOf(c), adv = `<div class="adv">👉 Najlepiej teraz: <b>${REC_TXT[rec](c)}</b></div>`;
   if (sell) {
     const V = priceGuess(c), prof = V - c.cur, unsure = !(c.checks && c.checks.web);
     let v;
-    if (c.pawn) v = V >= c.cur * 1.1 ? ['good', 'BEZPIECZNA POŻYCZKA', 'Klient odda ' + fmt(repayOf(c.cur)) + ' (+' + fmt(c.cur * PAWN.rate) + '). A jak nie wróci, zostaje Ci rzecz warta więcej.'] : ['bad', 'RYZYKOWNA POŻYCZKA', 'Rzecz jest warta mniej niż pożyczka. Jeśli klient nie wróci, stracisz.'];
-    else v = prof >= c.cur * .3 ? ['good', 'OKAZJA!', 'Zarobisz ok. ' + fmt(prof)] : prof >= c.cur * .08 ? ['mid', 'MAŁY ZYSK', 'Zarobisz tylko ok. ' + fmt(prof) + '. Spróbuj zbić cenę.'] : prof >= 0 ? ['bad', 'PRAWIE ZERO ZYSKU', 'Zbij cenę albo odpuść.'] : ['bad', 'ZA DROGO!', 'Stracisz ok. ' + fmt(-prof) + '. Zbij cenę albo odpuść.'];
+    if (c.pawn) v = V >= c.cur * 1.1 ? ['good', '✅ BEZPIECZNIE', 'Rzecz jest warta więcej niż pożyczka.'] : ['bad', '⚠️ RYZYKOWNIE', 'Rzecz jest warta mniej niż pożyczka.'];
+    else v = prof >= c.cur * .3 ? ['good', '✅ DOBRA CENA', 'Zarobisz ok. ' + fmt(prof)] : prof >= c.cur * .08 ? ['mid', '🟡 MAŁY ZYSK', 'Zarobisz tylko ok. ' + fmt(prof)] : prof >= 0 ? ['bad', '❌ ZA DROGO', 'Prawie nic nie zarobisz'] : ['bad', '❌ ZA DROGO', 'Stracisz ok. ' + fmt(-prof)];
     return `<div class="deal card ${v[0]}">
-<div class="dnums"><div><small>${c.pawn ? 'Chce pożyczyć' : 'Klient chce'}</small><b>${fmt(c.cur)}</b>${c.lastMove ? `<em class="mv good">−${fmt(-c.lastMove)}</em>` : ''}</div><div><small>Warte ok.</small><b>${fmt(V)}</b>${unsure ? '<em class="mv">zgrubnie</em>' : ''}</div></div>
-<div class="verdict ${v[0]}"><b>${v[1]}</b><span>${v[2]}</span></div>
-${myRowHTML(c)}
-<p class="dhint">${icon('hand')} <span><b>Zbij cenę</b> = klient opuści trochę cenę. Każda próba kosztuje 1 ♥ cierpliwości.${unsure ? ' <b>Sprawdź ceny w sieci</b>, żeby wiedzieć, ile to naprawdę warte.' : ''}</span></p></div>`;
+<div class="dnums"><div><small>${c.pawn ? 'Chce pożyczyć' : 'Klient chce'}</small><b>${fmt(c.cur)}</b>${c.lastMove ? `<em class="mv good">−${fmt(-c.lastMove)}</em>` : ''}</div><div class="vs">vs</div><div><small>To jest warte</small><b>${unsure ? '~' : ''}${fmt(V)}</b>${unsure ? '<em class="mv">na oko</em>' : ''}</div></div>
+<div class="verdict ${v[0]}"><b>${v[1]}</b><span>${v[2]}</span></div>${adv}
+${myRowHTML(c)}</div>`;
   }
   const prof = c.cur - c.item.paid;
-  const v = prof >= c.item.paid * .3 ? ['good', 'ŚWIETNA CENA!', 'Zarobisz ' + fmt(prof)] : prof > 0 ? ['mid', 'MAŁY ZYSK', 'Zarobisz ' + fmt(prof) + '. Spróbuj podbić cenę.'] : ['bad', 'STRATA', 'Stracisz ' + fmt(-prof) + '. Podbij cenę albo odmów.'];
+  const v = prof >= c.item.paid * .3 ? ['good', '✅ ŚWIETNA CENA', 'Zarobisz ' + fmt(prof)] : prof > 0 ? ['mid', '🟡 MAŁY ZYSK', 'Zarobisz tylko ' + fmt(prof)] : ['bad', '❌ ZA MAŁO', 'Stracisz ' + fmt(-prof)];
   return `<div class="deal card ${v[0]}">
-<div class="dnums"><div><small>Klient daje</small><b>${fmt(c.cur)}</b>${c.lastMove ? `<em class="mv good">+${fmt(c.lastMove)}</em>` : ''}</div><div><small>Ty zapłaciłeś</small><b>${fmt(c.item.paid)}</b></div></div>
-<div class="verdict ${v[0]}"><b>${v[1]}</b><span>${v[2]}</span></div>
-${myRowHTML(c)}
-<p class="dhint">${icon('hand')} <span><b>Podbij cenę</b> = klient dołoży trochę pieniędzy. Każda próba kosztuje 1 ♥ cierpliwości.</span></p></div>`;
+<div class="dnums"><div><small>Klient daje</small><b>${fmt(c.cur)}</b>${c.lastMove ? `<em class="mv good">+${fmt(c.lastMove)}</em>` : ''}</div><div class="vs">vs</div><div><small>Ty zapłaciłeś</small><b>${fmt(c.item.paid)}</b></div></div>
+<div class="verdict ${v[0]}"><b>${v[1]}</b><span>${v[2]}</span></div>${adv}
+${myRowHTML(c)}</div>`;
+}
+function recOf(c) {
+  const sell = c.kind === 'sell', canH = c.pat > 1;
+  if (sell && c.cur > S.money) return canH ? 'haggle' : 'dismiss';
+  if (sell) {
+    const V = priceGuess(c), prof = V - c.cur;
+    if (c.pawn) return V >= c.cur * 1.1 ? 'theirs' : canH ? 'haggle' : 'dismiss';
+    return prof >= c.cur * .3 ? 'theirs' : prof >= c.cur * .08 ? (canH ? 'haggle' : 'theirs') : canH ? 'haggle' : 'dismiss';
+  }
+  const prof = c.cur - c.item.paid;
+  return prof >= c.item.paid * .3 ? 'theirs' : prof > 0 ? (canH ? 'haggle' : 'theirs') : canH ? 'haggle' : 'dismiss';
+}
+function verdictOf(c) {
+  if (c.kind === 'sell') {
+    const V = priceGuess(c), prof = V - c.cur;
+    if (c.pawn) return V >= c.cur * 1.1 ? ['good', '✅ BEZPIECZNIE', 'Rzecz jest warta więcej niż pożyczka.'] : ['bad', '⚠️ RYZYKOWNIE', 'Rzecz jest warta mniej niż pożyczka.'];
+    return prof >= c.cur * .3 ? ['good', '✅ DOBRA CENA', 'Zarobisz ok. ' + fmt(prof)] : prof >= c.cur * .08 ? ['mid', '🟡 MAŁY ZYSK', 'Zarobisz tylko ok. ' + fmt(prof)] : prof >= 0 ? ['bad', '❌ ZA DROGO', 'Prawie nic nie zarobisz'] : ['bad', '❌ ZA DROGO', 'Stracisz ok. ' + fmt(-prof)];
+  }
+  const prof = c.cur - c.item.paid;
+  return prof >= c.item.paid * .3 ? ['good', '✅ ŚWIETNA CENA', 'Zarobisz ' + fmt(prof)] : prof > 0 ? ['mid', '🟡 MAŁY ZYSK', 'Zarobisz tylko ' + fmt(prof)] : ['bad', '❌ ZA MAŁO', 'Stracisz ' + fmt(-prof)];
 }
 function actbarHTML(c) {
   if (ui.phase !== 'talk') return `<div class="actbar wait"><span>${ui.phase === 'done' ? 'Transakcja zawarta' : 'Klient wychodzi…'}</span></div>`;
-  const sell = c.kind === 'sell', lowMoney = sell && c.cur > S.money;
-  const V = sell ? priceGuess(c) : 0, good = sell ? (c.pawn ? V >= c.cur * 1.1 : V - c.cur >= 0) : c.cur - c.item.paid > 0;
-  return `${dealHTML(c)}
-<div class="actbar"><div class="btns three">
-  <button class="btn ghost" data-a="dismiss">${icon('x')}<span>Nie</span></button>
-  <button class="btn alt ${S.tut === 1 ? 'pulse' : ''}" data-a="haggle">${icon(sell ? 'down' : 'up')}<span>${sell ? 'Zbij cenę' : 'Podbij cenę'}</span></button>
-  <button class="btn main ${good ? '' : 'risky'}" data-a="theirs" ${lowMoney ? 'disabled' : ''}><span>${c.pawn ? 'POŻYCZ' : sell ? 'KUP' : 'SPRZEDAJ'}<b>${fmt(c.cur)}</b></span></button></div>
+  const sell = c.kind === 'sell', lowMoney = sell && c.cur > S.money, rec = recOf(c);
+  const R = k => rec === k ? ' rec' : '';
+  const vv = verdictOf(c);
+  return `<div class="actbar"><div class="vline ${vv[0]}"><b>${vv[1]}</b><span>${vv[2]}</span></div><div class="btns three">
+  <button class="btn ghost${R('dismiss')}" data-a="dismiss">${icon('x')}<span>Nie</span><small>odpraw</small></button>
+  <button class="btn alt${R('haggle')} ${S.tut === 1 ? 'pulse' : ''}" data-a="haggle">${icon(sell ? 'down' : 'up')}<span>${sell ? 'Zbij cenę' : 'Podbij cenę'}</span><small>−1 ♥</small></button>
+  <button class="btn main${R('theirs')}" data-a="theirs" ${lowMoney ? 'disabled' : ''}><span>${c.pawn ? 'POŻYCZ' : sell ? 'KUP' : 'SPRZEDAJ'}<b>${fmt(c.cur)}</b></span></button></div>
   ${lowMoney ? '<p class="lowm">Nie masz tyle pieniędzy w kasie – zbij cenę.</p>' : ''}</div>`;
 }
 /* ---------- Półki ---------- */
@@ -5019,7 +5076,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '246c92e83e';
+const BUILD = '73fdb1de59';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -5585,6 +5642,26 @@ function boxFinish() {
   if (sold) toast('Hurtownik wziął resztę za ' + fmt(sold), 'good');
   ui.box = null; ui.anim = 'leave'; ui.phase = 'gone'; save(); render(); goNext(900);
 }
+
+/* ---------- Jak grać: prosta ściąga ---------- */
+const HOWTO = [
+  ['💰', 'Klient chce <b>SPRZEDAĆ</b>', 'Kup taniej, niż rzecz jest warta.'],
+  ['🛒', 'Klient chce <b>KUPIĆ</b>', 'Sprzedaj drożej, niż sam zapłaciłeś.'],
+  ['👉', 'Nie wiesz, co kliknąć?', 'Przycisk ze <b>strzałką i świeceniem</b> to najlepszy ruch.'],
+  ['♥', 'Serduszka = cierpliwość', 'Każde targowanie zabiera jedno. Przy zerze klient wychodzi.'],
+  ['🔍', 'Drogie rzeczy sprawdzaj', 'Mogą być podróbką albo kradzione.'],
+  ['🌙', 'Koniec dnia = czynsz', 'Zarób więcej, niż wydasz, i rozwijaj lombard.']
+];
+function howtoHTML() {
+  return `<div class="ov" data-a="howtoClose"><div class="card modal howto"><h2>Jak grać?</h2>
+<div class="hsteps">${HOWTO.map(h => `<div class="hstep"><span class="hic">${h[0]}</span><div><b>${h[1]}</b><span>${h[2]}</span></div></div>`).join('')}</div>
+<button class="btn main lg" data-a="howtoClose">Rozumiem, gramy!</button></div></div>`;
+}
+Object.assign(ACT, { howto: () => { ui.howto = 1; render(); }, howtoClose: (v, e) => { if (e && e.target.closest('.howto') && !e.target.closest('button')) return; ui.howto = 0; S.seen.howto = 1; save(); render(); } });
+(function () {
+  const _ov = overlayHTML;
+  overlayHTML = function () { if (!navigator.webdriver && !ui.howto && !ui.intro && S.day === 1 && S.visit === 0 && !S.cust && !(S.seen || {}).howto && !S.challenge) ui.howto = 1; if (ui.howto) return howtoHTML(); return _ov.apply(this, arguments); };
+})();
 
 /* ---------- Układ na komputer: pełny ekran jak aplikacja ---------- */
 const DESK_MQ = window.matchMedia('(min-width: 980px)');
