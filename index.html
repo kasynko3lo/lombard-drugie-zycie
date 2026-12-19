@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="9e371ee4bf">
+<meta name="build" content="dfb519f1bb">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -606,6 +606,22 @@ body.has-over #toast { top: auto; bottom: calc(16px + var(--safe-b)); flex-direc
 .hearts.low i.on { animation: pulseT .8s infinite; }
 .deal.card.good, .deal.card.mid, .deal.card.bad { color: var(--tx); }
 .facts > div:only-child, .facts > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* --- moja cena --- */
+.mybtn { display: block; width: 100%; margin-top: 10px; padding: 12px; border-radius: 14px; border: 1.5px dashed rgba(214, 169, 74, .55); background: rgba(214, 169, 74, .08); color: var(--brass2); font-weight: 700; font-size: 14.5px; }
+.mysheet h3 { margin-top: 4px; }
+.myin { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px auto 0; max-width: 320px; padding: 6px 16px; border-radius: 16px; background: rgba(0, 0, 0, .35); border: 2px solid rgba(214, 169, 74, .5); }
+.myin input { width: 100%; min-width: 0; border: 0; background: transparent; color: var(--brass2); font: 800 40px/1.2 var(--hd); letter-spacing: .5px; text-align: right; outline: none; -moz-appearance: textfield; }
+.myin input::-webkit-outer-spin-button, .myin input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.myin span { font: 700 28px var(--hd); color: var(--mut); }
+.mysteps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px auto 0; max-width: 360px; }
+.mysteps button { min-height: 44px; border-radius: 12px; background: rgba(255, 255, 255, .06); border: 1px solid var(--line2); font: 700 17px var(--hd); letter-spacing: .3px; }
+.mypv { margin: 12px 0 0; padding: 10px 12px; border-radius: 14px; background: rgba(0, 0, 0, .25); border: 1.5px solid var(--line2); }
+.mypv b { display: block; font-size: 14.5px; } .mypv span { display: block; font: 700 18px var(--hd); letter-spacing: .3px; margin-top: 2px; }
+.mypv.good { border-color: rgba(95, 179, 122, .55); } .mypv.good b { color: #b6f0c6; }
+.mypv.mid { border-color: rgba(241, 207, 124, .55); } .mypv.mid b { color: #f6e2a8; }
+.mypv.bad { border-color: rgba(224, 83, 63, .55); } .mypv.bad b { color: #ffb4a6; }
+.mypv span.good { color: #9fdcb2; } .mypv span.bad { color: #ff8f7c; }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -1570,7 +1586,7 @@ function nextVisitor() {
     if (!c) c = S.day >= 2 && rnd() < .24 ? makePawnSeller() : makeSeller();
   }
   if (c.kind === 'sell' && c.item.stolen === false && c.type === 'cheater' && rnd() < .2) c.item.stolen = true;
-  S.cust = c; ui.phase = 'talk'; ui.anim = 'enter'; ui.custom = false;
+  S.cust = c; ui.phase = 'talk'; ui.anim = 'enter'; ui.custom = false; ui.my = false;
   if (c.kind === 'buy') c.offer = c.item.tag;
   sfx('door');
   if (c.kind === 'sell' && c.item.rar >= 3) setTimeout(() => { toast(RAR[c.item.rar].n + ' przedmiot przy ladzie!', 'gold'); sfx('level'); }, 700);
@@ -2167,6 +2183,35 @@ ${pawnNewsHTML()}${S.event ? `<div class="evbox ${S.event.bad ? 'bad' : ''}">${i
 ${actbarHTML(c)}`;
 }
 function offerRange(c) { return c.kind === 'sell' ? [0, Math.max(1, Math.min(Math.floor(S.money), nice(c.cur * 1.1)))] : [c.cur, Math.max(c.cur + 10, nice(Math.max(c.item.tag, c.cur) * 1.6))]; }
+function myPreview(c, o) {
+  const sell = c.kind === 'sell';
+  if (!o || o < 1) return { cls: '', t: 'Wpisz kwotę', d: '' };
+  if (sell && o > S.money) return { cls: 'bad', t: 'Nie masz tyle w kasie', d: 'W kasie: ' + fmt(S.money) };
+  const r = o / Math.max(1, c.cur);
+  const ch = sell ? (o >= c.cur ? 'pewna' : r >= .88 ? 'duża' : r >= .7 ? 'średnia' : r >= .5 ? 'mała' : 'bardzo mała – klient może się obrazić')
+                  : (o <= c.cur ? 'pewna' : r <= 1.12 ? 'duża' : r <= 1.3 ? 'średnia' : r <= 1.5 ? 'mała' : 'bardzo mała – klient może się obrazić');
+  const prof = sell ? (c.pawn ? Math.round(o * PAWN.rate) : priceGuess(c) - o) : o - c.item.paid;
+  const pt = c.pawn ? 'Odsetki: +' + fmt(prof) : prof >= 0 ? 'Zarobisz ok. ' + fmt(prof) : 'Stracisz ok. ' + fmt(-prof);
+  const cls = /pewna|duża/.test(ch) ? 'good' : ch === 'średnia' ? 'mid' : 'bad';
+  return { cls, t: 'Szansa, że się zgodzi: ' + ch, d: pt, pcls: prof >= 0 ? 'good' : 'bad' };
+}
+function mySheetHTML() {
+  const c = S.cust; if (!c) return '';
+  const sell = c.kind === 'sell', o = ui.myVal || 0, pv = myPreview(c, o);
+  return `<div class="ov low" data-a="myClose"><div class="sheet card mysheet"><button class="x" data-a="myClose" aria-label="Zamknij">${icon('x')}</button>
+<h3>${c.pawn ? 'Ile chcesz pożyczyć?' : sell ? 'Ile chcesz zapłacić?' : 'Za ile chcesz sprzedać?'}</h3>
+<p class="hint">${sell ? 'Klient chce ' + fmt(c.cur) + (c.pawn ? '' : ' · warte ok. ' + fmt(priceGuess(c))) : 'Klient daje ' + fmt(c.cur) + ' · zapłaciłeś ' + fmt(c.item.paid)}</p>
+<div class="myin"><input id="myIn" type="number" inputmode="numeric" pattern="[0-9]*" min="1" value="${o || ''}" placeholder="0" aria-label="Twoja kwota"><span>zł</span></div>
+<div class="mysteps">${[-100, -10, 10, 100].map(d => `<button data-a="myStep" data-v="${d}">${d > 0 ? '+' : '−'}${Math.abs(d)}</button>`).join('')}</div>
+<div class="mypv ${pv.cls}" id="myPv"><b>${pv.t}</b><span class="${pv.pcls || ''}">${pv.d}</span></div>
+<button class="btn main lg" data-a="mySend" id="mySend" ${o >= 1 && !(sell && o > S.money) ? '' : 'disabled'}>Zaproponuj ${o >= 1 ? fmt(o) : ''}</button>
+<p class="hint">Za niska (albo za wysoka) cena może obrazić klienta – straci 2 ♥.</p></div></div>`;
+}
+function myUpdate() {
+  const c = S.cust; if (!c) return; const o = ui.myVal || 0, pv = myPreview(c, o), sell = c.kind === 'sell';
+  const el = $('#myPv'); if (el) { el.className = 'mypv ' + pv.cls; el.innerHTML = `<b>${pv.t}</b><span class="${pv.pcls || ''}">${pv.d}</span>`; }
+  const b = $('#mySend'); if (b) { b.disabled = !(o >= 1 && !(sell && o > S.money)); b.textContent = 'Zaproponuj ' + (o >= 1 ? fmt(o) : ''); }
+}
 function priceGuess(c) { return c.est ? Math.round((c.est.lo + c.est.hi) / 2) : marketVal(c.item); }
 function dealHTML(c) {
   const sell = c.kind === 'sell';
@@ -2178,6 +2223,7 @@ function dealHTML(c) {
     return `<div class="deal card ${v[0]}">
 <div class="dnums"><div><small>${c.pawn ? 'Chce pożyczyć' : 'Klient chce'}</small><b>${fmt(c.cur)}</b>${c.lastMove ? `<em class="mv good">−${fmt(-c.lastMove)}</em>` : ''}</div><div><small>Warte ok.</small><b>${fmt(V)}</b>${unsure ? '<em class="mv">zgrubnie</em>' : ''}</div></div>
 <div class="verdict ${v[0]}"><b>${v[1]}</b><span>${v[2]}</span></div>
+<button class="mybtn" data-a="myOpen">✏️ Moja cena – zaproponuj własną kwotę</button>
 <p class="dhint">${icon('hand')} <span><b>Zbij cenę</b> = klient opuści trochę cenę. Każda próba kosztuje 1 ♥ cierpliwości.${unsure ? ' <b>Sprawdź ceny w sieci</b>, żeby wiedzieć, ile to naprawdę warte.' : ''}</span></p></div>`;
   }
   const prof = c.cur - c.item.paid;
@@ -2185,6 +2231,7 @@ function dealHTML(c) {
   return `<div class="deal card ${v[0]}">
 <div class="dnums"><div><small>Klient daje</small><b>${fmt(c.cur)}</b>${c.lastMove ? `<em class="mv good">+${fmt(c.lastMove)}</em>` : ''}</div><div><small>Ty zapłaciłeś</small><b>${fmt(c.item.paid)}</b></div></div>
 <div class="verdict ${v[0]}"><b>${v[1]}</b><span>${v[2]}</span></div>
+<button class="mybtn" data-a="myOpen">✏️ Moja cena – zaproponuj własną kwotę</button>
 <p class="dhint">${icon('hand')} <span><b>Podbij cenę</b> = klient dołoży trochę pieniędzy. Każda próba kosztuje 1 ♥ cierpliwości.</span></p></div>`;
 }
 function actbarHTML(c) {
@@ -2272,6 +2319,7 @@ ${catalogHTML()}
 /* ---------- nakładki ---------- */
 function overlayHTML() {
   if (INST.sheet) return installSheetHTML();
+  if (ui.my && S.cust && ui.phase === 'talk') return mySheetHTML();
   if (NET.sheet) return netSheetHTML();
   if (ui.mini && S.cust) return miniHTML();
   if (ui.intro) return `<div class="ov"><div class="card modal intro"><div class="sign">LOMBARD</div><h2>Witaj za ladą</h2>
@@ -2341,6 +2389,10 @@ const ACT = {
   nudge: v => { const c = S.cust; if (!c) return; const st = c.offer < 100 ? 5 : c.offer < 1000 ? 10 : c.offer < 10000 ? 50 : 500; c.offer = c.offer + (+v) * st; syncOffer(); sfx('tick'); },
   setOffer: v => { if (!S.cust) return; S.cust.offer = +v; syncOffer(); sfx('tick'); },
   haggle: () => haggle(),
+  myOpen: () => { const c = S.cust; if (!c) return; ui.myVal = c.kind === 'sell' ? Math.min(Math.floor(S.money), nice(c.cur * .8)) : nice(c.cur * 1.15); ui.my = true; render(); },
+  myClose: (v, e) => { if (e && e.target.closest('.sheet') && !e.target.closest('[data-a=myClose]')) return; ui.my = false; render(); },
+  myStep: v => { ui.myVal = Math.max(1, (ui.myVal || 0) + (+v)); const i = $('#myIn'); if (i) i.value = ui.myVal; myUpdate(); sfx('tick'); },
+  mySend: () => { const c = S.cust; if (!c || !(ui.myVal >= 1)) return; ui.my = false; c.offer = Math.round(ui.myVal); offer(); render(); },
   offer: () => offer(),
   theirs: () => acceptTheirs(),
   dismiss: () => S.cust && leave(S.cust.kind === 'sell' ? 'No trudno. Do widzenia.' : 'Szkoda. To może innym razem.', 0),
@@ -2372,7 +2424,8 @@ document.addEventListener('click', e => {
   const f = ACT[el.dataset.a]; if (f) { f(el.dataset.v, e); }
 });
 document.addEventListener('input', e => {
-  const el = e.target; if (!el.dataset.in) return;
+  const el = e.target;
+  if (el.id === 'myIn') { ui.myVal = Math.max(0, Math.round(+el.value || 0)); myUpdate(); return; } if (!el.dataset.in) return;
   if (el.dataset.in === 'offer' && S.cust) { S.cust.offer = +el.value; const o = $('#offV'), bb = $('#offB'); if (o) o.textContent = fmt(S.cust.offer); if (bb) bb.textContent = fmt(S.cust.offer); }
   if (el.dataset.in === 'tag') {
     const it = S.shelf.find(x => x.uid === el.dataset.v); if (!it) return; setTag(it.uid, +el.value);
@@ -2390,6 +2443,7 @@ function boot() {
   else if (S.cust) ui.phase = 'talk';
   render();
 }
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'myIn') { e.preventDefault(); ACT.mySend(); } });
 
 /* ===== ZLECENIA (sidequesty) od stałych bohaterów ===== */
 const QG = {
@@ -3167,7 +3221,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '9e371ee4bf';
+const BUILD = 'dfb519f1bb';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
