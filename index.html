@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="bd28152684">
+<meta name="build" content="10d32fca57">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -13,7 +13,7 @@
 <meta name="description" content="Lombard Drugie Życie – symulator lombardu. Kupuj tanio, wykrywaj podróbki, sprzedawaj z zyskiem. Graj solo albo z ekipą znajomych.">
 <title>Lombard Drugie Życie</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Caveat:wght@500;700&family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
   --bg: #14120f; --bg2: #1c1915; --card: #221e19; --card2: #2b261f; --line: rgba(255, 240, 210, .09); --line2: rgba(255, 240, 210, .16);
@@ -695,6 +695,66 @@ body.has-over #toast { top: auto; bottom: calc(16px + var(--safe-b)); flex-direc
 .stats .se { font-style: normal; margin-right: 4px; }
 .stats > div { animation: tileIn .4s backwards; }
 .hscene svg * { pointer-events: none; } .hscene .hit, .hscene .hit * { pointer-events: auto; }
+
+/* ======================================================================
+   WARSTWA „RĘCZNIE ROBIONE” – faktury, pismo odręczne, papier, pieczątki
+   ====================================================================== */
+:root { --hand: 'Caveat', 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive; --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+body { background: var(--grain), radial-gradient(130% 70% at 50% -10%, #33291d 0%, #17130f 55%, #100d0a 100%) fixed; }
+/* karty: mniej „szkła”, więcej materiału */
+.card { background: var(--grain), #221d17; border: 1px solid #0b0907; border-radius: 10px; box-shadow: inset 0 1px 0 rgba(255, 235, 200, .05), 0 2px 0 rgba(0, 0, 0, .45), 0 8px 18px rgba(0, 0, 0, .25); }
+.tile { border-radius: 10px; background: var(--grain), #211b15; border-color: #0b0907; box-shadow: 0 2px 0 rgba(0, 0, 0, .45); }
+.tile .pic { border-radius: 6px; }
+/* taśma klejąca na wybranych kartkach */
+.lvcard, .idle.card, .nbox:not(.me) { position: relative; }
+.lvcard::before, .idle.card::before { content: ''; position: absolute; top: -9px; left: 50%; width: 86px; height: 20px; margin-left: -43px; background: rgba(236, 222, 180, .55); transform: rotate(-2.5deg); box-shadow: 0 1px 2px rgba(0, 0, 0, .25); clip-path: polygon(2% 0, 98% 6%, 100% 92%, 1% 100%, 3% 50%); z-index: 2; }
+/* nagłówki sekcji – odręcznie, z podkreśleniem flamastrem */
+.sec { font: 700 27px/1 var(--hand); letter-spacing: 0; text-transform: none; color: #ecc56c; margin: 22px 4px 10px; }
+.sec::after { flex: 0 0 64px; height: 8px; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 8'><path d='M2 5c10-3 20 1 30-1s20-2 30 0' fill='none' stroke='%23c9942f' stroke-width='2.4' stroke-linecap='round'/></svg>") no-repeat center / 100% 100%; opacity: .8; }
+/* dymek klienta – kartka i pismo odręczne */
+.say { font: 600 21px/1.18 var(--hand); padding: 10px 14px 12px; border-radius: 4px 12px 10px 14px; background: var(--grain), #f3ead3; transform: rotate(-.6deg); box-shadow: 0 2px 0 rgba(0, 0, 0, .25), 0 6px 12px rgba(0, 0, 0, .2); }
+.say::before { border-bottom-color: #f3ead3; }
+.say.m-1 { background: var(--grain), #f4d8cc; } .say.m1 { background: var(--grain), #e4f0d2; } .say.m1::before { border-bottom-color: #e4f0d2; }
+/* podpowiedzi – jak notatki ołówkiem */
+.hint { font: 600 18px/1.2 var(--hand); color: #b9ab90; }
+.hint b { color: #e4c37a; }
+/* pasek intencji – pieczątka zamiast emoji */
+.intent { background: transparent; border: 3px double var(--ic); border-radius: 6px; transform: rotate(-1.2deg); padding: 8px 14px; margin: 0 0 12px; box-shadow: none; animation: stamp .35s cubic-bezier(.2, 1.6, .4, 1); position: relative; }
+.intent::after { content: ''; position: absolute; inset: 0; background: var(--grain); mix-blend-mode: multiply; opacity: .9; pointer-events: none; }
+.intent .ie { display: none; }
+.intent b { font: 800 24px/1 var(--hd); letter-spacing: 2.5px; }
+.intent small { font: 600 18px/1.1 var(--hand); color: var(--ic); opacity: .9; margin-top: 3px; }
+@keyframes stamp { from { transform: scale(1.5) rotate(-6deg); opacity: 0; } 70% { transform: scale(.97) rotate(-1deg); } to { transform: rotate(-1.2deg); opacity: 1; } }
+/* rzadkość – mała pieczątka */
+.rar { border-radius: 3px; border-width: 1.5px; background: transparent; transform: rotate(-2deg); display: inline-block; }
+/* metka – papierowa, cena odręcznie */
+.ptag { font: 700 21px/1 var(--hand); padding: 4px 10px 3px 16px; background: var(--grain), #efe2bd; color: #6a1a10; transform-origin: 100% 0; }
+/* przyciski – jak prawdziwe klawisze, bez połysku */
+.btn { border-radius: 10px; }
+.btn.main { background: #dcae4c; color: #24180a; box-shadow: inset 0 -3px 0 #9a6f1c, 0 2px 0 rgba(0, 0, 0, .35); text-shadow: 0 1px 0 rgba(255, 240, 200, .35); }
+.btn.main:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 -1px 0 #9a6f1c; }
+.btn.main.risky { background: #8e3a2b; color: #ffe2dc; box-shadow: inset 0 -3px 0 #5a1e14, 0 2px 0 rgba(0, 0, 0, .35); }
+.btn.alt { background: #3a5a33; box-shadow: inset 0 -3px 0 #22381f, 0 2px 0 rgba(0, 0, 0, .35); }
+.btn.ghost { background: rgba(255, 245, 225, .04); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .35); }
+.actbar { border-radius: 12px; background: var(--grain), #1f1a14; border-color: #0b0907; }
+/* duże liczby w karcie targu – jak wypisane na kartce cennika */
+.deal.card { background: var(--grain), #241e17; }
+/* zakładki – nagłówki stron */
+.ph h1 { font: 700 40px/1 var(--hand); letter-spacing: 0; color: #f0dfb8; }
+/* statystyki bez emoji, jak rubryki w zeszycie */
+.stats .se { display: none; }
+.stats > div { border-radius: 6px; background: repeating-linear-gradient(0deg, transparent 0 21px, rgba(140, 170, 200, .07) 21px 22px), rgba(0, 0, 0, .2); }
+.stats small { font: 600 17px/1 var(--hand); color: #b9ab90; }
+/* katalog i ulepszenia – mniej okrągłe */
+.ccat { border-radius: 8px; background: var(--grain), #211c16; }
+.up.card { border-radius: 10px; }
+.upi.big { border-radius: 8px; }
+/* cel dnia – jak karteczka */
+.goal { font-family: var(--bd); }
+/* scena zakładek – stabilna wysokość na iOS */
+.hscene { aspect-ratio: auto; height: 0; padding-top: calc(52.5% + 12.6px); flex: none; }
+/* menel – wyróżnij w karcie */
+.who small.menel { color: #b8c86a; font: 700 18px/1 var(--hand); }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -2331,11 +2391,11 @@ function offer() {
     if (o > S.money) { c.said = LINES.nofunds[0]; c.mood = 0; toast('Nie masz tyle gotówki', 'bad'); render(); return; }
     c.pat--;
     if (o >= c.cur) return buy(o);
-    if (o < c.res * .55) { c.pat--; c.mood = -1; c.said = pick(LINES.offended); sfx('bad'); setTimeout(shake, 30); }
+    if (o < c.res * .55) { c.pat--; c.mood = -1; c.said = ln('offended', c); sfx('bad'); setTimeout(shake, 30); }
     else if (o >= c.res && rnd() < .45 + .55 * (o - c.res) / Math.max(1, c.cur - c.res)) return buy(o);
-    else { c.cur = nice(Math.max(c.res, c.cur - (c.cur - o) * c.conc)); c.mood = 0; c.said = pick(LINES.counter) + ' ' + fmt(c.cur) + '.'; sfx('tick'); }
+    else { c.cur = nice(Math.max(c.res, c.cur - (c.cur - o) * c.conc)); c.mood = 0; c.said = ln('counter', c) + ' ' + fmt(c.cur) + '.'; sfx('tick'); }
     if (c.offer > c.cur) c.offer = c.cur;
-    if (c.pat <= 0) { leave(pick(LINES.leave)); return; }
+    if (c.pat <= 0) { leave(ln('leave', c)); return; }
   } else {
     c.pat--;
     if (o <= c.cur) return sell(o);
@@ -2380,7 +2440,7 @@ function buy(price) {
   S.money -= price; it.paid = price; it.tag = nice(Math.max(price * 1.15, marketVal(it) * 1.25)); it.days = 0;
   if (it.fake) it.tag = nice(price * 1.3);
   S.shelf.unshift(it); S.stats.bought++; S.dayLog.buy++; S.dayLog.spent += price;
-  c.said = pick(LINES.accept); c.mood = 1; c.done = true; ui.phase = 'done'; sfx('cash');
+  c.said = ln('accept', c); c.mood = 1; c.done = true; ui.phase = 'done'; sfx('cash');
   const tv = marketVal(it), ratio = tv / Math.max(1, price);
   const stamp = it.fake ? ['PODRÓBKA', 'bad'] : it.stolen ? ['KRADZIONE', 'bad'] : ratio >= 3 ? ['JACKPOT', 'gold'] : ratio >= 1.4 ? ['OKAZJA', 'good'] : ratio >= 1 ? ['UCZCIWIE', 'ok'] : ['PRZEPŁACONE', 'bad'];
   if (it.fake) S.stats.fakes++; if (stamp[0] === 'JACKPOT') S.stats.jackpots++;
@@ -2652,7 +2712,7 @@ function finishMini() {
   if (S.tut === 0) S.tut = 1;
   if (c.checks.auth && c.checks.auth.stolen && m.kind === 'auth') { toast(txt, 'bad'); leave('Ja... muszę już iść. (Klient wybiegł z lombardu)', -1); return; }
   toast(txt, kindToast); sfx(kindToast === 'bad' ? 'bad' : 'check');
-  if (c.pat <= 0) { leave(pick(LINES.leave)); return; }
+  if (c.pat <= 0) { leave(ln('leave', c)); return; }
   render();
 }
 
@@ -2728,7 +2788,7 @@ function logSeen(it) {
 }
 const catPrize = cat => nice(CAT_ITEMS[cat].reduce((s, m) => s + Math.min(m.base, 20000), 0) * .12);
 function catalogHTML() {
-  const open = new Set(cats().map(c => c.id));
+  const open = new Set(cats().map(c => c.id).concat(['zlom']));
   const list = CATS.filter(c => CAT_ITEMS[c.id] && CAT_ITEMS[c.id].length);
   return `<div class="cats">${list.map(c => {
     const all = CAT_ITEMS[c.id], got = all.filter(m => S.seen && S.seen[c.id + ':' + m.model]).length, lock = !open.has(c.id);
@@ -2900,7 +2960,7 @@ ${pawnNewsHTML()}${S.event ? `<div class="evbox ${S.event.bad ? 'bad' : ''}">${i
   return `${sceneHTML()}
 <div class="talk card">
   ${intentHTML(c.pawn ? 'pawn' : sell ? 'sell' : 'buy')}${goalHTML()}${teamRowHTML()}
-  <div class="who"><div><b>${esc(c.name)}</b><small>${sell ? TYPE_N[c.type] : 'Chce kupić'}</small></div>${dots(c)}</div>
+  <div class="who"><div><b>${esc(c.name)}</b><small class="${c.type === 'menel' ? 'menel' : ''}">${sell ? TYPE_N[c.type] : 'Chce kupić'}</small></div>${dots(c)}</div>
   ${c.pawn ? `<div class="pawninfo">${icon('clock')}<span><b>Pożyczka pod zastaw</b> na ${c.days} dni. Klient odda pożyczkę + 20% (za ${fmt(c.cur)} odda ${fmt(repayOf(c.cur))}) – albo nie wróci i przedmiot zostanie u Ciebie.</span></div>` : ''}
   <div class="say m${c.mood}">${esc(c.said)}</div>
   ${tutHint()}
@@ -3365,7 +3425,7 @@ function makePawnSeller() {
   pInit(); if (S.pawns.length >= PAWN.max()) return c;
   c.pawn = true; c.days = PAWN.days;
   c.ask = nice(c.ask * .7); c.res = nice(Math.min(c.ask * .95, c.res * .65)); c.cur = c.ask; c.offer = nice(c.ask * .7);
-  c.said = pick(LINES.pawn) + ' Potrzebuję ' + fmt(c.ask) + '.';
+  c.said = ln('pawn', c) + ' Potrzebuję ' + fmt(c.ask) + '.';
   return c;
 }
 const repayOf = loan => nice(loan * (1 + PAWN.rate));
@@ -3445,6 +3505,94 @@ ${p ? `<div class="facts"><div><small>Pożyczyłeś</small><b>${fmt(p.loan)}</b>
 ${ui.phase === 'talk' ? `<div class="actbar"><div class="btns"><button class="btn main" data-a="pawnRedeem">${icon('check')} Oddaj przedmiot i weź ${p ? fmt(p.repay) : ''}</button></div></div>` : `<div class="actbar wait"><span>Klient wychodzi…</span></div>`}`;
 }
 Object.assign(ACT, { pawnRedeem: () => pawnRedeem() });
+
+/* ===== Menele z osiedla: znaleziska ze złomu ===== */
+(function () {
+  const cat = { id: 'zlom', n: 'Złom i znaleziska', u: 1, g: 'ogolne', tw: .6, fk: .02 };
+  const raw = [
+    ['FSO', 'Kołpak od Poloneza', 40, 0, 'Jeden, ale za to prawie cały.'],
+    ['Sklep', 'Wózek sklepowy', 60, 0, 'Sam za mną przyjechał, słowo honoru.'],
+    ['Działki', 'Krasnal ogrodowy bez nosa', 30, 0, 'Nos odpadł w obronie działki.'],
+    ['Rubin', 'Telewizor kineskopowy', 80, 0, 'Waży jak lodówka. Pilot w zestawie: brak.'],
+    ['Romet', 'Wigry 3 bez siodełka', 140, 0, 'Siodełko było, ale ktoś potrzebował go bardziej.'],
+    ['Piwnica', 'Kaloryfer żeliwny', 150, 0, 'Ciężki jak życie. Jeszcze ciepły.'],
+    ['Skup', 'Worek puszek aluminiowych', 25, 0, 'Zbierane przez cały tydzień. Z miłością.'],
+    ['FSO', 'Kierownica od Syrenki', 220, 1, 'Klasyk. Sama Syrenka gdzieś odjechała.'],
+    ['Strych', 'Kryształowy wazon po babci', 160, 1, 'Babcia by płakała. Ze szczęścia, że sprzedany.'],
+    ['Strych', 'Medal z zawodów (chyba złoty)', 200, 1, 'Za trzecie miejsce w czymś bardzo ważnym.'],
+    ['Śmietnik', 'Saksofon z wgnieceniem', 380, 1, 'Gra. Tylko trochę smutno.'],
+    ['Kontener', 'Obraz z podpisem „?”', 650, 2, 'Może arcydzieło, może nie. Rama na pewno ładna.'],
+    ['Pole', 'Moneta znaleziona wykrywaczem', 900, 2, 'Piszczało jak szalone. Warto było kopać.'],
+    ['Piwnica', 'Stary sejf (zamknięty)', 1600, 3, 'Nikt nie zna szyfru. Co jest w środku?']
+  ];
+  CATS.push(cat); CAT[cat.id] = cat; ITEMS_RAW.zlom = raw;
+  CAT_ITEMS.zlom = raw.map((r, i) => { const m = { id: 'zlom' + i, cat: 'zlom', idx: i, brand: r[0], model: r[1], base: r[2], rar: r[3], note: r[4] }; MODELS[m.id] = m; return m; });
+})();
+CTYPES.menel = { n: 'Menel z osiedla', w: 0, noise: .6, res: .42, ask: 1.5, pat: 5, conc: .6, redeem: .3 };
+SHIRT.menel = '#5c5238';
+TYPE_N.menel = 'Menel z osiedla';
+const MENEL_M = ['Pan Zdzisiek', 'Mietek „Kaloryfer”', 'Rysiek z działek', 'Waldek Złota Rączka', 'Bogdan „Profesor”', 'Józek Puszka', 'Stasiek z klatki B', 'Heniek Kombinator', 'Zbyszek „Wiertarka”'];
+const MENEL_F = ['Pani Krysia z działek', 'Pani Grażynka', 'Bożenka spod sklepu', 'Pani Halinka „Złomiarka”'];
+const MLINES = {
+  hello: ['Szefuńciu! Towar życia. Na złomie takich już nie ma… bo ja wziąłem ostatni.', 'Kierowniku, uczciwie znalezione. Leżało przy śmietniku, nikt nie chciał, a to przecież skarb!', 'Panie prezesie, potrzebuję na bułki i coś do popicia. Patrz pan, co mam!', 'Mówię panu, antyk. Babcia sąsiada przysięgała na wszystkie świętości.', 'Dzień dobry, szanowny panie! Z kontenera, ale czyste. Prawie.', 'Mistrzu, okazja stulecia. Tylko dzisiaj i tylko dla pana.'],
+  counter: ['Panie, za tyle to ja se nawet bułki nie kupię… No dobra, niech stracę:', 'Szefie, nie bądź pan taki. Dla pana specjalnie:', 'Ech, serce mi pęka, ale niech będzie:', 'Kierowniku, z ręką na sercu, mniej się nie da:'],
+  offended: ['Panie! Ja tu z kulturą, a pan mi takie grosze?!', 'Za tyle to mi szwagier więcej da. A szwagier nic nie ma!', 'Obraził pan mnie i mój towar. Towar bardziej.'],
+  accept: ['No i elegancko! Szefuńciu, z pana to człowiek.', 'Dobra, bierz pan. Idę świętować!', 'Interes życia! Dla mnie, znaczy się.'],
+  leave: ['Eee, pójdę na skup puszek, tam szanują.', 'Nie to nie. Kto nie kupuje, ten traci!', 'Jeszcze pan pożałuje, szefie. Do jutra!'],
+  pawn: ['Szefie, zostawię to w zastawie. Odbiorę, jak tylko szwagier odda dług.', 'Pożycz pan pod zastaw, wrócę jak w zegarku. No, może jak w kalendarzu.']
+};
+LINES.hello.menel = MLINES.hello;
+function ln(k, c) { return pick(c && c.type === 'menel' && MLINES[k] ? MLINES[k] : LINES[k]); }
+(function () {
+  const _ms = makeSeller;
+  makeSeller = function (force = {}) {
+    let f = force;
+    if (!f.type && !f.model && S.day >= 1 && rnd() < .14) f = Object.assign({}, force, { type: 'menel' });
+    if (f.type === 'menel' && !f.model) f = Object.assign({}, f, { model: pickModel(Math.min(3, maxRar()), 'zlom') });
+    const c = _ms(f);
+    if (c.type === 'menel') {
+      c.name = pick(avatarMale(c.seed) ? MENEL_M : MENEL_F);
+      c.said = pick(MLINES.hello);
+      if (c.item) c.item.gem = c.item.gem || (rnd() < .12 ? { n: pick(['W środku coś grzechocze…', 'Pod brudem czyste srebro!', 'Sygnatura znanego mistrza!']), mult: +(2 + rnd() * 2.5).toFixed(2) } : null);
+    }
+    return c;
+  };
+})();
+
+/* ---------- rysunki znalezisk ---------- */
+Object.assign(IART, {
+  'Kołpak od Poloneza': u => `${SH(100, 176, 70, 6)}<defs>${RG(u + 'k', '#ffffff', '#8a9096')}</defs>${_C(100, 100, 70, `url(#${u}k)`)}${_C(100, 100, 70, 'none', 'stroke="#5a6066" stroke-width="3"')}${_rep(8, i => _P(`M100 100l${Math.cos(i * .785) * 56} ${Math.sin(i * .785) * 56}`, 'none', 'stroke="#6a7076" stroke-width="6" stroke-linecap="round"'))}${_C(100, 100, 18, '#5a6066')}${_T(100, 105, 12, 'FSO', '#e8ebee', 900)}${_P('M150 60q16 10 18 30', 'none', 'stroke="#3a2a1a" stroke-width="3"')}${_E(70, 70, 22, 12, '#fff', 'opacity=".4"')}${_C(140, 140, 10, '#7a4a1a', 'opacity=".5"')}${_C(60, 136, 7, '#7a4a1a', 'opacity=".4"')}`,
+  'Wózek sklepowy': u => `${SH(100, 186, 76, 6)}<g fill="none" stroke="#c9ced4" stroke-width="3">${_P('M30 60h130l-14 70H50z', 'none')}${_rep(8, i => `<path d="M${44 + i * 15} 60l${-2 + i * .3} 70"/>`)}${_rep(4, i => `<path d="M${33 + i * 3} ${76 + i * 16}h${126 - i * 6}"/>`)}<path d="M160 60l14-24h14"/><path d="M50 130l-8 30h120"/></g>${_R(166, 30, 22, 8, 3, '#e84a3a')}${_C(56, 170, 9, '#2a2a2a')}${_C(146, 170, 9, '#2a2a2a')}${_C(56, 170, 3, '#888')}${_C(146, 170, 3, '#888')}`,
+  'Krasnal ogrodowy bez nosa': u => `${SH(100, 186, 46, 6)}${_P('M60 186q0-60 40-66q40 6 40 66z', '#3a6ad8')}${_R(70, 150, 60, 8, 2, '#5a3a1a')}${_P('M72 96q28-90 56 0z', '#d8261a')}${_C(100, 108, 26, '#f6d0b0')}${_P('M74 116q26 60 52 0q-4 20-26 22q-22-2-26-22z', '#f2f2f2')}${_C(90, 102, 3, '#1a1a1a')}${_C(110, 102, 3, '#1a1a1a')}${_C(100, 112, 4, '#c8a088', 'stroke="#8a6a5a" stroke-width="1" stroke-dasharray="2 2"')}${_P('M112 70l10 4M84 80l6-8', 'none', 'stroke="#7a1a10" stroke-width="2"')}${_L('M140 150l20-16', '#7a4a1a', 5)}`,
+  'Telewizor kineskopowy': u => `${SH(100, 182, 80, 6)}${_R(22, 40, 156, 126, 10, '#6a4a2a')}${_R(32, 52, 104, 86, 18, '#1a1a1a')}<defs>${RG(u + 't', '#4a5a6a', '#0d1218')}</defs>${_R(38, 58, 92, 74, 16, `url(#${u}t)`)}${_rep(20, i => _L(`M42 ${62 + i * 3.4}h84`, '#fff', .4, 'opacity=".12"'))}${_E(70, 74, 20, 10, '#fff', 'opacity=".12"')}
+${_C(158, 70, 9, '#c9ced4', 'stroke="#555" stroke-width="2"')}${_C(158, 98, 9, '#c9ced4', 'stroke="#555" stroke-width="2"')}${_rep(4, i => _L(`M146 ${118 + i * 6}h24`, '#2a1a0a', 2))}${_T(84, 156, 9, 'RUBIN', '#e8d8a8', 900)}${_L('M80 40l-20-30M120 40l20-30', '#888', 2.5)}${_R(30, 166, 16, 12, 2, '#3a2a1a')}${_R(154, 166, 16, 12, 2, '#3a2a1a')}`,
+  'Wigry 3 bez siodełka': u => bikeArt(u, { c: '#d8261a', t: 'city', r: 28, label: 'WIGRY 3', lc: '#fff', saddle: 'none', fender: '#c9ced4' }),
+  'Kaloryfer żeliwny': u => `${SH(100, 182, 84, 6)}<defs>${LG(u + 'r', '#e8e6df', '#9a968a', 1)}</defs>${_rep(9, i => _R(18 + i * 18, 40, 16, 132, 7, `url(#${u}r)`, 'stroke="#7a766a" stroke-width="1.5"'))}${_R(12, 56, 176, 8, 3, '#b8b4a8')}${_R(12, 148, 176, 8, 3, '#b8b4a8')}${_rep(6, i => _C(30 + i * 28, 90 + (i % 3) * 22, 4 + i % 3, '#a85a2a', 'opacity=".55"'))}${_C(188, 60, 6, '#d8b45a')}${_rep(3, i => _L(`M${60 + i * 40} 34q-6-10 0-18t0-16`, '#fff', 2, 'opacity=".35" class="flick"'))}`,
+  'Worek puszek aluminiowych': u => `${SH(100, 186, 70, 6)}${_P('M40 180q-20-70 10-120q50-20 100 0q30 50 10 120z', '#3a3a3a', 'opacity=".85"')}${_P('M56 58q44-16 88 0l-6-18q-38-10-76 0z', '#2a2a2a')}${_L('M74 46q26 10 52 0', '#d8b45a', 3)}
+${[[70, 30, '#d8261a', -20], [100, 24, '#3a8ad8', 10], [128, 32, '#3ab86a', 25], [86, 100, '#c9ced4', 0], [120, 120, '#f2c23a', -10]].map(([x, y, c, r]) => `<g transform="rotate(${r} ${x} ${y + 16})">${_R(x - 10, y, 20, 32, 4, c)}${_R(x - 10, y, 20, 4, 2, '#e8ebee')}${_R(x - 10, y + 12, 20, 8, 0, '#fff', 'opacity=".3"')}</g>`).join('')}`,
+  'Kierownica od Syrenki': u => `${SH(100, 182, 70, 6)}${_C(100, 100, 66, 'none', 'stroke="#efe9d8" stroke-width="12"')}${_C(100, 100, 66, 'none', 'stroke="#c8bfa8" stroke-width="2" stroke-dasharray="3 5"')}${_L('M100 100L40 120M100 100L160 120M100 100v66', '#efe9d8', 9)}${_C(100, 100, 18, '#c9ced4', 'stroke="#8a8f95" stroke-width="3"')}${_T(100, 104, 8, 'FSM', '#2a2a2a', 900)}${_P('M76 64q10-8 20-6', 'none', 'stroke="#fff" stroke-width="3" opacity=".6"')}`,
+  'Kryształowy wazon po babci': u => `${SH(100, 186, 40, 5)}<defs>${LG(u + 'w', '#ffffff', '#8aa0c8', 1)}</defs>${_P('M74 20h52l-6 20q24 40 12 110q-4 24-32 30q-28-6-32-30q-12-70 12-110z', `url(#${u}w)`, 'opacity=".9" stroke="#fff" stroke-width="1.5"')}${_rep(6, i => _P(`M${70 + (i % 3) * 22} ${60 + Math.floor(i / 3) * 40}l11 16-11 16-11-16z`, '#fff', 'opacity=".45" stroke="#9ab" stroke-width="1"'))}${_rep(5, i => _L(`M${72 + i * 14} 140l6 30`, '#9ab', 1, 'opacity=".6"'))}${_L('M120 40l-10 30', '#fff', 3, 'opacity=".7"')}`,
+  'Medal z zawodów (chyba złoty)': u => `${SH(100, 184, 40, 5)}${_P('M78 10h18l12 70H90zM122 10h-18l-12 70h18z', '#d8261a')}${_P('M86 10h6l12 70h-6zM114 10h-6l-12 70h6z', '#fff')}<defs>${RG(u + 'm', '#fff3b0', '#a8801e')}</defs>${_C(100, 126, 44, `url(#${u}m)`)}${_C(100, 126, 34, 'none', 'stroke="#8a6410" stroke-width="2"')}${_T(100, 124, 22, '3', '#7a5410', 900, 'Georgia,serif')}${_T(100, 144, 8, 'MIEJSCE', '#7a5410', 900)}${_C(84, 108, 8, '#fff', 'opacity=".45"')}${_C(130, 150, 6, '#5a6a3a', 'opacity=".4"')}`,
+  'Saksofon z wgnieceniem': u => IART['Mark VI altowy'](u) + _P('M112 100q8 6 2 14', 'none', 'stroke="#6a4a0a" stroke-width="3"') + _E(120, 140, 8, 4, '#5a3a0a', 'opacity=".4"'),
+  'Obraz z podpisem „?”': u => framed(u, (w, h) => `${_R(0, 0, w, h, 0, '#e8dcc0')}${_C(w * .5, h * .42, 22, '#e8a03a')}${_P(`M${w * .2} ${h * .75}q${w * .3}-30 ${w * .6} 0`, 'none', 'stroke="#3a6a3a" stroke-width="8"')}${_C(w * .5, h * .4, 3, '#1a1a1a')}${_C(w * .56, h * .4, 3, '#1a1a1a')}${_L(`M${w * .46} ${h * .48}q6 4 12 0`, '#1a1a1a', 2)}${_T(w * .85, h * .92, 14, '?', '#5a2a1a', 900, 'Georgia,serif')}`, { fc1: '#d8b45a', fc2: '#5a3a0a' }) + _P('M40 40l20 10', 'none', 'stroke="#2a1a0a" stroke-width="2"'),
+  'Moneta znaleziona wykrywaczem': u => coinArt(u, { metal: 'bronze', r: 56, rough: 1, motif: M_CROWN + '<path d="M86 100h28v30H86z"/>', txt: '…EX POLONIAE…', ts: 8 }) + _rep(6, i => _C(56 + (i * 23) % 90, 70 + (i * 31) % 70, 3 + i % 3, '#5a3a1a', 'opacity=".6"')),
+  'Stary sejf (zamknięty)': u => `${SH(100, 186, 70, 6)}<defs>${LG(u + 's', '#4a5a4a', '#1a221a', 1)}</defs>${_R(34, 30, 132, 150, 8, `url(#${u}s)`)}${_R(44, 40, 112, 130, 4, 'none', 'stroke="#c9a14a" stroke-width="2"')}${_C(100, 96, 26, '#2a2a2a', 'stroke="#c9ced4" stroke-width="4"')}${_rep(12, i => _L(`M${100 + Math.cos(i * .52) * 20} ${96 + Math.sin(i * .52) * 20}l${Math.cos(i * .52) * 4} ${Math.sin(i * .52) * 4}`, '#c9ced4', 1.5))}${_L('M100 96l10-12', '#e8e8e8', 3)}
+${_R(120, 132, 26, 8, 3, '#c9ced4')}${_rep(4, i => _C(46 + (i % 2) * 108, 42 + Math.floor(i / 2) * 126, 3, '#c9a14a'))}${_T(100, 160, 9, 'ANNO 1912', '#c9a14a', 900, 'Georgia,serif')}${_rep(5, i => _C(50 + i * 25, 60 + (i % 2) * 70, 6, '#7a4a1a', 'opacity=".45"'))}`
+});
+
+/* ---------- wygląd menela ---------- */
+(function () {
+  const _av = avatar;
+  avatar = function (seed, type, mood) {
+    let s = _av(seed, type, mood);
+    if (type !== 'menel') return s;
+    const beanie = `<path d="M63 64q-2-36 37-38q39 2 37 38z" fill="#4f6b34"/>${_rep(8, i => `<path d="M${70 + i * 8} 34v24" stroke="#3e5628" stroke-width="2"/>`)}<rect x="60" y="54" width="80" height="12" rx="6" fill="#3e5628"/><circle cx="100" cy="24" r="8" fill="#d8a83a"/>`;
+    const stubble = _rep(26, i => `<circle cx="${80 + (i * 17) % 40}" cy="${100 + (i * 7) % 18}" r="1.1" fill="rgba(40,28,18,.55)"/>`);
+    const nose = `<ellipse cx="100" cy="92" rx="6" ry="5" fill="#d8605a" opacity=".55"/><ellipse cx="84" cy="90" rx="6" ry="3.5" fill="#d8605a" opacity=".25"/><ellipse cx="116" cy="90" rx="6" ry="3.5" fill="#d8605a" opacity=".25"/>`;
+    const patch = `<rect x="140" y="160" width="18" height="16" rx="2" fill="#7a6a42" transform="rotate(-10 149 168)"/><path d="M142 162l14 12M156 162l-14 12" stroke="#3a3220" stroke-width="1.2" transform="rotate(-10 149 168)"/><path d="M40 176q20 6 30-4" stroke="#3a3220" stroke-width="2" fill="none" stroke-dasharray="3 3"/>`;
+    return s.replace(/<\/svg>\s*$/, `${patch}${stubble}${nose}${beanie}</svg>`);
+  };
+})();
 
 /* ===== GRA ZE ZNAJOMYMI (Supabase) ===== */
 const SB_URL = 'https://uqnplsqlvjltuxjrleza.supabase.co';
@@ -3960,7 +4108,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = 'bd28152684';
+const BUILD = '10d32fca57';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -4081,7 +4229,7 @@ ${_rep(1, i => `<g transform="translate(${60} ${150})">${_R(0, 0, 40, 26, 2, '#a
 ${_rep(1, i => `<g transform="translate(${22 + i * 24} 150)">${_R(0, 0, 22, 26, 2, '#8a6a3a')}${_L('M0 8h22', '#5a3a1a', 1.5)}</g>`)}
 ${bulb(60, 4)}${dust(14)}<rect width="400" height="210" fill="url(#hvig)"/>`);
 }
-function emptySlotsHTML() { const k = Math.max(0, slots() - S.shelf.length); return _rep(Math.min(k, 4), () => `<div class="tile eslot"><div class="pic">${icon('box')}</div><b>Wolne miejsce</b><small>Kup coś przy ladzie</small></div>`); }
+function emptySlotsHTML() { const k = Math.max(0, slots() - S.shelf.length); return _rep(k, () => `<div class="tile eslot"><div class="pic">${icon('box')}</div><b>Wolne miejsce</b><small>Kup coś przy ladzie</small></div>`); }
 
 /* ---------- ROZWÓJ: fasada sklepu ---------- */
 function upArt(id) {
