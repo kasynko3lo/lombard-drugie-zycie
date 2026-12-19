@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="907ca8a887">
+<meta name="build" content="613561f103">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -2483,12 +2483,54 @@ function itemInner(it, pfx = '', noWear) {
   const u = 'g' + pfx + it.uid.replace(/\W/g, '');
   const p = PAL[it.ci % PAL.length].c;
   const fn = it.cat === 'consoles' ? (uu => consoleArt(it, uu)) : IART[it.model] ? (uu => IART[it.model](uu, p)) : (ART[it.cat] || ART.vintage);
-  const r = seeded(hashStr(it.uid));
-  let wear = '';
-  const n = Math.round(Math.max(0, 75 - it.cond) / 12);
-  for (let i = 0; i < n; i++) { const x = 50 + r() * 100, y = 40 + r() * 120; wear += `<path d="M${x.toFixed(0)} ${y.toFixed(0)}l${(8 + r() * 16).toFixed(0)} ${(-4 - r() * 10).toFixed(0)}" stroke="#fff" stroke-width="1.4" opacity=".5" stroke-linecap="round"/>`; }
-  if (it.cond < 35) for (let i = 0; i < 3; i++) wear += `<circle cx="${(60 + r() * 80).toFixed(0)}" cy="${(60 + r() * 80).toFixed(0)}" r="${(4 + r() * 8).toFixed(0)}" fill="#3a2a14" opacity=".2"/>`;
-  return `<g filter="url(#matF)">${fn(u, p)}</g>${noWear ? '' : wear}`;
+  return `<g filter="url(#matF)">${fn(u, p)}</g>${noWear || !(it.cond < 78) ? '' : wearSVG(it, u, fn, p)}`;
+}
+/* realistyczne zużycie: rysy, przetarcia, brud, odpryski – tylko na samym przedmiocie */
+function wearSVG(it, u, fn, p) {
+  const r = seeded(hashStr(it.uid + 'w')), f = n => n.toFixed(1);
+  const w = clamp((78 - it.cond) / 62, 0, 1), sd = Math.floor(r() * 900) + 1;
+  let o = '';
+  // brud i przybrudzenia (szum o niskiej częstotliwości)
+  o += `<rect width="200" height="200" filter="url(#${u}wg)" opacity="${f(.08 + w * .38)}"/>`;
+  // drobny pył i mikroodpryski lakieru
+  o += `<rect width="200" height="200" filter="url(#${u}ws)" opacity="${f(.12 + w * .3)}"/>`;
+  // przetarcia – matowe jaśniejsze plamy
+  const nsc = Math.round(w * 4);
+  for (let i = 0; i < nsc; i++) o += `<ellipse cx="${f(50 + r() * 100)}" cy="${f(45 + r() * 110)}" rx="${f(8 + r() * 16)}" ry="${f(4 + r() * 8)}" transform="rotate(${f(r() * 180)} 100 100)" fill="url(#${u}wf)" opacity="${f(.35 + w * .4)}"/>`;
+  // rysy: rowek (ciemny) + odbicie światła (jasne), czasem po kilka równoległych
+  const ns = 2 + Math.round(w * 8);
+  for (let i = 0; i < ns; i++) {
+    const x = 35 + r() * 130, y = 30 + r() * 140, a = r() * Math.PI * 2, L = 6 + r() * (12 + w * 16);
+    const ex = x + Math.cos(a) * L, ey = y + Math.sin(a) * L, bend = (r() - .5) * L * .35;
+    const cx = (x + ex) / 2 - Math.sin(a) * bend, cy = (y + ey) / 2 + Math.cos(a) * bend;
+    const k = r() < .3 ? 3 : 1, sw = .35 + r() * .4 + w * .2;
+    for (let j = 0; j < k; j++) {
+      const dx = -Math.sin(a) * j * 2.2, dy = Math.cos(a) * j * 2.2, d = `M${f(x + dx)} ${f(y + dy)}Q${f(cx + dx)} ${f(cy + dy)} ${f(ex + dx - Math.cos(a) * j * 3)} ${f(ey + dy - Math.sin(a) * j * 3)}`;
+      o += `<path d="${d}" stroke="#120c06" stroke-width="${f(sw + .3)}" opacity="${f(.25 + w * .2)}" fill="none" stroke-linecap="round"/><path d="${d}" transform="translate(-.55 -.55)" stroke="#fff" stroke-width="${f(sw * .7)}" opacity="${f(.35 + w * .2)}" fill="none" stroke-linecap="round"/>`;
+    }
+  }
+  // odpryski i obicia
+  if (it.cond < 45) {
+    const nc = 1 + Math.round(w * 2);
+    for (let i = 0; i < nc; i++) {
+      const x = 45 + r() * 110, y = 40 + r() * 120, s = 1.5 + r() * (2 + w * 2.5); let pts = '';
+      for (let k = 0; k < 7; k++) { const an = k / 7 * Math.PI * 2, rr = s * (.55 + r() * .6); pts += f(x + Math.cos(an) * rr) + ',' + f(y + Math.sin(an) * rr * .8) + ' '; }
+      o += `<polygon points="${pts}" fill="#2a1d12" opacity=".75"/><polygon points="${pts}" fill="none" stroke="#fff" stroke-width=".5" opacity=".35" transform="translate(-.6 -.6)"/>`;
+    }
+  }
+  // pęknięcie przy bardzo złym stanie
+  if (it.cond < 30) {
+    let x = 60 + r() * 80, y = 40 + r() * 40, d = `M${f(x)} ${f(y)}`;
+    for (let k = 0; k < 7; k++) { x += (r() - .5) * 14; y += 6 + r() * 9; d += `L${f(x)} ${f(y)}`; }
+    o += `<path d="${d}" stroke="#0d0905" stroke-width="1.3" fill="none" opacity=".8" stroke-linejoin="round"/><path d="${d}" transform="translate(.8 .4)" stroke="#fff" stroke-width=".5" fill="none" opacity=".35"/>`;
+  }
+  return `<defs>
+<filter id="${u}ww" x="0" y="0" width="200" height="200" filterUnits="userSpaceOnUse"><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter>
+<filter id="${u}wg" x="0" y="0" width="200" height="200" filterUnits="userSpaceOnUse"><feTurbulence type="fractalNoise" baseFrequency=".028" numOctaves="3" seed="${sd}"/><feColorMatrix values="0 0 0 0 .2  0 0 0 0 .14  0 0 0 0 .07  2.6 0 0 0 -1.25"/></filter>
+<filter id="${u}ws" x="0" y="0" width="200" height="200" filterUnits="userSpaceOnUse"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="1" seed="${sd + 7}"/><feColorMatrix values="0 0 0 0 .12  0 0 0 0 .09  0 0 0 0 .05  ${f(10 + w * 2)} 0 0 0 ${f(-7.1 - (1 - w) * .8)}"/></filter>
+<radialGradient id="${u}wf"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".7" stop-color="#e8e2d8" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<mask id="${u}wm" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><g filter="url(#${u}ww)">${fn(u + 'k', p)}</g></mask></defs><g mask="url(#${u}wm)">${o}</g>`;
+
 }
 const itemArt = (it, pfx, noWear) => `<svg class="art" viewBox="0 0 200 200" role="img" aria-label="${esc(it.brand + ' ' + it.model)}">${itemInner(it, pfx, noWear)}</svg>`;
 const itemName = it => it.brand + ' ' + it.model;
@@ -4925,7 +4967,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '907ca8a887';
+const BUILD = '613561f103';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
