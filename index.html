@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="dfb519f1bb">
+<meta name="build" content="5bcc7e906f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -622,6 +622,17 @@ body.has-over #toast { top: auto; bottom: calc(16px + var(--safe-b)); flex-direc
 .mypv.mid { border-color: rgba(241, 207, 124, .55); } .mypv.mid b { color: #f6e2a8; }
 .mypv.bad { border-color: rgba(224, 83, 63, .55); } .mypv.bad b { color: #ffb4a6; }
 .mypv span.good { color: #9fdcb2; } .mypv span.bad { color: #ff8f7c; }
+.myrow { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.myrow label { display: block; font-size: 13.5px; font-weight: 700; color: var(--brass2); margin-bottom: 6px; }
+.myline { display: flex; gap: 6px; }
+.myin2 { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 0 12px; border-radius: 12px; background: rgba(0, 0, 0, .35); border: 2px solid rgba(214, 169, 74, .5); }
+.myin2:focus-within { border-color: var(--brass2); box-shadow: 0 0 0 3px rgba(214, 169, 74, .2); }
+.myin2 input { flex: 1; min-width: 0; height: 48px; border: 0; background: transparent; color: var(--brass2); font: 800 24px var(--hd); letter-spacing: .4px; outline: none; }
+.myin2 input::placeholder { color: rgba(241, 207, 124, .35); font-weight: 600; }
+.myin2 span { font: 700 18px var(--hd); color: var(--mut); }
+.myline .btn { flex: none; min-height: 52px; }
+.mypv.small { margin-top: 8px; padding: 8px 10px; } .mypv.small b { font-size: 13px; } .mypv.small span { font-size: 16px; }
+.mypv.empty b { font-weight: 500; color: var(--mut); }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -1586,7 +1597,7 @@ function nextVisitor() {
     if (!c) c = S.day >= 2 && rnd() < .24 ? makePawnSeller() : makeSeller();
   }
   if (c.kind === 'sell' && c.item.stolen === false && c.type === 'cheater' && rnd() < .2) c.item.stolen = true;
-  S.cust = c; ui.phase = 'talk'; ui.anim = 'enter'; ui.custom = false; ui.my = false;
+  S.cust = c; ui.phase = 'talk'; ui.anim = 'enter'; ui.custom = false; ui.my = false; ui.myVal = 0;
   if (c.kind === 'buy') c.offer = c.item.tag;
   sfx('door');
   if (c.kind === 'sell' && c.item.rar >= 3) setTimeout(() => { toast(RAR[c.item.rar].n + ' przedmiot przy ladzie!', 'gold'); sfx('level'); }, 700);
@@ -2195,6 +2206,13 @@ function myPreview(c, o) {
   const cls = /pewna|duża/.test(ch) ? 'good' : ch === 'średnia' ? 'mid' : 'bad';
   return { cls, t: 'Szansa, że się zgodzi: ' + ch, d: pt, pcls: prof >= 0 ? 'good' : 'bad' };
 }
+function myRowHTML(c) {
+  const o = ui.myVal || 0, pv = myPreview(c, o), sell = c.kind === 'sell';
+  return `<div class="myrow"><label for="myIn">✏️ Albo wpisz swoją cenę:</label>
+<div class="myline"><div class="myin2"><input id="myIn" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="send" placeholder="np. ${fmt(nice(sell ? c.cur * .8 : c.cur * 1.15)).replace(' zł', '')}" value="${o || ''}"><span>zł</span></div>
+<button class="btn main" data-a="mySend" id="mySend" ${o >= 1 && !(sell && o > S.money) ? '' : 'disabled'}>Zaproponuj</button></div>
+<div class="mypv small ${o ? pv.cls : 'empty'}" id="myPv">${o ? `<b>${pv.t}</b><span class="${pv.pcls || ''}">${pv.d}</span>` : '<b>Wpisz kwotę – zobaczysz, ile zarobisz i czy klient się zgodzi.</b>'}</div></div>`;
+}
 function mySheetHTML() {
   const c = S.cust; if (!c) return '';
   const sell = c.kind === 'sell', o = ui.myVal || 0, pv = myPreview(c, o);
@@ -2209,8 +2227,8 @@ function mySheetHTML() {
 }
 function myUpdate() {
   const c = S.cust; if (!c) return; const o = ui.myVal || 0, pv = myPreview(c, o), sell = c.kind === 'sell';
-  const el = $('#myPv'); if (el) { el.className = 'mypv ' + pv.cls; el.innerHTML = `<b>${pv.t}</b><span class="${pv.pcls || ''}">${pv.d}</span>`; }
-  const b = $('#mySend'); if (b) { b.disabled = !(o >= 1 && !(sell && o > S.money)); b.textContent = 'Zaproponuj ' + (o >= 1 ? fmt(o) : ''); }
+  const el = $('#myPv'); if (el) { el.className = 'mypv small ' + (o ? pv.cls : 'empty'); el.innerHTML = o ? `<b>${pv.t}</b><span class="${pv.pcls || ''}">${pv.d}</span>` : '<b>Wpisz kwotę – zobaczysz, ile zarobisz i czy klient się zgodzi.</b>'; }
+  const b = $('#mySend'); if (b) b.disabled = !(o >= 1 && !(sell && o > S.money));
 }
 function priceGuess(c) { return c.est ? Math.round((c.est.lo + c.est.hi) / 2) : marketVal(c.item); }
 function dealHTML(c) {
@@ -2223,7 +2241,7 @@ function dealHTML(c) {
     return `<div class="deal card ${v[0]}">
 <div class="dnums"><div><small>${c.pawn ? 'Chce pożyczyć' : 'Klient chce'}</small><b>${fmt(c.cur)}</b>${c.lastMove ? `<em class="mv good">−${fmt(-c.lastMove)}</em>` : ''}</div><div><small>Warte ok.</small><b>${fmt(V)}</b>${unsure ? '<em class="mv">zgrubnie</em>' : ''}</div></div>
 <div class="verdict ${v[0]}"><b>${v[1]}</b><span>${v[2]}</span></div>
-<button class="mybtn" data-a="myOpen">✏️ Moja cena – zaproponuj własną kwotę</button>
+${myRowHTML(c)}
 <p class="dhint">${icon('hand')} <span><b>Zbij cenę</b> = klient opuści trochę cenę. Każda próba kosztuje 1 ♥ cierpliwości.${unsure ? ' <b>Sprawdź ceny w sieci</b>, żeby wiedzieć, ile to naprawdę warte.' : ''}</span></p></div>`;
   }
   const prof = c.cur - c.item.paid;
@@ -2231,7 +2249,7 @@ function dealHTML(c) {
   return `<div class="deal card ${v[0]}">
 <div class="dnums"><div><small>Klient daje</small><b>${fmt(c.cur)}</b>${c.lastMove ? `<em class="mv good">+${fmt(c.lastMove)}</em>` : ''}</div><div><small>Ty zapłaciłeś</small><b>${fmt(c.item.paid)}</b></div></div>
 <div class="verdict ${v[0]}"><b>${v[1]}</b><span>${v[2]}</span></div>
-<button class="mybtn" data-a="myOpen">✏️ Moja cena – zaproponuj własną kwotę</button>
+${myRowHTML(c)}
 <p class="dhint">${icon('hand')} <span><b>Podbij cenę</b> = klient dołoży trochę pieniędzy. Każda próba kosztuje 1 ♥ cierpliwości.</span></p></div>`;
 }
 function actbarHTML(c) {
@@ -2392,7 +2410,7 @@ const ACT = {
   myOpen: () => { const c = S.cust; if (!c) return; ui.myVal = c.kind === 'sell' ? Math.min(Math.floor(S.money), nice(c.cur * .8)) : nice(c.cur * 1.15); ui.my = true; render(); },
   myClose: (v, e) => { if (e && e.target.closest('.sheet') && !e.target.closest('[data-a=myClose]')) return; ui.my = false; render(); },
   myStep: v => { ui.myVal = Math.max(1, (ui.myVal || 0) + (+v)); const i = $('#myIn'); if (i) i.value = ui.myVal; myUpdate(); sfx('tick'); },
-  mySend: () => { const c = S.cust; if (!c || !(ui.myVal >= 1)) return; ui.my = false; c.offer = Math.round(ui.myVal); offer(); render(); },
+  mySend: () => { const c = S.cust; if (!c || !(ui.myVal >= 1)) return; if (c.kind === 'sell' && ui.myVal > S.money) return; ui.my = false; c.offer = Math.round(ui.myVal); ui.myVal = 0; const a = document.activeElement; if (a && a.blur) a.blur(); offer(); render(); },
   offer: () => offer(),
   theirs: () => acceptTheirs(),
   dismiss: () => S.cust && leave(S.cust.kind === 'sell' ? 'No trudno. Do widzenia.' : 'Szkoda. To może innym razem.', 0),
@@ -2425,7 +2443,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => {
   const el = e.target;
-  if (el.id === 'myIn') { ui.myVal = Math.max(0, Math.round(+el.value || 0)); myUpdate(); return; } if (!el.dataset.in) return;
+  if (el.id === 'myIn') { const d = el.value.replace(/[^0-9]/g, '').slice(0, 9); if (d !== el.value) el.value = d; ui.myVal = +d || 0; myUpdate(); return; } if (!el.dataset.in) return;
   if (el.dataset.in === 'offer' && S.cust) { S.cust.offer = +el.value; const o = $('#offV'), bb = $('#offB'); if (o) o.textContent = fmt(S.cust.offer); if (bb) bb.textContent = fmt(S.cust.offer); }
   if (el.dataset.in === 'tag') {
     const it = S.shelf.find(x => x.uid === el.dataset.v); if (!it) return; setTag(it.uid, +el.value);
@@ -3221,7 +3239,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = 'dfb519f1bb';
+const BUILD = '5bcc7e906f';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
