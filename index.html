@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="cdf03e7fe8">
+<meta name="build" content="9c7ced30d2">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -2736,7 +2736,7 @@ function genItem(o = {}) {
 function itemInner(it, pfx = '', noWear) {
   const u = 'g' + pfx + it.uid.replace(/\W/g, '');
   const p = PAL[it.ci % PAL.length].c;
-  const fn = it.cat === 'consoles' ? (uu => consoleArt(it, uu)) : IART[it.model] ? (uu => IART[it.model](uu, p)) : (ART[it.cat] || ART.vintage);
+  const fn = it.cat === 'consoles' && !(typeof IART_OWN !== 'undefined' && IART_OWN.has(it.model)) ? (uu => consoleArt(it, uu)) : IART[it.model] ? (uu => IART[it.model](uu, p)) : (ART[it.cat] || ART.vintage);
   return `<g filter="url(#matF)">${fn(u, p)}</g>${noWear || !(it.cond < 78) ? '' : wearSVG(it, u, fn, p)}`;
 }
 /* realistyczne zużycie: rysy, przetarcia, brud, odpryski – tylko na samym przedmiocie */
@@ -4652,6 +4652,215 @@ Object.keys(WSG).forEach(k => { WS_INFO[k] = [WSG[k].n, WSG[k].help]; });
 function wsTickX(dt, down, pos) { const g = WS && WSG[WS.kind]; if (WS && WS.started) { const o = $id('wsgo'); if (o) o.remove(); } if (g && g.tick) g.tick(dt, down, pos); }
 function wsUpX() { const g = WS && WSG[WS.kind]; if (g && g.up) g.up(); }
 
+/* ===== Więcej przedmiotów codziennego użytku – każdy z własną grafiką ===== */
+(function () {
+  const cat = { id: 'home', n: 'AGD i dom', u: 1, g: 'elektronika', tw: .55, fk: .03 };
+  CATS.push(cat); CAT.home = cat; UNLOCK[0].push('home');
+  const add = {
+    home: [
+      ['Philips', 'Czajnik elektryczny', 60, 0, 'Gotuje wodę szybciej niż pan zdąży wyjąć kubek.'],
+      ['Tefal', 'Żelazko parowe', 90, 0, 'Prasuje, paruje i syczy jak smok.'],
+      ['Philips', 'Suszarka do włosów', 70, 0, 'Dwie prędkości: wiatr i huragan.'],
+      ['Bosch', 'Mikser ręczny', 80, 0, 'Z dwiema parami mieszadeł.'],
+      ['Zelmer', 'Maszynka do mielenia mięsa', 140, 0, 'Polska klasyka. Mieli wszystko od 30 lat.'],
+      ['Philips', 'Toster na dwie kromki', 70, 0, 'Grzanki wyskakują jak z procy.'],
+      ['Nespresso', 'Ekspres na kapsułki', 250, 0, 'W zestawie pół pudełka kapsułek.'],
+      ['Philips', 'Frytkownica beztłuszczowa Airfryer', 300, 0, 'Frytki bez oleju. Podobno smakują tak samo.'],
+      ['Samsung', 'Kuchenka mikrofalowa', 180, 0, 'Odgrzewa obiad i robi „pik” trzy razy.'],
+      ['Oral-B', 'Szczoteczka elektryczna iO', 350, 0, 'Z ładowarką i nową końcówką.'],
+      ['Ardes', 'Wentylator stojący', 60, 0, 'Najlepszy przyjaciel w lipcu.'],
+      ['GHD', 'Prostownica do włosów', 420, 1, 'Profesjonalna, nagrzewa się w kilka sekund.'],
+      ['Braun', 'Golarka Series 9', 600, 1, 'Ze stacją czyszczącą.'],
+      ['Łucznik', 'Maszyna do szycia 466', 250, 1, 'Radomska robota, szyje nawet dżins.'],
+      ['iRobot', 'Robot sprzątający Roomba', 900, 1, 'Jeździ sam i zaczepia o kable.'],
+      ["De'Longhi", 'Ekspres ciśnieniowy Magnifica', 900, 1, 'Mieli ziarna i spienia mleko.'],
+      ['KitchenAid', 'Robot planetarny Artisan', 1500, 1, 'Czerwony, ciężki i piękny.'],
+      ['Dyson', 'Odkurzacz V15 Detect', 1800, 2, 'Pokazuje laserem kurz, którego nie widać.'],
+      ['Vorwerk', 'Thermomix TM6', 3600, 2, 'Gotuje sam. Babcia byłaby zazdrosna.']
+    ],
+    phones: [
+      ['Xiaomi', 'Power bank 20000 mAh', 60, 0, 'Naładuje telefon cztery razy.'],
+      ['Huawei', 'P30 Pro', 700, 0, 'Aparat z zoomem, który widzi księżyc.'],
+      ['Motorola', 'Razr V3 (klapka)', 200, 1, 'Najcieńsza klapka 2004 roku.'],
+      ['Apple', 'iPhone 13', 1300, 1, 'Prawie bez rys, bateria 88%.'],
+      ['Samsung', 'Galaxy Z Flip5', 2400, 2, 'Składany ekran, który naprawdę się składa.']
+    ],
+    consoles: [
+      ['Pegasus', 'Pegasus z pistoletem', 150, 0, 'Kaczki, czołgi i 9999 gier w 1.'],
+      ['Sony', 'Pad DualSense', 180, 0, 'Wibruje, jakby żył.'],
+      ['Sony', 'PSP 3004', 300, 0, 'Z grą GTA w środku.'],
+      ['Microsoft', 'Xbox Series X', 1600, 1, 'Czarna wieża mocy.'],
+      ['Meta', 'Gogle VR Quest 3', 1800, 1, 'Wirtualna rzeczywistość bez kabli.']
+    ],
+    laptops: [
+      ['HP', 'Drukarka atramentowa', 120, 0, 'Drukuje, kiedy chce. Tusz prawie pełny.'],
+      ['Amazon', 'Czytnik Kindle Paperwhite', 300, 0, 'Mieści tysiąc książek, czyta się jak papier.'],
+      ['Razer', 'Klawiatura mechaniczna RGB', 300, 0, 'Klika głośno i świeci tęczą.'],
+      ['LG', 'Monitor gamingowy 27"', 700, 0, '144 Hz, bez martwych pikseli.'],
+      ['Apple', 'iPad Air', 1800, 1, 'Z rysikiem i etui.'],
+      ['Commodore', 'Commodore 64', 1100, 2, 'Legenda lat 80. z magnetofonem.']
+    ],
+    hifi: [
+      ['Amazon', 'Głośnik Echo Dot', 150, 0, 'Odpowiada na pytania. Czasem nie na te.'],
+      ['Apple', 'AirPods Pro 2', 450, 0, 'Ze wszystkimi wkładkami w etui.'],
+      ['Samsung', 'Soundbar z subwooferem', 600, 0, 'Basy, aż sąsiad puka.'],
+      ['Sharp', 'Radiomagnetofon „jamnik”', 350, 1, 'Boombox z lat 80. na dwie kasety.'],
+      ['LG', 'Telewizor 55" 4K', 1600, 1, 'Z pilotem i podstawką.']
+    ],
+    cameras: [
+      ['Canon', 'Cyfrówka IXUS', 220, 0, 'Kompakt z 2008 roku. Znowu modny.'],
+      ['Panasonic', 'Kamera VHS', 200, 0, 'Z kasetą z komunii.'],
+      ['Fujifilm', 'Instax Mini 12', 250, 0, 'Zdjęcia wychodzą od razu.']
+    ],
+    tools: [
+      ['Parkside', 'Wkrętarka akumulatorowa', 120, 0, 'Z marketu, ale daje radę.'],
+      ['Bosch', 'Dalmierz laserowy', 260, 0, 'Mierzy pokój jednym kliknięciem.'],
+      ['Kärcher', 'Myjka ciśnieniowa K5', 600, 0, 'Kostka brukowa jak nowa.'],
+      ['Stihl', 'Piła łańcuchowa MS 180', 1100, 1, 'Odpala z drugiego szarpnięcia.']
+    ],
+    sport: [
+      ['Fila', 'Rolki', 220, 0, 'Rozmiar 42, kółka mało zjechane.'],
+      ['Santa Cruz', 'Deskorolka', 250, 0, 'Z naklejkami i otartym spodem.'],
+      ['Gymtek', 'Hantle regulowane', 400, 0, 'Od 2 do 24 kg na stronę.'],
+      ['Xiaomi', 'Hulajnoga elektryczna', 1100, 1, 'Jeździ 25 km/h i 30 km na baterii.']
+    ],
+    watches: [
+      ['Xiaomi', 'Opaska Mi Band 8', 120, 0, 'Liczy kroki i sen.'],
+      ['Apple', 'Apple Watch Series 9', 1400, 1, 'Z ładowarką i dwoma paskami.']
+    ]
+  };
+  Object.entries(add).forEach(([k, arr]) => {
+    ITEMS_RAW[k] = (ITEMS_RAW[k] || []).concat(arr);
+    CAT_ITEMS[k] = CAT_ITEMS[k] || [];
+    arr.forEach(r => { const i = CAT_ITEMS[k].length, m = { id: k + i, cat: k, idx: i, brand: r[0], model: r[1], base: r[2], rar: r[3], note: r[4] }; MODELS[m.id] = m; CAT_ITEMS[k].push(m); });
+  });
+  if (typeof WS_KIND !== 'undefined') WS_KIND.home = 'solder';
+  if (typeof WS_POOL !== 'undefined') WS_POOL.home = ['screws', 'solder', 'polish'];
+})();
+
+/* ---------- grafiki ---------- */
+const IART_OWN = new Set(['Pegasus z pistoletem', 'Pad DualSense', 'PSP 3004', 'Xbox Series X', 'Gogle VR Quest 3']);
+const _gl = (u, a, b, h) => `<defs>${LG(u, a, b, h)}</defs>`;
+const _scr = (x, y, w, h, rx, u, c1 = '#2a4a7a', c2 = '#0a1424') => `<defs>${LG(u, c1, c2)}</defs>${_R(x, y, w, h, rx, `url(#${u})`)}${_P(`M${x + 4} ${y + 4}h${w * .45}L${x + 4} ${y + h * .5}z`, '#fff', 'opacity=".12"')}`;
+ART.home = (u, p) => `${SH(100, 184, 60, 6)}${_gl(u + 'a', p[2], p[1])}${_R(48, 52, 104, 128, 16, `url(#${u}a)`)}${_R(60, 70, 80, 50, 6, '#1a1e24')}${_C(100, 146, 14, p[0])}${_C(100, 146, 6, p[3])}`;
+
+Object.assign(IART, {
+  /* ===== AGD ===== */
+  'Czajnik elektryczny': (u, p) => `${SH(100, 186, 64, 6)}${_gl(u + 'k', '#ffffff', '#b9c0c8', 1)}${_E(100, 178, 56, 8, '#2a2e34')}${_P('M52 172l10-110q2-14 16-14h44q14 0 16 14l10 110z', `url(#${u}k)`)}
+${_P('M138 70q34 6 30 50t-26 40', 'none', 'stroke="#2a2e34" stroke-width="12" stroke-linecap="round"')}${_P('M52 70l-24-14 8-6 26 8z', `url(#${u}k)`)}${_R(66, 40, 68, 12, 6, '#2a2e34')}${_R(88, 80, 8, 70, 4, '#7ad0ff', 'opacity=".7"')}${_rep(4, i => _L(`M86 ${92 + i * 14}h4`, '#2a2e34', 1.5))}${_R(130, 160, 12, 6, 2, '#3aa0ff')}${_G(62, 52, 30, 110, .2)}`,
+  'Żelazko parowe': (u, p) => `${SH(100, 172, 74, 7)}${_gl(u + 'z', p[2], p[1])}${_P('M22 160q4-50 70-62h70q14 0 18 14l6 48z', `url(#${u}z)`)}${_P('M20 160h170v10H24z', '#c8ced6')}${_rep(9, i => _C(46 + i * 14, 165, 1.8, '#5a6068'))}
+${_P('M74 98q6-44 40-44h50q16 0 16 14v30', 'none', `stroke="url(#${u}z)" stroke-width="16" stroke-linecap="round"`)}${_R(80, 112, 48, 22, 6, '#ffffff', 'opacity=".5"')}${_R(86, 116, 36, 14, 4, '#7ad0ff', 'opacity=".8"')}${_C(150, 128, 8, '#2a2e34')}${_L('M150 128l4-5', '#fff', 2)}${_rep(3, i => _P(`M${40 + i * 14} 150q-8-14 0-26q8-14 0-26`, 'none', 'stroke="#fff" stroke-width="3" opacity=".35"'))}`,
+  'Suszarka do włosów': (u, p) => `${SH(100, 186, 46, 6)}${_gl(u + 's', p[2], p[1])}${_P('M108 104l-12 72q-1 8 8 8h14q8 0 8-8l2-72z', `url(#${u}s)`)}${_R(36, 54, 130, 56, 28, `url(#${u}s)`)}${_E(40, 82, 14, 28, p[0])}${_rep(5, i => _L(`M${34 + i * 3} ${62 + i * 2}v${40 - i * 4}`, '#000', 1.5, 'opacity=".4"'))}
+${_E(170, 82, 10, 24, '#2a2e34')}${_rep(4, i => _L(`M166 ${68 + i * 9}h8`, '#555', 2))}${_R(110, 124, 10, 22, 4, '#2a2e34')}${_C(115, 130, 3, p[3])}${_C(115, 140, 3, '#fff')}${_L('M112 184q-10 10 6 14', '#222', 3)}${_G(50, 58, 90, 22, .2)}`,
+  'Mikser ręczny': (u, p) => `${SH(100, 186, 60, 6)}${_gl(u + 'm', '#ffffff', '#c3c9d0')}${_P('M40 96q0-44 50-44h46q30 0 30 34v14q0 10-10 10H50q-10 0-10-14z', `url(#${u}m)`)}${_P('M80 60q18-26 50-10', 'none', 'stroke="#c3c9d0" stroke-width="12" stroke-linecap="round"')}
+${_R(96, 72, 28, 10, 5, '#2a2e34')}${_C(140, 78, 6, p[1])}${_rep(2, i => `${_L(`M${76 + i * 40} 110v30`, '#9aa2ac', 5)}${_P(`M${64 + i * 40} 140q12 50 24 0q0 30-12 34q-12-4-12-34z`, 'none', 'stroke="#aab2bc" stroke-width="3"')}${_L(`M${76 + i * 40} 140v34`, '#aab2bc', 2)}`)}${_G(46, 58, 60, 30, .25)}`,
+  'Maszynka do mielenia mięsa': (u, p) => `${SH(100, 186, 70, 6)}${_gl(u + 'z', '#fbfbf8', '#c8c6bc')}${_R(70, 128, 70, 50, 10, `url(#${u}z)`)}${_R(78, 136, 54, 8, 3, '#c8a050')}${_T(105, 160, 11, 'ZELMER', '#a03a2a', 900)}
+${_R(36, 84, 110, 44, 20, `url(#${u}z)`)}${_P('M70 84l-6-40h60l-6 40z', `url(#${u}z)`)}${_E(94, 44, 30, 6, '#8a8878')}${_C(36, 106, 22, '#c8ced6')}${_C(36, 106, 18, '#9aa2ac')}${_rep(7, i => _C(36 + Math.cos(i) * 9, 106 + Math.sin(i) * 9, 2.4, '#4a4a44'))}${_L('M146 106h26v-40', '#9aa2ac', 6)}${_E(172, 58, 8, 12, '#2a2e34')}`,
+  'Toster na dwie kromki': (u, p) => `${SH(100, 182, 74, 6)}${_gl(u + 't', p[2], p[1])}${_P('M66 74q-4-26 22-28h12q20 2 16 28z', '#e8b86a')}${_P('M96 70q-4-30 24-32h10q22 2 18 32z', '#d89a4a')}${_R(26, 70, 148, 104, 22, `url(#${u}t)`)}
+${_R(52, 70, 50, 8, 3, '#1a1e24')}${_R(104, 70, 50, 8, 3, '#1a1e24')}${_R(36, 112, 128, 10, 5, '#fff', 'opacity=".2"')}${_R(158, 100, 18, 10, 4, '#2a2e34')}${_C(140, 148, 9, '#2a2e34')}${_L('M140 148l5-6', '#fff', 2)}${_G(34, 78, 90, 40, .2)}`,
+  'Ekspres na kapsułki': (u, p) => `${SH(100, 186, 60, 6)}${_gl(u + 'e', p[1], p[0], 1)}${_R(52, 30, 96, 148, 12, `url(#${u}e)`)}${_R(52, 30, 96, 30, 12, '#2a2e34')}${_R(62, 64, 76, 50, 6, '#1a1e24')}${_R(84, 110, 32, 12, 3, '#c8ced6')}
+${_R(82, 140, 36, 30, 4, '#fff')}${_P('M118 148h8q6 0 6 8t-6 8h-8', 'none', 'stroke="#fff" stroke-width="4"')}${_P('M86 140q14-8 28 0', 'none', 'stroke="#d4b07a" stroke-width="6"')}${_R(56, 170, 88, 8, 3, '#8a9096')}${_C(78, 42, 5, p[3])}${_C(122, 42, 5, '#fff')}${_P('M84 18l16-8 16 8-4 10H88z', '#c8a060')}`,
+  'Frytkownica beztłuszczowa Airfryer': (u, p) => `${SH(100, 188, 66, 6)}${_gl(u + 'a', '#3a3e44', '#121416')}${_P('M44 178l-6-110q0-40 62-44q62 4 62 44l-6 110z', `url(#${u}a)`)}${_R(56, 46, 88, 28, 12, '#1a1c20')}${_T(100, 66, 16, '180°', '#ff8a3a', 700, 'monospace')}
+${_P('M48 110h104l-4 62H52z', '#24272c')}${_R(80, 120, 40, 12, 6, '#8a9096')}${_rep(6, i => _L(`M${60 + i * 16} 92v8`, '#555', 3))}${_C(100, 30, 4, '#ff8a3a')}${_G(50, 50, 40, 80, .12)}`,
+  'Kuchenka mikrofalowa': (u, p) => `${SH(100, 182, 88, 6)}${_gl(u + 'm', '#e6e9ee', '#9aa2ac')}${_R(12, 50, 176, 126, 10, `url(#${u}m)`)}${_R(22, 60, 120, 106, 6, '#2a2e34')}${_R(32, 70, 100, 86, 4, '#3a3220')}
+${_rep(10, i => _rep(8, j => _C(38 + i * 10, 76 + j * 11, 1.6, '#000', 'opacity=".5"')))}${_E(82, 136, 30, 6, '#d8c8a0', 'opacity=".5"')}${_R(150, 62, 30, 16, 3, '#0a1a10')}${_T(165, 74, 11, '1:30', '#4aff8a', 700, 'monospace')}${_rep(6, i => _R(152 + (i % 2) * 14, 88 + Math.floor(i / 2) * 14, 12, 10, 3, '#c3c9d0'))}${_C(165, 146, 9, '#5a6068')}`,
+  'Szczoteczka elektryczna iO': (u, p) => `${SH(100, 188, 40, 5)}${_gl(u + 'o', p[2], p[1], 1)}${_E(100, 180, 32, 8, '#ddd')}${_R(84, 168, 32, 12, 4, '#c3c9d0')}${_R(84, 62, 32, 112, 16, `url(#${u}o)`)}${_R(94, 24, 12, 44, 5, '#f4f4f4')}
+${_R(90, 12, 20, 20, 8, '#f4f4f4')}${_rep(12, i => _L(`M${92 + (i % 4) * 5} ${14 + Math.floor(i / 4) * 5}v-4`, i % 3 ? '#fff' : '#4aa0ff', 2.4))}${_C(100, 98, 6, '#fff', 'opacity=".8"')}${_C(100, 120, 2.5, '#4aa0ff')}${_G(88, 66, 10, 90, .25)}`,
+  'Wentylator stojący': (u, p) => `${SH(100, 190, 54, 6)}${_E(100, 184, 46, 8, p[0])}${_L('M100 180V112', '#c3c9d0', 8)}${_C(100, 76, 62, 'none', 'stroke="#c3c9d0" stroke-width="3"')}
+${_rep(18, i => _L(`M${100 + Math.cos(i * Math.PI / 9) * 14} ${76 + Math.sin(i * Math.PI / 9) * 14}L${100 + Math.cos(i * Math.PI / 9) * 62} ${76 + Math.sin(i * Math.PI / 9) * 62}`, '#c3c9d0', 1))}${_rep(3, i => _P('M100 76q-10-40 20-50q22 14-20 50z', p[2], `opacity=".85" transform="rotate(${i * 120} 100 76)"`))}${_C(100, 76, 12, p[1])}${_C(100, 76, 5, '#fff', 'opacity=".6"')}`,
+  'Prostownica do włosów': (u, p) => `${SH(100, 184, 64, 5)}${_gl(u + 'g', '#2a2a2e', '#0a0a0c', 1)}<g transform="rotate(-24 100 100)">${_R(20, 88, 150, 14, 7, `url(#${u}g)`)}${_R(20, 104, 150, 14, 7, `url(#${u}g)`, 'transform="rotate(4 20 104)"')}
+${_R(96, 88, 70, 6, 3, '#c8b8a0')}${_R(96, 106, 70, 6, 3, '#c8b8a0', 'transform="rotate(4 20 104)"')}${_T(60, 99, 9, 'ghd', '#d8c08a', 900)}${_C(80, 96, 3, '#ff4a4a')}</g>${_L('M30 140q-20 20 10 44', '#222', 3)}`,
+  'Golarka Series 9': (u, p) => `${SH(100, 188, 46, 6)}${_gl(u + 'b', '#e6e9ee', '#6a7078', 1)}${_P('M70 70h60l-6 104q-1 10-12 10H88q-11 0-12-10z', `url(#${u}b)`)}${_R(60, 24, 80, 50, 10, '#c3c9d0')}${_rep(4, i => _R(66 + i * 18, 30, 14, 40, 6, i % 3 ? '#9aa2ac' : '#d4b07a'))}
+${_rep(4, i => _rep(8, j => _L(`M${68 + i * 18} ${34 + j * 4.5}h10`, '#5a6068', .8)))}${_R(88, 100, 24, 40, 12, '#2a2e34')}${_C(100, 112, 4, '#4aa0ff')}${_rep(5, i => _R(94 + i * 3, 150, 1.6, 6, 1, '#4aff8a'))}`,
+  'Maszyna do szycia 466': (u, p) => `${SH(100, 182, 86, 6)}${_gl(u + 'l', '#f2efe6', '#bdb6a2')}${_R(14, 158, 172, 22, 4, '#6a4a2a')}${_P('M30 158v-30q0-10 10-10h52V60q0-14 14-14h60q14 0 14 14v98z', `url(#${u}l)`)}${_R(30, 118, 66, 40, 0, `url(#${u}l)`)}
+${_L('M56 118v26', '#9aa2ac', 4)}${_P('M48 146h16v8H48z', '#9aa2ac')}${_C(166, 92, 16, '#2a2e34')}${_C(166, 92, 6, '#9aa2ac')}${_R(118, 60, 40, 18, 3, '#2a2e34')}${_T(138, 73, 9, 'ŁUCZNIK', '#d8b45a', 900)}${_R(104, 30, 8, 18, 2, '#c3c9d0')}${_E(108, 26, 10, 5, '#d84a4a')}${_L('M108 30q-20 30-52 88', '#d84a4a', 1)}`,
+  'Robot sprzątający Roomba': (u, p) => `${SH(100, 156, 86, 10)}<defs>${RG(u + 'r', '#5a5e66', '#121416')}</defs>${_E(100, 120, 84, 38, '#0a0b0c')}${_E(100, 110, 84, 38, `url(#${u}r)`)}${_E(100, 104, 60, 24, '#1a1c20', 'stroke="#3a3e44" stroke-width="2"')}
+${_C(100, 100, 10, '#2a2e34', 'stroke="#4aff8a" stroke-width="2"')}${_T(100, 104, 8, '⏻', '#4aff8a', 700)}${_E(100, 80, 20, 5, '#3a3e44')}${_P('M16 118q84 40 168 0', 'none', 'stroke="#3a3e44" stroke-width="3"')}${_rep(3, i => _L(`M${36 + i * 6} 146l-10 10`, '#888', 1.5))}${_G(40, 82, 60, 20, .12)}`,
+  'Ekspres ciśnieniowy Magnifica': (u, p) => `${SH(100, 188, 70, 6)}${_gl(u + 'd', '#c8ced6', '#5a6068', 1)}${_R(36, 26, 128, 154, 10, `url(#${u}d)`)}${_R(36, 26, 128, 26, 10, '#2a2e34')}${_E(76, 30, 26, 6, '#4a2a14')}${_rep(8, i => _E(64 + i * 3.5, 29, 2.2, 1.4, '#7a4a24'))}
+${_R(48, 60, 104, 30, 4, '#1a1e24')}${_rep(5, i => _C(62 + i * 19, 75, 6, '#3a3e44', 'stroke="#c8ced6" stroke-width="1"'))}${_R(70, 98, 60, 14, 4, '#2a2e34')}${_R(84, 112, 10, 10, 2, '#5a6068')}${_R(106, 112, 10, 10, 2, '#5a6068')}${_R(78, 136, 44, 34, 6, '#fff')}${_E(100, 138, 20, 4, '#b8864a')}${_L('M89 122v14M111 122v14', '#6a3a1a', 2)}${_R(44, 170, 112, 8, 3, '#8a9096')}`,
+  'Robot planetarny Artisan': (u, p) => `${SH(100, 190, 76, 6)}${_gl(u + 'k', '#ff5a5a', '#9a1010', 1)}${_E(100, 180, 64, 10, `url(#${u}k)`)}${_P('M36 178l10-24h44l-8-90q0-22 24-26h46q26 2 26 26v26q0 12-12 14H120l-6 76h0z', `url(#${u}k)`)}
+<defs>${LG(u + 'm', '#ffffff', '#8a9096', 1)}</defs>${_P('M46 112h80l-6 50q-2 14-16 14H68q-14 0-16-14z', `url(#${u}m)`)}${_L('M86 92v40', '#c3c9d0', 4)}${_P('M78 132q8 20 16 0', 'none', 'stroke="#c3c9d0" stroke-width="3"')}${_C(160, 70, 8, '#c3c9d0')}${_T(130, 64, 8, 'KitchenAid', '#fff', 700)}${_G(110, 42, 40, 50, .2)}`,
+  'Odkurzacz V15 Detect': (u, p) => `${SH(100, 190, 80, 6)}<g transform="rotate(-28 100 100)">${_R(92, 6, 16, 130, 6, '#b8264a')}${_R(84, 120, 32, 34, 8, '#6a6e78')}${_P('M44 156h112l6 22H38z', '#4a4e58')}${_R(44, 172, 112, 6, 3, '#4aff4a', 'opacity=".8"')}</g>
+<g transform="translate(118 26) rotate(-28)">${_R(-14, 0, 44, 70, 18, '#c3c9d0')}${_R(-8, 6, 32, 58, 14, '#e8e0f0', 'opacity=".55"')}${_rep(4, i => _C(8, 16 + i * 12, 4, '#8a6acc', 'opacity=".6"'))}${_R(30, 30, 20, 36, 6, '#d4b02a')}${_R(-6, 70, 28, 22, 5, '#5a5e68')}${_C(8, 80, 5, '#4aa0ff')}</g>${_P('M20 190q50-20 80-30', 'none', 'stroke="#4aff4a" stroke-width="10" opacity=".18"')}`,
+  'Thermomix TM6': (u, p) => `${SH(100, 188, 78, 6)}${_gl(u + 't', '#ffffff', '#c8ccd2')}${_R(26, 120, 148, 62, 14, `url(#${u}t)`)}${_R(56, 132, 56, 40, 6, '#1a1e24')}${_T(84, 157, 12, '100°', '#4aff8a', 700, 'monospace')}${_C(140, 152, 16, '#c3c9d0', 'stroke="#2a8a5a" stroke-width="3"')}
+<defs>${LG(u + 'm', '#f4f6f8', '#8a9096', 1)}</defs>${_P('M50 120l6-78h88l6 78z', `url(#${u}m)`)}${_P('M150 56h14q10 0 10 10v34q0 10-10 10h-18', 'none', 'stroke="#c3c9d0" stroke-width="8"')}${_E(100, 40, 48, 8, '#c8ccd2')}${_R(88, 22, 24, 16, 4, '#2a2e34')}${_P('M70 30q-6-16 4-24q4 10 2 24M126 28q6-16-2-24', 'none', 'stroke="#fff" stroke-width="3" opacity=".5"')}`,
+  /* ===== TELEFONY ===== */
+  'Power bank 20000 mAh': (u, p) => `${SH(100, 172, 74, 6)}${_gl(u + 'p', p[2], p[1], 1)}${_R(34, 38, 132, 128, 14, `url(#${u}p)`, 'transform="rotate(-8 100 100)"')}<g transform="rotate(-8 100 100)">${_R(54, 40, 18, 8, 2, '#1a1e24')}${_R(82, 40, 18, 8, 2, '#1a1e24')}${_R(110, 41, 12, 6, 3, '#1a1e24')}
+${_rep(4, i => _C(70 + i * 12, 150, 3.5, i < 3 ? '#4aa0ff' : '#334'))}${_T(100, 112, 14, '20000', p[0], 900)}${_T(100, 128, 9, 'mAh', p[0], 700)}</g>${_L('M48 44q-30 40 10 120', '#fff', 3, 'opacity=".25"')}`,
+  'P30 Pro': (u, p) => `${SH(100, 192, 44, 5)}<defs><linearGradient id="${u}h" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ad8ff"/><stop offset=".5" stop-color="#8a6aff"/><stop offset="1" stop-color="#ff6ab8"/></linearGradient></defs>${_R(56, 8, 88, 182, 14, `url(#${u}h)`)}
+${_R(64, 18, 26, 72, 12, '#1a1e24')}${_rep(3, i => _C(77, 30 + i * 22, 9, '#2a2e34', 'stroke="#8a9096" stroke-width="1.5"') + _C(77, 30 + i * 22, 4, '#0a2a4a'))}${_C(102, 30, 3, '#fff')}${_T(100, 176, 8, 'HUAWEI', '#fff', 700)}${_G(60, 12, 50, 90, .25)}`,
+  'Razr V3 (klapka)': (u, p) => `${SH(100, 192, 52, 5)}${_gl(u + 'r', '#e6e9ee', '#6a7078', 1)}${_R(56, 8, 88, 88, 6, `url(#${u}r)`)}${_scr(66, 18, 68, 66, 3, u + 's')}${_T(100, 50, 12, '12:04', '#fff', 700)}${_R(56, 96, 88, 8, 3, '#5a6068')}
+${_R(56, 104, 88, 88, 6, `url(#${u}r)`)}${_R(62, 112, 76, 74, 4, '#1a2a4a')}${_rep(12, i => _R(66 + (i % 3) * 24, 132 + Math.floor(i / 3) * 13, 20, 9, 2, '#6ab0ff', 'opacity=".75"'))}${_R(80, 116, 40, 10, 3, '#6ab0ff', 'opacity=".75"')}${_T(100, 108, 6, 'MOTOROLA', '#2a2e34', 700)}`,
+  'iPhone 13': (u, p) => `${SH(100, 192, 46, 5)}${_gl(u + 'i', p[2], p[1], 1)}${_R(54, 8, 92, 182, 18, `url(#${u}i)`)}${_R(62, 16, 44, 44, 12, p[1], 'opacity=".9"')}${_C(74, 28, 9, '#1a1e24', 'stroke="#c3c9d0" stroke-width="2"')}${_C(94, 48, 9, '#1a1e24', 'stroke="#c3c9d0" stroke-width="2"')}
+${_C(74, 28, 3.5, '#2a4a7a')}${_C(94, 48, 3.5, '#2a4a7a')}${_C(96, 26, 2.5, '#fff')}${_P('M100 102q0-10 8-12q-2 6-8 12zM92 110q8-6 16 0 4 2 8-2-2 18-12 18-4-2-8 0-10 0-12-14 0-6 8-2z', '#fff', 'opacity=".7"')}${_G(58, 12, 40, 120, .2)}`,
+  'Galaxy Z Flip5': (u, p) => `${SH(100, 192, 50, 5)}${_gl(u + 'f', p[2], p[1], 1)}${_R(52, 8, 96, 182, 14, `url(#${u}f)`)}${_scr(58, 14, 84, 170, 10, u + 's', '#6a3aff', '#0a1440')}${_L('M56 99h88', '#000', 2, 'opacity=".35"')}
+${_C(100, 22, 3, '#000')}${_T(100, 70, 22, '9:41', '#fff', 300)}${_rep(8, i => _R(66 + (i % 4) * 18, 120 + Math.floor(i / 4) * 20, 12, 12, 4, ['#ff8a3a', '#4aff8a', '#4aa0ff', '#ff4a8a'][i % 4], 'opacity=".9"'))}`,
+  /* ===== KONSOLE ===== */
+  'Pegasus z pistoletem': (u, p) => `${SH(100, 186, 86, 6)}${_gl(u + 'p', '#3a3a3e', '#141416')}${_R(20, 100, 110, 72, 6, `url(#${u}p)`)}${_R(40, 80, 70, 26, 3, '#e8c84a')}${_R(48, 86, 54, 14, 2, '#fff')}${_T(75, 97, 8, '9999 in 1', '#c22', 900)}${_R(30, 140, 26, 10, 2, '#c22')}${_R(64, 140, 26, 10, 2, '#888')}${_T(76, 164, 9, 'PEGASUS', '#e8c84a', 900)}
+${_P('M138 116h46q6 0 6 6v14q0 6-6 6h-22l-6 34h-16l4-34h-6z', '#4a4e56')}${_L('M150 142q2 8-8 10', '#2a2e34', 3)}${_R(180, 122, 10, 6, 1, '#e8c84a')}${_L('M130 150q-10 20 0 30', '#222', 2)}`,
+  'Pad DualSense': (u, p) => `${SH(100, 172, 80, 7)}${_gl(u + 'd', '#ffffff', '#c3c9d0')}${_P('M40 72q-20 4-28 60-4 30 14 36 14 4 26-20l12-18h72l12 18q12 24 26 20 18-6 14-36-8-56-28-60z', `url(#${u}d)`)}${_P('M60 70h80v22q0 8-8 8H68q-8 0-8-8z', '#1a1e24')}
+${_P('M60 70h80', 'none', 'stroke="#4aa0ff" stroke-width="3"')}${_C(72, 118, 12, '#1a1e24')}${_C(128, 118, 12, '#1a1e24')}${_P('M38 92h8v-8h6v8h8v6h-8v8h-6v-8h-8z', '#2a2e34')}${_rep(4, i => _C(156 + [0, 10, 0, -10][i], 86 + [-8, 0, 8, 0][i], 4, '#e6e9ee', 'stroke="#2a2e34" stroke-width="1.5"'))}${_C(100, 110, 3, '#2a2e34')}`,
+  'PSP 3004': (u, p) => `${SH(100, 156, 92, 7)}${_gl(u + 'p', p[1], p[0])}${_R(6, 64, 188, 84, 40, `url(#${u}p)`)}${_scr(50, 72, 100, 66, 3, u + 's', '#4a8a3a', '#0a2a10')}${_P('M58 124l20-24 14 14 18-26 30 36z', '#2a5a1a')}${_C(130, 88, 7, '#ffe84a')}
+${_P('M18 104h8v-8h6v8h8v6h-8v8h-6v-8h-8z', '#aab2bc')}${_rep(4, i => _C(174 + [0, 8, 0, -8][i], 106 + [-8, 0, 8, 0][i], 3.6, '#aab2bc'))}${_C(32, 132, 6, '#555')}${_T(100, 146, 6, 'PSP', '#aab2bc', 700)}`,
+  'Xbox Series X': (u, p) => `${SH(100, 192, 50, 6)}${_gl(u + 'x', '#2a2c30', '#0a0b0c', 1)}${_R(56, 20, 88, 170, 6, `url(#${u}x)`)}${_E(100, 26, 40, 5, '#0a0b0c')}<defs>${RG(u + 'g', '#3aff6a', '#0a2a10')}</defs>${_E(100, 25, 30, 3.5, `url(#${u}g)`, 'opacity=".8"')}
+${_rep(30, i => _C(74 + (i % 6) * 10, 24 + Math.floor(i / 6) * 0.1, .8, '#000'))}${_C(70, 44, 4, '#fff', 'opacity=".9"')}${_R(64, 164, 10, 4, 1, '#3a3e44')}${_L('M144 22v166', '#fff', 1, 'opacity=".12"')}`,
+  'Gogle VR Quest 3': (u, p) => `${SH(100, 172, 80, 7)}${_P('M20 100q-10 50 40 60M180 100q10 50-40 60', 'none', 'stroke="#c3c9d0" stroke-width="12" stroke-linecap="round"')}${_gl(u + 'q', '#ffffff', '#c3c9d0')}${_R(26, 64, 148, 80, 34, `url(#${u}q)`)}
+${_R(36, 74, 128, 60, 26, '#e8ebee')}${_rep(3, i => _R(56 + i * 34, 86, 18, 12, 5, '#1a1e24') + _C(65 + i * 34, 92, 3, '#2a4a7a'))}${_E(70, 118, 10, 6, '#1a1e24')}${_E(130, 118, 10, 6, '#1a1e24')}${_G(34, 70, 80, 30, .3)}`,
+  /* ===== KOMPUTERY ===== */
+  'Drukarka atramentowa': (u, p) => `${SH(100, 182, 86, 6)}${_P('M60 70l6-40h68l6 40z', '#fff', 'stroke="#ddd"')}${_rep(4, i => _L(`M74 ${42 + i * 7}h${50 - i * 8}`, '#aaa', 1.5))}${_gl(u + 'h', '#4a4e56', '#1a1c20')}${_R(16, 70, 168, 90, 10, `url(#${u}h)`)}
+${_R(36, 138, 128, 10, 3, '#0a0b0c')}${_P('M44 148h112l8 26H36z', '#2a2e34')}${_R(130, 84, 40, 20, 3, '#1a2a3a')}${_rep(4, i => _C(134 + i * 10, 116, 3, ['#00d0ff', '#ff3aa0', '#ffe03a', '#111'][i], 'stroke="#555"'))}${_T(52, 96, 12, 'hp', '#fff', 900)}`,
+  'Czytnik Kindle Paperwhite': (u, p) => `${SH(100, 192, 50, 5)}${_gl(u + 'k', '#2a2e34', '#0a0b0c')}${_R(44, 8, 112, 182, 10, `url(#${u}k)`)}${_R(52, 18, 96, 152, 3, '#ecebe4')}
+${_T(100, 36, 9, 'Rozdział 1', '#222', 700, 'Georgia,serif')}${_rep(14, i => _L(`M60 ${48 + i * 8.6}h${i % 5 === 4 ? 44 : 80}`, '#555', 1.6))}${_T(100, 182, 7, 'kindle', '#888', 500)}`,
+  'Klawiatura mechaniczna RGB': (u, p) => `${SH(100, 158, 94, 7)}${_gl(u + 'k', '#2a2e34', '#0a0b0c')}${_R(4, 64, 192, 88, 8, `url(#${u}k)`, 'transform="skewX(-6) translate(8 0)"')}<g transform="skewX(-6) translate(8 0)">${_rep(48, i => { const x = 12 + (i % 12) * 15, y = 72 + Math.floor(i / 12) * 18, h = (i * 27) % 360; return _R(x, y, 12, 14, 2, `hsl(${h},90%,60%)`, 'opacity=".25"') + _R(x + 1.5, y + 1, 9, 10, 2, '#1a1c20'); })}
+${_R(44, 136, 90, 12, 2, '#1a1c20', 'stroke="hsl(200,90%,60%)" stroke-opacity=".5"')}</g>${_L('M20 64q-20-20 10-40', '#222', 4)}`,
+  'Monitor gamingowy 27"': (u, p) => `${SH(100, 188, 60, 6)}${_P('M84 140h32l10 40H74z', '#2a2e34')}${_E(100, 182, 46, 8, '#1a1c20')}${_R(6, 26, 188, 118, 6, '#1a1c20')}<defs><linearGradient id="${u}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3a6a"/><stop offset="1" stop-color="#3a2aff"/></linearGradient></defs>${_R(12, 32, 176, 100, 3, `url(#${u}s)`)}
+${_P('M12 132l50-50 30 30 40-50 56 70z', '#0a0a1a', 'opacity=".55"')}${_C(150, 56, 10, '#ffe8a0')}${_R(90, 136, 20, 3, 1, '#ff3a3a')}${_G(14, 34, 80, 50, .15)}`,
+  'iPad Air': (u, p) => `${SH(100, 186, 76, 6)}${_gl(u + 'i', p[2], p[1], 1)}${_R(22, 20, 156, 166, 14, `url(#${u}i)`, 'transform="rotate(-6 100 100)"')}<g transform="rotate(-6 100 100)"><defs><linearGradient id="${u}w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb86a"/><stop offset=".5" stop-color="#ff6aa8"/><stop offset="1" stop-color="#6a4aff"/></linearGradient></defs>${_R(30, 28, 140, 150, 8, `url(#${u}w)`)}
+${_rep(12, i => _R(42 + (i % 4) * 32, 44 + Math.floor(i / 4) * 32, 22, 22, 6, '#fff', 'opacity=".5"'))}${_R(82, 168, 36, 3, 1.5, '#fff')}</g>${_L('M176 30l14 130', '#e6e9ee', 7)}${_L('M190 160l2 8', '#2a2e34', 3)}`,
+  'Commodore 64': (u, p) => `${SH(100, 176, 94, 7)}${_gl(u + 'c', '#d8cfb8', '#9a907a')}${_P('M10 160l14-70h152l14 70z', `url(#${u}c)`)}${_P('M24 90h152l-2 8H26z', '#e8e0cc')}<g>${_rep(52, i => { const r = Math.floor(i / 13), c = i % 13; return _R(34 + c * 10 + r * 3, 104 + r * 11, 8, 8, 1, '#4a3a2a'); })}</g>
+${_R(70, 148, 70, 7, 2, '#4a3a2a')}${_R(164, 104, 10, 8, 1, '#b8743a')}${_R(164, 116, 10, 8, 1, '#b8743a')}${_T(46, 98, 6, 'commodore 64', '#4a3a2a', 700)}${_rep(4, i => _R(130 + i * 6, 94, 4, 2, 0, ['#d83a2a', '#e8a02a', '#4aa04a', '#2a6ad8'][i]))}`,
+  /* ===== AUDIO / RTV ===== */
+  'Głośnik Echo Dot': (u, p) => `${SH(100, 168, 66, 8)}<defs>${RG(u + 'e', p[2], p[1])}</defs>${_P('M34 100q0 62 66 62t66-62z', `url(#${u}e)`)}${_E(100, 100, 66, 30, p[1])}${_E(100, 98, 62, 26, '#2a2e34')}
+${_E(100, 98, 62, 26, 'none', 'stroke="#3ad0ff" stroke-width="4" opacity=".9"')}${_rep(4, i => _C(70 + i * 20, 98, 4, '#5a6068'))}${_rep(60, i => _C(44 + (i % 15) * 8, 118 + Math.floor(i / 15) * 9, 1.2, '#000', 'opacity=".25"'))}`,
+  'AirPods Pro 2': (u, p) => `${SH(100, 176, 64, 7)}${_gl(u + 'a', '#ffffff', '#d6dae0')}${_R(36, 90, 128, 82, 28, `url(#${u}a)`)}${_P('M36 112q0-48 64-48t64 48z', `url(#${u}a)`, 'transform="rotate(-18 36 112)"')}${_L('M36 112h128', '#c3c9d0', 1.5)}
+${_E(78, 104, 16, 12, '#fff', 'stroke="#ccc"')}${_E(122, 104, 16, 12, '#fff', 'stroke="#ccc"')}${_E(74, 100, 6, 5, '#2a2e34')}${_E(118, 100, 6, 5, '#2a2e34')}${_C(100, 140, 3, '#4aff8a')}${_R(94, 166, 12, 4, 2, '#aaa')}`,
+  'Soundbar z subwooferem': (u, p) => `${SH(100, 184, 92, 6)}${_gl(u + 's', '#3a3e44', '#0a0b0c')}${_R(130, 80, 64, 100, 6, `url(#${u}s)`)}${_C(162, 130, 24, '#1a1c20', 'stroke="#555" stroke-width="2"')}${_C(162, 130, 10, '#2a2e34')}
+${_R(6, 132, 120, 24, 12, `url(#${u}s)`)}${_rep(40, i => _C(16 + (i % 20) * 5.4, 140 + Math.floor(i / 20) * 7, 1.2, '#555'))}${_C(66, 152, 1.5, '#fff')}${_R(40, 40, 16, 60, 6, '#1a1c20', 'transform="rotate(20 48 70)"')}${_C(46, 50, 3, '#c22', 'transform="rotate(20 48 70)"')}`,
+  'Radiomagnetofon „jamnik”': (u, p) => `${SH(100, 178, 94, 6)}${_P('M40 56q60-30 120 0', 'none', 'stroke="#8a9096" stroke-width="7"')}${_gl(u + 'j', '#c3c9d0', '#5a6068')}${_R(6, 56, 188, 116, 10, `url(#${u}j)`)}${[44, 156].map(x => _C(x, 122, 32, '#1a1c20') + _C(x, 122, 26, '#2a2e34', 'stroke="#555"') + _C(x, 122, 8, '#5a6068')).join('')}
+${_R(80, 100, 40, 40, 3, '#1a1c20')}${_R(84, 108, 32, 20, 2, '#e8dcc0')}${_C(92, 118, 5, '#5a4a3a')}${_C(108, 118, 5, '#5a4a3a')}${_R(14, 64, 172, 22, 3, '#1a2a1a')}${_L('M22 75h156', '#ff8a3a', 1)}${_R(98, 68, 2, 14, 0, '#ff3a3a')}${_rep(6, i => _R(80 + i * 7, 146, 5, 10, 1, '#2a2e34'))}`,
+  'Telewizor 55" 4K': (u, p) => `${SH(100, 182, 90, 6)}${_P('M34 160l-10 20h12l10-20zM166 160l10 20h-12l-10-20z', '#2a2e34')}${_R(4, 40, 192, 120, 4, '#0a0b0c')}<defs><linearGradient id="${u}t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4aa0ff"/><stop offset="1" stop-color="#b8e8ff"/></linearGradient></defs>${_R(8, 44, 184, 108, 2, `url(#${u}t)`)}
+${_P('M8 152l40-40 26 20 44-52 74 72z', '#2a6a3a')}${_P('M8 152l60-24 50 24z', '#3a8a4a')}${_C(152, 70, 12, '#fff8c0')}${_P('M110 80l8-14 8 14z', '#fff', 'opacity=".6"')}${_T(100, 158, 5, 'LG', '#aaa', 700)}${_G(10, 46, 90, 50, .15)}`,
+  /* ===== FOTO ===== */
+  'Cyfrówka IXUS': (u, p) => `${SH(100, 156, 76, 6)}${_gl(u + 'x', p[2], p[1])}${_R(24, 64, 152, 88, 12, `url(#${u}x)`)}${_C(66, 108, 28, '#8a9096')}${_C(66, 108, 22, '#2a2e34')}<defs>${RG(u + 'l', '#4a6aaa', '#0a0a1a')}</defs>${_C(66, 108, 15, `url(#${u}l)`)}${_C(60, 102, 4, '#fff', 'opacity=".6"')}
+${_R(112, 74, 22, 12, 2, '#e8ebee', 'stroke="#aaa"')}${_R(140, 74, 26, 8, 3, '#2a2e34')}${_T(140, 140, 9, 'IXUS', p[0], 900)}${_R(132, 58, 26, 6, 2, '#8a9096')}${_G(28, 68, 60, 30, .25)}`,
+  'Kamera VHS': (u, p) => `${SH(100, 174, 90, 7)}${_gl(u + 'v', '#3a3e44', '#121416')}${_R(28, 70, 138, 82, 12, `url(#${u}v)`)}${_R(4, 82, 40, 52, 8, '#2a2e34')}${_C(20, 108, 22, '#1a1c20')}<defs>${RG(u + 'l', '#6a4aaa', '#050510')}</defs>${_C(18, 108, 15, `url(#${u}l)`)}
+${_R(124, 46, 60, 22, 6, '#2a2e34')}${_R(176, 48, 14, 18, 4, '#1a1c20')}${_R(60, 96, 70, 44, 4, '#1a1c20')}${_R(66, 102, 58, 32, 2, '#d8d0b8')}${_R(70, 108, 50, 16, 1, '#2a2e34')}${_T(95, 92, 7, 'VHS · Panasonic', '#ccc', 700)}${_C(150, 96, 5, '#c22')}${_P('M166 120h14v22h-14', 'none', 'stroke="#2a2e34" stroke-width="5"')}`,
+  'Instax Mini 12': (u, p) => `${SH(100, 182, 74, 6)}${_gl(u + 'f', p[2], p[1])}${_R(30, 34, 140, 142, 26, `url(#${u}f)`)}${_C(100, 112, 42, '#fff', 'opacity=".75"')}${_C(100, 112, 32, '#2a2e34')}<defs>${RG(u + 'l', '#4a5a8a', '#05050a')}</defs>${_C(100, 112, 22, `url(#${u}l)`)}${_C(92, 104, 5, '#fff', 'opacity=".6"')}
+${_R(44, 46, 34, 22, 6, '#fff', 'opacity=".85"')}${_R(126, 46, 20, 20, 5, '#2a2e34')}${_R(64, 6, 72, 34, 2, '#fff')}${_R(68, 10, 64, 22, 1, '#6aa0d0')}${_T(100, 168, 9, 'instax', '#fff', 900)}`,
+  /* ===== NARZĘDZIA ===== */
+  'Wkrętarka akumulatorowa': (u, p) => `${SH(100, 186, 64, 6)}${_P('M60 50h84q14 0 14 14v14q0 14-14 14h-40l-8 60H70l6-60h-16z', '#2a5aa8')}${_R(150, 58, 20, 26, 4, '#1a1c20')}${_R(170, 66, 22, 10, 2, '#9aa2ac')}${_L('M192 71h6', '#9aa2ac', 3)}
+${_R(52, 150, 64, 32, 6, '#1a1c20')}${_T(84, 170, 9, 'PARKSIDE', '#4aa0ff', 900)}${_R(96, 96, 10, 18, 3, '#e8c84a')}${_R(66, 60, 70, 14, 4, '#1a3a6a')}${_G(64, 52, 60, 20, .2)}`,
+  'Dalmierz laserowy': (u, p) => `${SH(100, 186, 40, 5)}${_L('M100 20L100 4', '#ff2a2a', 3, 'opacity=".8"')}${_gl(u + 'd', '#3ab85a', '#1a5a2a')}${_R(64, 20, 72, 160, 14, `url(#${u}d)`)}${_R(70, 26, 60, 148, 10, '#1a1e24')}
+${_R(78, 36, 44, 34, 3, '#c8d8b0')}${_T(100, 60, 13, '3,42m', '#1a2a10', 700, 'monospace')}${_C(100, 100, 13, '#e64a2a')}${_rep(4, i => _R(80 + (i % 2) * 26, 122 + Math.floor(i / 2) * 18, 14, 12, 3, '#3a3e44'))}${_T(100, 166, 7, 'BOSCH', '#c22', 900)}${_C(100, 22, 3, '#ff2a2a')}`,
+  'Myjka ciśnieniowa K5': (u, p) => `${SH(100, 190, 80, 6)}${_gl(u + 'k', '#ffe84a', '#d8a800')}${_P('M40 180l-10-90q-2-30 30-34h40q30 4 30 34l-6 90z', `url(#${u}k)`)}${_C(46, 176, 14, '#1a1c20')}${_C(46, 176, 6, '#666')}${_R(64, 34, 6, 30, 2, '#2a2e34')}${_R(64, 30, 52, 8, 4, '#2a2e34')}
+${_T(85, 120, 12, 'KÄRCHER', '#1a1c20', 900)}${_C(110, 90, 8, '#2a2e34')}${_P('M120 150q50 20 60-40', 'none', 'stroke="#1a1c20" stroke-width="4"')}${_P('M168 110l10-24h10l-6 30z', '#2a2e34')}${_L('M182 88l6-60', '#9aa2ac', 4)}${_rep(5, i => _L(`M188 26l${-8 + i * 4} -20`, '#7ad0ff', 1.5, 'opacity=".7"'))}`,
+  'Piła łańcuchowa MS 180': (u, p) => `${SH(100, 172, 90, 6)}${_R(96, 96, 100, 24, 12, '#c3c9d0')}${_rep(16, i => _P(`M${100 + i * 6} 94l3-5 3 5`, '#555'))}${_rep(16, i => _P(`M${100 + i * 6} 122l3 5 3-5`, '#555'))}${_gl(u + 's', '#ff8a2a', '#c85a0a')}
+${_P('M20 150q-6-60 30-70h60q16 0 16 16v40q0 16-16 16H40q-14 0-20-2z', `url(#${u}s)`)}${_P('M30 80q10-30 50-30h20', 'none', 'stroke="#2a2e34" stroke-width="8"')}${_R(28, 112, 60, 30, 6, '#3a3e44')}${_T(58, 132, 11, 'STIHL', '#fff', 900)}${_R(110, 70, 6, 26, 2, '#2a2e34')}`,
+  /* ===== SPORT ===== */
+  'Rolki': (u, p) => `${SH(100, 188, 70, 6)}${_gl(u + 'r', p[2], p[1])}${_P('M60 30h50q10 0 10 10v50q30 6 46 26 6 10 0 24H40q-6 0-6-8l10-60q4-20 16-26z', `url(#${u}r)`)}${_P('M60 36h44v56H56z', p[0], 'opacity=".5"')}${_rep(4, i => _L(`M66 ${48 + i * 12}h34`, '#fff', 2.5))}
+${_R(40, 148, 132, 10, 3, '#2a2e34')}${_rep(4, i => _C(54 + i * 32, 170, 13, '#e8e04a', 'stroke="#2a2e34" stroke-width="3"') + _C(54 + i * 32, 170, 4, '#9aa2ac'))}`,
+  'Deskorolka': (u, p) => `${SH(100, 160, 92, 8)}<g transform="rotate(-14 100 110)">${_P('M14 100q0-14 18-14h136q18 0 18 14t-18 14H32q-18 0-18-14z', '#1a1c20')}${_P('M18 96q0-10 14-10h136q14 0 14 10', 'none', 'stroke="#3a3e44" stroke-width="3"')}
+${_P('M60 92l20-6 6 14-22 6z', p[3])}${_C(120, 98, 9, '#ff4a4a')}${_P('M140 90h20l-6 16h-14z', '#4aa0ff')}${_rep(4, i => _C([46, 62, 138, 154][i], 120, 8, '#f4e8c8', 'stroke="#aaa"'))}${_R(42, 112, 24, 6, 2, '#9aa2ac')}${_R(134, 112, 24, 6, 2, '#9aa2ac')}</g>`,
+  'Hantle regulowane': (u, p) => `${SH(100, 180, 92, 7)}${[62, 136].map((y, k) => `<g>${_L(`M24 ${y}h152`, '#9aa2ac', 8)}${_rep(4, i => _R(30 + i * 9, y - 26 + i * 3, 8, 52 - i * 6, 2, i % 2 ? '#2a2e34' : p[1]))}${_rep(4, i => _R(162 - i * 9, y - 26 + i * 3, 8, 52 - i * 6, 2, i % 2 ? '#2a2e34' : p[1]))}${_R(84, y - 6, 32, 12, 4, '#3a3e44')}</g>`).join('')}${_T(100, 104, 9, '24 KG', '#fff', 900)}`,
+  'Hulajnoga elektryczna': (u, p) => `${SH(100, 188, 90, 6)}${_L('M144 172L120 24', '#2a2e34', 9)}${_L('M98 26h44', '#2a2e34', 7)}${_R(110, 20, 20, 10, 3, '#1a1c20')}${_C(122, 25, 2.5, '#4aa0ff')}${_P('M30 160h112l6 10H26z', '#2a2e34')}${_R(34, 154, 106, 8, 3, '#555')}
+${_C(36, 172, 16, '#1a1c20')}${_C(36, 172, 6, '#9aa2ac')}${_C(150, 172, 16, '#1a1c20')}${_C(150, 172, 6, '#ff3a3a')}${_T(90, 152, 7, 'mi', '#ff8a3a', 900)}${_L('M118 36l-6-4', '#fff', 2, 'opacity=".4"')}`,
+  /* ===== ZEGARKI ===== */
+  'Opaska Mi Band 8': (u, p) => `${SH(100, 186, 40, 5)}${_R(80, 8, 40, 184, 18, '#1a1c20')}${_rep(8, i => _C(100, 150 + i * 4, 1.6, '#000'))}${_gl(u + 'b', '#3a3e44', '#0a0b0c')}${_R(72, 64, 56, 72, 28, `url(#${u}b)`)}
+${_R(78, 72, 44, 56, 22, '#000')}${_T(100, 98, 15, '08:41', '#fff', 700)}${_T(100, 114, 8, '7 532 kroków', '#ff8a3a', 600)}${_P('M84 104a16 16 0 0 1 32 0', 'none', 'stroke="#4aff8a" stroke-width="2"')}`,
+  'Apple Watch Series 9': (u, p) => `${SH(100, 190, 40, 5)}${_R(72, 4, 56, 192, 14, p[1])}${_rep(6, i => _C(100, 150 + i * 8, 2, p[0]))}${_gl(u + 'a', '#e6e9ee', '#6a7078', 1)}${_R(56, 50, 88, 100, 24, `url(#${u}a)`)}${_R(144, 76, 8, 18, 3, '#9aa2ac')}
+${_R(62, 56, 76, 88, 20, '#000')}${[[0, '#ff2a6a'], [1, '#aaff2a'], [2, '#2ad8ff']].map(([i, c]) => `<circle cx="100" cy="100" r="${30 - i * 9}" fill="none" stroke="${c}" stroke-width="7" stroke-dasharray="${(120 - i * 40) * .7} 400" transform="rotate(-90 100 100)" stroke-linecap="round"/>`).join('')}${_T(100, 74, 8, '10:09', '#fff', 700)}`
+});
+
 /* ===== Licytacje na zapleczu ===== */
 const RIVALS = [
   { n: 'Pan Ryszard', d: 'antykwariusz z Mokotowa', seed: 3301, type: 'collector', greed: 1.05 },
@@ -5538,7 +5747,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = 'cdf03e7fe8';
+const BUILD = '9c7ced30d2';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
