@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="8b596201a5">
+<meta name="build" content="6ea8119802">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -1410,6 +1410,14 @@ button.hc.on { border-color: #e0533f; background: rgba(224, 83, 63, .25); }
 @media (max-width: 700px) { .lap { width: 100%; } }
 .lscr.dim { filter: none; box-shadow: inset 0 0 0 3000px rgba(0, 0, 0, .32); }
 @media (max-width: 700px) { .lbar { padding-right: 46px; } .lbr span { display: none; } }
+@media (max-width: 700px) {
+  .lapov { display: flex; flex-direction: column; justify-content: stretch; }
+  .lap { width: 100% !important; flex: 1; min-height: 0; }
+  .ldock { gap: 3px; padding: 5px; } .ldock .lico { width: 38px; height: 38px; }
+  .lbl { min-width: 0; overflow: hidden; } .lbl b:not(.logo) { overflow: hidden; text-overflow: ellipsis; }
+}
+.llock .btn { margin-top: 12px; font-size: 15px; } .llock p strong { color: #1c2430; }
+.pmr small { color: #6a7484; font-size: 12px; }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -5967,7 +5975,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '8b596201a5';
+const BUILD = '6ea8119802';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -7622,7 +7630,7 @@ const SI = {
 function lapHTML() {
   const b = bInit(), app = ui.lap, u = unpaid(), d = typeof gameDate === 'function' ? gameDate() : new Date();
   const dn = ['niedz.', 'pon.', 'wt.', 'śr.', 'czw.', 'pt.', 'sob.'][d.getDay()], mn = ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'][d.getMonth()];
-  const apps = LAPPS.filter(a => a[0] !== 'perm' || (coopL() && coopBoss()));
+  const apps = LAPPS;
   const active = app !== 'home' ? (LAPPS.find(a => a[0] === app) || [, ''])[1] : 'Pulpit';
   const bar = `<div class="lbar"><span class="lbl"><b class="logo">◉</b><b>${esc(active)}</b><i>Plik</i><i>Edycja</i><i>Widok</i><i>Okno</i></span><span class="lbr">${SI.wifi(!b.off.net)}${SI.bat()}<span>${dn} ${d.getDate()} ${mn}</span><b>${clock()}</b></span></div>`;
   const badge = id => id === 'inv' && u.length ? `<em>${u.length}</em>` : id === 'prn' && (b.sup.paper <= 5 || b.sup.ink <= 5) ? '<em>!</em>' : '';
@@ -7665,8 +7673,9 @@ function lapWin(app) {
     c = `<div class="prn"><div class="prnimg">🖨️</div><div class="prow"><span>Papier</span>${bar(b.sup.paper, 200)}<b>${b.sup.paper}</b></div><div class="prow"><span>Tusz</span>${bar(b.sup.ink, 200)}<b>${b.sup.ink}</b></div>
 <p class="hint">Kasa fiskalna drukuje paragon przy każdej sprzedaży. Jeden paragon zużywa 1 kawałek papieru i 1 porcję tuszu. Gdy czegoś zabraknie, sprzedasz bez paragonu – a to ryzyko przy kontroli.</p><button class="btn ghost wide" data-a="lapApp" data-v="shop">📦 Zamów w Hurtowni</button></div>`;
   } else if (app === 'perm') {
-    if (!coopL() || !coopBoss()) c = lapLocked();
-    else c = `<div class="perm"><p class="hint">Jako szef decydujesz, kto ma dostęp do banku, faktur i podatków.</p>${(NET.members || []).map(m => { const me = m.user_id === NET.user.id, on = me || !!b.perm[m.user_id]; return `<div class="pmr"><span>${esc(me ? (m.nick || 'Ty') + ' (szef)' : m.nick || nickOf(m.user_id))}</span>${me ? '<em>pełny dostęp</em>' : `<button class="tog ${on ? 'on' : ''}" data-a="lapPerm" data-v="${m.user_id}" aria-label="Dostęp do banku"><i></i></button>`}</div>`; }).join('')}</div>`;
+    const bossId = coopL() && NET.shop ? NET.shop.owner : null, boss = coopL() && coopBoss();
+    if (!coopL()) c = `<div class="llock">👥<b>Uprawnienia dla ekipy</b><p>Grasz teraz solo, więc masz pełny dostęp do wszystkiego. Uprawnienia przydają się, gdy grasz ze znajomymi: załóż wspólny lombard w zakładce <strong>Ekipa</strong>, a jako szef nadasz tu dostęp do banku, faktur i podatków wybranym osobom.</p><button class="btn main" data-a="lapToTeam">👥 Przejdź do Ekipy</button></div>`;
+    else c = `<div class="perm"><p class="hint">${boss ? 'Jako szef decydujesz, kto ma dostęp do banku, faktur i podatków. Przełącz, żeby nadać albo odebrać dostęp.' : 'Uprawnienia może zmieniać tylko szef lombardu. Poproś go o dostęp, jeśli chcesz płacić faktury.'}</p>${(NET.members || []).map(m => { const isB = m.user_id === bossId, on = isB || !!b.perm[m.user_id], me = m.user_id === NET.user.id; return `<div class="pmr"><span><b>${esc(m.nick || nickOf(m.user_id))}</b>${me ? ' <small>(Ty)</small>' : ''}${isB ? ' <small>👑 szef</small>' : ''}</span>${isB ? '<em>pełny dostęp</em>' : boss ? `<button class="tog ${on ? 'on' : ''}" data-a="lapPerm" data-v="${m.user_id}" aria-label="Dostęp do banku"><i></i></button>` : `<em>${on ? '✅ ma dostęp' : '— brak dostępu'}</em>`}</div>`; }).join('')}</div>`;
   }
   return `<div class="lwin">${head}<div class="lwin-b">${c}</div></div>`;
 }
@@ -7696,6 +7705,8 @@ ACT.lapFix = () => {
 };
 ACT.lapRepay = () => { if (!canBank()) return; const m0 = S.money; repay(); if (S.money < m0) blog('Spłata kredytu', -(m0 - S.money)); render(); };
 ACT.lapPerm = v => { if (!coopL() || !coopBoss()) return; const b = bInit(); if (b.perm[v]) delete b.perm[v]; else b.perm[v] = true; sfx('tick'); save(); render(); };
+
+ACT.lapToTeam = () => { ui.lap = null; ui.lapDrawn = false; ui.tab = 'ekipa'; render(); };
 
 /* ===== Kasa fiskalna po sprzedaży + dowód osobisty i umowa przy skupie / zastawie ===== */
 const docsOn = () => S.tut >= 3 && !S.challenge && !(navigator.webdriver && !window.__docs);
