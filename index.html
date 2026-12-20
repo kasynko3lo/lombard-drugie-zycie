@@ -1678,6 +1678,18 @@ button.hc.on { border-color: #e0533f; background: rgba(224, 83, 63, .25); }
 .till + .ctrbtns { grid-template-columns: auto 1fr 1.4fr; }
 .till + .ctrbtns { grid-template-columns: 1fr 1.7fr; } #tillAuto { grid-column: 1 / -1; padding: 9px; font-size: 14px; }
 
+/* ---------- wykup zastawu: umowa i dowód ---------- */
+.rdm .rdgrid { display: grid; gap: 10px; margin: 8px 0 10px; }
+.rdm .paper { margin: 0; font-size: 12.5px; position: relative; }
+.rdm .paper p { margin: 3px 0; display: flex; justify-content: space-between; gap: 8px; } .rdm .paper p span { color: #7a6a52; }
+.rdm .paper.copy { background: #eef3fb; } .rdm .paper.copy::after { content: 'KOPIA LOMBARDU'; position: absolute; right: 8px; top: 8px; font: 700 9px Arial; letter-spacing: 1px; color: #3a5a9a; border: 1.5px solid #3a5a9a; padding: 1px 4px; border-radius: 3px; transform: rotate(6deg); opacity: .7; }
+.rdm .paper .ph { float: left; width: 42px; height: 42px; margin: 0 8px 4px 0; border-radius: 6px; overflow: hidden; background: #cdd6e4; }
+.rdm .paper .ph svg { width: 100%; height: 100%; }
+.rdm .nopaper { padding: 18px 12px; border: 2px dashed rgba(239,224,189,.25); border-radius: 8px; text-align: center; color: var(--mut); font-size: 14px; }
+.rdm .rdlbl { font: 700 11px var(--bd, inherit); letter-spacing: 1px; text-transform: uppercase; color: var(--mut); margin-bottom: 4px; display: block; }
+.rdm .idcard { margin: 0; }
+.rdm .ctrbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .rdm .ctrbtns.three { grid-template-columns: 1fr; }
+@media (min-width: 700px) { .rdm { max-width: 760px !important; } .rdm .rdgrid { grid-template-columns: 1fr 1fr; } .rdm .rdgrid > .wide { grid-column: 1 / -1; } }
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
 <filter id="matF" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
@@ -4491,6 +4503,8 @@ function pawnTake(c, price) {
   pInit(); const it = c.item;
   S.money -= price; it.paid = price; it.days = 0;
   const p = { item: it, loan: price, repay: repayOf(price), due: S.day + c.days, name: c.name, seed: c.seed, type: c.type, since: S.day };
+  if (typeof idOf === 'function') { const d = idOf(c); p.idn = d.nr; p.idName = d.name; p.idb = d.birth; }
+  p.cnr = 'Z/' + S.day + '/' + String(1 + ((S.stats.pawns || 0) % 999)).padStart(3, '0');
   S.pawns.push(p);
   S.stats.pawns = (S.stats.pawns || 0) + 1; S.dayLog.spent += price;
   c.said = 'Dziękuję! Wrócę za ' + c.days + ' dni, obiecuję.'; c.mood = 1; c.done = true; ui.phase = 'done'; sfx('cash');
@@ -4515,15 +4529,15 @@ function pawnVisitor() {
   if (!p.redeem) return null; // nie przyszedł – rozstrzygnie się przy otwarciu kolejnego dnia
   return { kind: 'redeem', type: p.type, seed: p.seed, name: p.name, item: p.item, pid: p.item.uid, said: 'Dzień dobry! Przychodzę wykupić zastaw – ' + p.item.model + '. Mam ' + fmt(p.repay) + ', tak jak się umawialiśmy.', mood: 1, pat: 3, patMax: 3 };
 }
-function pawnRedeem() {
+function pawnRedeem(amt) {
   const c = S.cust; if (!c || c.kind !== 'redeem' || c.done) return;
   const i = S.pawns.findIndex(x => x.item.uid === c.pid); if (i < 0) return;
   const p = S.pawns[i]; S.pawns.splice(i, 1);
-  const prof = p.repay - p.loan;
-  S.money += p.repay; S.dayLog.earned += p.repay; S.dayLog.profit += prof; S.stats.profit += prof; S.stats.redeemed = (S.stats.redeemed || 0) + 1;
+  const pay = typeof amt === 'number' ? amt : p.repay, prof = pay - p.loan;
+  S.money += pay; S.dayLog.earned += pay; S.dayLog.profit += prof; S.stats.profit += prof; S.stats.redeemed = (S.stats.redeemed || 0) + 1;
   gainXP(Math.max(15, prof));
   c.said = 'Dziękuję, że go Pan przechował. Do zobaczenia!'; c.mood = 1; c.done = true; ui.phase = 'gone'; ui.anim = 'leave';
-  sfx('cash'); toast('Wykup zastawu: +' + fmt(p.repay) + ' (odsetki ' + fmt(prof) + ')', 'good'); setTimeout(() => coinBurst(8), 30);
+  sfx('cash'); toast('Wykup zastawu: +' + fmt(pay) + ' (' + (prof >= 0 ? 'odsetki ' : 'strata ') + fmt(Math.abs(prof)) + ')', prof >= 0 ? 'good' : 'bad'); setTimeout(() => coinBurst(8), 30);
   goalAdd('profit', prof); qEvent('sell', { prof });
   if (typeof netLog === 'function') netLog('sell', 'odebrał(a) wykup zastawu: ' + itemName(p.item) + ' (+' + fmt(prof) + ' odsetek)');
   save(); render(); goNext(1400);
@@ -4560,7 +4574,7 @@ function redeemCardHTML(c) {
 <div class="say m1">${esc(c.said)}</div>
 <div class="item"><div class="ttl"><span class="rar" style="--rc:${RAR[c.item.rar].c}">${RAR[c.item.rar].n}</span><span class="cat">${esc(CAT[c.item.cat].n)}</span></div><h3>${esc(itemName(c.item))}</h3></div>
 ${p ? `<div class="facts"><div><small>Pożyczyłeś</small><b>${fmt(p.loan)}</b></div><div class="ok"><small>Oddaje z odsetkami</small><b>${fmt(p.repay)}</b></div></div>` : ''}</div>
-${ui.phase === 'talk' ? `<div class="actbar"><div class="btns"><button class="btn main" data-a="pawnRedeem">${icon('check')} Oddaj przedmiot i weź ${p ? fmt(p.repay) : ''}</button></div></div>` : `<div class="actbar wait"><span>Klient wychodzi…</span></div>`}`;
+${ui.phase === 'talk' ? `<div class="actbar"><div class="btns">${typeof docsOn === 'function' && docsOn() && c.rs ? `<button class="btn main" data-a="rdOpen">📄 Poproś o umowę i dowód</button>` : `<button class="btn main" data-a="pawnRedeem">${icon('check')} Oddaj przedmiot i weź ${p ? fmt(p.repay) : ''}</button>`}</div></div>` : `<div class="actbar wait"><span>Klient wychodzi…</span></div>`}`;
 }
 Object.assign(ACT, { pawnRedeem: () => pawnRedeem() });
 
@@ -6944,7 +6958,7 @@ Object.assign(ACT, {
   const _rc = redeemChance;
   redeemChance = function (p) { const c = _rc.apply(this, arguments); return p && p.called ? Math.min(.97, c + .25) : c; };
   const _pr = pawnRedeem;
-  pawnRedeem = function () { const c = S.cust, p = c && (S.pawns || []).find(x => x.item.uid === c.pid); const r = _pr.apply(this, arguments); if (p && !(S.pawns || []).includes(p)) { S.stats.pawnInt = (S.stats.pawnInt || 0) + (p.repay - p.loan); save(); } return r; };
+  pawnRedeem = function () { const c = S.cust, p = c && (S.pawns || []).find(x => x.item.uid === c.pid); const r = _pr.apply(this, arguments); if (p && !(S.pawns || []).includes(p)) { S.stats.pawnInt = (S.stats.pawnInt || 0) + Math.max(0, (typeof arguments[0] === 'number' ? arguments[0] : p.repay) - p.loan); save(); } return r; };
   const _pf = pawnForfeits;
   pawnForfeits = function () { const out = _pf.apply(this, arguments); if (out && out.length) S.stats.pawnLost = (S.stats.pawnLost || 0) + out.length; return out; };
 })();
@@ -8565,6 +8579,129 @@ DESK_MQ.addEventListener ? DESK_MQ.addEventListener('change', () => render()) : 
 boot();
 setTimeout(() => document.body.classList.add('ready'), 50);
 netBoot();
+
+/* ---------- Wykup zastawu: klient musi pokazać umowę i dowód ---------- */
+function pawnDocs(p) {
+  if (!p.cnr) p.cnr = 'Z/' + (p.since || 1) + '/' + String(100 + (hashStr(p.item.uid) % 900));
+  if (!p.idn) { const d = idOf({ seed: p.seed, type: p.type, name: p.name }); p.idn = d.nr; p.idName = d.prob === 'name' ? p.name : d.name; p.idb = d.birth; }
+  return p;
+}
+function cleanId(seed, type, name, nr, birth) {
+  const d = Object.assign({}, idOf({ seed, type, name }));
+  const t = gameDate(); d.prob = null; d.name = name; if (nr) d.nr = nr; if (birth) d.birth = birth;
+  if (d.exp < t.getTime()) d.exp = new Date(t.getFullYear() + 3, 4, 10).getTime();
+  if (new Date(d.birth).getFullYear() > t.getFullYear() - 19) d.birth = new Date(t.getFullYear() - 30, 3, 12).getTime();
+  return d;
+}
+(function () {
+  const IMP_SAY = [
+    n => 'Dzień dobry, przychodzę po zastaw. Brat prosił, żebym odebrał – ' + n + ' nie mógł przyjść. Umowę mam!',
+    n => 'Dzień dobry, odbieram zastaw. Proszę, tu umowa i mój dowód.',
+    n => 'Ja w imieniu ' + n + '. Dał mi umowę, pieniądze mam, to chyba wystarczy?'
+  ];
+  const _pv = pawnVisitor;
+  pawnVisitor = function () {
+    pInit();
+    // właściciel odesłany przed chwilą (po oszuście) przychodzi dopiero za kilka wizyt
+    const wait = S.pawns.filter(x => x.wait && (S.vc || 0) < x.wait && !x.decided && x.due <= S.day);
+    wait.forEach(x => x.decided = true);
+    let c; try { c = _pv.apply(this, arguments); } finally { wait.forEach(x => x.decided = false); }
+    if (!c) return c;
+    const p = S.pawns.find(x => x.item.uid === c.pid); if (!p) return c;
+    pawnDocs(p); delete p.wait;
+    const x = rnd(), rs = p.back || (x < .56 ? 'ok' : x < .7 ? 'nocontract' : x < .86 ? 'impostor' : 'forged');
+    delete p.back;
+    c.rs = rs; c.amt = p.repay;
+    if (rs === 'impostor') {
+      const seed = ri(1, 1e9); c.seed = seed; c.name = newName(seed); c.type = pick(['cheater', 'trader', 'urgent']);
+      c.idc = cleanId(seed, c.type, c.name);
+      c.said = pick(IMP_SAY)(p.name);
+    } else {
+      c.name = p.idName; c.idc = cleanId(p.seed, p.type, p.idName, p.idn, p.idb);
+      if (rs === 'nocontract') c.said = pick(['Dzień dobry… przychodzę wykupić zastaw. Tylko że zgubiłem umowę. Ale dowód mam!', 'Dzień dobry, chcę odebrać ' + p.item.model + '. Umowa… gdzieś mi się zapodziała. Mam pieniądze i dowód.']);
+      if (rs === 'forged') { c.amt = nice(p.loan * (1.02 + rnd() * .08)); if (c.amt >= p.repay) c.amt = nice(p.repay * .85); c.said = 'Dzień dobry! Wykupuję zastaw – ' + p.item.model + '. Na umowie jest ' + fmt(c.amt) + ', proszę.'; }
+    }
+    return c;
+  };
+  // zastaw wydany oszustowi – prawdziwy właściciel przychodzi następnego dnia
+  const _pf = pawnForfeits;
+  pawnForfeits = function () {
+    const r = _pf.apply(this, arguments);
+    const cl = S.pawnClaims || []; S.pawnClaims = [];
+    cl.forEach(k => {
+      S.money -= k.comp; S.rep = clamp(S.rep - 5, 0, 100); S.dayLog.spent = (S.dayLog.spent || 0) + k.comp;
+      setTimeout(() => toast('😡 ' + k.name + ' przyszedł(a) po ' + k.it + ' – a Ty wydałeś zastaw komuś innemu! Odszkodowanie −' + fmt(k.comp) + ', −5 reputacji', 'bad'), 1800);
+    });
+    return r;
+  };
+})();
+function rdHTML() {
+  const c = S.cust, p = (S.pawns || []).find(x => x.item.uid === c.pid); if (!p) return '';
+  pawnDocs(p);
+  const na = ui.rdm.drawn ? ' noanim' : ''; ui.rdm.drawn = 1;
+  const row = (l, v) => `<p><span>${l}</span><b>${esc(v)}</b></p>`;
+  const paper = (copy, amt) => `<div class="paper ${copy ? 'copy' : ''}"><h4>UMOWA POŻYCZKI Z ZASTAWEM</h4><p class="pd">nr ${p.cnr}</p>
+${copy ? `<div class="ph">${avatar(p.seed, p.type, 0)}</div>` : ''}${row('Pożyczkobiorca', p.idName)}${row('Dowód', p.idn)}${row('Przedmiot', itemName(p.item))}${row('Pożyczka', fmt(p.loan))}${row('Do zwrotu', fmt(amt))}${row('Termin', dstr(gameDate(p.due - S.day)))}</div>`;
+  const theirs = c.rs === 'nocontract' ? `<div class="nopaper">🤷 Klient nie ma umowy</div>` : paper(false, c.amt);
+  const btns = c.rs === 'nocontract'
+    ? `<div class="ctrbtns three"><button class="btn alt" data-a="rdBack">📄 Niech wróci z umową</button><button class="btn danger" data-a="rdRefuse">⛔ Odmów – zastaw zostaje u mnie</button><button class="btn ghost" data-a="rdGive">Wydaj bez umowy (${fmt(p.repay)})</button></div>`
+    : `<div class="ctrbtns"><button class="btn danger" data-a="rdRefuse">⛔ Odmów wydania</button><button class="btn main" data-a="rdGive">✅ Wydaj i weź ${fmt(c.amt)}</button></div>`;
+  return `<div class="ov mini${na}"><div class="card modal ctrm rdm"><small class="kick">Wykup zastawu · sprawdź dokumenty</small>
+<p class="mdesc">Porównaj <b>umowę klienta</b> i <b>dowód</b> z <b>kopią w sejfie</b>. Imię i nazwisko, numer dowodu i kwota muszą się zgadzać. Bez umowy nie musisz nic wydawać.</p>
+<div class="rdgrid"><div><span class="rdlbl">📄 Umowa od klienta</span>${theirs}</div><div><span class="rdlbl">🪪 Dowód klienta</span>${idCardHTML(c)}</div><div class="wide"><span class="rdlbl">🔒 Twoja kopia z sejfu</span>${paper(true, p.repay)}</div></div>
+${btns}<button class="tskip" data-a="rdClose">Wróć</button></div></div>`;
+}
+(function () { const _ov = overlayHTML; overlayHTML = function () { if (ui.rdm && S.cust && S.cust.kind === 'redeem' && !S.cust.done) return rdHTML(); if (ui.rdm) ui.rdm = null; return _ov.apply(this, arguments); }; })();
+function rdLeave(said, mood) { const c = S.cust; ui.rdm = null; c.said = said; c.mood = mood; c.done = true; ui.phase = 'gone'; ui.anim = 'leave'; save(); render(); goNext(1600); }
+Object.assign(ACT, {
+  rdOpen: () => { if (!S.cust || S.cust.kind !== 'redeem') return; ui.rdm = {}; sfx('tick'); render(); },
+  rdClose: () => { ui.rdm = null; render(); },
+  rdGive: () => {
+    const c = S.cust; if (!c || c.done) return; const p = S.pawns.find(x => x.item.uid === c.pid); if (!p) return;
+    ui.rdm = null;
+    if (c.rs === 'impostor') {
+      const nm = p.name, it = itemName(p.item), comp = nice(Math.max(p.repay, marketVal(p.item)));
+      pawnRedeem(p.repay); c.said = 'Dzięki, szefie! Miłego dnia.';
+      S.pawnClaims = (S.pawnClaims || []).concat([{ name: nm, it, comp }]); save();
+      setTimeout(() => toast('⚠️ Na umowie było inne nazwisko niż w dowodzie! To może się źle skończyć…', 'bad'), 1300);
+    } else if (c.rs === 'forged') {
+      const lost = p.repay - c.amt; pawnRedeem(c.amt);
+      setTimeout(() => toast('⚠️ Umowa klienta była przerobiona – zapłacił ' + fmt(c.amt) + ' zamiast ' + fmt(p.repay) + ' (−' + fmt(lost) + ')', 'bad'), 1300);
+    } else pawnRedeem(p.repay);
+    render();
+  },
+  rdRefuse: () => {
+    const c = S.cust; if (!c || c.done) return; const p = S.pawns.find(x => x.item.uid === c.pid); if (!p) return;
+    if (c.rs === 'impostor') {
+      p.decided = false; p.redeem = true; p.back = 'ok'; p.wait = (S.vc || 0) + 2;
+      S.rep = clamp(S.rep + 2, 0, 100); gainXP(40); sfx('level');
+      toast('👏 Dobrze! Nazwisko w dowodzie nie zgadzało się z umową. +2 reputacji · +40 XP. Prawdziwy właściciel jeszcze przyjdzie.', 'good');
+      rdLeave(pick(['Eee… no dobra, to niech sam przyjdzie.', 'Szkoda… myślałem, że się uda.', 'Przecież mam umowę! …No dobra.']), -1);
+    } else if (c.rs === 'forged') {
+      ui.rdm = null; gainXP(30); sfx('tick');
+      toast('👏 Kwota na umowie klienta była przerobiona! Pokazałeś kopię – płaci pełne ' + fmt(p.repay) + ' · +30 XP', 'good');
+      pawnRedeem(p.repay); c.said = 'Ech… no dobra, pomyliłem się. Tu jest całość.'; c.mood = 0; render();
+    } else if (c.rs === 'nocontract') {
+      const it = p.item; S.pawns = S.pawns.filter(x => x !== p);
+      it.paid = p.loan; it.days = 0; it.tag = nice(Math.max(p.loan * 1.1, marketVal(it) * 1.05)); if (it.fake) it.tag = nice(p.loan * 1.2); S.shelf.unshift(it);
+      S.rep = clamp(S.rep - 2, 0, 100); S.stats.pawnLost = (S.stats.pawnLost || 0) + 1;
+      toast('🔒 Bez umowy nie wydajesz – ' + itemName(it) + ' zostaje u Ciebie na stałe i trafia na półki. −2 reputacji', 'gold');
+      if (typeof netLog === 'function') netLog('buy', 'zatrzymał(a) zastaw bez umowy: ' + itemName(it));
+      rdLeave('Jak to?! To moja rzecz! …Nigdy więcej tu nie przyjdę!', -1);
+    } else {
+      p.decided = false; p.redeem = true; p.back = 'ok'; p.due = S.day + 1;
+      S.rep = clamp(S.rep - 5, 0, 100); sfx('fail');
+      toast('Dokumenty były w porządku – odmówiłeś bez powodu. −5 reputacji. Klient wróci jutro.', 'bad');
+      rdLeave('Przecież wszystko się zgadza! Wrócę jutro i lepiej, żeby tym razem było inaczej.', -1);
+    }
+  },
+  rdBack: () => {
+    const c = S.cust; if (!c || c.done) return; const p = S.pawns.find(x => x.item.uid === c.pid); if (!p) return;
+    p.decided = false; p.redeem = true; p.back = 'ok'; p.due = S.day + 1;
+    toast('📄 Klient wróci jutro z umową', '');
+    rdLeave('Dobrze, poszukam w domu. Przyjdę jutro z umową.', 0);
+  }
+});
 
 /* ---------- Ekspres do kawy: klienci cierpliwsi ---------- */
 (function () {
