@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="6787dd86fb">
+<meta name="build" content="7aa574ef93">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -1192,6 +1192,41 @@ body { background: var(--grain), radial-gradient(130% 70% at 50% -10%, #33291d 0
 .sfup { margin: 0 0 6px; font-size: 14px; } .sfup small, .sfacts small { display: block; font-size: 11px; opacity: .75; font-weight: 600; }
 .sfacts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 8px; } .sfacts .btn { min-height: 54px; font-size: 13.5px; padding: 6px 8px; line-height: 1.2; }
 .sfacts .btn, .btn.sfup { flex-direction: column; gap: 2px; text-align: center; }
+/* ===== mini-gry sprawdzania v2 ===== */
+.mhead { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.mlv { display: inline-flex; gap: 3px; }
+.mlv i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, .15); }
+.mlv i.on { background: var(--brass2); box-shadow: 0 0 6px rgba(241, 207, 124, .5); }
+.mbox.uv { touch-action: none; --x: 50%; --y: 45%; }
+.mbox.uv .uvl { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at var(--x) var(--y), rgba(70, 20, 140, .05) 0, rgba(60, 20, 120, .18) 13%, rgba(6, 4, 14, .965) 21%); }
+.mbox.uv .spot.scr::before, .mbox.uv .spot.scr::after { background: #d6b4ff; box-shadow: 0 0 6px #a870ff, 0 0 2px #fff; }
+.mbox.uv .spot.flaw::before { filter: drop-shadow(0 0 4px #ff7ad0) brightness(2.2) hue-rotate(260deg); }
+.mbox.uv .spot.gem::before { opacity: .9; }
+.mbox.uv .spot.f { z-index: 2; }
+.tiles { display: grid; gap: 4px; border-radius: 14px; overflow: hidden; margin-bottom: 10px; }
+.tiles.g3 { grid-template-columns: repeat(3, 1fr); } .tiles.g4 { grid-template-columns: repeat(4, 1fr); }
+.tile { aspect-ratio: 1; padding: 0; border: 2px solid transparent; border-radius: 8px; background: radial-gradient(circle at 50% 40%, #e9dfc8, #b9a987); overflow: hidden; cursor: pointer; position: relative; }
+.tile svg { width: 100%; height: 100%; display: block; }
+.tile.on { border-color: #ff6b55; box-shadow: inset 0 0 0 2px rgba(255, 107, 85, .5); }
+.tile.on::after { content: '✕'; position: absolute; right: 4px; top: 2px; font: 800 14px var(--hd); color: #ff6b55; text-shadow: 0 1px 2px #000; }
+.holos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.holos em { display: block; text-align: center; font-style: normal; font-size: 11px; color: var(--mut); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
+.holo { display: grid; gap: 4px; padding: 8px; border-radius: 14px; background: linear-gradient(135deg, #c9d8ff, #f6c9ff 35%, #c9fff0 65%, #fff2c0); box-shadow: inset 0 0 12px rgba(255, 255, 255, .6); }
+.holo.n3 { grid-template-columns: repeat(3, 1fr); } .holo.n4 { grid-template-columns: repeat(4, 1fr); }
+.hc { aspect-ratio: 1; display: grid; place-items: center; border-radius: 8px; background: rgba(255, 255, 255, .35); color: #3a2a5a; font-size: 22px; line-height: 1; border: 2px solid transparent; padding: 0; }
+.holo.n4 .hc { font-size: 17px; }
+.holo .hc { transform: rotate(var(--rot, 0deg)); }
+button.hc.on { border-color: #e0533f; background: rgba(224, 83, 63, .25); }
+.ads { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; margin-bottom: 10px; max-height: 210px; overflow: auto; }
+.ad { padding: 7px 8px; border-radius: 10px; background: #f1e8d2; color: #2a2118; }
+.ad b { display: block; font: 700 15px var(--hd); } .ad small { font-size: 11px; color: #7a6a52; }
+.opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.opts .btn { padding: 12px 4px; font-size: 15px; }
+.axis { position: relative; height: 130px; border-radius: 14px; background: linear-gradient(180deg, #2a2620, #1c1915); box-shadow: inset 0 2px 6px rgba(0, 0, 0, .6); cursor: crosshair; margin-bottom: 4px; touch-action: manipulation; }
+.axis .dot { position: absolute; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #7ad0ff; box-shadow: 0 0 8px rgba(122, 208, 255, .6); pointer-events: none; }
+.axis .axl { position: absolute; left: 8px; right: 8px; bottom: 6px; display: flex; justify-content: space-between; font-size: 11px; color: var(--mut); pointer-events: none; }
+.axis::before { content: ''; position: absolute; left: 0; right: 0; bottom: 24px; height: 2px; background: rgba(255, 255, 255, .12); }
+.axpin { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: var(--brass2); box-shadow: 0 0 10px var(--brass2); animation: pop .25s; }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -3184,7 +3219,7 @@ function finishMini() {
   }
   if (m.kind === 'auth') {
     const said = m.ans.map(a => a === true);
-    const realDiff = m.rows.map(r => r.own !== r.ref);
+    const realDiff = m.rows.map(r => r.d != null ? r.d : r.own !== r.ref);
     const caught = it.fake && said.some((s, i) => s && realDiff[i]);
     const falseAlarm = !it.fake && said.some(s => s);
     const stolen = it.stolen && rnd() < .5 + S.up.guard * .25;
@@ -5747,7 +5782,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '6787dd86fb';
+const BUILD = '7aa574ef93';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -6948,6 +6983,194 @@ function diffK(k) { return DIFF[diffId()][k]; }
     const k = Object.keys(DIFF), i = k.indexOf(diffId());
     S.diff = k[(i + 1) % k.length]; save(); render(); toast('Poziom trudności: ' + DIFF[S.diff].n, 'gold');
   };
+})();
+
+/* ===== Mini-gry sprawdzania: warianty na zmianę + poziomy trudności + seria eksperta ===== */
+const MV = { cond: ['spots', 'uv', 'tiles'], auth: ['codes', 'measure', 'holo'], web: ['needle', 'pick', 'axis'] };
+const MV_N = { spots: 'Oględziny', uv: 'Latarka UV', tiles: 'Kontrola punktów', codes: 'Numery i oznaczenia', measure: 'Waga i wymiary', holo: 'Hologram producenta', needle: 'Wyszukiwarka', pick: 'Ogłoszenia', axis: 'Wykres cen' };
+function mLvl(it) {
+  const g = { easy: -1, normal: 0, hard: 1 }[typeof diffId === 'function' ? diffId() : 'normal'] || 0;
+  return clamp(Math.round(it.rar * .55 + (S.level - 1) * .22 + g), 0, 4);
+}
+function mPickVar(kind) {
+  S.mvLast = S.mvLast || {};
+  if (S.tut < 3) return MV[kind][0];
+  const pool = MV[kind].filter(v => v !== S.mvLast[kind]);
+  const v = pick(pool); S.mvLast[kind] = v; return v;
+}
+const mDots = lv => `<span class="mlv" title="Trudność">${[0, 1, 2, 3, 4].map(i => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</span>`;
+(function () {
+  const _check = check;
+  check = function (kind) {
+    const before = ui.mini;
+    _check.apply(this, arguments);
+    const m = ui.mini; if (!m || m === before || m.v) return;
+    const c = S.cust, it = c.item, r = seeded(hashStr(it.uid + kind + 'v2')), lv = mLvl(it);
+    m.lv = lv; m.v = mPickVar(kind);
+    if (kind === 'cond') {
+      // trudniej: więcej drobnych rys i mniej czasu
+      const extra = Math.floor(lv / 2);
+      for (let i = 0; i < extra; i++) { let x, y, k = 0; do { x = 27 + r() * 46; y = 24 + r() * 52; k++; } while (k < 40 && m.spots.some(s => Math.hypot(s.x - x, s.y - y) < 13)); m.spots.splice(Math.floor(r() * (m.spots.length + 1)), 0, { x, y, t: 'scr', a: Math.round(r() * 180) }); }
+      m.time = Math.max(5, m.time - lv * .6 + (m.v === 'uv' ? 3 : m.v === 'tiles' ? 2 : 0));
+      if (m.v === 'tiles') { m.g = lv >= 3 ? 4 : 3; m.mark = Array(m.g * m.g).fill(false); }
+    }
+    if (kind === 'auth') {
+      if (m.v === 'codes' && lv >= 2) {
+        const ab = 'ABCDEFGHJKLMNPRSTUVXZ0123456789', code = n => Array.from({ length: n }, () => ab[Math.floor(r() * ab.length)]).join('');
+        const row = { n: 'Kod partii', ref: code(3) + '-' + code(3 + (lv >= 3 ? 2 : 0)) }; row.own = row.ref;
+        if (it.fake && r() < .35) { row.own = tweak(row.ref, r); }
+        m.rows.push(row); m.ans.push(null);
+      }
+      if (m.v === 'measure') m.rows = measureRows(it, r, lv);
+      if (m.v === 'holo') holoInit(m, it, r, lv);
+      m.ans = m.rows.map(() => null);
+      m.time = Math.max(7, m.time - lv);
+    }
+    if (kind === 'web') {
+      m.zone = Math.max(.07, m.zone * (1 - lv * .09));
+      m.speed = Math.max(.6, m.speed * (1 - lv * .08));
+      if (m.v !== 'needle') { m.time = 10 - lv * .5 + S.up.laptop; webInit(m, c, it, r, lv); }
+    }
+    m.t0 = Date.now(); m.left = m.time;
+    render(); if (m.v !== 'needle') startMiniLoop2(); else startMiniLoop();
+  };
+  // timer dla nowych wariantów „ceny w sieci” (oryginalna pętla ma tylko wskaźnik)
+  function startMiniLoop2() {
+    stopMini(); const m = ui.mini; if (!m) return;
+    if (m.kind !== 'web') return startMiniLoop();
+    miniTimer = setInterval(() => {
+      if (!ui.mini || ui.mini !== m) return stopMini();
+      m.left = Math.max(0, m.time - (Date.now() - m.t0) / 1000);
+      const b = $('#mbar'); if (b) b.style.width = (m.left / m.time * 100) + '%';
+      const s = $('#msec'); if (s) s.textContent = m.left.toFixed(1) + ' s';
+      if (m.left <= 0 && !m.stopped) { m.stopped = true; m.pos = .92; finishMini(); }
+    }, 100);
+  }
+  function measureRows(it, r, lv) {
+    const big = it.base > 3000 ? 1 : 0, g = CAT[it.cat].g;
+    const w = Math.round((g === 'bizuteria' ? 6 + r() * 60 : 120 + r() * 900) * (1 + big * .3));
+    const L = Math.round(40 + r() * 240);
+    const rows = [['Waga', w, ' g'], ['Długość', L, ' mm']];
+    if (lv >= 2) rows.push([g === 'bizuteria' ? 'Grubość' : 'Szerokość', Math.round(5 + r() * 90), ' mm']);
+    const out = rows.map(([n, v, u]) => ({ n, ref: v + u, v, u, d: false }));
+    out.forEach(o => { const dv = (r() - .5) * .024; o.own = Math.round(o.v * (1 + dv)) + o.u; });
+    if (it.fake) {
+      const k = 1 + (r() < .35 ? 1 : 0), order = out.map((_, i) => i).sort(() => r() - .5).slice(0, k);
+      order.forEach(i => { const o = out[i], pct = .035 + (4 - lv) * .013; o.own = Math.round(o.v * (1 + (r() < .5 ? -1 : 1) * pct * (1 + r() * .4))) + o.u; o.d = true; if (o.own === o.ref) o.own = (o.v + 3) + o.u; });
+    }
+    return out;
+  }
+  const HG = ['◆', '●', '▲', '■', '✚', '★', '◐', '✦', '⬟', '❖'], HG2 = { '◆': '◇', '●': '○', '▲': '△', '■': '□', '★': '☆', '◐': '◑', '✦': '✧', '⬟': '⬠', '❖': '✣', '✚': '✛' };
+  function holoInit(m, it, r, lv) {
+    const n = lv >= 2 ? 4 : 3, cells = [];
+    for (let i = 0; i < n * n; i++) { const ref = HG[Math.floor(r() * HG.length)]; cells.push({ n: 'Pole ' + (i + 1), ref, own: ref, d: false }); }
+    if (it.fake) {
+      const k = 1 + (r() < .4 ? 1 : 0);
+      for (let j = 0; j < k; j++) { const i = Math.floor(r() * cells.length), c = cells[i]; c.own = lv >= 2 ? HG2[c.ref] : HG.filter(x => x !== c.ref)[Math.floor(r() * (HG.length - 1))]; c.d = true; }
+    }
+    m.rows = cells; m.n = n; m.mark = cells.map(() => false); m.rot = Math.round((r() - .5) * 2 * (lv * 6));
+  }
+  function webInit(m, c, it, r, lv) {
+    const base = appearVal(it, knownCh(c));
+    const k = 5 + Math.min(3, lv);
+    const L = [];
+    for (let i = 0; i < k; i++) L.push(base * (1 + (r() + r() + r() - 1.5) * .22));
+    L.push(base * (.35 + r() * .15)); L.push(base * (1.7 + r() * .4)); // okazja i przepłacone ogłoszenie
+    const conds = ['jak nowy', 'lekko używany', 'używany', 'do naprawy', 'z pudełkiem', 'pilne!', 'okazja', 'stan idealny'];
+    m.list = L.sort(() => r() - .5).map(v => ({ p: nice(v), t: pick(conds) }));
+    const med = L.slice().sort((a, b) => a - b)[Math.floor(L.length / 2)];
+    m.med = med; m.base = base;
+    if (m.v === 'pick') {
+      const off = .42 - lv * .06;
+      m.opts = [nice(med), nice(med * (1 - off - r() * .1)), nice(med * (1 + off + r() * .15))].sort(() => r() - .5);
+    }
+    if (m.v === 'axis') { m.lo = base * .25; m.hi = base * 2.2; }
+  }
+  // wynik: przelicz nowe warianty na format oryginalnych gier
+  const _fin = finishMini;
+  finishMini = function () {
+    const m = ui.mini; if (!m || m.done) return _fin.apply(this, arguments);
+    const c = S.cust;
+    if (m.kind === 'cond' && m.v === 'tiles') {
+      const cc = v => clamp(Math.floor((v * 2 - 36) / 128 * m.g), 0, m.g - 1), cell = s => cc(s.x) + cc(s.y) * m.g;
+      const dmg = new Set(m.spots.map(cell));
+      m.spots.forEach(s => { s.f = m.mark[cell(s)]; });
+      let wrong = m.mark.filter((v, i) => v && !dmg.has(i)).length;
+      m.spots.filter(s => s.f && s.t === 'scr').forEach(s => { if (wrong > 0) { s.f = false; wrong--; } });
+      m.found = m.spots.filter(s => s.f).length;
+    }
+    if (m.kind === 'auth' && m.v === 'holo') m.ans = m.mark.slice();
+    if (m.kind === 'auth') m.ans = m.ans.map(a => a === null ? false : a);
+    if (m.kind === 'web' && m.v !== 'needle') { m.stopped = true; if (m.pos == null || m.pos === 0) m.pos = .92; }
+    const kind = m.kind;
+    const r = _fin.apply(this, arguments);
+    // seria eksperta: kolejne perfekcyjne sprawdzenia dają bonus
+    const ch = c && c.checks;
+    if (ch) {
+      const perfect = kind === 'cond' ? ch.cond && ch.cond.f === 1 : kind === 'auth' ? ch.auth && (ch.auth.fake || (!ch.auth.wrong && !ch.auth.missed)) : ch.web && ch.web.inZone;
+      if (perfect) {
+        S.chkStreak = (S.chkStreak || 0) + 1;
+        if (S.chkStreak >= 2) { const xp = 6 * Math.min(10, S.chkStreak) + m.lv * 4; gainXP(xp); setTimeout(() => toast('🔎 Seria eksperta ×' + S.chkStreak + ' · +' + xp + ' XP', 'gold'), 1100); }
+      } else if (S.chkStreak >= 2) { setTimeout(() => toast('Seria eksperta przerwana (było ×' + S.chkStreak + ')', ''), 1100); S.chkStreak = 0; }
+      else S.chkStreak = 0;
+    }
+    return r;
+  };
+  // widoki
+  const _mh = miniHTML;
+  miniHTML = function () {
+    const m = ui.mini; let h = _mh.apply(this, arguments);
+    if (!m || !m.v) return h;
+    const c = S.cust, it = c.item;
+    const head = (t, d) => `<div class="mhead"><small class="kick">${t}</small>${mDots(m.lv)}</div><p class="mdesc">${d}</p>`;
+    const timer = `<div class="mtime"><div class="mtbar"><i id="mbar" style="width:${(m.left / m.time * 100) || 100}%"></i></div><span id="msec">${(m.left || m.time || 0).toFixed(1)} s</span></div>`;
+    const card = inner => `<div class="ov mini"><div class="card modal">${inner}</div></div>`;
+    // nagłówek z trudnością w oryginalnych wariantach
+    h = h.replace(/<small class="kick">([^<]*)<\/small>/, (x, t) => `<div class="mhead"><small class="kick">${t}</small>${mDots(m.lv)}</div>`);
+    if (m.v === 'uv') {
+      h = h.replace('class="mbox"', 'class="mbox uv"').replace('<div class="dust"></div>', '<div class="dust"></div><div class="uvl"></div>')
+        .replace(/<p class="mdesc">[\s\S]*?<\/p>/, '<p class="mdesc">Zgaszone światło! <b>Przesuwaj palcem latarkę UV</b> i stukaj w świecące rysy i pęknięcia. Pudło zabiera czas.</p>')
+        .replace(/Oględziny · /, 'Latarka UV · ');
+      return h;
+    }
+    if (m.v === 'tiles') {
+      const g = m.g, sz = 128 / g;
+      const marks = s => s.t === 'flaw' ? `<path d="M${s.x * 2 - 8} ${s.y * 2 - 6}l5 5-3 4 6 6" stroke="#3a1a10" stroke-width="2.6" fill="none" opacity="${.95 - m.lv * .06}"/>` : s.t === 'gem' ? `<path d="M${s.x * 2} ${s.y * 2 - 6}l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#fff6cf" opacity=".8"/>` : `<path d="M${s.x * 2 - 7} ${s.y * 2 + 2}l14-5M${s.x * 2 - 4} ${s.y * 2 + 5}l9-3" stroke="#fff" stroke-width="${2 - m.lv * .2}" opacity="${.95 - m.lv * .08}" stroke-linecap="round" transform="rotate(${s.a} ${s.x * 2} ${s.y * 2})"/>`;
+      const all = m.spots.map(marks).join('');
+      const cells = Array.from({ length: g * g }, (_, i) => { const x = 36 + (i % g) * sz, y = 36 + Math.floor(i / g) * sz; return `<button class="tile ${m.mark[i] ? 'on' : ''}" data-a="mtile" data-v="${i}"><svg viewBox="${x} ${y} ${sz} ${sz}">${itemInner(it, 'tl' + i, true)}${all}</svg></button>`; }).join('');
+      return card(`${head('Kontrola punktów · ' + esc(itemName(it)), 'Przedmiot podzielony na pola. <b>Zaznacz każde pole z rysą, wgnieceniem lub pęknięciem.</b> Zaznaczenie czystego pola się nie opłaca.')}${timer}<div class="tiles g${g}">${cells}</div><button class="btn main wide" data-a="mdone">Gotowe</button>`);
+    }
+    if (m.v === 'measure') {
+      return h.replace(/<p class="mdesc">[\s\S]*?<\/p>/, '<p class="mdesc">Zważ i zmierz egzemplarz. Producent dopuszcza <b>tolerancję ±2%</b>. Większa różnica = podróbka. Fałszywe oskarżenie obrazi klienta!</p>').replace('>Autentyczność<', '>Waga i wymiary<');
+    }
+    if (m.v === 'holo') {
+      const grid = (key, act) => `<div class="holo n${m.n}" ${key === 'own' ? `style="--rot:${m.rot}deg"` : ''}>${m.rows.map((x, i) => act ? `<button class="hc ${m.mark[i] ? 'on' : ''}" data-a="mcell" data-v="${i}">${x.own}</button>` : `<span class="hc">${x.ref}</span>`).join('')}</div>`;
+      return card(`${head('Hologram producenta', 'Porównaj hologram ze wzorem. <b>Stuknij pola, które się różnią</b>, albo zatwierdź, że wszystko zgadza się.')}${timer}<div class="holos"><div><em>Wzór</em>${grid('ref')}</div><div><em>Ten egzemplarz</em>${grid('own', 1)}</div></div><button class="btn main wide" data-a="mdone">${m.mark.some(Boolean) ? 'Zgłoś różnice' : 'Wszystko zgodne'}</button>`);
+    }
+    if (m.v === 'pick') {
+      return card(`${head('Ogłoszenia · ' + esc(itemName(it)), 'Przejrzyj ogłoszenia i <b>wybierz typową cenę</b>. Uważaj na okazje i przepłacone oferty – to nie jest prawdziwa wartość.')}${timer}<div class="ads">${m.list.map(a => `<div class="ad"><b>${fmt(a.p)}</b><small>${esc(a.t)}</small></div>`).join('')}</div><div class="opts">${m.opts.map(o => `<button class="btn ghost" data-a="mpick" data-v="${o}">${fmt(o)}</button>`).join('')}</div>`);
+    }
+    if (m.v === 'axis') {
+      const pct = v => clamp((v - m.lo) / (m.hi - m.lo) * 100, 0, 100);
+      return card(`${head('Wykres cen · ' + esc(itemName(it)), 'Kropki to ceny z ogłoszeń. <b>Stuknij w miejsce, gdzie jest ich najwięcej</b> – tam leży prawdziwa cena.')}${timer}<div class="axis" data-a="maxis">${m.list.map((a, i) => `<i class="dot" style="left:${pct(a.p)}%;top:${20 + (i * 37) % 50}%"></i>`).join('')}<div class="axl"><span>${fmt(nice(m.lo))}</span><span>${fmt(nice(m.hi))}</span></div></div><div class="mfoot">${icon('chart')} ${S.up.laptop ? 'Laptop poz. ' + S.up.laptop + ': więcej czasu' : 'Laptop w Rozwoju da więcej czasu'}</div>`);
+    }
+    return h;
+  };
+  // akcje
+  ACT.mtile = v => { const m = ui.mini; if (!m || m.v !== 'tiles' || m.done) return; m.mark[+v] = !m.mark[+v]; sfx('tick'); const b = document.querySelector(`[data-a=mtile][data-v="${v}"]`); if (b) b.classList.toggle('on', m.mark[+v]); };
+  ACT.mcell = v => { const m = ui.mini; if (!m || m.v !== 'holo' || m.done) return; m.mark[+v] = !m.mark[+v]; sfx('tick'); render(); };
+  ACT.mpick = v => { const m = ui.mini; if (!m || m.v !== 'pick' || m.done) return; const ok = +v === nice(m.med); m.pos = ok ? .5 : .5 + (+v > m.med ? .45 : -.45); sfx(ok ? 'stamp' : 'fail'); finishMini(); };
+  ACT.maxis = (v, e) => {
+    const m = ui.mini; if (!m || m.v !== 'axis' || m.done) return;
+    const box = $('.axis').getBoundingClientRect(), x = clamp((e.clientX - box.left) / box.width, 0, 1), val = m.lo + x * (m.hi - m.lo);
+    const d = Math.min(1, Math.abs(val - m.med) / (m.med * .5));
+    m.pos = .5 + (val > m.med ? 1 : -1) * d / 2; sfx('stamp');
+    const a = $('.axis'); if (a) { const p = document.createElement('b'); p.className = 'axpin'; p.style.left = (x * 100) + '%'; a.appendChild(p); }
+    setTimeout(finishMini, 450);
+  };
+  // latarka UV podąża za palcem / kursorem
+  document.addEventListener('pointermove', e => { const m = ui.mini; if (!m || m.v !== 'uv') return; const b = $('#mbox'); if (!b) return; const r = b.getBoundingClientRect(); b.style.setProperty('--x', ((e.clientX - r.left) / r.width * 100) + '%'); b.style.setProperty('--y', ((e.clientY - r.top) / r.height * 100) + '%'); });
+  document.addEventListener('pointerdown', e => { const m = ui.mini; if (!m || m.v !== 'uv') return; const b = $('#mbox'); if (!b) return; const r = b.getBoundingClientRect(); b.style.setProperty('--x', ((e.clientX - r.left) / r.width * 100) + '%'); b.style.setProperty('--y', ((e.clientY - r.top) / r.height * 100) + '%'); }, true);
 })();
 
 /* ---------- Ciągłe animacje: neon i inne pętle nie restartują się przy odświeżeniu widoku ---------- */
