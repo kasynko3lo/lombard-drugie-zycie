@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="063ae66d96">
+<meta name="build" content="b44723a604">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -1254,6 +1254,70 @@ button.hc.on { border-color: #e0533f; background: rgba(224, 83, 63, .25); }
 .ires.bad { background: rgba(224, 83, 63, .1); border: 1px solid rgba(224, 83, 63, .4); } .ires.bad b { color: #ff8a7a; }
 .ilines p { margin: 4px 0; font-size: 13px; }
 .inspcard .note > span { flex: 1; min-width: 0; }
+/* ===== laptop firmowy ===== */
+.lapentry { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; margin-bottom: 12px; border-radius: 14px; border: 1px solid var(--line); background: linear-gradient(135deg, #22262e, #171a20); color: var(--tx); text-align: left; position: relative; }
+.lapentry.sm { margin: 10px 0 6px; padding: 9px 12px; }
+.lapentry .lpi { font-size: 26px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; background: rgba(255, 255, 255, .06); flex: none; }
+.lapentry b { display: block; font: 700 15px var(--hd); } .lapentry small { color: var(--mut); font-size: 12px; }
+.lapentry em { margin-left: auto; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; display: grid; place-items: center; background: var(--brass); color: #1a140c; font: 800 13px var(--hd); font-style: normal; }
+.lapentry.warn { border-color: rgba(241, 207, 124, .45); } .lapentry.late { border-color: rgba(224, 83, 63, .6); } .lapentry.late em { background: #e0533f; color: #fff; } .lapentry.late small { color: #ff8a7a; }
+.lapov { display: grid; place-items: center; padding: 12px; }
+.lap { position: relative; width: min(100%, 760px); animation: pop .3s; }
+.lscr { position: relative; border: 10px solid #15171b; border-bottom-width: 14px; border-radius: 16px 16px 6px 6px; background: radial-gradient(circle at 30% 20%, #3a5a8a, #1a2440 55%, #0e1424); min-height: min(68vh, 560px); max-height: 76vh; overflow: auto; box-shadow: 0 0 0 1px #2a2d33, 0 30px 60px rgba(0, 0, 0, .6); color: #e8ecf4; font-family: Inter, sans-serif; }
+.lscr::before { content: ''; position: absolute; top: -7px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #2a3a2a; }
+.lbase { height: 14px; margin: 0 -18px; border-radius: 0 0 14px 14px; background: linear-gradient(180deg, #c3c8d0, #7a8088); box-shadow: 0 8px 20px rgba(0, 0, 0, .5); }
+.lbase i { display: block; width: 90px; height: 5px; margin: 0 auto; border-radius: 0 0 6px 6px; background: #8a9098; }
+.lclose { position: absolute; top: -8px; right: -8px; width: 34px; height: 34px; border-radius: 50%; background: #2a2d33; border: 1px solid #444; color: #fff; display: grid; place-items: center; z-index: 3; }
+.lclose .ic { width: 16px; height: 16px; }
+.lbar { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; padding: 6px 12px; font-size: 11.5px; background: rgba(10, 14, 24, .75); backdrop-filter: blur(8px); }
+.ldesk { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 22px 16px 10px; }
+.lic { display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: 0; color: #fff; padding: 6px; border-radius: 12px; }
+.lic:active { background: rgba(255, 255, 255, .12); }
+.lic span { position: relative; width: 58px; height: 58px; display: grid; place-items: center; font-size: 30px; border-radius: 15px; background: linear-gradient(160deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .06)); box-shadow: 0 4px 10px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .25); }
+.lic em { position: absolute; top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #e0533f; color: #fff; font: 800 11px Inter, sans-serif; display: grid; place-items: center; font-style: normal; }
+.lic small { font-size: 12px; text-shadow: 0 1px 3px #000; }
+.lnote { margin: 4px 16px 16px; font-size: 12.5px; line-height: 1.5; color: #ffb4a8; }
+.lwin { margin: 10px; border-radius: 12px; overflow: hidden; background: #f4f6f9; color: #1c2430; box-shadow: 0 12px 30px rgba(0, 0, 0, .5); }
+.lwin-h { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: linear-gradient(180deg, #e6e9ee, #d4d8de); border-bottom: 1px solid #c3c8d0; }
+.lwin-h .dots { display: flex; gap: 5px; } .lwin-h .dots i { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; } .lwin-h .dots i:nth-child(2) { background: #febc2e; } .lwin-h .dots i:nth-child(3) { background: #28c840; }
+.lwin-h b { flex: 1; font: 700 13.5px Inter, sans-serif; text-align: center; }
+.lwin-h button { border: 1px solid #b8bec8; background: #fff; border-radius: 7px; padding: 4px 8px; font-size: 12px; color: #1c2430; }
+.lwin-b { padding: 12px; }
+.lwin .hint { color: #5a6474; }
+.lwin .btn.sm { padding: 8px 12px; font-size: 13px; min-height: 0; }
+.bkcard { padding: 14px 16px; border-radius: 14px; color: #fff; background: linear-gradient(135deg, #0b4a3a, #127a5a 60%, #1aa070); box-shadow: 0 6px 16px rgba(18, 122, 90, .35); display: flex; flex-direction: column; gap: 2px; }
+.bkcard small { opacity: .8; font-size: 11.5px; } .bkcard code { font: 600 13px var(--mono); letter-spacing: .5px; margin-bottom: 8px; } .bkcard span { font-size: 12px; opacity: .85; } .bkcard b { font: 700 30px var(--hd); }
+.bkcard .debt { margin-top: 4px; color: #ffd8a8; opacity: 1; }
+.bkbtns { display: flex; gap: 8px; margin: 10px 0; } .bkbtns .btn { flex: 1; }
+.lwin h4 { margin: 10px 0 6px; font: 700 13px Inter, sans-serif; color: #5a6474; text-transform: uppercase; letter-spacing: .5px; }
+.bkops > div { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 2px; border-bottom: 1px solid #e2e6ec; font-size: 13px; }
+.bkops small { display: block; color: #8a94a4; font-size: 11px; } .bkops b { white-space: nowrap; font: 700 14px Inter, sans-serif; } .bkops .pos { color: #128a5a; } .bkops .neg { color: #c0392b; }
+.ivr, .shr { display: flex; align-items: center; gap: 10px; padding: 10px; margin-bottom: 8px; border-radius: 12px; background: #fff; border: 1px solid #e2e6ec; }
+.ivr.late { border-color: #e0533f; background: #fff3f1; } .ivr.late .ivt small:last-child { color: #c0392b; font-weight: 700; }
+.ivr.paid { opacity: .55; }
+.ivi { font-size: 24px; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 10px; background: #eef1f5; flex: none; }
+.ivt { flex: 1; min-width: 0; } .ivt b { display: block; font-size: 13.5px; } .ivt small { display: block; font-size: 11.5px; color: #6a7484; }
+.iva { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; } .iva b { font: 700 15px Inter, sans-serif; white-space: nowrap; } .iva em { color: #128a5a; font-style: normal; font-weight: 800; }
+.tx { display: grid; gap: 10px; }
+.txc { padding: 12px; border-radius: 12px; background: #fff; border: 1px solid #e2e6ec; display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; font-size: 13px; }
+.txc small { color: #6a7484; } .txc b { font: 700 16px Inter, sans-serif; text-align: right; } .txc p, .txc .btn { grid-column: 1 / -1; margin: 6px 0 0; font-size: 12.5px; color: #5a6474; }
+.txc.warn { border-color: #f0b44a; background: #fffaf0; }
+.prn { display: grid; gap: 10px; } .prnimg { font-size: 54px; text-align: center; }
+.prow { display: grid; grid-template-columns: 54px 1fr 40px; align-items: center; gap: 8px; font-size: 13px; } .prow b { text-align: right; }
+.pbar { height: 10px; border-radius: 5px; background: #e2e6ec; overflow: hidden; } .pbar i { display: block; height: 100%; background: linear-gradient(90deg, #1aa070, #3ac08a); } .pbar i.low { background: #e0533f; }
+.pmr { display: flex; align-items: center; justify-content: space-between; padding: 10px 4px; border-bottom: 1px solid #e2e6ec; font-size: 14px; } .pmr em { font-style: normal; font-size: 12px; color: #6a7484; }
+.tog { width: 46px; height: 26px; border-radius: 13px; border: 0; background: #c3c8d0; position: relative; padding: 0; transition: background .2s; }
+.tog i { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: left .2s; }
+.tog.on { background: #28c840; } .tog.on i { left: 23px; }
+.llock { padding: 30px 16px; text-align: center; font-size: 40px; } .llock b { display: block; font-size: 17px; margin: 6px 0; } .llock p { font-size: 13px; color: #5a6474; }
+.rcpop { position: fixed; z-index: 9999; right: 14px; top: 90px; width: 170px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; align-items: center; font: 500 11px var(--mono); color: #2a2118; background: repeating-linear-gradient(180deg, #fffdf6 0 14px, #f6f0e0 14px 15px); box-shadow: 0 8px 20px rgba(0, 0, 0, .5); clip-path: polygon(0 0, 100% 0, 100% 96%, 92% 100%, 84% 96%, 76% 100%, 68% 96%, 60% 100%, 52% 96%, 44% 100%, 36% 96%, 28% 100%, 20% 96%, 12% 100%, 4% 96%, 0 100%); animation: rcpIn 2.6s ease forwards; pointer-events: none; }
+.rcpop b { font: 700 12px Inter, sans-serif; text-align: center; margin: 4px 0; } .rcpop span { display: flex; justify-content: space-between; width: 100%; border-top: 1px dashed #b8a888; padding-top: 3px; } .rcpop em { font-style: normal; font-weight: 800; }
+@keyframes rcpIn { 0% { transform: translateY(-60px) scaleY(.2); opacity: 0; transform-origin: top; } 15% { transform: translateY(0) scaleY(1); opacity: 1; } 80% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-20px); opacity: 0; } }
+.lwin .hint { font-family: Inter, sans-serif; font-size: 12.5px; font-style: normal; }
+.lwin .btn.alt { color: #fff; }
+.lwin .btn.ghost { color: #1c2430; border-color: #c3c8d0; background: #fff; }
+.lwin .btn:disabled { opacity: .45; }
+.rcpop { top: auto; bottom: 110px; right: 12px; }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -5231,7 +5295,7 @@ const HAGGLE_SELL = {
 const SB_URL = 'https://uqnplsqlvjltuxjrleza.supabase.co';
 const SB_KEY = 'sb_publishable_ZgXWQtYc56YIbrozDVGDRQ_jwHorPVa'; // klucz publishable (bezpieczny w kodzie strony)
 
-const SHARED = ['money', 'xp', 'level', 'rep', 'debt', 'up', 'shelf', 'stats', 'day', 'market', 'event', 'goal', 'seen', 'catDone', 'best', 'contrib', 'door', 'doorTook', 'rules', 'pawns', 'dvis', 'votes', 'tday', 'tgDone', 'hb', 'tfx'];
+const SHARED = ['money', 'xp', 'level', 'rep', 'debt', 'up', 'shelf', 'stats', 'day', 'market', 'event', 'goal', 'seen', 'catDone', 'best', 'contrib', 'door', 'doorTook', 'rules', 'pawns', 'dvis', 'votes', 'tday', 'tgDone', 'hb', 'tfx', 'bank'];
 const MODE_KEY = 'lombard-v2-mode';
 const PCOL = ['#c9942f', '#3a8fb7', '#5fb37a', '#c25a7a', '#8a6ad1', '#d0703a', '#4bb3a8', '#b8b04a', '#e06b5b', '#7d8fa3'];
 const NET = {
@@ -5495,6 +5559,7 @@ function diffShared(a, b) {
   (b.tfx || []).forEach(x => { const o = ax.get(x.id); if (!o) { op.xadd.push(clone(x)); return; } const n = {}; Object.keys(x.ans || {}).forEach(k => { if (!(o.ans || {})[k]) n[k] = x.ans[k]; }); if (Object.keys(n).length) op.xans[x.id] = n; });
   if (op.xadd.length || Object.keys(op.xans).length) any = true;
   if (JSON.stringify(a.rules || null) !== JSON.stringify(b.rules || null)) { op.rules = clone(b.rules); any = true; }
+  if (JSON.stringify(a.bank || null) !== JSON.stringify(b.bank || null)) { op.bank = clone(b.bank); any = true; }
   Object.keys(b.seen || {}).forEach(k => { if (!(a.seen || {})[k]) { op.seen.push(k); any = true; } });
   Object.keys(b.catDone || {}).forEach(k => { if (!(a.catDone || {})[k]) { op.cat.push(k); any = true; } });
   if (b.day !== a.day) { op.day = { from: a.day, to: b.day, market: clone(b.market), event: clone(b.event), goal: clone(b.goal) }; any = true; }
@@ -5553,6 +5618,7 @@ function applyOp(st0, op) {
     for (const id in (op.vdone || {})) { const v = st.votes.find(x => x.id === id); v.done = true; v.res = op.vdone[id]; }
   }
   if (op.rules) st.rules = clone(op.rules);
+  if (op.bank) st.bank = clone(op.bank);
   st.best = Math.max(st.best || 0, op.best || 0);
   if (op.by && op.pdl && Object.keys(op.pdl).length) {
     st.contrib = st.contrib || {}; const c = st.contrib[op.by] = st.contrib[op.by] || {};
@@ -5809,7 +5875,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '063ae66d96';
+const BUILD = 'b44723a604';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -7211,7 +7277,7 @@ INTENT.tax = ['📂', 'KONTROLA SKARBOWA', 'Urzędnik sprawdza Twoje paragony'];
 INTENT.police = ['🚓', 'KONTROLA POLICJI', 'Policja sprawdza towar na półkach'];
 SHIRT.tax = '#3a3d44'; SHIRT.police = '#1f3560';
 const inspSolo = () => !S.challenge && !(typeof NET !== 'undefined' && NET.on) && S.tut >= 3 && S.day >= 2;
-const taxMax = () => nice(Math.min(Math.max(150, S.money * .08), 300 + S.day * 30));
+const taxMax = () => nice(Math.min(Math.max(150, S.money * .08), 300 + S.day * 30) + Math.min(600, ((S.bank && S.bank.nr) || 0) * 25));
 let INSP_T = 0;
 (function () {
   // poranne kontrole z komunikatem zostają tylko w ekipie; solo – zaplanuj wizytę w ciągu dnia
@@ -7230,7 +7296,7 @@ let INSP_T = 0;
     const stolen = S.shelf.some(i => i.stolen);
     if (stolen && rnd() < .5) S.insp = { t: 'police', at };
     else if (!stolen && rnd() < .05) S.insp = { t: 'police', at };
-    else if (S.money > 600 && rnd() < .14) S.insp = { t: 'tax', at };
+    else if ((S.bank && S.bank.taxLate) || (S.money > 600 && rnd() < .14 + Math.min(.25, ((S.bank && S.bank.nr) || 0) * .02))) S.insp = { t: 'tax', at };
   };
   const _nv = nextVisitor;
   nextVisitor = function () {
@@ -7298,6 +7364,7 @@ function inspFinish(html, txt, kind) { const c = S.cust; c.stage = 'res'; c.resH
 ACT.inspPay = () => {
   const c = S.cust; if (!c || c.kind !== 'insp' || c.stage !== 'start') return;
   const f = nice(taxMax() * .45); S.money -= f; S.dayLog.profit -= f;
+  if (S.bank) S.bank.nr = 0;
   inspFinish(`<div class="ires bad"><b>−${fmt(f)}</b><span>Zapłacony ryczałt</span></div>`, 'Dziękuję, wszystko załatwione. Do widzenia.', '');
 };
 ACT.inspDocs = () => {
@@ -7316,8 +7383,9 @@ ACT.inspDocs = () => {
 ACT.inspDoc = v => { const c = S.cust; if (!c || c.stage !== 'docs') return; c.sel[+v] = !c.sel[+v]; sfx('tick'); render(); };
 ACT.inspDocsDone = () => {
   const c = S.cust; if (!c || c.stage !== 'docs') return;
+  const nr0 = (S.bank && S.bank.nr) || 0;
   const bad = c.docs.filter(d => d.bad).length, found = c.docs.filter((d, i) => d.bad && c.sel[i]).length, wrong = c.docs.filter((d, i) => !d.bad && c.sel[i]).length;
-  const mx = taxMax(), raw = Math.min(mx, mx * (bad - found) / bad + mx * .15 * wrong), f = raw > 0 ? nice(raw) : 0;
+  const mx = taxMax(), raw = Math.min(mx, mx * (bad - found) / bad + mx * .15 * wrong + nr0 * 25), f = raw > 0 ? nice(raw) : 0; if (S.bank) S.bank.nr = 0;
   if (f <= 0) {
     S.rep = clamp(S.rep + 3, 0, 100); gainXP(60);
     inspFinish(`<div class="ires good"><b>Bez zastrzeżeń</b><span>Znalazłeś wszystkie błędy (${found}/${bad}) · +3 reputacji · +60 XP</span></div>`, 'Wzorowa dokumentacja. Gratuluję, do widzenia!', 'good');
@@ -7344,6 +7412,179 @@ ACT.inspPolice = (v, e) => {
   inspFinish(`<div class="ires ${fine ? 'bad' : 'good'}">${fine ? `<b>Mandat: ${fmt(fine)}</b>` : `<b>${lost.length ? 'Bez mandatu' : 'Czysto!'}</b>`}<span>${rep ? (rep > 0 ? '+' : '') + rep + ' reputacji' : ''}</span></div><div class="ilines">${lines.map(l => `<p>${l}</p>`).join('')}</div>`, txt, fine ? 'bad' : 'good');
 };
 ACT.inspEnd = () => { const c = S.cust; if (!c || c.kind !== 'insp') return; c.done = true; ui.phase = 'gone'; ui.anim = 'leave'; render(); goNext(900); };
+
+/* ===== Laptop firmowy: bank, faktury, podatki, hurtownia, drukarka paragonów, uprawnienia ===== */
+const coopL = () => typeof NET !== 'undefined' && NET.on;
+function bInit() {
+  if (S.bank && S.bank.v === 1) return S.bank;
+  const r = seeded(hashStr(String((coopL() && NET.shop && NET.shop.id) || S.uid || 1) + 'acct'));
+  const d = n => Array.from({ length: n }, () => Math.floor(r() * 10)).join('');
+  S.bank = { v: 1, acct: `PL ${d(2)} 1950 ${d(4)} ${d(4)} ${d(4)} ${d(4)}`, perm: {}, inv: [], tax: { last: S.stats.profit || 0, from: S.day }, sup: { paper: 40, ink: 40 }, nr: 0, rc: 0, off: {}, taxLate: false, paid: [] };
+  return S.bank;
+}
+function canBank() { if (!coopL()) return true; const b = bInit(); return (typeof coopBoss === 'function' && coopBoss()) || !!(NET.user && b.perm[NET.user.id]); }
+function blog(t, amt) { S.blog = (S.blog || []).concat([{ d: S.day, h: typeof clock === 'function' ? clock() : '', t, a: Math.round(amt) }]).slice(-40); }
+const unpaid = () => (bInit().inv || []).filter(i => !i.paid);
+const INV_KIND = { power: ['EnergoMiasto S.A.', 'Energia elektryczna', '⚡'], net: ['NetOsiedle Sp. z o.o.', 'Internet światłowodowy', '🌐'], guard: ['Ochrona „Kowalski i Syn”', 'Monitoring i ochrona', '🛡️'], tax: ['Urząd Skarbowy', 'Podatek dochodowy (12%)', '🏛️'] };
+function invAdd(kind, amt, due) { const b = bInit(); const k = INV_KIND[kind]; b.inv.push({ id: 'F/' + S.day + '/' + (b.inv.length + 1), kind, who: k[0], n: k[1], amt: nice(amt), day: S.day, due, paid: false, late: false }); }
+
+(function () {
+  // nowe faktury i podatki – raz na dzień (w ekipie robi to osoba, która otwiera dzień)
+  const _ad = advanceDay;
+  advanceDay = function () {
+    const r = _ad.apply(this, arguments);
+    const b = bInit(), d = S.day;
+    if (d >= 3 && (d - 3) % 5 === 0) invAdd('power', 90 + d * 4, d + 3);
+    if (d >= 4 && (d - 4) % 7 === 0) invAdd('net', 79, d + 3);
+    if (S.up.guard && d >= 5 && (d - 5) % 7 === 0) invAdd('guard', 60 * S.up.guard, d + 3);
+    if (d > 1 && d % 7 === 1) {
+      const base = Math.max(0, (S.stats.profit || 0) - (b.tax.last || 0)), amt = base * .12;
+      b.tax.last = S.stats.profit || 0; b.tax.from = d;
+      if (amt >= 10) invAdd('tax', amt, d + 4);
+    }
+    // po terminie: odsetki i konsekwencje
+    b.taxLate = false;
+    b.inv.forEach(i => {
+      if (i.paid || d <= i.due) return;
+      if (!i.late) { i.late = true; i.amt = nice(i.amt * 1.1); }
+      if (i.kind === 'power' && d > i.due + 1) b.off.power = true;
+      if (i.kind === 'net' && d > i.due + 1) b.off.net = true;
+      if (i.kind === 'tax') b.taxLate = true;
+    });
+    b.inv = b.inv.filter(i => !i.paid || i.day >= d - 10).slice(-30);
+    return r;
+  };
+  const _sd = startDay;
+  startDay = function () {
+    const r = _sd.apply(this, arguments);
+    const u = unpaid(), late = u.filter(i => i.late);
+    if (u.length && S.tut >= 3) setTimeout(() => toast(late.length ? `💻 ${late.length} ${late.length === 1 ? 'faktura' : 'faktury'} po terminie! Zapłać na laptopie` : `💻 Nowe faktury do zapłaty (${u.length}) – sprawdź laptop`, late.length ? 'bad' : 'gold'), 2200);
+    return r;
+  };
+  // brak prądu = mniej klientów
+  const _vpd = visitorsPerDay;
+  visitorsPerDay = function () { const n = _vpd.apply(this, arguments); return S.bank && S.bank.off && S.bank.off.power ? Math.max(3, n - 2) : n; };
+  // brak internetu = nie sprawdzisz cen w sieci
+  const _ck = check;
+  check = function (kind) {
+    if (kind === 'web' && S.bank && S.bank.off && S.bank.off.net) { toast('🌐 Brak internetu – opłać fakturę NetOsiedle na laptopie', 'bad'); return; }
+    return _ck.apply(this, arguments);
+  };
+  // drukowanie paragonu po każdej transakcji
+  function receipt(kind, name, price) {
+    const b = bInit();
+    if (b.sup.paper > 0 && b.sup.ink > 0) {
+      b.sup.paper--; b.sup.ink--; b.rc++;
+      const el = document.createElement('div'); el.className = 'rcpop';
+      el.innerHTML = `<small>LOMBARD DRUGIE ŻYCIE</small><small>Paragon nr ${b.rc}/${S.day}</small><b>${esc(name)}</b><span>${kind === 'sell' ? 'Sprzedaż' : 'Skup'}<em>${fmt(price)}</em></span><small>Dziękujemy!</small>`;
+      document.body.appendChild(el); setTimeout(() => el.remove(), 2600);
+      if (b.sup.paper === 5 || b.sup.ink === 5) setTimeout(() => toast('🖨️ Kończy się ' + (b.sup.paper === 5 ? 'papier' : 'tusz') + ' w drukarce – zamów w Hurtowni', 'bad'), 900);
+    } else {
+      b.nr++;
+      if (b.nr === 1 || b.nr % 3 === 0) setTimeout(() => toast('🖨️ Brak ' + (b.sup.paper <= 0 ? 'papieru' : 'tuszu') + ' – transakcja bez paragonu! Skarbówka tego nie lubi', 'bad'), 900);
+    }
+  }
+  const _sell = sell;
+  sell = function (price) {
+    const c = S.cust, m0 = S.money, r = _sell.apply(this, arguments);
+    if (c && c.done && S.money > m0) { receipt('sell', itemName(c.item), price); blog('Sprzedaż: ' + itemName(c.item), price); }
+    return r;
+  };
+  const _buy = buy;
+  buy = function (price) {
+    const c = S.cust, m0 = S.money, r = _buy.apply(this, arguments);
+    if (c && S.money < m0) { receipt('buy', itemName(c.item), m0 - S.money); blog((c.pawn ? 'Pożyczka pod zastaw: ' : 'Skup: ') + itemName(c.item), -(m0 - S.money)); }
+    return r;
+  };
+  const _ed = endDay;
+  endDay = function () { const m0 = S.money, r = _ed.apply(this, arguments); if (S.money < m0) blog('Czynsz za lokal', -(m0 - S.money)); return r; };
+  const _ov = overlayHTML;
+  overlayHTML = function () { if (ui.lap) return lapHTML(); return _ov.apply(this, arguments); };
+  // wejście do laptopa: zakładka Rozwój i lada między klientami
+  const _up = upHTML;
+  upHTML = function () { return _up.apply(this, arguments).replace('<section class="card lvcard">', lapEntryHTML() + '<section class="card lvcard">'); };
+  const _lada = ladaHTML;
+  ladaHTML = function () { const h = _lada.apply(this, arguments); return S.cust || S.tut < 3 ? h : h.replace('<button class="howbtn"', lapEntryHTML(true) + '<button class="howbtn"'); };
+})();
+
+function lapEntryHTML(small) {
+  const u = unpaid(), late = u.some(i => i.late), b = bInit(), low = b.sup.paper <= 5 || b.sup.ink <= 5;
+  const sub = u.length ? `${u.length} ${u.length === 1 ? 'faktura' : 'faktur'} do zapłaty${late ? ' · PO TERMINIE' : ''}` : low ? 'Kończą się materiały do drukarki' : 'Bank, faktury, podatki, drukarka';
+  return `<button class="lapentry ${small ? 'sm' : ''} ${late ? 'late' : u.length || low ? 'warn' : ''}" data-a="lapOpen"><span class="lpi">💻</span><span><b>Laptop firmowy</b><small>${sub}</small></span>${u.length ? `<em>${u.length}</em>` : ''}</button>`;
+}
+
+const LAPPS = [
+  ['bank', '🏦', 'Bank 24'], ['inv', '🧾', 'Faktury'], ['tax', '🏛️', 'Podatki'], ['shop', '📦', 'Hurtownia'], ['prn', '🖨️', 'Drukarka'], ['perm', '🔑', 'Uprawnienia']
+];
+function lapHTML() {
+  const b = bInit(), app = ui.lap, u = unpaid();
+  const bar = `<div class="lbar"><span>🟢 ${coopL() ? esc(NET.shop.name) : 'Lombard'}</span><span>${b.off.net ? '📵 brak sieci' : '📶'} · 🔋 · ${clock()}</span></div>`;
+  let body;
+  if (app === 'home') {
+    body = `<div class="ldesk">${LAPPS.filter(a => a[0] !== 'perm' || (coopL() && coopBoss())).map(([id, ic, n]) => `<button class="lic" data-a="lapApp" data-v="${id}"><span>${ic}${id === 'inv' && u.length ? `<em>${u.length}</em>` : ''}${id === 'prn' && (b.sup.paper <= 5 || b.sup.ink <= 5) ? '<em>!</em>' : ''}</span><small>${n}</small></button>`).join('')}</div>
+<div class="lnote">${b.off.power ? '⚡ Odcięty prąd w lombardzie – mniej klientów, dopóki nie zapłacisz faktury.<br>' : ''}${b.off.net ? '🌐 Brak internetu – nie sprawdzisz cen w sieci.<br>' : ''}${b.taxLate ? '🏛️ Podatek po terminie – spodziewaj się kontroli skarbowej.' : ''}</div>`;
+  } else body = lapWin(app);
+  return `<div class="ov lapov" data-a="lapClose"><div class="lap"><div class="lscr">${bar}${body}</div><div class="lbase"><i></i></div><button class="lclose" data-a="lapClose" aria-label="Zamknij laptopa">${icon('x')}</button></div></div>`;
+}
+function lapLocked() { return `<div class="llock">🔒<b>Brak dostępu</b><p>Ten program może otworzyć tylko szef lombardu albo osoba, której szef nadał uprawnienia do banku.</p></div>`; }
+function lapWin(app) {
+  const b = bInit(), title = (LAPPS.find(a => a[0] === app) || ['', '', ''])[2];
+  const head = `<div class="lwin-h"><span class="dots"><i></i><i></i><i></i></span><b>${title}</b><button data-a="lapApp" data-v="home">← Pulpit</button></div>`;
+  let c = '';
+  const needPerm = ['bank', 'inv', 'tax'].includes(app) && !canBank();
+  if (needPerm) c = lapLocked();
+  else if (app === 'bank') {
+    const ops = (S.blog || []).slice().reverse().slice(0, 14);
+    c = `<div class="bk"><div class="bkcard"><small>Bank Lombardowy 24 · rachunek firmowy</small><code>${b.acct}</code><span>Dostępne środki</span><b>${fmt(S.money)}</b>${S.debt ? `<small class="debt">Kredyt do spłaty: ${fmt(S.debt)}</small>` : ''}</div>
+<div class="bkbtns"><button class="btn alt" data-a="lapApp" data-v="inv">🧾 Zapłać faktury${unpaid().length ? ' (' + unpaid().length + ')' : ''}</button>${S.debt && !coopL() ? `<button class="btn ghost" data-a="lapRepay">Spłać kredyt</button>` : ''}</div>
+<h4>Ostatnie operacje</h4><div class="bkops">${ops.length ? ops.map(o => `<div><span><small>Dzień ${o.d} · ${o.h}</small>${esc(o.t)}</span><b class="${o.a < 0 ? 'neg' : 'pos'}">${o.a < 0 ? '−' : '+'}${fmt(Math.abs(o.a))}</b></div>`).join('') : '<p class="hint">Brak operacji. Pojawią się po pierwszych transakcjach.</p>'}</div></div>`;
+  } else if (app === 'inv') {
+    const list = b.inv.slice().reverse();
+    c = `<div class="inv">${list.length ? list.map(i => `<div class="ivr ${i.paid ? 'paid' : i.late ? 'late' : ''}"><span class="ivi">${INV_KIND[i.kind][2]}</span><span class="ivt"><b>${esc(i.who)}</b><small>${esc(i.n)} · ${i.id}</small><small>${i.paid ? 'Zapłacona' : i.late ? 'PO TERMINIE (+10% odsetek)' : 'Termin: dzień ' + i.due}</small></span><span class="iva"><b>${fmt(i.amt)}</b>${i.paid ? '<em>✓</em>' : `<button class="btn main sm" data-a="lapPay" data-v="${i.id}" ${S.money < i.amt ? 'disabled' : ''}>Zapłać</button>`}</span></div>`).join('') : '<p class="hint">Brak faktur. Rachunki za prąd, internet i ochronę przychodzą co kilka dni, a podatek co tydzień.</p>'}</div>`;
+  } else if (app === 'tax') {
+    const base = Math.max(0, (S.stats.profit || 0) - (b.tax.last || 0)), next = S.day + ((8 - (S.day % 7)) % 7 || 7);
+    c = `<div class="tx"><div class="txc"><small>Dochód od dnia ${b.tax.from}</small><b>${fmt(base)}</b><small>Szacowany podatek (12%)</small><b>${fmt(nice(base * .12))}</b><small>Deklaracja w dniu ${next}</small></div>
+<div class="txc ${b.nr ? 'warn' : ''}"><small>Wydrukowane paragony</small><b>${b.rc}</b><small>Transakcje bez paragonu</small><b>${b.nr}</b>${b.nr ? `<p>Każda transakcja bez paragonu podnosi ryzyko i karę przy kontroli skarbowej.</p><button class="btn alt wide" data-a="lapFix" ${S.money < b.nr * 15 ? 'disabled' : ''}>Złóż korektę · ${fmt(b.nr * 15)}</button>` : '<p>Wszystko się zgadza. 👍</p>'}</div>
+<p class="hint">Podatek płacisz w programie Faktury. Spóźniony podatek = odsetki i wizyta skarbówki.</p></div>`;
+  } else if (app === 'shop') {
+    const P = [['paper', '🧻', 'Rolki papieru termicznego', '+100 paragonów', 39], ['ink', '🖋️', 'Tusz do drukarki fiskalnej', '+100 wydruków', 49], ['both', '📦', 'Pakiet biurowy (papier + tusz)', '+200 / +200', 149]];
+    c = `<div class="shp"><p class="hint">Hurtownia Biuro-Max · dostawa od ręki. Płacisz z kasy lombardu.</p>${P.map(([id, ic, n, d, pr]) => `<div class="shr"><span class="ivi">${ic}</span><span class="ivt"><b>${n}</b><small>${d}</small></span><button class="btn main sm" data-a="lapBuy" data-v="${id}" ${S.money < pr ? 'disabled' : ''}>${fmt(pr)}</button></div>`).join('')}</div>`;
+  } else if (app === 'prn') {
+    const bar = (v, mx) => `<div class="pbar"><i style="width:${clamp(v / mx * 100, 0, 100)}%" class="${v <= 5 ? 'low' : ''}"></i></div>`;
+    c = `<div class="prn"><div class="prnimg">🖨️</div><div class="prow"><span>Papier</span>${bar(b.sup.paper, 200)}<b>${b.sup.paper}</b></div><div class="prow"><span>Tusz</span>${bar(b.sup.ink, 200)}<b>${b.sup.ink}</b></div>
+<p class="hint">Drukarka sama drukuje paragon po każdej transakcji. Jeden paragon zużywa 1 kawałek papieru i 1 porcję tuszu. Gdy czegoś zabraknie, transakcja przejdzie bez paragonu.</p><button class="btn ghost wide" data-a="lapApp" data-v="shop">📦 Zamów w Hurtowni</button></div>`;
+  } else if (app === 'perm') {
+    if (!coopL() || !coopBoss()) c = lapLocked();
+    else c = `<div class="perm"><p class="hint">Jako szef decydujesz, kto ma dostęp do banku, faktur i podatków.</p>${(NET.members || []).map(m => { const me = m.user_id === NET.user.id, on = me || !!b.perm[m.user_id]; return `<div class="pmr"><span>${esc(me ? (m.nick || 'Ty') + ' (szef)' : m.nick || nickOf(m.user_id))}</span>${me ? '<em>pełny dostęp</em>' : `<button class="tog ${on ? 'on' : ''}" data-a="lapPerm" data-v="${m.user_id}" aria-label="Dostęp do banku"><i></i></button>`}</div>`; }).join('')}</div>`;
+  }
+  return `<div class="lwin">${head}<div class="lwin-b">${c}</div></div>`;
+}
+ACT.lapOpen = () => { bInit(); ui.lap = 'home'; sfx('tick'); render(); };
+ACT.lapClose = (v, e) => { if (e && e.target.closest('.lap') && !e.target.closest('.lclose')) return; ui.lap = null; render(); };
+ACT.lapApp = v => { ui.lap = v; sfx('tick'); render(); };
+ACT.lapPay = v => {
+  if (!canBank()) return;
+  const b = bInit(), i = b.inv.find(x => x.id === v); if (!i || i.paid) return;
+  if (S.money < i.amt) { toast('Za mało środków na koncie', 'bad'); return; }
+  S.money -= i.amt; i.paid = true; S.dayLog.profit -= i.amt; blog('Przelew: ' + i.who, -i.amt);
+  if (i.kind === 'power') b.off.power = false;
+  if (i.kind === 'net') b.off.net = false;
+  if (i.kind === 'tax') { b.taxLate = b.inv.some(x => x.kind === 'tax' && !x.paid && x.late); if (!i.late) { S.rep = clamp(S.rep + 1, 0, 100); } }
+  sfx('cash'); toast('Przelew wysłany: ' + fmt(i.amt) + ' → ' + i.who, 'good'); save(); render();
+};
+ACT.lapBuy = v => {
+  const b = bInit(), pr = { paper: 39, ink: 49, both: 149 }[v]; if (!pr || S.money < pr) return;
+  S.money -= pr; S.dayLog.profit -= pr; blog('Hurtownia Biuro-Max', -pr);
+  if (v === 'paper') b.sup.paper += 100; if (v === 'ink') b.sup.ink += 100; if (v === 'both') { b.sup.paper += 200; b.sup.ink += 200; }
+  sfx('cash'); toast('Zamówienie dostarczone 📦', 'good'); save(); render();
+};
+ACT.lapFix = () => {
+  if (!canBank()) return; const b = bInit(), f = b.nr * 15; if (!b.nr || S.money < f) return;
+  S.money -= f; S.dayLog.profit -= f; blog('Korekta: sprzedaż bez paragonu', -f); b.nr = 0;
+  sfx('cash'); toast('Korekta złożona – papiery w porządku', 'good'); save(); render();
+};
+ACT.lapRepay = () => { if (!canBank()) return; const m0 = S.money; repay(); if (S.money < m0) blog('Spłata kredytu', -(m0 - S.money)); render(); };
+ACT.lapPerm = v => { if (!coopL() || !coopBoss()) return; const b = bInit(); if (b.perm[v]) delete b.perm[v]; else b.perm[v] = true; sfx('tick'); save(); render(); };
 
 /* ---------- Ciągłe animacje: neon i inne pętle nie restartują się przy odświeżeniu widoku ---------- */
 function syncLoops() {
