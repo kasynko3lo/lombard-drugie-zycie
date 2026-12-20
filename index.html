@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="7cbd148189">
+<meta name="build" content="ce779779bb">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -1165,6 +1165,17 @@ body { background: var(--grain), radial-gradient(130% 70% at 50% -10%, #33291d 0
 @media (min-width: 980px) { .dside > .tadv, .dside > .hand { margin-left: 0 !important; margin-right: 0 !important; } }
 .receipt .mvp { background: rgba(160,120,40,.12); border-color: rgba(120,85,25,.45); color: #3a2a16; }
 .receipt .mvph span { color: #8a5a10; } .receipt .mvpr, .receipt .mvp small { color: #6a5a46; } .receipt .mvpr em { color: #3a2a16; }
+/* ranking ekipy */
+.trk { display: grid; grid-template-columns: 26px 34px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 4px; border-bottom: 1px solid var(--line); }
+.trk:last-child { border-bottom: 0; }
+.trk .pos { font: 800 18px var(--hd); color: var(--mut); text-align: center; }
+.trk.top .pos { color: var(--brass2); font-size: 16px; }
+.trk .av { width: 34px; height: 34px; }
+.trk .rkb { min-width: 0; padding-bottom: 7px; } .trk .rkb b { display: block; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trk .rkb small { display: block; font-size: 12px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trk em { font: 800 17px var(--hd); font-style: normal; white-space: nowrap; text-align: right; }
+.trk em.good { color: #7fe0b0; } .trk em.bad { color: #ff8a7a; }
+.trk.top { background: linear-gradient(90deg, rgba(241,207,124,.1), transparent); border-radius: 10px; }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -5158,7 +5169,7 @@ function renderFeed() { const f = $('#feed'); if (f) f.innerHTML = feedHTML(); }
 function rankHTML() {
   const c = S.contrib || {}, rows = NET.members.map(m => ({ m, d: c[m.user_id] || {} })).sort((a, b) => (b.d.profit || 0) - (a.d.profit || 0));
   const max = Math.max(1, ...rows.map(r => Math.abs(r.d.profit || 0)));
-  return rows.map((r, i) => `<div class="rk"><span class="pos">${i + 1}</span>${avHTML(r.m.user_id, r.m.nick, 'xs')}<div class="rkb"><b>${esc(r.m.nick || 'Gracz')}</b><small>sprzedane: ${r.d.sell || 0} · kupione: ${r.d.buy || 0}</small><i style="width:${Math.max(4, Math.abs(r.d.profit || 0) / max * 100)}%" class="${(r.d.profit || 0) < 0 ? 'neg' : ''}"></i></div><em class="${(r.d.profit || 0) < 0 ? 'bad' : 'good'}">${(r.d.profit || 0) >= 0 ? '+' : '−'}${fmt(Math.abs(r.d.profit || 0))}</em></div>`).join('');
+  return rows.map((r, i) => `<div class="trk ${i === 0 ? 'top' : ''}"><span class="pos">${i === 0 ? '👑' : i + 1}</span>${avHTML(r.m.user_id, r.m.nick, 'xs')}<div class="rkb"><b>${esc(r.m.nick || 'Gracz')}</b><small>sprzedane: ${r.d.sell || 0} · kupione: ${r.d.buy || 0}</small><i style="width:${Math.max(4, Math.abs(r.d.profit || 0) / max * 100)}%" class="${(r.d.profit || 0) < 0 ? 'neg' : ''}"></i></div><em class="${(r.d.profit || 0) < 0 ? 'bad' : 'good'}">${(r.d.profit || 0) >= 0 ? '+' : '−'}${fmt(Math.abs(r.d.profit || 0))}</em></div>`).join('');
 }
 const inp = (id, attrs = '') => `<input id="${id}" data-f="${id}" value="${esc(fv(id))}" ${attrs}>`;
 function authHTML() {
@@ -5279,7 +5290,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '7cbd148189';
+const BUILD = 'ce779779bb';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -5385,12 +5396,12 @@ const bulb = (x, len = 34) => `<g class="swing" style="transform-origin:${x}px 0
 /* ---------- PÓŁKI: magazyn ---------- */
 function storeHeroHTML() {
   const n = slots(), rows = n <= 6 ? 2 : 3, cols = Math.ceil(n / rows), shown = n;
-  const x0 = 112, w = 270, cw = w / cols, rowH = 140 / rows, plankY = r => 30 + (r + 1) * rowH, ih = Math.min(cw - 4, rowH - 8);
+  const x0 = 112, w = 270, cw = w / cols, rowH = 140 / rows, plankY = r => 30 + (r + 1) * rowH, ih = Math.min(cw - 6, rowH - 5);
   let cells = '';
   for (let i = 0; i < shown; i++) {
     const r = Math.floor(i / cols), c = i % cols, x = x0 + c * cw + (cw - ih) / 2, y = plankY(r) - ih - 1, it = S.shelf[i];
     cells += it ? `<g class="hit r${it.rar}" data-a="sheet" data-v="${it.uid}" style="animation-delay:${i * .05}s">${it.rar >= 3 ? `<circle cx="${x + ih / 2}" cy="${y + ih / 2}" r="${ih * .48}" fill="${RAR[it.rar].c}" opacity=".2" class="twk"/>` : ''}<svg x="${x}" y="${y}" width="${ih}" height="${ih}" viewBox="0 0 200 200">${itemInner(it, 'h' + i, true)}</svg></g>`
-      : _R(x + 4, y + ih * .3, ih - 8, ih * .7 - 2, 3, 'none', 'stroke="#fff" stroke-opacity=".2" stroke-dasharray="3 3"');
+      : _R(x + ih * .12, y + ih * .22, ih * .76, ih * .76, 4, '#000', 'opacity=".18" stroke="#f1cf7c" stroke-opacity=".28" stroke-dasharray="3 3"') + _T(x + ih / 2, y + ih * .66, Math.max(6, ih * .16), 'wolne', '#f1cf7c', 700, 'Caveat,cursive').replace('<text', '<text opacity=".45"');
   }
   const bricks = _rep(14, r => _rep(9, c => _R((c * 46 + (r % 2) * 23) - 20, r * 16, 44, 14, 1, ['#5a3426', '#4e2d21', '#62392a'][(r + c) % 3]))).replace(/<rect/g, '<rect opacity=".9"');
   return hsc('store', `<defs>${SVGDEF}</defs><rect width="400" height="210" fill="#3a2219"/>${bricks}<rect width="400" height="210" fill="#000" opacity=".25"/>
@@ -5400,7 +5411,7 @@ ${_R(x0 - 14, 22, 8, plankY(rows - 1) - 8, 2, '#5a3a1e')}${_R(x0 + w + 6, 22, 8,
 <g class="neon2" filter="url(#hglow)">${_T(48, 40, 15, 'MAGAZYN', '#ffb35a', 900)}</g>${_R(14, 52, 68, 46, 4, '#1f2a22', 'stroke="#6a4a2a" stroke-width="4"')}${_T(48, 70, 9, 'MIEJSCA', '#e8e6df', 700, 'Georgia,serif')}${_T(48, 90, 17, `${S.shelf.length}/${n}`, S.shelf.length >= n ? '#ff8a7a' : '#e8e6df', 700, 'Georgia,serif')}
 ${_rep(1, i => `<g transform="translate(${60} ${150})">${_R(0, 0, 40, 26, 2, '#a87a44')}${_L('M0 9h40', '#7a5428', 1.5)}${_R(14, 13, 12, 6, 1, '#f1e3b8')}</g>`)}
 ${_rep(1, i => `<g transform="translate(${22 + i * 24} 150)">${_R(0, 0, 22, 26, 2, '#8a6a3a')}${_L('M0 8h22', '#5a3a1a', 1.5)}</g>`)}
-${bulb(60, 4)}${dust(14)}<rect width="400" height="210" fill="url(#hvig)"/>`);
+${bulb(60, 4)}<rect width="400" height="210" fill="url(#hvig)"/>`);
 }
 function emptySlotsHTML() { const k = Math.max(0, slots() - S.shelf.length); return _rep(k, () => `<div class="tile eslot"><div class="pic">${icon('box')}</div><b>Wolne miejsce</b><small>Kup coś przy ladzie</small></div>`); }
 
