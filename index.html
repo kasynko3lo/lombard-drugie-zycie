@@ -4123,7 +4123,7 @@ function myUpdate() {
 // wartość przedmiotu klienta jest znana dopiero po wycenie („Ile to warte?”)
 const valKnown = c => !c || c.kind !== 'sell' || !!(c.checks && c.checks.web);
 function priceGuess(c) { return c.est ? Math.round((c.est.lo + c.est.hi) / 2) : marketVal(c.item); }
-const REC_TXT = { theirs: c => c.pawn ? 'POŻYCZ' : c.kind === 'sell' ? 'KUP' : 'SPRZEDAJ', haggle: c => c.kind === 'sell' ? 'ZBIJ CENĘ' : 'PODBIJ CENĘ', dismiss: () => 'NIE' };
+const REC_TXT = { theirs: c => c.pawn ? 'POŻYCZ' : c.kind === 'sell' ? 'KUP' : 'SPRZEDAJ', haggle: c => c.kind === 'sell' ? 'ZBIJ CENĘ' : 'PODBIJ CENĘ', dismiss: () => 'NIE', none: () => 'ZRÓB WYCENĘ („Ile to warte?”)' };
 function dealHTML(c) {
   const sell = c.kind === 'sell', rec = recOf(c), adv = sell && S.tut >= 3 ? '' : `<div class="adv">👉 Najlepiej teraz: <b>${REC_TXT[rec](c)}</b></div>`;
   if (sell && !valKnown(c)) {
