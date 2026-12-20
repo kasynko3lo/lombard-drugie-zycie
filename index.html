@@ -1690,6 +1690,15 @@ button.hc.on { border-color: #e0533f; background: rgba(224, 83, 63, .25); }
 .rdm .idcard { margin: 0; }
 .rdm .ctrbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .rdm .ctrbtns.three { grid-template-columns: 1fr; }
 @media (min-width: 700px) { .rdm { max-width: 760px !important; } .rdm .rdgrid { grid-template-columns: 1fr 1fr; } .rdm .rdgrid > .wide { grid-column: 1 / -1; } }
+
+/* ---------- sieć lombardów ---------- */
+.emphead { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: linear-gradient(135deg, rgba(242,193,78,.12), rgba(255,255,255,.02)); }
+.emphead .emt { flex: 1; display: flex; flex-direction: column; gap: 2px; } .emphead .emt small { color: var(--mut); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+.emphead .emt b { font-size: 20px; color: #f2c14e; } .emphead .emt span { font-size: 13px; color: var(--mut); } .emphead em { font-style: normal; color: #5fd38a; font-weight: 700; }
+.emmap { display: grid; grid-template-columns: repeat(3, 14px); gap: 6px; } .emmap i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--c); opacity: .45; } .emmap i.on { background: var(--c); opacity: 1; box-shadow: 0 0 8px var(--c); }
+.up.br .bral { margin-top: 8px; font-size: 12.5px; color: #5fd38a; } .up.br .bral .btn { width: 100%; }
+.up.br:not(.own) .upi { filter: saturate(.6); }
+.evbox.emnews span { display: block; }
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
 <filter id="matF" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
@@ -3963,7 +3972,7 @@ function ladaHTML() {
     return `${sceneHTML()}<div class="idle card">
 ${goalHTML()}${questsMiniHTML()}${teamRowHTML()}<h2>${first ? 'Twój lombard jest gotowy' : ui.phase === 'closed' ? 'Lombard zamknięty' : 'Dzień ' + S.day}</h2>
 <p>${first ? 'Kupuj taniej, niż coś jest warte. Sprzedawaj drożej, niż kupiłeś. Różnica to Twój zysk.' : 'Dziś przyjdzie ' + visitorsPerDay() + ' klientów. Na koniec dnia czynsz: ' + fmt(rent()) + '.'}</p><button class="howbtn" data-a="howto">❓ Jak grać? (30 sekund)</button>
-${auBannerHTML()}${S.tut >= 3 && S.day >= 2 && !S.challenge && !(typeof NET !== 'undefined' && NET.on) && !((dailyDone() || {}).date === warsawDate()) ? `<button class="btn ghost wide dgo" data-a="dailyStart">🎯 Wyzwanie dnia – ten sam zestaw klientów dla wszystkich</button>` : ''}${pawnNewsHTML()}${S.event ? `<div class="evbox ${S.event.bad ? 'bad' : ''}">${icon(S.event.ic)}<div><b>${esc(S.event.t)}</b><span>${esc(S.event.d)}</span></div></div>` : ''}
+${auBannerHTML()}${S.tut >= 3 && S.day >= 2 && !S.challenge && !(typeof NET !== 'undefined' && NET.on) && !((dailyDone() || {}).date === warsawDate()) ? `<button class="btn ghost wide dgo" data-a="dailyStart">🎯 Wyzwanie dnia – ten sam zestaw klientów dla wszystkich</button>` : ''}${pawnNewsHTML()}${typeof empNewsHTML === 'function' ? empNewsHTML() : ''}${S.event ? `<div class="evbox ${S.event.bad ? 'bad' : ''}">${icon(S.event.ic)}<div><b>${esc(S.event.t)}</b><span>${esc(S.event.d)}</span></div></div>` : ''}
 <button class="btn main lg" data-a="open">${icon('bell')} Wpuść klienta</button></div>`;
   }
   if (c.kind === 'quest') return sceneHTML() + questCardHTML(c);
@@ -4153,7 +4162,7 @@ function upHTML() {
   ${cost != null ? `<button class="btn ${can ? 'main' : 'ghost'} sm" data-a="up" data-v="${u.id}" ${can ? '' : 'disabled'}>${can ? 'Kup za ' : 'Brakuje '}${fmt(can ? cost : cost - S.money)}</button>` : `<span class="max">${icon('check')} Maks.</span>`}</div>
   <div class="pips">${u.cost.map((_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</div></div>`;
   }).join('')}</div>
-${questsPageHTML()}
+${typeof empireHTML === 'function' ? empireHTML() : ''}${questsPageHTML()}
 <h2 class="sec">Katalog kolekcji</h2>
 <p class="hint left">Każdy nowy model, który kupisz, trafia do katalogu. Za komplet w kategorii dostaniesz nagrodę.</p>
 ${catalogHTML()}
@@ -7062,7 +7071,7 @@ function doorCardHTML() {
 ${S.shiftDone ? `<div class="evbox">${icon('clock')}<div><b>Twoja zmiana się skończyła</b><span>Reszta ekipy jeszcze obsługuje klientów. Nowy dzień zacznie się, gdy wszyscy skończą.</span></div></div>` :
   `<div class="dqs">${rows || `<div class="dqempty"><i class="bspin"></i> Nikt nie czeka… zaraz ktoś wejdzie.</div><button class="btn alt wide dqcall" data-a="doorCall">🔔 Zawołaj klienta z ulicy</button>`}</div>
 <p class="dshift">⏱️ Wspólny dzień: obsłużono <b>${S.dvis || 0}/${vp}</b> klientów · ${clock()}</p>`}
-${S.event ? `<div class="evbox ${S.event.bad ? 'bad' : ''}">${icon(S.event.ic)}<div><b>${esc(S.event.t)}</b><span>${esc(S.event.d)}</span></div></div>` : ''}${pawnNewsHTML()}</div>`;
+${S.event ? `<div class="evbox ${S.event.bad ? 'bad' : ''}">${icon(S.event.ic)}<div><b>${esc(S.event.t)}</b><span>${esc(S.event.d)}</span></div></div>` : ''}${pawnNewsHTML()}${typeof empNewsHTML === 'function' ? empNewsHTML() : ''}</div>`;
 }
 function doorSceneHTML() {
   if (!coopOn()) return '';
@@ -8700,6 +8709,124 @@ Object.assign(ACT, {
     p.decided = false; p.redeem = true; p.back = 'ok'; p.due = S.day + 1;
     toast('📄 Klient wróci jutro z umową', '');
     rdLeave('Dobrze, poszukam w domu. Przyjdę jutro z umową.', 0);
+  }
+});
+
+/* ---------- Sieć lombardów: filie w innych miastach (gra po „wszystko na maksa”) ---------- */
+const BRANCHES = [
+  { id: 'radom', n: 'Radom', d: 'Mały lokal przy dworcu. Dobry start.', cost: 120000, inc: 4000, col: '#c9942f' },
+  { id: 'lodz', n: 'Łódź', d: 'Piotrkowska – dużo ludzi, dużo okazji.', cost: 280000, inc: 9000, col: '#3a8fb7' },
+  { id: 'poznan', n: 'Poznań', d: 'Stary Rynek. Klienci liczą każdy grosz.', cost: 600000, inc: 18000, col: '#5fb37a' },
+  { id: 'wroclaw', n: 'Wrocław', d: 'Studenci, krasnale i elektronika.', cost: 1300000, inc: 36000, col: '#c25a7a' },
+  { id: 'krakow', n: 'Kraków', d: 'Antyki i turyści. Złota żyła.', cost: 2800000, inc: 72000, col: '#8a6ad1' },
+  { id: 'warszawa', n: 'Warszawa', d: 'Centrum. Tu robi się największe pieniądze.', cost: 6000000, inc: 150000, col: '#d0703a' }
+];
+const BR_UP = [1, 1.5, 2.5], BR_INC = [1, 1.8, 3];
+const EMP_TITLES = ['Właściciel jednego lombardu', 'Przedsiębiorca', 'Biznesmen', 'Rekin biznesu', 'Magnat', 'Baron lombardów', 'Król Lombardów'];
+const brLv = b => (S.up['b_' + b.id] || 0);
+const brCost = b => { const l = brLv(b); return l < 3 ? nice(b.cost * BR_UP[l]) : null; };
+const brInc = b => brLv(b) ? b.inc * BR_INC[brLv(b) - 1] : 0;
+const empCount = () => BRANCHES.filter(b => brLv(b) > 0).length;
+const empLegend = () => BRANCHES.every(b => brLv(b) >= 3);
+const empTitle = () => empLegend() ? 'Legenda polskich lombardów' : EMP_TITLES[empCount()];
+const empIncome = () => BRANCHES.reduce((s, b) => s + brInc(b), 0);
+const empShown = () => empCount() > 0 || S.money >= 60000 || S.day >= 15;
+
+function brArt(b) {
+  const lv = brLv(b), c = b.col;
+  return `<svg viewBox="0 0 64 64">${_R(6, 22, 52, 36, 2, lv ? '#e9dcc0' : '#6a6258')}${_P('M4 24h56l-6-12H10z', lv ? c : '#4a443e')}
+${_rep(5, i => _P(`M${6 + i * 10.4} 24h10.4v5q-5.2 4-10.4 0z`, i % 2 ? '#f6efe0' : (lv ? c : '#5a544c')))}
+${_R(12, 34, 16, 14, 1.5, lv ? '#1a3a6a' : '#2a2a2a')}${_R(36, 34, 14, 24, 1.5, lv ? '#5a3a1e' : '#2a2a2a')}${_C(47, 46, 1.2, '#d8b45a')}
+${_R(16, 6, 32, 8, 2, '#2a1a10')}${_T(32, 12.5, 6, b.n.toUpperCase(), lv ? '#f2c14e' : '#777', 900)}
+${lv >= 2 ? _R(12, 50, 16, 3, 1, '#5fd38a') : ''}${lv >= 3 ? _P('M24 2l3 4 4-3 1 5h-16l1-5 4 3z', '#f2c14e') : ''}${!lv ? `<g opacity=".9">${_R(14, 38, 36, 8, 1, '#d8b45a', 'transform="rotate(-12 32 42)"')}${_T(32, 44, 5.5, 'DO WZIĘCIA', '#3a2a10', 900).replace('<text', '<text transform="rotate(-12 32 42)"')}</g>` : ''}</svg>`;
+}
+function empireHTML() {
+  if (!empShown()) return '';
+  const inc = empIncome(), n = empCount();
+  let open = true;
+  const cards = BRANCHES.map(b => {
+    const lv = brLv(b), cost = brCost(b), prevOk = open; if (!lv) open = false;
+    const can = cost != null && prevOk && S.money >= cost, alarm = S.up['a_' + b.id], aCost = nice(b.cost * .15);
+    return `<div class="up card br ${lv ? 'own' : ''} ${lv >= 3 ? 'maxed' : ''} ${can ? 'ready' : ''}">
+  <div class="uph"><div class="upi big">${brArt(b)}</div><div class="upb"><b>${lv ? 'Filia ' : ''}${b.n}</b><small>${b.d}</small></div><span class="uplv">${lv}/3</span></div>
+  <div class="upf"><div class="fx"><span>${lv ? 'Zysk: ' + fmt(brInc(b)) + ' / dzień' : 'Zysk: ' + fmt(b.inc) + ' / dzień'}</span>${lv && lv < 3 ? `<span class="arrow">→ ${fmt(b.inc * BR_INC[lv])}</span>` : ''}</div>
+  ${!prevOk ? `<span class="max">${icon('lock')} Najpierw poprzednie miasto</span>` : cost != null ? `<button class="btn ${can ? 'main' : 'ghost'} sm" data-a="empBuy" data-v="${b.id}" ${can ? '' : 'disabled'}>${lv ? 'Rozbuduj' : 'Otwórz'} ${can ? 'za ' + fmt(cost) : '– brakuje ' + fmt(cost - S.money)}</button>` : `<span class="max">${icon('check')} Maks.</span>`}
+  <div class="pips">${[0, 1, 2].map(i => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</div></div>
+  ${lv ? `<div class="bral">${alarm ? '🚨 Alarm i ochrona: włamania niegroźne' : `<button class="btn ghost sm" data-a="empAlarm" data-v="${b.id}" ${S.money >= aCost ? '' : 'disabled'}>🚨 Alarm i ochrona za ${fmt(aCost)}</button>`}</div>` : ''}
+</div>`;
+  }).join('');
+  return `<h2 class="sec">Sieć lombardów</h2>
+<section class="card emphead"><div class="emt"><small>Twój tytuł</small><b>${empLegend() ? '👑 ' : ''}${empTitle()}</b><span>${n}/6 filii · ${inc ? 'zarabiają <em>' + fmt(inc) + '</em> dziennie, także gdy Ciebie nie ma za ladą' : 'otwórz pierwszą filię – będzie zarabiać codziennie'}</span></div>
+<div class="emmap">${BRANCHES.map(b => `<i class="${brLv(b) ? 'on' : ''}" style="--c:${b.col}" title="${b.n}"></i>`).join('')}</div></section>
+<p class="hint left">Filie zarabiają same co rano. Czasem kierownik trafi okazję, a czasem zdarzy się włamanie albo kontrola. Cel: wszystkie 6 miast na 3. poziomie.</p>
+<div class="ups">${cards}</div>`;
+}
+function empNewsHTML() {
+  const e = S.empNews; if (!e || e.day !== S.day) return '';
+  return `<div class="evbox emnews">${icon('chart')}<div><b>Filie: ${e.tot >= 0 ? '+' : '−'}${fmt(Math.abs(e.tot))} za wczoraj</b>${e.lines.map(l => `<span>${esc(l)}</span>`).join('')}</div></div>`;
+}
+(function () {
+  const GOOD = [
+    (b, v) => 'Kierownik w mieście ' + b.n + ' kupił obraz za grosze i sprzedał kolekcjonerowi: +' + fmt(v),
+    (b, v) => b.n + ': rekordowy dzień, kolejka aż na ulicę: +' + fmt(v),
+    (b, v) => b.n + ': ktoś zastawił złoty zegarek i nie wrócił: +' + fmt(v)
+  ];
+  const BAD = [
+    { t: (b, v) => 'Włamanie w filii ' + b.n + '! Złodzieje wynieśli towar: −' + fmt(v), theft: 1 },
+    { t: (b, v) => b.n + ': kontrola skarbówki znalazła braki w paragonach: −' + fmt(v) },
+    { t: (b, v) => b.n + ': pękła rura i zalało magazyn: −' + fmt(v) },
+    { t: (b, v) => b.n + ': kierownik kupił podróbkę Rolexa: −' + fmt(v) }
+  ];
+  const _ad = advanceDay;
+  advanceDay = function () {
+    const r = _ad.apply(this, arguments);
+    try {
+      const lines = []; let tot = 0;
+      BRANCHES.forEach(b => {
+        if (!brLv(b)) return;
+        let v = brInc(b);
+        const x = rnd();
+        if (x < .12) { const g = nice(brInc(b) * (.6 + rnd() * 1.2)); v += g; lines.push(pick(GOOD)(b, g)); }
+        else if (x < .24) {
+          const e = pick(BAD), loss = nice(brInc(b) * (.5 + rnd() * 1.3));
+          if (e.theft && S.up['a_' + b.id]) lines.push(b.n + ': próba włamania – alarm i ochrona przegonili złodziei 💪');
+          else { v -= loss; lines.push(e.t(b, loss)); }
+        }
+        tot += v;
+      });
+      if (lines.length || tot) {
+        S.money += tot; S.stats.empInc = (S.stats.empInc || 0) + tot;
+        S.empNews = { day: S.day, tot, lines };
+      }
+    } catch (e) { }
+    return r;
+  };
+})();
+Object.assign(ACT, {
+  empBuy: id => {
+    const i = BRANCHES.findIndex(b => b.id === id), b = BRANCHES[i]; if (!b) return;
+    if (i > 0 && !brLv(BRANCHES[i - 1])) return;
+    const cost = brCost(b); if (cost == null || S.money < cost) return;
+    const t0 = empTitle(), lv = brLv(b);
+    S.money -= cost; S.up['b_' + b.id] = lv + 1;
+    sfx('level'); setTimeout(() => coinBurst(10), 30);
+    if (typeof netLog === 'function') netLog('up', (lv ? 'rozbudował(a) filię: ' : 'otworzył(a) filię: ') + b.n + ' (poziom ' + (lv + 1) + ')');
+    toast(lv ? '🏗️ Filia ' + b.n + ': poziom ' + (lv + 1) + ' – zysk ' + fmt(brInc(b)) + ' / dzień' : '🎉 Otwierasz filię w mieście ' + b.n + '! Zarobi ' + fmt(brInc(b)) + ' dziennie', 'gold');
+    const t1 = empTitle();
+    if (t1 !== t0) {
+      ui.eventCard = empLegend()
+        ? { ic: 'medal', t: '👑 Legenda polskich lombardów!', d: 'Wszystkie sześć filii na najwyższym poziomie. Cała Polska wie, gdzie się zastawia złoto. Gratulacje!' }
+        : { ic: 'medal', t: 'Nowy tytuł: ' + t1, d: 'Masz już ' + empCount() + ' z 6 filii. Następny cel: ' + (BRANCHES.find(x => !brLv(x)) || {}).n + '.' };
+      if (empLegend() && typeof netLog === 'function') netLog('up', 'został(a) Legendą polskich lombardów! 👑');
+    }
+    save(); render();
+  },
+  empAlarm: id => {
+    const b = BRANCHES.find(x => x.id === id); if (!b || !brLv(b) || S.up['a_' + id]) return;
+    const c = nice(b.cost * .15); if (S.money < c) return;
+    S.money -= c; S.up['a_' + id] = 1; sfx('level'); toast('🚨 ' + b.n + ': alarm i ochrona zamontowane', 'good');
+    if (typeof netLog === 'function') netLog('up', 'założył(a) alarm w filii: ' + b.n);
+    save(); render();
   }
 });
 
