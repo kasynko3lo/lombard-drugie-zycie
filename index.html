@@ -4381,6 +4381,8 @@ function syncOffer() {
 document.addEventListener('click', e => {
   ac(); musicStart();
   const el = e.target.closest('[data-a]'); if (!el || el.disabled) return;
+  // tło okienka zamyka je tylko przy kliknięciu w samo tło, nie w pole tekstowe czy treść okna
+  if (el.classList.contains('ov') && e.target !== el) return;
   const f = ACT[el.dataset.a]; if (f) { f(el.dataset.v, e); }
 });
 document.addEventListener('input', e => {
