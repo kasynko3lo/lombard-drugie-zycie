@@ -1699,6 +1699,10 @@ button.hc.on { border-color: #e0533f; background: rgba(224, 83, 63, .25); }
 .up.br .bral { margin-top: 8px; font-size: 12.5px; color: #5fd38a; } .up.br .bral .btn { width: 100%; }
 .up.br:not(.own) .upi { filter: saturate(.6); }
 .evbox.emnews span { display: block; }
+
+.emphead .emt .pr { color: #f2c14e !important; font-weight: 700; }
+.up.camp .upi svg, .up.lux .upi svg { width: 100%; height: 100%; }
+.up.lux.maxed { border-color: rgba(242,193,78,.45); }
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
 <filter id="matF" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
@@ -8725,7 +8729,7 @@ const BR_UP = [1, 1.5, 2.5], BR_INC = [1, 1.8, 3];
 const EMP_TITLES = ['Właściciel jednego lombardu', 'Przedsiębiorca', 'Biznesmen', 'Rekin biznesu', 'Magnat', 'Baron lombardów', 'Król Lombardów'];
 const brLv = b => (S.up['b_' + b.id] || 0);
 const brCost = b => { const l = brLv(b); return l < 3 ? nice(b.cost * BR_UP[l]) : null; };
-const brInc = b => brLv(b) ? b.inc * BR_INC[brLv(b) - 1] : 0;
+let brInc = b => brLv(b) ? b.inc * BR_INC[brLv(b) - 1] : 0;
 const empCount = () => BRANCHES.filter(b => brLv(b) > 0).length;
 const empLegend = () => BRANCHES.every(b => brLv(b) >= 3);
 const empTitle = () => empLegend() ? 'Legenda polskich lombardów' : EMP_TITLES[empCount()];
@@ -8826,6 +8830,96 @@ Object.assign(ACT, {
     const c = nice(b.cost * .15); if (S.money < c) return;
     S.money -= c; S.up['a_' + id] = 1; sfx('level'); toast('🚨 ' + b.n + ': alarm i ochrona zamontowane', 'good');
     if (typeof netLog === 'function') netLog('up', 'założył(a) alarm w filii: ' + b.n);
+    save(); render();
+  }
+});
+
+/* ---------- Kampanie reklamowe (na jeden dzień) i luksusy szefa (prestiż) ---------- */
+const CAMPS = [
+  { id: 'flyers', n: 'Ulotki na osiedlu', d: 'Rozdajesz ulotki pod blokami. Dziś przyjdzie więcej ludzi.', fx: '+2 klientów dziś', base: 3000, vis: 2 },
+  { id: 'tiktok', n: 'Influencer na TikToku', d: 'Znany tiktoker kręci film w Twoim lombardzie.', fx: '+4 klientów dziś', base: 12000, vis: 4 },
+  { id: 'tv', n: 'Reklama w telewizji', d: 'Spot przed wieczornymi wiadomościami. Przychodzą ludzie z naprawdę cennymi rzeczami.', fx: '+3 klientów i rzadsze przedmioty dziś', base: 45000, vis: 3 },
+  { id: 'charity', n: 'Aukcja charytatywna', d: 'Wspierasz schronisko i hospicjum. Ludzie to zapamiętają.', fx: '+5 reputacji od razu', base: 20000 }
+];
+const campCost = k => nice(k.base * (1 + S.day / 25));
+const campOn = id => S.up['k_' + id] === S.day;
+const LUX = [
+  { id: 'chain', n: 'Złoty łańcuch', d: 'Gruby jak u prawdziwego szefa.', cost: 30000, p: 3 },
+  { id: 'rolex', n: 'Rolex Submariner', d: 'Prawdziwy. Sprawdziłeś lupą trzy razy.', cost: 80000, p: 4 },
+  { id: 'bmw', n: 'BMW M3', d: 'Parkujesz pod samymi drzwiami lombardu.', cost: 250000, p: 5 },
+  { id: 'flat', n: 'Apartament z widokiem', d: 'Ostatnie piętro, panorama całego miasta.', cost: 900000, p: 6 },
+  { id: 'ferrari', n: 'Ferrari', d: 'Czerwone. Oczywiście, że czerwone.', cost: 2500000, p: 8 },
+  { id: 'yacht', n: 'Jacht', d: 'Cumuje na Mazurach. Na pokładzie zmieści się cała ekipa.', cost: 6000000, p: 10 },
+  { id: 'jet', n: 'Prywatny odrzutowiec', d: 'Lot do filii w Krakowie? 40 minut.', cost: 15000000, p: 12 },
+  { id: 'island', n: 'Własna wyspa', d: 'Palma, piasek i ani jednego klienta.', cost: 40000000, p: 15 }
+];
+const luxOwn = l => !!S.up['l_' + l.id];
+const prestige = () => LUX.reduce((s, l) => s + (luxOwn(l) ? l.p : 0), 0);
+function luxArt(id) {
+  const g = '#f2c14e', gd = '#a8802a';
+  const A = {
+    chain: `${_L('M12 14q20 40 40 0', g, 5)}${_L('M12 14q20 40 40 0', gd, 1.5, 'stroke-dasharray="3 3"')}${_C(32, 44, 9, g)}${_T(32, 48, 10, '$', '#7a5a1a', 900)}`,
+    rolex: `${_R(25, 4, 14, 56, 3, '#9aa1a8')}${_C(32, 32, 15, '#c9ced4')}${_C(32, 32, 12, '#0f5a3a')}${_L('M32 32V23M32 32l7 4', '#fff', 2)}${_C(32, 32, 1.6, g)}${_R(47, 30, 3, 4, 1, '#9aa1a8')}`,
+    bmw: `${_P('M4 40q2-10 12-11l8-8h18l10 8q10 1 8 11z', '#1d4f8a')}${_P('M26 23h7v7H20z', '#bfe0ff')}${_P('M35 23h6l7 7H35z', '#bfe0ff')}${_C(17, 42, 6, '#1d1d1f')}${_C(17, 42, 2.5, '#aaa')}${_C(48, 42, 6, '#1d1d1f')}${_C(48, 42, 2.5, '#aaa')}`,
+    flat: `${_R(16, 4, 32, 56, 2, '#2a3a52')}${_rep(12, i => _R(20 + (i % 3) * 9, 8 + Math.floor(i / 3) * 12, 6, 8, 1, i % 4 === 1 ? g : '#7ab0e0'))}${_R(28, 52, 8, 8, 1, '#5a3a1e')}`,
+    ferrari: `${_P('M2 42q4-8 14-9l10-7h14l12 7q10 1 10 9z', '#d8261c')}${_P('M28 27h10l8 6H24z', '#2a2a2e')}${_C(16, 44, 6, '#1d1d1f')}${_C(16, 44, 2.5, g)}${_C(50, 44, 6, '#1d1d1f')}${_C(50, 44, 2.5, g)}${_C(32, 38, 2.5, g)}`,
+    yacht: `${_P('M2 50h60l-4 6H6z', '#2a6ad8', 'opacity=".5"')}${_P('M6 40h52l-6 10H12z', '#f2f2f2')}${_P('M16 40v-8h24l8 8z', '#e8e8e8')}${_rep(3, i => _R(20 + i * 7, 34, 5, 3, 1, '#1a3a6a'))}${_L('M24 32V12', '#888', 1.5)}${_L('M6 47h52', '#d8b45a', 1.5)}`,
+    jet: `${_P('M4 34q20-6 48-4l8 4-8 4q-28 2-48-4z', '#e8eef2')}${_P('M26 32l-6-14h6l12 13z', '#c9d2da')}${_P('M26 36l-6 14h6l12-13z', '#c9d2da')}${_P('M52 30l6-10h3l-3 12z', '#d8b45a')}${_rep(4, i => _C(34 + i * 4, 33, 1.2, '#1a3a6a'))}`,
+    island: `${_E(32, 54, 30, 8, '#2a8ad0', 'opacity=".6"')}${_E(32, 50, 20, 7, '#f2d48a')}${_L('M32 50q-2-18 4-34', '#8a5a2e', 3)}${_P('M36 16q-14-4-20 6q10-6 20-6zM36 16q12-6 20 2q-10-4-20-2zM36 16q-4 10-14 12q8-8 14-12zM36 16q10 2 14 12q-8-8-14-12z', '#3aa85a')}`
+  };
+  return `<svg viewBox="0 0 64 64">${A[id] || ''}</svg>`;
+}
+function campHTML() {
+  if (!empShown()) return '';
+  return `<h2 class="sec">Kampanie na dziś</h2><p class="hint left">Jednorazowe akcje, które działają tylko do końca dzisiejszego dnia. Cena rośnie razem z lombardem.</p>
+<div class="ups">${CAMPS.map(k => {
+    const on = campOn(k.id), c = campCost(k), can = !on && S.money >= c && !S.shiftDone;
+    return `<div class="up card camp ${on ? 'maxed' : ''} ${can ? 'ready' : ''}"><div class="uph"><div class="upi big camp-${k.id}">${campArt(k.id)}</div><div class="upb"><b>${k.n}</b><small>${k.d}</small></div></div>
+<div class="upf"><div class="fx"><span>${k.fx}</span></div>${on ? `<span class="max">${icon('check')} Działa dziś</span>` : `<button class="btn ${can ? 'main' : 'ghost'} sm" data-a="campBuy" data-v="${k.id}" ${can ? '' : 'disabled'}>${S.shiftDone ? 'Jutro' : (can ? 'Kup za ' : 'Brakuje ') + fmt(can ? c : c - S.money)}</button>`}</div></div>`;
+  }).join('')}</div>`;
+}
+function campArt(id) {
+  const A = {
+    flyers: `${_R(10, 14, 30, 40, 2, '#f6efe0', 'transform="rotate(-8 25 34)"')}${_R(22, 10, 30, 40, 2, '#fff7e0', 'transform="rotate(6 37 30)"')}${_T(37, 26, 7, 'LOMBARD', '#c9942f', 900).replace('<text', '<text transform="rotate(6 37 30)"')}${_T(37, 38, 9, '-50%', '#d8261c', 900).replace('<text', '<text transform="rotate(6 37 30)"')}`,
+    tiktok: `${_R(18, 4, 28, 56, 6, '#1d1d1f')}${_R(21, 9, 22, 44, 3, '#2a3a52')}${_P('M28 24l10 7-10 7z', '#fff')}${_C(26, 14, 2.2, '#e84a3a')}${_P('M36 46s-5-3-5-6a2.6 2.6 0 0 1 5-1a2.6 2.6 0 0 1 5 1c0 3-5 6-5 6z', '#e84a5a')}`,
+    tv: `${_R(6, 12, 52, 36, 4, '#2a2a2e')}${_R(10, 16, 44, 28, 2, '#3a8fb7')}${_T(32, 34, 9, 'LOMBARD', '#f2c14e', 900)}${_L('M24 56l8-8 8 8', '#2a2a2e', 3)}${_L('M24 4l8 8 8-8', '#888', 1.5)}`,
+    charity: `${_P('M32 52s-20-12-20-26a10 10 0 0 1 20-4a10 10 0 0 1 20 4c0 14-20 26-20 26z', '#e84a5a')}${_P('M20 26a6 6 0 0 1 8-6', 'none', 'stroke="#fff" stroke-width="2.5" opacity=".6" stroke-linecap="round"')}`
+  };
+  return `<svg viewBox="0 0 64 64">${A[id] || ''}</svg>`;
+}
+function luxHTML() {
+  if (!empShown()) return '';
+  const pr = prestige();
+  return `<h2 class="sec">Luksusy szefa</h2><p class="hint left">Każdy luksus to prestiż. Prestiż podnosi zysk wszystkich filii${pr ? ` – teraz o <b>+${pr}%</b>` : ''}, a do tego dostajesz reputację.</p>
+<div class="ups">${LUX.map((l, i) => {
+    const own = luxOwn(l), prevOk = i === 0 || luxOwn(LUX[i - 1]), can = !own && prevOk && S.money >= l.cost;
+    return `<div class="up card lux ${own ? 'maxed' : ''} ${can ? 'ready' : ''}"><div class="uph"><div class="upi big">${luxArt(l.id)}</div><div class="upb"><b>${l.n}</b><small>${l.d}</small></div></div>
+<div class="upf"><div class="fx"><span>Prestiż +${l.p}% · +${Math.ceil(l.p / 2)} rep.</span></div>${own ? `<span class="max">${icon('check')} Twoje</span>` : !prevOk ? `<span class="max">${icon('lock')} Najpierw poprzedni</span>` : `<button class="btn ${can ? 'main' : 'ghost'} sm" data-a="luxBuy" data-v="${l.id}" ${can ? '' : 'disabled'}>${can ? 'Kup za ' + fmt(l.cost) : 'Brakuje ' + fmt(l.cost - S.money)}</button>`}</div></div>`;
+  }).join('')}</div>`;
+}
+(function () {
+  // prestiż podbija zysk filii
+  const _bi = brInc; brInc = b => Math.round(_bi(b) * (1 + prestige() / 100));
+  const _v = visitorsPerDay; visitorsPerDay = function () { return _v.apply(this, arguments) + CAMPS.reduce((s, k) => s + (k.vis && campOn(k.id) ? k.vis : 0), 0); };
+  const _m = maxRar; maxRar = function () { const r = _m.apply(this, arguments); return campOn('tv') ? Math.min(5, r + 1) : r; };
+  const _e = empireHTML; empireHTML = function () { const h = _e.apply(this, arguments); if (!h) return h; const pr = prestige(); return h.replace('</b><span>', `</b>${pr ? `<span class="pr">✨ Prestiż +${pr}% do zysku filii</span>` : ''}<span>`) + campHTML() + luxHTML(); };
+})();
+Object.assign(ACT, {
+  campBuy: id => {
+    const k = CAMPS.find(x => x.id === id); if (!k || campOn(id) || S.shiftDone) return;
+    const c = campCost(k); if (S.money < c) return;
+    S.money -= c; S.up['k_' + id] = S.day; S.stats.campSpent = (S.stats.campSpent || 0) + c;
+    if (id === 'charity') { S.rep = clamp(S.rep + 5, 0, 100); }
+    sfx('level'); toast('📣 ' + k.n + ': ' + k.fx, 'gold');
+    if (typeof netLog === 'function') netLog('up', 'kupił(a) kampanię: ' + k.n);
+    save(); render();
+  },
+  luxBuy: id => {
+    const i = LUX.findIndex(x => x.id === id), l = LUX[i]; if (!l || luxOwn(l) || (i > 0 && !luxOwn(LUX[i - 1])) || S.money < l.cost) return;
+    S.money -= l.cost; S.up['l_' + id] = 1; S.rep = clamp(S.rep + Math.ceil(l.p / 2), 0, 100);
+    sfx('level'); setTimeout(() => coinBurst(12), 30);
+    ui.eventCard = { ic: 'medal', t: 'Nowy luksus: ' + l.n, d: l.d + ' Prestiż rośnie: filie zarabiają teraz o ' + prestige() + '% więcej.' };
+    if (typeof netLog === 'function') netLog('up', 'kupił(a) luksus: ' + l.n + ' 💸');
     save(); render();
   }
 });
