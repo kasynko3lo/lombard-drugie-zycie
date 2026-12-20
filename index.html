@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="a21c6fcacd">
+<meta name="build" content="aab09934d2">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -1503,6 +1503,65 @@ button.hc.on { border-color: #e0533f; background: rgba(224, 83, 63, .25); }
   @keyframes phOn { from { opacity: 0; transform: scale(.88) translateY(30px); } to { opacity: 1; transform: none; } }
   @keyframes phOff { 0% { transform: none; } 40% { transform: scaleY(.02) scaleX(.9); filter: brightness(3); } 100% { transform: scaleY(0) scaleX(0); opacity: 0; } }
 }
+/* ===== umowy i kasa v2 ===== */
+.ctrsteps { display: flex; justify-content: center; gap: 6px; margin-bottom: 8px; }
+.ctrsteps span { font: 600 11px Inter, sans-serif; padding: 3px 9px; border-radius: 10px; background: rgba(255, 255, 255, .06); color: var(--mut); }
+.ctrsteps span.on { background: rgba(241, 207, 124, .18); color: var(--brass2); }
+.desk { display: flex; gap: 10px; align-items: stretch; margin: 8px 0; }
+.cal { flex: none; width: 64px; border-radius: 10px; overflow: hidden; background: #fbf8f0; color: #2a2118; text-align: center; box-shadow: 0 4px 10px rgba(0, 0, 0, .35); display: flex; flex-direction: column; }
+.cal small { background: #c0392b; color: #fff; font: 800 9.5px Inter, sans-serif; padding: 3px 0; letter-spacing: .5px; } .cal b { font: 800 28px/1.1 var(--hd); padding-top: 2px; } .cal em { font-style: normal; font-size: 10px; color: #8a7a60; padding-bottom: 4px; }
+.dsay { flex: 1; padding: 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, .06); font-size: 13.5px; } .dsay b { color: var(--brass2); } .dsay small { display: block; margin-top: 4px; color: var(--mut); font-size: 12px; } .dsay small b { color: var(--tx); }
+.idslide { animation: idIn .5s cubic-bezier(.2, .9, .3, 1.1) both; } .ov.noanim .idslide { animation: none; }
+@keyframes idIn { from { transform: translateY(40px) rotate(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.paper .ln { display: inline-block; width: 120px; border-bottom: 1px dotted #8a7a60; height: 1em; vertical-align: -2px; }
+.paper .tw { font-family: 'Courier New', var(--mono); font-weight: 700; color: #1a3a8a; }
+.sigs2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.sigs2 .sp { position: relative; text-align: center; }
+.sigs2 canvas, .sigs2 svg { display: block; width: 100%; height: 64px; border-bottom: 1.5px solid #8a7a60; touch-action: none; }
+.sigs2 canvas { background: repeating-linear-gradient(180deg, transparent 0 15px, rgba(26, 58, 138, .05) 15px 16px); border-radius: 6px 6px 0 0; cursor: crosshair; }
+.sigs2 small { font: 10.5px Inter, sans-serif; color: #7a6a52; } .sighint { color: #c0392b; font-weight: 700; }
+.sigx { position: absolute; left: 6px; bottom: 20px; color: #8a7a60; font: 700 14px Inter, sans-serif; pointer-events: none; }
+.tr { display: grid; gap: 2px; padding: 12px; border-radius: 12px; background: #f4f6f9; color: #1c2430; margin-bottom: 10px; }
+.tr small { font-size: 11px; color: #6a7484; margin-top: 4px; } .tr b { font: 600 14px Inter, sans-serif; } .tr code { font: 600 14px var(--mono); } .tr .big { font: 800 26px var(--hd); color: #0f7a55; }
+.txp { height: 6px; border-radius: 3px; background: #dfe3e8; overflow: hidden; margin-top: 10px; } .txp i { display: block; height: 100%; width: 0; background: #14b07a; animation: txp 1.3s ease forwards; } @keyframes txp { to { width: 100%; } }
+.txs { margin: 6px 0 0; font: 700 13px Inter, sans-serif; color: #0f7a55; text-align: center; }
+.cnt { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.cnt > div { padding: 8px 10px; border-radius: 12px; background: rgba(0, 0, 0, .25); text-align: center; border: 1.5px solid transparent; } .cnt small { display: block; font-size: 11.5px; color: var(--mut); } .cnt b { font: 800 22px var(--hd); }
+.cnt .ok { border-color: #5fb37a; background: rgba(95, 179, 122, .15); } .cnt .over { border-color: #e0533f; background: rgba(224, 83, 63, .12); }
+.stack { min-height: 30px; display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; padding: 4px; } .stack em { color: var(--mut); font-size: 12px; font-style: normal; }
+.stack .sb { padding: 3px 8px; border-radius: 4px; background: var(--b1); color: #fff; font: 700 12px var(--hd); box-shadow: 0 2px 0 rgba(0, 0, 0, .3); animation: pop .2s; }
+.stack .sc { padding: 3px 8px; border-radius: 12px; background: linear-gradient(180deg, #f1d58a, #b88a2e); color: #2a1a08; font: 700 12px var(--hd); animation: pop .2s; }
+.handed { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; font-size: 12.5px; color: var(--mut); margin: 8px 0 0; }
+.drawer { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; padding: 10px; margin: 6px 0 10px; border-radius: 12px; background: linear-gradient(180deg, #2a2420, #1a1612); box-shadow: inset 0 3px 8px rgba(0, 0, 0, .6); }
+.bill { grid-column: span 2; height: 46px; border: 0; border-radius: 5px; position: relative; background: linear-gradient(135deg, var(--b1), var(--b2)); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; box-shadow: 0 3px 0 rgba(0, 0, 0, .4), inset 0 0 0 2px rgba(255, 255, 255, .18); overflow: hidden; }
+.bill::before { content: ''; position: absolute; left: 34%; top: 50%; width: 26px; height: 26px; margin-top: -13px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .35); }
+.bill b { font: 800 19px var(--hd); text-shadow: 0 1px 2px rgba(0, 0, 0, .4); } .bill small { font: 700 9px Inter, sans-serif; opacity: .85; }
+.bill:active, .coin:active { transform: translateY(2px) scale(.96); }
+.coin { grid-column: span 2; justify-self: center; width: 44px; height: 44px; border-radius: 50%; border: 0; background: radial-gradient(circle at 35% 30%, #fff4c8, #d8b04a 55%, #8a6410); color: #3a2608; box-shadow: 0 3px 0 rgba(0, 0, 0, .4), inset 0 0 0 3px rgba(255, 255, 255, .25); }
+.coin.big { width: 48px; height: 48px; background: radial-gradient(circle at 35% 30%, #fff, #c8ccd2 45%, #d8b04a 46%, #8a6410); } .coin b { font: 800 17px var(--hd); }
+.cashm .modal, .ctrm.cashm { max-width: 420px; }
+.term.t2 { width: min(100%, 380px); }
+.tpay.big button { padding: 16px 8px; font-size: 26px; display: flex; flex-direction: column; align-items: center; gap: 4px; } .tpay.big b { font: 700 14px Inter, sans-serif; }
+.tscr .tl b { font-size: 16px; }
+.pos { position: relative; width: 150px; margin: 12px auto 6px; padding: 10px; border-radius: 16px 16px 22px 22px; background: linear-gradient(180deg, #2e3238, #15171a); box-shadow: 0 10px 20px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .12); }
+.posscr { height: 46px; border-radius: 6px; background: #0a1a2a; color: #7ad0ff; display: grid; place-items: center; font: 700 18px var(--mono); letter-spacing: 3px; }
+.pos.ok .posscr { color: #4aff8a; font-size: 26px; } .pos.no .posscr { color: #ff5a4a; font-size: 26px; }
+.poskeys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 8px; } .poskeys i { height: 18px; border-radius: 4px; background: #3a3e44; color: #aab; font: 600 10px Inter, sans-serif; font-style: normal; display: grid; place-items: center; }
+.cardfly { position: absolute; left: 50%; top: -18px; width: 86px; height: 54px; margin-left: -43px; border-radius: 7px; background: linear-gradient(135deg, #1a4aa8, #6a2aa8); box-shadow: 0 8px 16px rgba(0, 0, 0, .5); animation: cardFly 1.1s ease forwards; }
+.cardfly::before { content: ''; position: absolute; left: 10px; top: 16px; width: 16px; height: 12px; border-radius: 2px; background: #e8c050; }
+@keyframes cardFly { 0% { transform: translate(90px, -60px) rotate(25deg); opacity: 0; } 40% { opacity: 1; } 70%, 85% { transform: translate(0, 4px) rotate(-6deg); } 100% { transform: translate(60px, -40px) rotate(15deg); opacity: 0; } }
+.rcpt2 { position: relative; margin: 12px auto 10px; width: 240px; padding: 12px 12px 16px; display: flex; flex-direction: column; align-items: center; gap: 2px; color: #2a2118; font: 500 11px 'Courier New', var(--mono); background: #fffdf6; box-shadow: 0 8px 20px rgba(0, 0, 0, .45); clip-path: polygon(0 0, 100% 0, 100% 97%, 94% 100%, 88% 97%, 82% 100%, 76% 97%, 70% 100%, 64% 97%, 58% 100%, 52% 97%, 46% 100%, 40% 97%, 34% 100%, 28% 97%, 22% 100%, 16% 97%, 10% 100%, 4% 97%, 0 100%); transform-origin: top; opacity: .35; filter: grayscale(1); }
+.rcpt2 b { font: 800 13px 'Courier New', monospace; margin: 6px 0 4px; letter-spacing: 1px; }
+.rcpt2 span { display: flex; justify-content: space-between; width: 100%; gap: 8px; } .rcpt2 span em { font-style: normal; } .rcpt2 span em:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rcpt2 .sm { font-size: 10px; color: #6a5a40; } .rcpt2 .tot { border-top: 1px dashed #8a7a60; margin-top: 4px; padding-top: 4px; font-weight: 800; font-size: 13px; }
+.rcpt2 .barcode { width: 80%; height: 26px; margin-top: 6px; background: repeating-linear-gradient(90deg, #222 0 2px, transparent 2px 3px, #222 3px 4px, transparent 4px 7px, #222 7px 10px, transparent 10px 11px); }
+.rcpt2.out { opacity: 1; filter: none; animation: rcPrint 1.2s steps(14) both; }
+.ov.noanim .rcpt2.out { animation: none; }
+@keyframes rcPrint { from { clip-path: inset(0 0 100% 0); transform: translateY(-20px); } to { clip-path: inset(0 0 0 0); transform: none; } }
+.tscr .tl b { white-space: nowrap; flex: none; } .rcpt2 span em:last-child { white-space: nowrap; flex: none; }
+.term.t2 .handed, .term.t2 .cnt, .term.t2 .stack, .term.t2 .drawer { width: 100%; }
+.handed .sb { padding: 3px 8px; border-radius: 4px; background: var(--b1); color: #fff; font: 700 12px var(--hd); box-shadow: 0 2px 0 rgba(0, 0, 0, .3); }
+.handed .sc { padding: 3px 8px; border-radius: 12px; background: linear-gradient(180deg, #f1d58a, #b88a2e); color: #2a1a08; font: 700 12px var(--hd); }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -6060,7 +6119,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = 'a21c6fcacd';
+const BUILD = 'aab09934d2';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -7862,7 +7921,7 @@ const ageOf = c => { const t = gameDate(), b = new Date(idOf(c).birth); let a = 
     if (!c || c.done || !docsOn() || c.docOk || !c.item || (c.kind !== 'sell')) return _buy.apply(this, arguments);
     if (!c.pawn && S.shelf.length >= slots()) return _buy.apply(this, arguments);
     if (price > S.money) { toast('Nie masz tyle gotówki', 'bad'); return; }
-    ui.ctr = { step: 'ask', price, pawn: !!c.pawn };
+    ui.ctr = { step: 'id', price, pawn: !!c.pawn, sig: [] };
     sfx('tick'); render();
   };
   // ---- sprzedaż: kasa fiskalna ----
@@ -7872,7 +7931,7 @@ const ageOf = c => { const t = gameDate(), b = new Date(idOf(c).birth); let a = 
     if (docsOn() && c && c.done && S.money > m0) {
       const need = c.payWith || (rnd() < .55 ? 'card' : 'cash');
       c.said = need === 'card' ? pick(['Biorę! Płacę kartą.', 'Super, zapłacę kartą – może być zbliżeniowo?', 'Dobra, to kartą poproszę.']) : pick(['Biorę! Płacę gotówką.', 'Dobra, mam odliczone w gotówce.', 'Gotówką, proszę, bo karta mi się nie domaga.']);
-      clearTimeout(nextT); ui.term = { name: itemName(c.item), price, typed: '', pay: null, st: 'enter', need, say: c.said }; render();
+      clearTimeout(nextT); ui.term = { name: itemName(c.item), cat: c.item.cat, price, st: 'pay', need, say: c.said, give: [] }; render();
     }
     return r;
   };
@@ -8003,6 +8062,142 @@ ACT.termSkip = () => {
   const t = ui.term, b = bInit(); if (!t || t.st !== 'enter') return;
   b.nr++; ui.term = null; toast('Sprzedaż bez paragonu – skarbówka tego nie lubi', 'bad'); save(); render(); goNext(700);
 };
+
+/* ===== Umowy i kasa v2: przepisywanie danych, własny podpis palcem, odliczanie gotówki, reszta, terminal kartowy ===== */
+const DEN = [500, 200, 100, 50, 20, 10, 5, 2, 1];
+const DEN_C = { 500: ['#6a7a9a', '#3a4a6a'], 200: ['#e8c050', '#a8802a'], 100: ['#5aa06a', '#2a6a3a'], 50: ['#4a8ad0', '#2a5a9a'], 20: ['#9a6ac0', '#6a3a8a'], 10: ['#c08a5a', '#8a5a2a'] };
+function cashHTML(c) {
+  return DEN.map(v => v >= 10 ? `<button class="bill" style="--b1:${DEN_C[v][0]};--b2:${DEN_C[v][1]}" data-a="${c}" data-v="${v}"><b>${v}</b><small>ZŁ</small></button>` : `<button class="coin ${v === 5 ? 'big' : ''}" data-a="${c}" data-v="${v}"><b>${v}</b></button>`).join('');
+}
+const sumOf = a => a.reduce((s, v) => s + v, 0);
+function stackHTML(a) { const g = {}; a.forEach(v => g[v] = (g[v] || 0) + 1); return Object.keys(g).sort((x, y) => y - x).map(v => `<span class="${+v >= 10 ? 'sb' : 'sc'}" style="${+v >= 10 ? `--b1:${DEN_C[v][0]}` : ''}">${v}${g[v] > 1 ? ' ×' + g[v] : ''}</span>`).join('') || '<em>pusto</em>'; }
+// podpis palcem
+function sigBind() {
+  const cv = document.getElementById('sigpad'); if (!cv || cv._b) return; cv._b = 1;
+  const k = ui.ctr; if (!k) return;
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  cv.width = r.width * dpr; cv.height = r.height * dpr;
+  const g = cv.getContext('2d'); g.scale(dpr, dpr); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#1a3a8a'; g.lineWidth = 2.4;
+  const draw = () => { g.clearRect(0, 0, r.width, r.height); k.sig.forEach(st => { g.beginPath(); st.forEach((p, i) => i ? g.lineTo(p[0] * r.width, p[1] * r.height) : g.moveTo(p[0] * r.width, p[1] * r.height)); g.stroke(); }); };
+  draw();
+  let cur = null;
+  const pt = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height]; };
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); cv.setPointerCapture(e.pointerId); cur = [pt(e)]; k.sig.push(cur); });
+  cv.addEventListener('pointermove', e => { if (!cur) return; cur.push(pt(e)); draw(); });
+  const up = () => { if (!cur) return; cur = null; const L = k.sig.reduce((s, st) => s + st.slice(1).reduce((a, p, i) => a + Math.hypot(p[0] - st[i][0], (p[1] - st[i][1]) * .35), 0), 0); k.sigLen = L; const b = document.querySelector('[data-a=ctrSign2]'); if (b) b.disabled = L < .35; const h = document.querySelector('.sighint'); if (h && L >= .35) h.textContent = 'Ładny podpis! ✓'; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+}
+(function () { const _r = render; render = function () { const x = _r.apply(this, arguments); if (ui.ctr && (ui.ctr.step === 'form' || ui.ctr.step === 'sign')) sigBind(); return x; }; })();
+
+ctrHTML = function () {
+  const c = S.cust, k = ui.ctr, d = idOf(c), today = gameDate(), pawn = c.pawn;
+  const na = k.drawn === k.step ? ' noanim' : ''; k.drawn = k.step;
+  const title = pawn ? 'UMOWA POŻYCZKI Z ZASTAWEM' : 'UMOWA KUPNA-SPRZEDAŻY';
+  const wrap = (t, inner, cls = '') => `<div class="ov mini${na}"><div class="card modal ctrm ${cls}"><div class="ctrsteps">${['Dowód', 'Umowa', 'Wypłata'].map((x, i) => `<span class="${['id', 'form', 'pay'].indexOf(k.step === 'sign' ? 'form' : k.step) >= i ? 'on' : ''}">${i + 1}. ${x}</span>`).join('')}</div><small class="kick">${t}</small>${inner}</div></div>`;
+  if (k.step === 'id') return wrap('Weryfikacja dokumentu', `<div class="desk"><div class="cal"><small>${['STY', 'LUT', 'MAR', 'KWI', 'MAJ', 'CZE', 'LIP', 'SIE', 'WRZ', 'PAŹ', 'LIS', 'GRU'][today.getMonth()]} ${today.getFullYear()}</small><b>${today.getDate()}</b><em>dziś</em></div>
+<div class="dsay">💬 <b>${esc(c.name)}:</b> „Proszę, mój dowód.”<small>Sprawdź: <b>18 lat</b>, <b>ważność</b>, <b>nazwisko</b>.</small></div></div>
+<div class="idslide">${idCardHTML(c)}</div>
+<div class="ctrbtns"><button class="btn danger" data-a="ctrRefuse">⛔ Odmów</button><button class="btn main" data-a="ctrIdOk">✅ Dokument w porządku</button></div><button class="tskip" data-a="ctrCancel">Wróć do rozmowy</button>`);
+  if (k.step === 'form' || k.step === 'sign') {
+    const F = k.filled, blank = '<i class="ln"></i>';
+    const v = (key, val) => F ? `<b class="tw" data-k="${key}">${esc(val)}</b>` : blank;
+    return wrap(pawn ? 'Spisanie umowy zastawu' : 'Spisanie umowy', `<div class="paper"><h4>${title}</h4><p class="pd">zawarta dnia ${dstr(today)} w Lombardzie „Drugie Życie”</p>
+<p>${pawn ? 'Pożyczkobiorca' : 'Sprzedający'}: ${v('n', d.name)}</p><p>Dowód osobisty: ${v('nr', d.nr)} · ur. ${v('b', dstr(new Date(d.birth)))}</p>
+<p>Przedmiot: ${v('it', itemName(c.item))}</p><p>${pawn ? 'Kwota pożyczki' : 'Cena'}: ${v('p', fmt(k.price))}</p>
+${pawn ? `<p>Do zwrotu: ${v('r', fmt(repayOf(k.price)))} do dnia ${v('t', dstr(gameDate(c.days)))}</p>` : ''}
+${F ? `<div class="sigs2"><div class="sp"><canvas id="sigpad"></canvas><small>Podpis lombardu ${k.step === 'form' ? '– <span class="sighint">podpisz się palcem ✍️</span>' : ''}</small>${k.sig.length ? '' : '<span class="sigx">✕</span>'}</div>
+<div class="sp"><svg viewBox="0 0 120 40">${k.step === 'sign' ? `<path class="sg" d="${c.seed % 2 ? 'M8 26c6-20 14-20 12-2 0 10 10-12 20-8s0 12 12 6 8-16 16-10 2 14 14 6 14-8 28-4' : 'M6 30c14-4 10-24 20-20s-6 22 8 18 8-18 18-14-2 16 10 12 12-14 22-10 8 8 22 6'}"/>` : ''}</svg><small>${pawn ? 'Pożyczkobiorca' : 'Sprzedający'}</small></div></div>` : ''}</div>
+${!F ? `<button class="btn main wide" data-a="ctrFill">📋 Przepisz dane z dowodu</button>` : k.step === 'form' ? `<div class="ctrbtns"><button class="btn ghost" data-a="ctrSigClear">Wyczyść</button><button class="btn main" data-a="ctrSign2" ${(k.sigLen || 0) >= .35 ? '' : 'disabled'}>✍️ Daj klientowi do podpisu</button></div>` : '<p class="mdesc">Klient podpisuje…</p>'}`);
+  }
+  if (k.step === 'pay') {
+    const P = k.price;
+    if (P > 2000) {
+      const acc = 'PL ' + String(c.seed).padStart(2, '0').slice(0, 2) + ' 1020 ' + String(c.seed * 7).slice(0, 4).padEnd(4, '0') + ' •••• ' + String(c.seed).slice(-4).padStart(4, '0');
+      return wrap('Wypłata przelewem', `<p class="mdesc">Kwota powyżej 2000 zł – wypłacasz <b>przelewem</b> na konto klienta.</p><div class="tr"><small>Odbiorca</small><b>${esc(d.name)}</b><small>Rachunek</small><code>${acc}</code><small>Tytuł</small><b>${pawn ? 'Pożyczka pod zastaw' : 'Zakup'}: ${esc(itemName(c.item))}</b><small>Kwota</small><b class="big">${fmt(P)}</b>
+${k.tx ? `<div class="txp"><i></i></div><p class="txs">${k.tx === 2 ? '✅ Przelew wysłany' : 'Wysyłanie przelewu…'}</p>` : ''}</div>${k.tx ? '' : `<button class="btn main wide" data-a="ctrTx">🏦 Zleć przelew</button>`}`);
+    }
+    const g = sumOf(k.give || []), left = P - g;
+    return wrap('Wypłata gotówki', `<p class="mdesc">Odlicz klientowi <b>${fmt(P)}</b> z szuflady kasy.</p><div class="cnt"><div><small>Do wypłaty</small><b>${fmt(P)}</b></div><div class="${left < 0 ? 'over' : left === 0 ? 'ok' : ''}"><small>Odliczone</small><b>${fmt(g)}</b></div></div>
+<div class="stack">${stackHTML(k.give || [])}</div><div class="drawer">${cashHTML('ctrCash')}</div>
+<div class="ctrbtns"><button class="btn ghost" data-a="ctrCashUndo" ${g ? '' : 'disabled'}>↩︎ Cofnij</button><button class="btn main" data-a="ctrPayOut" ${left === 0 ? '' : 'disabled'}>💵 Wypłać ${left > 0 ? '(brakuje ' + fmt(left) + ')' : left < 0 ? '(za dużo!)' : ''}</button></div>`, 'cashm');
+  }
+  return '';
+};
+ACT.ctrIdOk = () => {
+  const c = S.cust, d = idOf(c), k = ui.ctr; if (!k) return;
+  if (d.prob) { S.badDocs = (S.badDocs || 0) + 1; if (d.prob === 'name') c.item.stolen = true; if (d.prob === 'minor') S.rep = clamp(S.rep - 4, 0, 100); k.miss = d.prob; }
+  k.step = 'form'; k.filled = false; k.sig = []; sfx('tick'); render();
+};
+ACT.ctrFill = () => {
+  const k = ui.ctr; if (!k || k.filled) return; k.filled = true; render(); sfx('tick');
+  // efekt maszyny do pisania
+  const els = [...document.querySelectorAll('.paper .tw')]; const txt = els.map(e => e.textContent); els.forEach(e => e.textContent = '');
+  let i = 0, j = 0; const T = setInterval(() => { if (!els[i] || !document.body.contains(els[i])) { clearInterval(T); return; } els[i].textContent = txt[i].slice(0, ++j); if (j >= txt[i].length) { i++; j = 0; } }, 18);
+};
+ACT.ctrSigClear = () => { const k = ui.ctr; if (!k) return; k.sig = []; k.sigLen = 0; render(); };
+ACT.ctrSign2 = () => {
+  const k = ui.ctr, c = S.cust; if (!k || k.step !== 'form' || (k.sigLen || 0) < .35) return;
+  k.step = 'sign'; sfx('stamp'); render();
+  setTimeout(() => { if (ui.ctr !== k) return; k.step = 'pay'; k.give = []; render(); }, 1500);
+};
+ACT.ctrCash = v => { const k = ui.ctr; if (!k || k.step !== 'pay') return; k.give.push(+v); sfx('cash'); render(); };
+ACT.ctrCashUndo = () => { const k = ui.ctr; if (!k) return; k.give.pop(); sfx('tick'); render(); };
+function ctrDone() {
+  const k = ui.ctr, c = S.cust; if (!k || !c) return;
+  const miss = k.miss; ui.ctr = null; c.docOk = true; S.stats.contracts = (S.stats.contracts || 0) + 1;
+  buy(k.price);
+  if (miss) setTimeout(() => toast(miss === 'minor' ? '⚠️ Umowa z niepełnoletnim jest nieważna! −4 reputacji, policja może się tym zainteresować' : miss === 'expired' ? '⚠️ Dowód był nieważny – umowa ma wadę prawną' : '⚠️ Dowód należał do kogoś innego – towar może być kradziony!', 'bad'), 1500);
+}
+ACT.ctrPayOut = () => { const k = ui.ctr; if (!k || sumOf(k.give) !== k.price) return; sfx('cash'); ctrDone(); };
+ACT.ctrTx = () => { const k = ui.ctr; if (!k || k.tx) return; k.tx = 1; render(); setTimeout(() => { if (ui.ctr !== k) return; k.tx = 2; sfx('cash'); render(); setTimeout(() => { if (ui.ctr === k) ctrDone(); }, 700); }, 1300); };
+
+/* ---------- kasa fiskalna v2 ---------- */
+function payRound(p) { const r = rnd(); if (r < .2) return p; const steps = [10, 20, 50, 100, 200, 500]; const s = steps.find(x => x > p * .08) || 500; return Math.ceil((p + 1) / s) * s; }
+termHTML = function () {
+  const t = ui.term, b = bInit(), noSup = b.sup.paper <= 0 || b.sup.ink <= 0;
+  const na = t.drawn === t.st ? ' noanim' : ''; t.drawn = t.st;
+  const vat = Math.round(t.price * 23 / 123);
+  const lcd = (l1, l2) => `<div class="tscr"><small>KASA FISKALNA · PAR ${b.rc + 1}/${S.day}</small><div class="tl"><span>${esc(t.name)}</span><b>${fmt(t.price)}</b></div><div class="tl msg">${l1}</div>${l2 ? `<div class="tl msg">${l2}</div>` : ''}</div>`;
+  const say = `<div class="tsay">💬 <b>Klient:</b> „${esc(t.say || '')}”</div>`;
+  let body = '';
+  if (t.st === 'pay') body = `${lcd(t.err ? '⚠️ ' + esc(t.err) : 'WYBIERZ FORMĘ PŁATNOŚCI')}${say}<div class="tpay big"><button data-a="term2Pay" data-v="cash">💵<b>Gotówka</b></button><button data-a="term2Pay" data-v="card">💳<b>Karta</b></button></div>`;
+  else if (t.st === 'cash') {
+    const g = sumOf(t.give), ch = t.given - t.price, left = ch - g;
+    body = `${lcd('GOTÓWKA: ' + fmt(t.given), 'RESZTA: ' + fmt(ch))}<div class="handed">Klient podaje: ${stackHTML(t.paidWith)}</div>
+<div class="cnt"><div><small>Reszta do wydania</small><b>${fmt(ch)}</b></div><div class="${left < 0 ? 'over' : left === 0 ? 'ok' : ''}"><small>Wydajesz</small><b>${fmt(g)}</b></div></div><div class="stack">${stackHTML(t.give)}</div>
+<div class="drawer">${cashHTML('term2Cash')}</div><div class="ctrbtns"><button class="btn ghost" data-a="term2Undo" ${g ? '' : 'disabled'}>↩︎ Cofnij</button><button class="btn main" data-a="term2Change" ${left === 0 ? '' : 'disabled'}>Wydaj resztę ${left > 0 ? '(brakuje ' + fmt(left) + ')' : left < 0 ? '(za dużo!)' : ''}</button></div>`;
+  } else if (t.st === 'card') body = `${lcd(t.cs === 'ok' ? '✅ TRANSAKCJA ZAAKCEPTOWANA' : t.cs === 'no' ? '❌ ODMOWA – BRAK ŚRODKÓW' : t.cs === 'pin' ? 'WPISZ PIN: ' + '•'.repeat(t.pin || 0) : '💳 ZBLIŻ KARTĘ…')}<div class="pos ${t.cs || ''}"><div class="posscr">${t.cs === 'ok' ? '✓' : t.cs === 'no' ? '✕' : t.cs === 'pin' ? '•'.repeat(t.pin || 0) || 'PIN' : '))) '}</div><div class="poskeys">${'123456789*0#'.split('').map(x => `<i>${x}</i>`).join('')}</div>${!t.cs ? '<div class="cardfly"></div>' : ''}</div>${t.cs === 'no' ? `<div class="tsay">💬 <b>Klient:</b> „Oj… to zapłacę gotówką.”</div><button class="btn main wide" data-a="term2Pay" data-v="cash2">💵 Przyjmij gotówkę</button>` : ''}`;
+  else if (t.st === 'print' || t.st === 'hand') body = `${lcd(t.st === 'hand' ? 'PARAGON WYDRUKOWANY' : noSup ? '⚠️ BRAK ' + (b.sup.paper <= 0 ? 'PAPIERU' : 'TUSZU') : 'GOTOWE DO WYDRUKU')}
+<div class="rcpt2 ${t.st === 'hand' ? 'out' : ''}"><small>LOMBARD „DRUGIE ŻYCIE” S.C.</small><small>ul. Osiedlowa 7 · NIP 525-000-11-22</small><small>${dstr(gameDate())} · ${clock()}</small><b>PARAGON FISKALNY</b><span><em>${esc(t.name)}</em><em>${fmt(t.price)}</em></span><span class="sm"><em>w tym VAT 23%</em><em>${fmt(vat)}</em></span><span class="tot"><em>SUMA PLN</em><em>${fmt(t.price)}</em></span><span class="sm"><em>${t.method === 'card' ? 'Karta płatnicza' : 'Gotówka ' + fmt(t.given || t.price)}</em><em>${t.method === 'cash' && t.given > t.price ? 'reszta ' + fmt(t.given - t.price) : ''}</em></span><small>#${b.rc + (t.st === 'hand' ? 0 : 1)} · Dziękujemy, zapraszamy ponownie!</small><div class="barcode"></div></div>
+${t.st === 'hand' ? `<button class="btn main wide" data-a="term2Hand">🤝 Wręcz paragon klientowi</button>` : `<button class="btn main wide" data-a="term2Print" ${noSup ? 'disabled' : ''}>🖨️ Drukuj paragon</button>${noSup ? '<p class="thint">Zamów papier i tusz w Hurtowni na laptopie.</p>' : ''}<button class="tskip" data-a="termSkip">Bez paragonu (ryzyko przy kontroli)</button>`}`;
+  return `<div class="ov mini${na}"><div class="term t2 st-${t.st}">${body}</div></div>`;
+};
+ACT.term2Pay = v => {
+  const t = ui.term; if (!t) return;
+  if (v === 'cash2') { t.method = 'cash'; t.paidWith = []; t.given = payRound(t.price); t.give = []; t.st = 'cash'; let r = t.given; DEN.forEach(d => { while (r >= d) { t.paidWith.push(d); r -= d; } }); if (t.given === t.price) t.st = 'print'; render(); return; }
+  if (t.st !== 'pay') return;
+  if (v !== t.need) { t.err = v === 'card' ? 'KLIENT CHCE PŁACIĆ GOTÓWKĄ' : 'KLIENT CHCE PŁACIĆ KARTĄ'; t.say = v === 'card' ? 'Nie, nie – ja gotówką płacę!' : 'Ale ja płacę kartą!'; sfx('fail'); render(); return; }
+  t.err = ''; t.method = v; sfx('tick');
+  if (v === 'cash') return ACT.term2Pay('cash2');
+  t.st = 'card'; t.cs = ''; render();
+  const big = t.price > 100, fail = rnd() < .08;
+  setTimeout(() => {
+    if (ui.term !== t) return;
+    if (fail) { t.cs = 'no'; sfx('fail'); render(); return; }
+    if (big) { t.cs = 'pin'; t.pin = 0; render(); const P = setInterval(() => { if (ui.term !== t) return clearInterval(P); t.pin++; sfx('tick'); render(); if (t.pin >= 4) { clearInterval(P); setTimeout(() => { if (ui.term !== t) return; t.cs = 'ok'; sfx('cash'); render(); setTimeout(() => { if (ui.term === t) { t.st = 'print'; render(); } }, 800); }, 350); } }, 280); }
+    else { t.cs = 'ok'; sfx('cash'); render(); setTimeout(() => { if (ui.term === t) { t.st = 'print'; render(); } }, 800); }
+  }, 1100);
+};
+ACT.term2Cash = v => { const t = ui.term; if (!t || t.st !== 'cash') return; t.give.push(+v); sfx('cash'); render(); };
+ACT.term2Undo = () => { const t = ui.term; if (!t) return; t.give.pop(); render(); };
+ACT.term2Change = () => { const t = ui.term; if (!t || sumOf(t.give) !== t.given - t.price) return; sfx('cash'); t.st = 'print'; render(); };
+ACT.term2Print = () => {
+  const t = ui.term, b = bInit(); if (!t || t.st !== 'print' || b.sup.paper <= 0 || b.sup.ink <= 0) return;
+  b.sup.paper--; b.sup.ink--; b.rc++; t.st = 'hand'; sfx('stamp'); render();
+  if (b.sup.paper === 5 || b.sup.ink === 5) toast('🖨️ Kończy się ' + (b.sup.paper === 5 ? 'papier' : 'tusz') + ' – zamów w Hurtowni na laptopie', 'bad');
+};
+ACT.term2Hand = () => { const t = ui.term; if (!t) return; ui.term = null; sfx('tick'); save(); render(); goNext(600); };
+ACT.termSkip = () => { const t = ui.term, b = bInit(); if (!t) return; b.nr++; ui.term = null; toast('Sprzedaż bez paragonu – skarbówka tego nie lubi', 'bad'); save(); render(); goNext(700); };
 
 /* ---------- Ciągłe animacje: neon i inne pętle nie restartują się przy odświeżeniu widoku ---------- */
 function syncLoops() {
