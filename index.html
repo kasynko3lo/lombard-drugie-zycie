@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="aab09934d2">
+<meta name="build" content="18a0cfd865">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -1562,6 +1562,84 @@ button.hc.on { border-color: #e0533f; background: rgba(224, 83, 63, .25); }
 .term.t2 .handed, .term.t2 .cnt, .term.t2 .stack, .term.t2 .drawer { width: 100%; }
 .handed .sb { padding: 3px 8px; border-radius: 4px; background: var(--b1); color: #fff; font: 700 12px var(--hd); box-shadow: 0 2px 0 rgba(0, 0, 0, .3); }
 .handed .sc { padding: 3px 8px; border-radius: 12px; background: linear-gradient(180deg, #f1d58a, #b88a2e); color: #2a1a08; font: 700 12px var(--hd); }
+/* ===== kasa v3: szuflada ===== */
+.note { position: relative; display: block; width: 100%; aspect-ratio: 2.05 / 1; border-radius: 4px; overflow: hidden; color: #fff;
+  background: radial-gradient(ellipse at 30% 50%, var(--n3) 0, transparent 38%), repeating-radial-gradient(circle at 78% 50%, rgba(255, 255, 255, .12) 0 1px, transparent 1px 4px), repeating-linear-gradient(115deg, rgba(255, 255, 255, .07) 0 1px, transparent 1px 5px), linear-gradient(135deg, var(--n1), var(--n2));
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .28), inset 0 0 0 4px rgba(0, 0, 0, .08), 0 1px 2px rgba(0, 0, 0, .4); }
+.note .por { position: absolute; left: 22%; top: 16%; width: 21%; height: 68%; border-radius: 50%; background: radial-gradient(ellipse at 50% 35%, rgba(255, 255, 255, .55) 0 22%, rgba(255, 255, 255, .2) 23% 45%, transparent 46%), radial-gradient(ellipse at 50% 100%, rgba(255, 255, 255, .35) 0 40%, transparent 41%); border: 1.5px solid rgba(255, 255, 255, .3); }
+.note b { position: absolute; right: 6%; top: 8%; font: 800 clamp(12px, 3.6vw, 17px)/1 var(--hd); text-shadow: 0 1px 2px rgba(0, 0, 0, .4); }
+.note em { position: absolute; left: 5%; bottom: 8%; font: 800 clamp(8px, 2.2vw, 10px)/1 var(--hd); font-style: normal; opacity: .85; }
+.note small { position: absolute; right: 5%; bottom: 9%; font: 700 clamp(4px, 1.1vw, 5.5px)/1 Inter, sans-serif; letter-spacing: .3px; opacity: .8; white-space: nowrap; }
+.cn { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6d0, #d8b04a 55%, #7a5a10); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .25), inset 0 -2px 3px rgba(0, 0, 0, .3), 0 2px 3px rgba(0, 0, 0, .5); color: #3a2608; }
+.cn b { font: 800 14px var(--hd); } .cn.c5 { width: 38px; height: 38px; background: radial-gradient(circle at 35% 30%, #fff, #c8ccd2 40%, #8a9098 49%, #d8b04a 52%, #7a5a10); }
+.cn.c1 { width: 30px; height: 30px; background: radial-gradient(circle at 35% 30%, #fff, #c8ccd2 50%, #6a7078); color: #2a2e34; }
+.till { position: relative; margin: 8px -4px 10px; padding: 12px 10px 10px; border-radius: 14px; background: linear-gradient(180deg, #2b2f35, #17191d); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .06), inset 0 -6px 14px rgba(0, 0, 0, .5), 0 10px 24px rgba(0, 0, 0, .5); animation: tillOpen .55s cubic-bezier(.2, .9, .3, 1.1) both; transform-origin: top; }
+.ov.noanim .till { animation: none; }
+.swap .till { animation: tillOpen .55s cubic-bezier(.2, .9, .3, 1.1) both; }
+@keyframes tillOpen { from { transform: perspective(600px) rotateX(-35deg) translateY(-30px); opacity: 0; } to { transform: none; opacity: 1; } }
+.till-rail { position: absolute; left: 10px; right: 10px; top: 4px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, #555, #999, #555); }
+.till-notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.slot { position: relative; padding: 6px 6px 14px; border: 0; border-radius: 8px; background: linear-gradient(180deg, #0f1114, #1c1f24); box-shadow: inset 0 3px 6px rgba(0, 0, 0, .8), inset 0 0 0 1px rgba(255, 255, 255, .05); cursor: pointer; }
+.slot .pile { position: relative; display: block; }
+.slot .note.p0 { position: absolute; inset: 0; transform: translate(-2px, 2px) rotate(-2deg); filter: brightness(.7); }
+.slot .note.p1 { position: absolute; inset: 0; transform: translate(2px, 1px) rotate(1.5deg); filter: brightness(.85); }
+.slot .note.p2 { position: relative; transition: transform .15s; }
+.slot .clip { position: absolute; left: 30%; right: 30%; top: 46%; height: 7px; border-radius: 4px; background: linear-gradient(180deg, #e8ebee, #8a9098); box-shadow: 0 2px 3px rgba(0, 0, 0, .6); transition: transform .15s; }
+.slot small { position: absolute; left: 0; right: 0; bottom: 1px; font: 700 9.5px Inter, sans-serif; color: #8a9098; }
+.slot:hover .note.p2 { transform: translateY(-3px); }
+.slot.tug .note.p2 { animation: tug .3s ease; } .slot.tug .clip { animation: clip .3s ease; }
+@keyframes tug { 40% { transform: translateY(-10px) rotate(-3deg); } }
+@keyframes clip { 40% { transform: translateY(-4px) scaleY(1.3); } }
+.till-coins { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 8px; }
+.cup { position: relative; height: 62px; border: 0; border-radius: 50% / 40%; background: radial-gradient(ellipse at 50% 40%, #0a0b0d 0, #1c1f24 70%); box-shadow: inset 0 4px 8px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 255, 255, .06); cursor: pointer; }
+.cup .cn { position: absolute; left: 50%; top: 50%; margin: -17px 0 0 -17px; transition: transform .15s; }
+.cup .k0 { transform: translate(-14px, 4px); } .cup .k1 { transform: translate(12px, 6px); } .cup .k2 { transform: translate(-6px, -6px); } .cup .k3 { transform: translate(8px, -4px); } .cup .k4 { transform: translate(0, 1px); }
+.cup small { position: absolute; left: 0; right: 0; bottom: 2px; font: 700 9.5px Inter, sans-serif; color: #8a9098; }
+.cup.tug .k4 { animation: coinTug .3s ease; } @keyframes coinTug { 40% { transform: translate(0, -12px) scale(1.15); } }
+.tray { position: relative; min-height: 74px; margin: 6px 0 2px; padding: 10px; border-radius: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 30%, #2f5a3c, #1b3a26); box-shadow: inset 0 0 0 2px #5a3a1e, inset 0 6px 14px rgba(0, 0, 0, .45); transition: transform .45s ease, opacity .45s; }
+.tray .trayhint { position: absolute; inset: 0; display: grid; place-items: center; font: 600 12px Inter, sans-serif; color: rgba(255, 255, 255, .55); font-style: normal; pointer-events: none; }
+.tray .ti { display: block; margin: -6px -10px; transform: rotate(var(--r)); animation: land .25s cubic-bezier(.3, 1.6, .5, 1); }
+.tray .ti .note { width: 76px; box-shadow: 0 3px 6px rgba(0, 0, 0, .5), inset 0 0 0 1.5px rgba(255, 255, 255, .28); }
+.tray .ti .cn { margin: 0 8px; }
+@keyframes land { from { transform: rotate(var(--r)) scale(1.15); } }
+.tray.away { transform: translateY(-140px) scale(.8); opacity: 0; }
+.flyer { position: fixed; z-index: 999; pointer-events: none; will-change: transform; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .5)); }
+.flyer .note { width: 100%; height: 100%; } .flyer .cn { margin: auto; }
+#tillSum.bump { animation: bump .3s; }
+.cnt > div { transition: border-color .25s, background .25s; }
+.hnotes { display: flex; justify-content: center; margin-top: 4px; } .hnotes > span { width: 70px; margin: 0 -8px; transform: rotate(calc((var(--i) - 1) * 6deg)); animation: handIn .45s cubic-bezier(.2, .9, .3, 1.2) both; animation-delay: calc(var(--i) * .08s); }
+.hnotes .cn { margin: 0 14px; } .ov.noanim .hnotes > span { animation: none; }
+@keyframes handIn { from { transform: translateY(-60px) rotate(20deg); opacity: 0; } }
+.handed { flex-direction: column; }
+/* przejścia między krokami */
+.ctrm.swap > *:not(.ctrsteps), .term.swap > * { animation: stepIn .38s cubic-bezier(.2, .9, .3, 1) both; }
+.ctrm.swap > *:nth-child(3), .term.swap > *:nth-child(2) { animation-delay: .04s; } .ctrm.swap > *:nth-child(n+4), .term.swap > *:nth-child(n+3) { animation-delay: .08s; }
+@keyframes stepIn { from { opacity: 0; transform: translateX(26px); } to { opacity: 1; transform: none; } }
+.ctrsteps span { transition: background .3s, color .3s; }
+.ctrm, .term.t2 { transition: height .3s; }
+.paper.typing .tw::after { content: '▍'; animation: caret .5s steps(1) infinite; color: #1a3a8a; } @keyframes caret { 50% { opacity: 0; } }
+.swap .paper { animation: paperIn .45s cubic-bezier(.2, .9, .3, 1) both !important; } @keyframes paperIn { from { opacity: 0; transform: translateY(30px) rotate(1.5deg); } }
+.sigs2 canvas { transition: background .2s; } .sigs2 canvas:active { background-color: rgba(26, 58, 138, .04); }
+/* drukarka paragonów */
+.printer { position: relative; width: 240px; height: 26px; margin: 12px auto -14px; border-radius: 10px 10px 4px 4px; background: linear-gradient(180deg, #3a3e44, #1c1f23); box-shadow: 0 4px 10px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .1); z-index: 2; }
+.printer .pslot { position: absolute; left: 16px; right: 16px; bottom: 4px; height: 4px; border-radius: 2px; background: #000; }
+.printer .pled { position: absolute; right: 12px; top: 6px; width: 6px; height: 6px; border-radius: 50%; background: #28c840; box-shadow: 0 0 6px #28c840; }
+.st-print .printer .pled { background: #febc2e; box-shadow: 0 0 6px #febc2e; animation: blink 1s steps(1) infinite; } @keyframes blink { 50% { opacity: .3; } }
+.rcpt2 { margin-top: 0; z-index: 1; }
+.st-print .rcpt2 { clip-path: inset(0 0 88% 0); opacity: 1; filter: none; transform: translateY(-6px); }
+.rcpt2.out { animation: rcPrint2 1.4s cubic-bezier(.4, 0, .4, 1) both; }
+@keyframes rcPrint2 { 0% { clip-path: inset(0 0 88% 0); } 100% { clip-path: inset(0 0 0 0); } }
+.rcpt2.give { animation: rcGive .5s cubic-bezier(.5, 0, .75, 0) forwards !important; }
+@keyframes rcGive { to { transform: translateY(-220px) rotate(-12deg) scale(.6); opacity: 0; } }
+/* terminal kartowy: fale zbliżeniowe */
+.pos:not(.ok):not(.no):not(.pin) .posscr { animation: nfc 1s ease-in-out infinite; } @keyframes nfc { 50% { color: #fff; text-shadow: 0 0 10px #7ad0ff; } }
+.pos.ok { animation: okPulse .5s ease; } @keyframes okPulse { 40% { transform: scale(1.06); box-shadow: 0 0 30px rgba(74, 255, 138, .5); } }
+.pos.no { animation: shakeX .4s ease; } @keyframes shakeX { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.tpay.big button { transition: transform .15s, border-color .2s, background .2s; } .tpay.big button:active { transform: scale(.95); }
+.idslide .idcard { transition: transform .3s; } .idslide .idcard:hover { transform: rotate(-1deg) scale(1.02); }
+@media (prefers-reduced-motion: reduce) { .till, .tray .ti, .ctrm.swap > *, .term.swap > *, .rcpt2, .hnotes > span { animation: none !important; } }
+.slot .note small, .tray .note small, .hnotes .note small { display: none; } .slot .note em { display: none; }
+.cup small { bottom: -14px; } .till-coins { margin-bottom: 12px; }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -6119,7 +6197,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = 'aab09934d2';
+const BUILD = '18a0cfd865';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -8116,10 +8194,7 @@ ${!F ? `<button class="btn main wide" data-a="ctrFill">📋 Przepisz dane z dowo
       return wrap('Wypłata przelewem', `<p class="mdesc">Kwota powyżej 2000 zł – wypłacasz <b>przelewem</b> na konto klienta.</p><div class="tr"><small>Odbiorca</small><b>${esc(d.name)}</b><small>Rachunek</small><code>${acc}</code><small>Tytuł</small><b>${pawn ? 'Pożyczka pod zastaw' : 'Zakup'}: ${esc(itemName(c.item))}</b><small>Kwota</small><b class="big">${fmt(P)}</b>
 ${k.tx ? `<div class="txp"><i></i></div><p class="txs">${k.tx === 2 ? '✅ Przelew wysłany' : 'Wysyłanie przelewu…'}</p>` : ''}</div>${k.tx ? '' : `<button class="btn main wide" data-a="ctrTx">🏦 Zleć przelew</button>`}`);
     }
-    const g = sumOf(k.give || []), left = P - g;
-    return wrap('Wypłata gotówki', `<p class="mdesc">Odlicz klientowi <b>${fmt(P)}</b> z szuflady kasy.</p><div class="cnt"><div><small>Do wypłaty</small><b>${fmt(P)}</b></div><div class="${left < 0 ? 'over' : left === 0 ? 'ok' : ''}"><small>Odliczone</small><b>${fmt(g)}</b></div></div>
-<div class="stack">${stackHTML(k.give || [])}</div><div class="drawer">${cashHTML('ctrCash')}</div>
-<div class="ctrbtns"><button class="btn ghost" data-a="ctrCashUndo" ${g ? '' : 'disabled'}>↩︎ Cofnij</button><button class="btn main" data-a="ctrPayOut" ${left === 0 ? '' : 'disabled'}>💵 Wypłać ${left > 0 ? '(brakuje ' + fmt(left) + ')' : left < 0 ? '(za dużo!)' : ''}</button></div>`, 'cashm');
+    return wrap('Wypłata gotówki', `<p class="mdesc">Otwórz szufladę i odlicz klientowi <b>${fmt(P)}</b>.</p>${tillBlock('ctr', P, k.give || (k.give = []), 'Do wypłaty', 'Odliczone', '💵 Wypłać klientowi')}`, 'cashm');
   }
   return '';
 };
@@ -8162,10 +8237,8 @@ termHTML = function () {
   let body = '';
   if (t.st === 'pay') body = `${lcd(t.err ? '⚠️ ' + esc(t.err) : 'WYBIERZ FORMĘ PŁATNOŚCI')}${say}<div class="tpay big"><button data-a="term2Pay" data-v="cash">💵<b>Gotówka</b></button><button data-a="term2Pay" data-v="card">💳<b>Karta</b></button></div>`;
   else if (t.st === 'cash') {
-    const g = sumOf(t.give), ch = t.given - t.price, left = ch - g;
-    body = `${lcd('GOTÓWKA: ' + fmt(t.given), 'RESZTA: ' + fmt(ch))}<div class="handed">Klient podaje: ${stackHTML(t.paidWith)}</div>
-<div class="cnt"><div><small>Reszta do wydania</small><b>${fmt(ch)}</b></div><div class="${left < 0 ? 'over' : left === 0 ? 'ok' : ''}"><small>Wydajesz</small><b>${fmt(g)}</b></div></div><div class="stack">${stackHTML(t.give)}</div>
-<div class="drawer">${cashHTML('term2Cash')}</div><div class="ctrbtns"><button class="btn ghost" data-a="term2Undo" ${g ? '' : 'disabled'}>↩︎ Cofnij</button><button class="btn main" data-a="term2Change" ${left === 0 ? '' : 'disabled'}>Wydaj resztę ${left > 0 ? '(brakuje ' + fmt(left) + ')' : left < 0 ? '(za dużo!)' : ''}</button></div>`;
+    const ch = t.given - t.price;
+    body = `${lcd('GOTÓWKA: ' + fmt(t.given), 'RESZTA: ' + fmt(ch))}<div class="handed"><span>Klient kładzie na ladzie:</span><div class="hnotes">${t.paidWith.map((v, i) => `<span style="--i:${i}">${v >= 10 ? noteHTML(v) : coinHTML(v)}</span>`).join('')}</div></div>${tillBlock('term', ch, t.give, 'Reszta do wydania', 'Wydajesz', 'Wydaj resztę')}`;
   } else if (t.st === 'card') body = `${lcd(t.cs === 'ok' ? '✅ TRANSAKCJA ZAAKCEPTOWANA' : t.cs === 'no' ? '❌ ODMOWA – BRAK ŚRODKÓW' : t.cs === 'pin' ? 'WPISZ PIN: ' + '•'.repeat(t.pin || 0) : '💳 ZBLIŻ KARTĘ…')}<div class="pos ${t.cs || ''}"><div class="posscr">${t.cs === 'ok' ? '✓' : t.cs === 'no' ? '✕' : t.cs === 'pin' ? '•'.repeat(t.pin || 0) || 'PIN' : '))) '}</div><div class="poskeys">${'123456789*0#'.split('').map(x => `<i>${x}</i>`).join('')}</div>${!t.cs ? '<div class="cardfly"></div>' : ''}</div>${t.cs === 'no' ? `<div class="tsay">💬 <b>Klient:</b> „Oj… to zapłacę gotówką.”</div><button class="btn main wide" data-a="term2Pay" data-v="cash2">💵 Przyjmij gotówkę</button>` : ''}`;
   else if (t.st === 'print' || t.st === 'hand') body = `${lcd(t.st === 'hand' ? 'PARAGON WYDRUKOWANY' : noSup ? '⚠️ BRAK ' + (b.sup.paper <= 0 ? 'PAPIERU' : 'TUSZU') : 'GOTOWE DO WYDRUKU')}
 <div class="rcpt2 ${t.st === 'hand' ? 'out' : ''}"><small>LOMBARD „DRUGIE ŻYCIE” S.C.</small><small>ul. Osiedlowa 7 · NIP 525-000-11-22</small><small>${dstr(gameDate())} · ${clock()}</small><b>PARAGON FISKALNY</b><span><em>${esc(t.name)}</em><em>${fmt(t.price)}</em></span><span class="sm"><em>w tym VAT 23%</em><em>${fmt(vat)}</em></span><span class="tot"><em>SUMA PLN</em><em>${fmt(t.price)}</em></span><span class="sm"><em>${t.method === 'card' ? 'Karta płatnicza' : 'Gotówka ' + fmt(t.given || t.price)}</em><em>${t.method === 'cash' && t.given > t.price ? 'reszta ' + fmt(t.given - t.price) : ''}</em></span><small>#${b.rc + (t.st === 'hand' ? 0 : 1)} · Dziękujemy, zapraszamy ponownie!</small><div class="barcode"></div></div>
@@ -8198,6 +8271,85 @@ ACT.term2Print = () => {
 };
 ACT.term2Hand = () => { const t = ui.term; if (!t) return; ui.term = null; sfx('tick'); save(); render(); goNext(600); };
 ACT.termSkip = () => { const t = ui.term, b = bInit(); if (!t) return; b.nr++; ui.term = null; toast('Sprzedaż bez paragonu – skarbówka tego nie lubi', 'bad'); save(); render(); goNext(700); };
+
+/* ===== Kasa v3: prawdziwa szuflada, latające banknoty, płynne przejścia ===== */
+const NOTE_C = { 500: ['#5a6a8a', '#2a3a5a', '#a8b8d8'], 200: ['#d8b040', '#8a6a1a', '#fff0b0'], 100: ['#4a9a5a', '#1a5a2a', '#b8f0c0'], 50: ['#3a7ac8', '#1a4a8a', '#b8d8ff'], 20: ['#8a5ab8', '#4a2a7a', '#e0c8ff'], 10: ['#b87a4a', '#6a3a1a', '#ffd8b0'] };
+function noteHTML(v, cls = '') { const c = NOTE_C[v]; return `<span class="note ${cls}" style="--n1:${c[0]};--n2:${c[1]};--n3:${c[2]}"><b>${v}</b><i class="por"></i><em>${v}</em><small>BANK OSIEDLOWY · ZŁOTYCH</small></span>`; }
+function coinHTML(v, cls = '') { return `<span class="cn c${v} ${cls}"><b>${v}</b></span>`; }
+function tillHTML(kind) {
+  return `<div class="till"><div class="till-rail"></div><div class="till-notes">${[500, 200, 100, 50, 20, 10].map(v => `<button class="slot" data-a="tillAdd" data-v="${kind}|${v}" aria-label="${v} zł"><span class="pile">${noteHTML(v, 'p0')}${noteHTML(v, 'p1')}${noteHTML(v, 'p2')}</span><i class="clip"></i><small>${v}</small></button>`).join('')}</div>
+<div class="till-coins">${[5, 2, 1].map(v => `<button class="cup" data-a="tillAdd" data-v="${kind}|${v}" aria-label="${v} zł">${[0, 1, 2, 3, 4].map(i => coinHTML(v, 'k' + i)).join('')}<small>${v} zł</small></button>`).join('')}</div></div>`;
+}
+function trayItem(v, i) { const r = ((i * 37) % 11) - 5; return `<span class="ti" style="--r:${r}deg;--x:${(i % 6) * 9}px">${v >= 10 ? noteHTML(v) : coinHTML(v)}</span>`; }
+function tillGoLabel(go, left) { return left > 0 ? `${go} <small>brakuje ${fmt(left)}</small>` : left < 0 ? `Za dużo o ${fmt(-left)}` : go; }
+function tillBlock(kind, target, arr, l1, l2, go) {
+  const g = sumOf(arr), left = target - g;
+  return `<div class="cnt"><div><small>${l1}</small><b>${fmt(target)}</b></div><div id="tillBox" class="${left < 0 ? 'over' : left === 0 ? 'ok' : ''}"><small>${l2}</small><b id="tillSum">${fmt(g)}</b></div></div>
+<div class="tray" id="tray"><i class="trayhint">${arr.length ? '' : 'Stukaj w banknoty i monety w szufladzie'}</i>${arr.map(trayItem).join('')}</div>
+${tillHTML(kind)}
+<div class="ctrbtns"><button class="btn ghost" id="tillUndo" data-a="tillUndo" data-v="${kind}" ${g ? '' : 'disabled'}>↩︎ Cofnij</button><button class="btn main" id="tillGo" data-a="tillGo" data-v="${kind}" data-go="${go}" ${left === 0 ? '' : 'disabled'}>${tillGoLabel(go, left)}</button></div>`;
+}
+function tillCtx(kind) { if (kind === 'ctr') { const k = ui.ctr; return k && { arr: k.give, target: k.price }; } const t = ui.term; return t && { arr: t.give, target: t.given - t.price }; }
+function tillSync(kind) {
+  const x = tillCtx(kind); if (!x) return; const g = sumOf(x.arr), left = x.target - g;
+  const sum = $id('tillSum'); if (sum) { sum.textContent = fmt(g); sum.classList.remove('bump'); void sum.offsetWidth; sum.classList.add('bump'); }
+  const box = $id('tillBox'); if (box) box.className = left < 0 ? 'over' : left === 0 ? 'ok' : '';
+  const go = $id('tillGo'); if (go) { go.disabled = left !== 0; go.innerHTML = tillGoLabel(go.dataset.go, left); }
+  const un = $id('tillUndo'); if (un) un.disabled = !g;
+  const h = document.querySelector('#tray .trayhint'); if (h) h.textContent = x.arr.length ? '' : 'Stukaj w banknoty i monety w szufladzie';
+}
+ACT.tillAdd = (v, e) => {
+  const [kind, val] = v.split('|'), x = tillCtx(kind); if (!x) return;
+  const n = +val; x.arr.push(n);
+  const btn = e && e.target.closest('button'), tray = $id('tray');
+  sfx(n >= 10 ? 'tick' : 'cash');
+  if (!btn || !tray || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { if (tray) tray.insertAdjacentHTML('beforeend', trayItem(n, x.arr.length - 1)); tillSync(kind); return; }
+  const src = (btn.querySelector('.p2, .k4') || btn).getBoundingClientRect(), dst = tray.getBoundingClientRect();
+  const fly = document.createElement('div'); fly.className = 'flyer'; fly.innerHTML = n >= 10 ? noteHTML(n) : coinHTML(n);
+  Object.assign(fly.style, { left: src.left + 'px', top: src.top + 'px', width: src.width + 'px', height: src.height + 'px' });
+  document.body.appendChild(fly);
+  const i = x.arr.length - 1, tx = dst.left + dst.width / 2 - src.left - src.width / 2 + ((i % 6) * 9 - 22), ty = dst.top + dst.height / 2 - src.top - src.height / 2;
+  const a = fly.animate([{ transform: 'translate(0,0) rotate(0) scale(1)' }, { transform: `translate(${tx * .5}px,${ty * .5 - 40}px) rotate(${n >= 10 ? 8 : 180}deg) scale(1.08)`, offset: .5 }, { transform: `translate(${tx}px,${ty}px) rotate(${((i * 37) % 11) - 5}deg) scale(1)` }], { duration: 420, easing: 'cubic-bezier(.3,.7,.3,1)' });
+  btn.classList.remove('tug'); void btn.offsetWidth; btn.classList.add('tug');
+  a.onfinish = () => { fly.remove(); const t2 = $id('tray'); if (t2) t2.insertAdjacentHTML('beforeend', trayItem(n, i)); tillSync(kind); };
+};
+ACT.tillUndo = v => {
+  const x = tillCtx(v); if (!x || !x.arr.length) return; x.arr.pop(); sfx('tick');
+  const items = document.querySelectorAll('#tray .ti'), last = items[items.length - 1];
+  if (last) { const an = last.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(60px) scale(.7)', opacity: 0 }], { duration: 220, easing: 'ease-in' }); an.onfinish = () => last.remove(); }
+  tillSync(v);
+};
+ACT.tillGo = v => {
+  const x = tillCtx(v); if (!x || sumOf(x.arr) !== x.target) return;
+  const tray = $id('tray'); sfx('cash');
+  const go = () => v === 'ctr' ? ACT.ctrPayOut() : ACT.term2Change();
+  if (tray) { tray.classList.add('away'); setTimeout(go, 450); } else go();
+};
+// płynne przejścia między krokami (tło zostaje, przesuwa się tylko zawartość)
+(function () {
+  const _c = ctrHTML;
+  ctrHTML = function () {
+    const k = ui.ctr; if (!k) return '';
+    const changed = k._last !== k.step; let h = _c.apply(this, arguments);
+    if (k._open) h = h.replace('class="ov mini', 'class="ov mini noanim');
+    if (changed && k._open) h = h.replace('card modal ctrm', 'card modal ctrm swap');
+    k._open = 1; k._last = k.step; return h;
+  };
+  const _t = termHTML;
+  termHTML = function () {
+    const t = ui.term; if (!t) return '';
+    const key = t.st + (t.cs || ''), changed = t._last !== key; let h = _t.apply(this, arguments);
+    if (t._open) h = h.replace('class="ov mini', 'class="ov mini noanim');
+    if (changed && t._open) h = h.replace('class="term t2', 'class="term t2 swap');
+    if (t.st === 'print' || t.st === 'hand') h = h.replace('<div class="rcpt2', '<div class="printer"><i class="pslot"></i><i class="pled"></i></div><div class="rcpt2');
+    t._open = 1; t._last = key; return h;
+  };
+  // wręczenie paragonu: paragon odlatuje do klienta
+  const _h = ACT.term2Hand;
+  ACT.term2Hand = () => { const r = document.querySelector('.rcpt2'); if (r && !r.classList.contains('give')) { r.classList.add('give'); sfx('tick'); setTimeout(_h, 520); } else _h(); };
+  // wypłata przelewem i podpis: drobne dźwięki
+  const _f = ACT.ctrFill; ACT.ctrFill = () => { _f(); const p = document.querySelector('.paper'); if (p) p.classList.add('typing'); setTimeout(() => { const q = document.querySelector('.paper'); if (q) q.classList.remove('typing'); }, 1400); };
+})();
 
 /* ---------- Ciągłe animacje: neon i inne pętle nie restartują się przy odświeżeniu widoku ---------- */
 function syncLoops() {
