@@ -1723,6 +1723,23 @@ button.hc.on { border-color: #e0533f; background: rgba(224, 83, 63, .25); }
 .cloudask > .btn.ghost.wide { margin-top: 10px; }
 .rankbox .hint { font: 13px/1.4 var(--bd) !important; color: var(--mut) !important; text-align: center; margin: 4px 0 2px; }
 .rankbox .seg button { font-size: 13.5px; }
+
+/* ---------- Rozwój: zakładki ---------- */
+.uptabs { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 5px; margin: 12px 0 4px; border-radius: 16px; background: rgba(20, 16, 12, .92); border: 1px solid var(--line2); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 6px 16px rgba(0,0,0,.35); }
+.uptabs button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px 7px; border-radius: 12px; color: var(--mut); font-weight: 700; font-size: 12px; min-width: 0; }
+.uptabs button i { font-style: normal; font-size: 19px; line-height: 1; filter: grayscale(.6); opacity: .8; }
+.uptabs button span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.uptabs button.on { background: linear-gradient(160deg, #f2d27f, #c99a3a); color: #2a1a06; box-shadow: 0 3px 10px rgba(0,0,0,.35); }
+.uptabs button.on i { filter: none; opacity: 1; }
+.uptabs em { position: absolute; top: 3px; right: 6px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: #5fb37a; color: #0e2414; font: 800 11px/17px var(--bd); font-style: normal; }
+.stfhead { display: flex; gap: 14px; align-items: center; padding: 14px 16px; margin-top: 10px; }
+.stfhead small { display: block; color: var(--mut); font-size: 12px; } .stfhead b { font: 700 22px var(--hd); color: #f2c14e; white-space: nowrap; }
+.stfhead p { margin: 0; color: var(--mut); font-size: 13px; line-height: 1.4; }
+.up.stf .stic { font-size: 34px; display: grid; place-items: center; }
+.up.stf .stfx { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; display: flex; flex-direction: column; gap: 2px; } .up.stf .stfx .arrow { color: #5fd38a; font-size: 12.5px; }
+.up.stf .stpay { font-size: 12.5px; color: var(--mut); margin-top: 6px; } .up.stf .stpay b { color: var(--tx); }
+.up.stf .stbtns { display: flex; gap: 6px; margin-top: 8px; } .up.stf .stbtns .btn.main, .up.stf .stbtns .btn:first-child { flex: 1; }
+.lockbox { margin-top: 12px; } .lockbox p { max-width: 34ch; margin: 6px auto 0 !important; }
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
 <filter id="matF" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
@@ -3201,7 +3218,7 @@ const UPS = [
 const wsRate = () => .55 + .07 * (S.up.van || 0);
 const slots = () => 6 + S.up.shelf * 3;
 function visitorsPerDay() { return Math.max(3, 6 + S.up.ads + Math.min(3, Math.floor(S.level / 3)) + ((S.event && S.event.vis) || 0)); }
-const rent = () => nice((60 + S.day * 6 + S.up.shelf * 25) * (typeof diffK === 'function' ? diffK('rent') : 1));
+const rent = () => nice((60 + S.day * 6 + S.up.shelf * 25) * (typeof diffK === 'function' ? diffK('rent') : 1) * (1 - [0, .2, .35, .5][(S.up && S.up.s_acc) || 0]));
 
 /* ---------- stan ---------- */
 let S;
@@ -4024,7 +4041,7 @@ function ladaHTML() {
     return `${sceneHTML()}<div class="idle card">
 ${goalHTML()}${questsMiniHTML()}${teamRowHTML()}<h2>${first ? 'Twój lombard jest gotowy' : ui.phase === 'closed' ? 'Lombard zamknięty' : 'Dzień ' + S.day}</h2>
 <p>${first ? 'Kupuj taniej, niż coś jest warte. Sprzedawaj drożej, niż kupiłeś. Różnica to Twój zysk.' : 'Dziś przyjdzie ' + visitorsPerDay() + ' klientów. Na koniec dnia czynsz: ' + fmt(rent()) + '.'}</p><button class="howbtn" data-a="howto">❓ Jak grać? (30 sekund)</button>
-${auBannerHTML()}${S.tut >= 3 && S.day >= 2 && !S.challenge && !(typeof NET !== 'undefined' && NET.on) && !((dailyDone() || {}).date === warsawDate()) ? `<button class="btn ghost wide dgo" data-a="dailyStart">🎯 Wyzwanie dnia – ten sam zestaw klientów dla wszystkich</button>` : ''}${pawnNewsHTML()}${typeof empNewsHTML === 'function' ? empNewsHTML() : ''}${S.event ? `<div class="evbox ${S.event.bad ? 'bad' : ''}">${icon(S.event.ic)}<div><b>${esc(S.event.t)}</b><span>${esc(S.event.d)}</span></div></div>` : ''}
+${auBannerHTML()}${S.tut >= 3 && S.day >= 2 && !S.challenge && !(typeof NET !== 'undefined' && NET.on) && !((dailyDone() || {}).date === warsawDate()) ? `<button class="btn ghost wide dgo" data-a="dailyStart">🎯 Wyzwanie dnia – ten sam zestaw klientów dla wszystkich</button>` : ''}${pawnNewsHTML()}${typeof empNewsHTML === 'function' ? empNewsHTML() : ''}${typeof staffNewsHTML === 'function' ? staffNewsHTML() : ''}${S.event ? `<div class="evbox ${S.event.bad ? 'bad' : ''}">${icon(S.event.ic)}<div><b>${esc(S.event.t)}</b><span>${esc(S.event.d)}</span></div></div>` : ''}
 <button class="btn main lg" data-a="open">${icon('bell')} Wpuść klienta</button></div>`;
   }
   if (c.kind === 'quest') return sceneHTML() + questCardHTML(c);
@@ -4205,6 +4222,7 @@ const UP_FX = {
   ac: l => 'Tanienie zalegającego towaru: −' + Math.round(l * 35) + '%'
 };
 function upHTML() {
+  const upT = ui.upTab || 'sklep';
   const next = LVL_XP[S.level], prev = LVL_XP[S.level - 1] || 0, nu = (UNLOCK[S.level] || []).map(id => CAT[id].n);
   const pct = next ? clamp((S.xp - prev) / (next - prev), 0, 1) : 1;
   return `<div class="page">${shopHeroHTML()}
@@ -4215,7 +4233,8 @@ function upHTML() {
   <div class="xpnum"><span>${(S.xp - prev).toLocaleString('pl-PL')} / ${next ? (next - prev).toLocaleString('pl-PL') : '—'} XP</span><span>${next ? 'Zarabiaj na sprzedaży, by awansować' : 'Maksymalny poziom'}</span></div>
   ${nu.length ? `<div class="unl"><small>Odblokujesz</small>${nu.map(n => `<span>${icon('lock')}${esc(n)}</span>`).join('')}</div>` : ''}
 </section>
-<h2 class="sec">Wyposażenie</h2>
+${upTabsHTML()}
+${upT === 'sklep' ? `<h2 class="sec">Wyposażenie</h2>
 <div class="ups">${UPS.map(u => {
     const lv = S.up[u.id], cost = u.cost[lv], max = u.cost.length, can = cost != null && S.money >= cost;
     return `<div class="up card ${cost == null ? 'maxed' : ''} ${can ? 'ready' : ''} ${ui.upFlash === u.id ? 'flash' : ''}">
@@ -4224,7 +4243,10 @@ function upHTML() {
   ${cost != null ? `<button class="btn ${can ? 'main' : 'ghost'} sm" data-a="up" data-v="${u.id}" ${can ? '' : 'disabled'}>${can ? 'Kup za ' : 'Brakuje '}${fmt(can ? cost : cost - S.money)}</button>` : `<span class="max">${icon('check')} Maks.</span>`}</div>
   <div class="pips">${u.cost.map((_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</div></div>`;
   }).join('')}</div>
-${typeof empireHTML === 'function' ? empireHTML() : ''}${questsPageHTML()}
+${typeof campHTML === 'function' ? campHTML() : ''}` : ''}
+${upT === 'ludzie' ? staffHTML() : ''}
+${upT === 'imperium' ? (empShown() ? empireHTML() + luxHTML() : empLockedHTML()) : ''}
+${upT === 'postepy' ? `${questsPageHTML()}
 <h2 class="sec">Katalog kolekcji</h2>
 <p class="hint left">Każdy nowy model, który kupisz, trafia do katalogu. Za komplet w kategorii dostaniesz nagrodę.</p>
 ${catalogHTML()}
@@ -4234,7 +4256,7 @@ ${rankHTMLBox()}${achPageHTML()}
 <div class="btns">${S.debt ? `<button class="btn alt sm" data-a="repay" ${S.money > 0 ? '' : 'disabled'}>Spłać ${fmt(Math.min(S.debt, Math.max(0, S.money)))}</button>` : ''}<button class="btn ghost sm" data-a="loan" ${S.debt >= 6000 ? 'disabled' : ''}>Pożycz 2 000 zł</button></div>
 <small class="fine">Pożyczka: dostajesz 2 000 zł, oddajesz 2 400 zł.</small></div>
 <h2 class="sec">Statystyki</h2>
-<div class="stats card">${[['Zastawy (wykupione)', (S.stats.pawns || 0) + ' (' + (S.stats.redeemed || 0) + ')'], ['Zlecenia', S.stats.quests || 0], ['Cele dnia', S.stats.goals || 0], ['Katalog', Object.keys(S.seen || {}).length + ' modeli'], ['Kupione', S.stats.bought], ['Sprzedane', S.stats.sold], ['Łączny zysk', fmt(S.stats.profit)], ['Najlepszy dzień', fmt(S.best)], ['Jackpoty', S.stats.jackpots], ['Kupione podróbki', S.stats.fakes]].map(([a, b]) => `<div><small><i class="se">${UP_EMOJI[a] || ''}</i>${a}</small><b>${b}</b></div>`).join('')}</div></div>`;
+<div class="stats card">${[['Zastawy (wykupione)', (S.stats.pawns || 0) + ' (' + (S.stats.redeemed || 0) + ')'], ['Zlecenia', S.stats.quests || 0], ['Cele dnia', S.stats.goals || 0], ['Katalog', Object.keys(S.seen || {}).length + ' modeli'], ['Kupione', S.stats.bought], ['Sprzedane', S.stats.sold], ['Łączny zysk', fmt(S.stats.profit)], ['Najlepszy dzień', fmt(S.best)], ['Jackpoty', S.stats.jackpots], ['Kupione podróbki', S.stats.fakes]].map(([a, b]) => `<div><small><i class="se">${UP_EMOJI[a] || ''}</i>${a}</small><b>${b}</b></div>`).join('')}</div>` : ''}</div>`;
 }
 /* ---------- nakładki ---------- */
 function overlayHTML() {
@@ -7134,7 +7156,7 @@ function doorCardHTML() {
 ${S.shiftDone ? `<div class="evbox">${icon('clock')}<div><b>Twoja zmiana się skończyła</b><span>Reszta ekipy jeszcze obsługuje klientów. Nowy dzień zacznie się, gdy wszyscy skończą.</span></div></div>` :
   `<div class="dqs">${rows || `<div class="dqempty"><i class="bspin"></i> Nikt nie czeka… zaraz ktoś wejdzie.</div><button class="btn alt wide dqcall" data-a="doorCall">🔔 Zawołaj klienta z ulicy</button>`}</div>
 <p class="dshift">⏱️ Wspólny dzień: obsłużono <b>${S.dvis || 0}/${vp}</b> klientów · ${clock()}</p>`}
-${S.event ? `<div class="evbox ${S.event.bad ? 'bad' : ''}">${icon(S.event.ic)}<div><b>${esc(S.event.t)}</b><span>${esc(S.event.d)}</span></div></div>` : ''}${pawnNewsHTML()}${typeof empNewsHTML === 'function' ? empNewsHTML() : ''}</div>`;
+${S.event ? `<div class="evbox ${S.event.bad ? 'bad' : ''}">${icon(S.event.ic)}<div><b>${esc(S.event.t)}</b><span>${esc(S.event.d)}</span></div></div>` : ''}${pawnNewsHTML()}${typeof empNewsHTML === 'function' ? empNewsHTML() : ''}${typeof staffNewsHTML === 'function' ? staffNewsHTML() : ''}</div>`;
 }
 function doorSceneHTML() {
   if (!coopOn()) return '';
@@ -8931,7 +8953,7 @@ function luxArt(id) {
   return `<svg viewBox="0 0 64 64">${A[id] || ''}</svg>`;
 }
 function campHTML() {
-  if (!empShown()) return '';
+  if (S.tut < 3 || S.day < 2) return '';
   return `<h2 class="sec">Kampanie na dziś</h2><p class="hint left">Jednorazowe akcje, które działają tylko do końca dzisiejszego dnia. Cena rośnie razem z lombardem.</p>
 <div class="ups">${CAMPS.map(k => {
     const on = campOn(k.id), c = campCost(k), can = !on && S.money >= c && !S.shiftDone;
@@ -8963,7 +8985,7 @@ function luxHTML() {
   const _bi = brInc; brInc = b => Math.round(_bi(b) * (1 + prestige() / 100));
   const _v = visitorsPerDay; visitorsPerDay = function () { return _v.apply(this, arguments) + CAMPS.reduce((s, k) => s + (k.vis && campOn(k.id) ? k.vis : 0), 0); };
   const _m = maxRar; maxRar = function () { const r = _m.apply(this, arguments); return campOn('tv') ? Math.min(5, r + 1) : r; };
-  const _e = empireHTML; empireHTML = function () { const h = _e.apply(this, arguments); if (!h) return h; const pr = prestige(); return h.replace('</b><span>', `</b>${pr ? `<span class="pr">✨ Prestiż +${pr}% do zysku filii</span>` : ''}<span>`) + campHTML() + luxHTML(); };
+  const _e = empireHTML; empireHTML = function () { const h = _e.apply(this, arguments); if (!h) return h; const pr = prestige(); return h.replace('</b><span>', `</b>${pr ? `<span class="pr">✨ Prestiż +${pr}% do zysku filii</span>` : ''}<span>`); };
 })();
 Object.assign(ACT, {
   campBuy: id => {
@@ -8984,6 +9006,104 @@ Object.assign(ACT, {
     save(); render();
   }
 });
+
+/* ---------- Pracownicy: stałe pensje, codzienne korzyści ---------- */
+const STAFF = [
+  { id: 'seller', ic: '🧑‍💼', n: 'Sprzedawca', d: 'Rano, zanim otworzysz, sprzedaje towar z półek po cenie z metki.', fx: l => 'Sprzedaje do ' + l + ' ' + (l === 1 ? 'rzeczy' : 'rzeczy') + ' dziennie', pay: [350, 650, 950] },
+  { id: 'buyer', ic: '🚚', n: 'Skupowiec', d: 'Jeździ po giełdach i przywozi towar kupiony taniej niż jest wart.', fx: l => 'Przywozi ' + l + ' ' + (l === 1 ? 'rzecz' : 'rzeczy') + ' dziennie (ok. 65% wartości)', pay: [300, 600, 900] },
+  { id: 'appr', ic: '🧐', n: 'Rzeczoznawca', d: 'Gdy zrobisz wycenę „Ile to warte?”, podpowiada dokładniejszy zakres.', fx: l => 'Wycena dokładna do ±' + [12, 7, 3][l - 1] + '%', pay: [250, 500, 800] },
+  { id: 'acc', ic: '🧮', n: 'Księgowa', d: 'Ogarnia papiery i negocjuje z właścicielem lokalu.', fx: l => 'Czynsz niższy o ' + [20, 35, 50][l - 1] + '%', pay: [150, 300, 450] },
+  { id: 'clean', ic: '🧽', n: 'Sprzątaczka', d: 'Czysty lombard to zadowoleni klienci.', fx: l => '+' + l + ' reputacji dziennie', pay: [100, 200, 300] },
+  { id: 'social', ic: '📱', n: 'Specjalistka od social mediów', d: 'Prowadzi profil lombardu w sieci.', fx: l => '+' + l + ' ' + (l === 1 ? 'klient' : 'klientów') + ' dziennie', pay: [200, 400, 650] }
+];
+const stLv = id => S.up['s_' + id] || 0;
+const stPay = s => stLv(s.id) ? s.pay[stLv(s.id) - 1] : 0;
+const stHire = (s, l) => nice(s.pay[l] * 6); // jednorazowa premia na start za dany poziom
+const stTotal = () => STAFF.reduce((a, s) => a + stPay(s), 0);
+function staffHTML() {
+  const tot = stTotal();
+  return `<section class="card stfhead"><div><small>Pensje dziennie</small><b>${fmt(tot)}</b></div><p>Pracownicy dostają pensję co rano. Gdy zabraknie pieniędzy na wypłaty, najdroższy pracownik odchodzi.</p></section>
+<div class="ups">${STAFF.map(s => {
+    const l = stLv(s.id), nxt = l < 3 ? stHire(s, l) : null, can = nxt != null && S.money >= nxt;
+    return `<div class="up card stf ${l ? 'own' : ''} ${l >= 3 ? 'maxed' : ''}">
+  <div class="uph"><div class="upi big stic">${s.ic}</div><div class="upb"><b>${s.n}</b><small>${s.d}</small></div><span class="uplv">${l}/3</span></div>
+  <div class="stfx"><span>${l ? s.fx(l) : 'Nie zatrudniony'}</span>${l < 3 ? `<span class="arrow">→ ${s.fx(l + 1)}</span>` : ''}</div>
+  <div class="stpay">${l ? 'Pensja: <b>' + fmt(s.pay[l - 1]) + '</b> / dzień' : 'Pensja od ' + fmt(s.pay[0]) + ' / dzień'}${l < 3 ? ' · po awansie ' + fmt(s.pay[l]) : ''}</div>
+  <div class="stbtns">${nxt != null ? `<button class="btn ${can ? 'main' : 'ghost'} sm" data-a="stHire" data-v="${s.id}" ${can ? '' : 'disabled'}>${l ? 'Awansuj' : 'Zatrudnij'} ${can ? 'za ' + fmt(nxt) : '– brakuje ' + fmt(nxt - S.money)}</button>` : `<span class="max">${icon('check')} Najlepszy w mieście</span>`}${l ? `<button class="btn ghost sm" data-a="stFire" data-v="${s.id}">Zwolnij</button>` : ''}</div>
+</div>`;
+  }).join('')}</div>`;
+}
+function staffNewsHTML() {
+  const e = S.staffNews; if (!e || e.day !== S.day || !e.lines.length) return '';
+  return `<div class="evbox emnews">${icon('users')}<div><b>Pracownicy: ${e.tot >= 0 ? '+' : '−'}${fmt(Math.abs(e.tot))} na start dnia</b>${e.lines.map(l => `<span>${esc(l)}</span>`).join('')}</div></div>`;
+}
+(function () {
+  const _ad = advanceDay;
+  advanceDay = function () {
+    const r = _ad.apply(this, arguments);
+    try {
+      const lines = []; let tot = 0;
+      // pensje – gdy brakuje kasy, odchodzi najdroższy
+      let pay = stTotal();
+      while (pay > 0 && S.money < pay) { const s = STAFF.filter(x => stLv(x.id)).sort((a, b) => stPay(b) - stPay(a))[0]; lines.push(s.n + ' odchodzi – nie było z czego wypłacić pensji.'); S.up['s_' + s.id] = 0; pay = stTotal(); }
+      if (pay) { S.money -= pay; tot -= pay; lines.push('Wypłacone pensje: −' + fmt(pay)); }
+      // sprzedawca
+      const ls = stLv('seller');
+      if (ls) {
+        const ok = S.shelf.filter(it => !it.fake || rnd() < .5).filter(it => it.tag <= marketVal(it) * 1.3).sort((a, b) => b.days - a.days).slice(0, ls);
+        ok.forEach(it => { S.shelf = S.shelf.filter(x => x !== it); const pr = it.tag, prof = pr - it.paid; S.money += pr; tot += pr; S.stats.sold = (S.stats.sold || 0) + 1; S.stats.profit = (S.stats.profit || 0) + prof; lines.push('Sprzedawca sprzedał: ' + itemName(it) + ' za ' + fmt(pr) + ' (' + (prof >= 0 ? 'zysk ' : 'strata ') + fmt(Math.abs(prof)) + ')'); });
+        if (!ok.length && S.shelf.length) lines.push('Sprzedawca nic nie sprzedał – metki są za wysokie.');
+      }
+      // skupowiec
+      const lb = stLv('buyer');
+      for (let i = 0; i < lb; i++) {
+        if (S.shelf.length >= slots()) { lines.push('Skupowiec nie miał gdzie położyć towaru – półki pełne.'); break; }
+        const it = genItem(); if (it.fake) it.fake = false;
+        const mv = marketVal(it), paid = nice(mv * (.58 + rnd() * .14));
+        if (S.money < paid) { lines.push('Skupowiec nie miał za co kupić kolejnej rzeczy.'); break; }
+        S.money -= paid; tot -= paid; it.paid = paid; it.tag = nice(mv * 1.05); it.days = 0; S.shelf.unshift(it); if (typeof logSeen === 'function') logSeen(it);
+        lines.push('Skupowiec przywiózł: ' + itemName(it) + ' za ' + fmt(paid) + ' (warte ~' + fmt(mv) + ')');
+      }
+      const lc = stLv('clean'); if (lc) { S.rep = clamp(S.rep + lc, 0, 100); lines.push('Czysto i pachnąco: +' + lc + ' reputacji'); }
+      if (lines.length) S.staffNews = { day: S.day, tot, lines };
+    } catch (e) { console.warn(e); }
+    return r;
+  };
+  // social media: więcej klientów
+  const _v = visitorsPerDay; visitorsPerDay = function () { return _v.apply(this, arguments) + stLv('social'); };
+  // rzeczoznawca: dokładniejsza wycena
+  const _fm = finishMini;
+  finishMini = function () {
+    const m = ui.mini, kind = m && m.kind, c = S.cust, r = _fm.apply(this, arguments);
+    try { const l = stLv('appr'); if (l && kind === 'web' && c && c.item && c.est) { const v = appearVal(c.item, knownCh(c)), sp = [.12, .07, .03][l - 1]; c.est = { lo: nice(v * (1 - sp)), hi: nice(v * (1 + sp)) }; render(); } } catch (e) { }
+    return r;
+  };
+})();
+Object.assign(ACT, {
+  stHire: id => {
+    const s = STAFF.find(x => x.id === id); if (!s) return; const l = stLv(id); if (l >= 3) return;
+    const c = stHire(s, l); if (S.money < c) return;
+    S.money -= c; S.up['s_' + id] = l + 1; sfx('level');
+    toast((l ? '⬆️ Awans: ' : '🤝 Zatrudniono: ') + s.n + ' – ' + s.fx(l + 1), 'gold');
+    if (typeof netLog === 'function') netLog('up', (l ? 'awansował(a) pracownika: ' : 'zatrudnił(a): ') + s.n);
+    save(); render();
+  },
+  stFire: id => {
+    const s = STAFF.find(x => x.id === id); if (!s || !stLv(id)) return;
+    S.up['s_' + id] = 0; sfx('tick'); toast(s.n + ' zwolniony. Pensja przestaje być naliczana.', '');
+    if (typeof netLog === 'function') netLog('up', 'zwolnił(a): ' + s.n);
+    save(); render();
+  },
+  upTab: v => { ui.upTab = v; sfx('tick'); render(); const m = document.querySelector('.uptabs'); if (m) m.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+});
+function upTabsHTML() {
+  const t = ui.upTab || 'sklep', ready = UPS.filter(u => { const c = u.cost[S.up[u.id]]; return c != null && S.money >= c; }).length;
+  const T = [['sklep', '🛠️', 'Sklep', ready], ['ludzie', '👥', 'Pracownicy', 0], ['imperium', '🏙️', 'Imperium', 0], ['postepy', '🏆', 'Postępy', 0]];
+  return `<nav class="uptabs">${T.map(([k, e, n, b]) => `<button class="${t === k ? 'on' : ''}" data-a="upTab" data-v="${k}"><i>${e}</i><span>${n}</span>${b ? `<em>${b}</em>` : ''}</button>`).join('')}</nav>`;
+}
+function empLockedHTML() {
+  return `<div class="card nbox lockbox"><div class="nhero">${icon('lock')}</div><h3>Imperium jeszcze zamknięte</h3><p>Sieć lombardów w innych miastach i luksusy odblokujesz od 15. dnia albo gdy zbierzesz 60 000 zł.</p></div>`;
+}
 
 /* ---------- Ekspres do kawy: klienci cierpliwsi ---------- */
 (function () {
