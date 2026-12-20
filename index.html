@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="18a0cfd865">
+<meta name="build" content="3bf473464e">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -1640,6 +1640,31 @@ button.hc.on { border-color: #e0533f; background: rgba(224, 83, 63, .25); }
 @media (prefers-reduced-motion: reduce) { .till, .tray .ti, .ctrm.swap > *, .term.swap > *, .rcpt2, .hnotes > span { animation: none !important; } }
 .slot .note small, .tray .note small, .hnotes .note small { display: none; } .slot .note em { display: none; }
 .cup small { bottom: -14px; } .till-coins { margin-bottom: 12px; }
+/* realne proporcje banknotów (10 zł najmniejszy … 500 zł największy) */
+.tray .ti .note.n10 { width: 66px; } .tray .ti .note.n20 { width: 69px; } .tray .ti .note.n50 { width: 72px; } .tray .ti .note.n100 { width: 75px; } .tray .ti .note.n200 { width: 78px; } .tray .ti .note.n500 { width: 82px; }
+.slot .note.n10 { width: 86%; margin: 0 auto; } .slot .note.n20 { width: 89%; margin: 0 auto; } .slot .note.n50 { width: 92%; margin: 0 auto; } .slot .note.n100 { width: 95%; margin: 0 auto; } .slot .note.n200 { width: 98%; margin: 0 auto; }
+.note .sec { position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; background: repeating-linear-gradient(180deg, rgba(255, 255, 255, .55) 0 3px, rgba(0, 0, 0, .15) 3px 5px); opacity: .7; }
+.note .por { background: radial-gradient(ellipse at 52% 36%, rgba(255, 255, 255, .5) 0 18%, transparent 19%), radial-gradient(ellipse at 50% 88%, rgba(255, 255, 255, .38) 0 34%, transparent 35%), radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, .12), transparent 70%); }
+/* monety jak prawdziwe: 1 zł srebrna, 2 zł złoty środek + srebrny pierścień, 5 zł srebrny środek + złoty pierścień */
+.cn { width: 32px; height: 32px; }
+.cn.c1 { width: 32px; height: 32px; background: radial-gradient(circle at 35% 30%, #ffffff, #d8dce2 40%, #9aa0a8 80%, #6a7078); color: #2a2e34; }
+.cn.c2 { width: 30px; height: 30px; background: radial-gradient(circle at 50% 50%, #f6d98a 0 38%, #b8902a 52%, transparent 53%), radial-gradient(circle at 35% 30%, #ffffff, #cfd3d8 55%, #8a9098); color: #3a2a08; }
+.cn.c5 { width: 34px; height: 34px; background: radial-gradient(circle at 50% 50%, #f4f6f8 0 37%, #a8aeb6 52%, transparent 53%), radial-gradient(circle at 35% 30%, #fff4c8, #d8b04a 55%, #8a6410); color: #2a2e34; }
+.cup .cn { margin: -16px 0 0 -16px; }
+/* przycisk: tekst i „brakuje” jedno pod drugim */
+#tillGo .gl { display: flex; flex-direction: column; align-items: center; line-height: 1.15; } #tillGo .gl small { font: 600 11.5px Inter, sans-serif; opacity: .8; }
+/* banknoty klienta zgrupowane: plik z licznikiem */
+.hnotes { flex-wrap: wrap; gap: 6px 14px; } .hnotes > span.hn { position: relative; width: 72px; margin: 0; transform: rotate(calc((var(--i) - 1) * 4deg)); }
+.hnotes .under { position: absolute; inset: 0; z-index: -1; border-radius: 4px; background: rgba(0, 0, 0, .35); transform: translate(3px, 3px) rotate(3deg); }
+.hnotes .hx { position: absolute; right: -10px; top: -8px; padding: 1px 6px; border-radius: 10px; background: var(--brass); color: #1a140c; font: 800 12px var(--hd); font-style: normal; box-shadow: 0 2px 4px rgba(0, 0, 0, .4); }
+.hnotes .cn { margin: 0 6px; }
+/* drukowanie paragonu: prawdziwa animacja linia po linii, przycisk czeka na koniec */
+.term.t2.swap > .rcpt2.out { animation: rcPrint3 1.8s steps(18, end) both !important; }
+@keyframes rcPrint3 { 0% { clip-path: inset(0 0 92% 0); transform: translateY(-4px); } 100% { clip-path: inset(0 0 0 0); transform: none; } }
+.term.t2.swap > .rcpt2.out + .btn { animation: btnWait 1.9s step-end both !important; }
+@keyframes btnWait { 0% { opacity: .35; pointer-events: none; } 100% { opacity: 1; pointer-events: auto; } }
+.st-hand .printer .pled { animation: blink .25s steps(1) 7; background: #febc2e; box-shadow: 0 0 6px #febc2e; }
+.term.t2 > .rcpt2.give { animation: rcGive .5s cubic-bezier(.5, 0, .75, 0) forwards !important; }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -6197,7 +6222,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '18a0cfd865';
+const BUILD = '3bf473464e';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -8238,7 +8263,7 @@ termHTML = function () {
   if (t.st === 'pay') body = `${lcd(t.err ? '⚠️ ' + esc(t.err) : 'WYBIERZ FORMĘ PŁATNOŚCI')}${say}<div class="tpay big"><button data-a="term2Pay" data-v="cash">💵<b>Gotówka</b></button><button data-a="term2Pay" data-v="card">💳<b>Karta</b></button></div>`;
   else if (t.st === 'cash') {
     const ch = t.given - t.price;
-    body = `${lcd('GOTÓWKA: ' + fmt(t.given), 'RESZTA: ' + fmt(ch))}<div class="handed"><span>Klient kładzie na ladzie:</span><div class="hnotes">${t.paidWith.map((v, i) => `<span style="--i:${i}">${v >= 10 ? noteHTML(v) : coinHTML(v)}</span>`).join('')}</div></div>${tillBlock('term', ch, t.give, 'Reszta do wydania', 'Wydajesz', 'Wydaj resztę')}`;
+    body = `${lcd('GOTÓWKA: ' + fmt(t.given), 'RESZTA: ' + fmt(ch))}<div class="handed"><span>Klient kładzie na ladzie:</span><div class="hnotes">${(() => { const g = {}; t.paidWith.forEach(v => g[v] = (g[v] || 0) + 1); return Object.keys(g).sort((a, b) => b - a).map((v, i) => `<span class="hn" style="--i:${i}">${+v >= 10 ? noteHTML(+v) : coinHTML(+v)}${g[v] > 1 ? `<em class="hx">×${g[v]}</em>` : ''}${g[v] > 1 ? '<i class="under"></i>' : ''}</span>`).join(''); })()}</div></div>${tillBlock('term', ch, t.give, 'Reszta do wydania', 'Wydajesz', 'Wydaj resztę')}`;
   } else if (t.st === 'card') body = `${lcd(t.cs === 'ok' ? '✅ TRANSAKCJA ZAAKCEPTOWANA' : t.cs === 'no' ? '❌ ODMOWA – BRAK ŚRODKÓW' : t.cs === 'pin' ? 'WPISZ PIN: ' + '•'.repeat(t.pin || 0) : '💳 ZBLIŻ KARTĘ…')}<div class="pos ${t.cs || ''}"><div class="posscr">${t.cs === 'ok' ? '✓' : t.cs === 'no' ? '✕' : t.cs === 'pin' ? '•'.repeat(t.pin || 0) || 'PIN' : '))) '}</div><div class="poskeys">${'123456789*0#'.split('').map(x => `<i>${x}</i>`).join('')}</div>${!t.cs ? '<div class="cardfly"></div>' : ''}</div>${t.cs === 'no' ? `<div class="tsay">💬 <b>Klient:</b> „Oj… to zapłacę gotówką.”</div><button class="btn main wide" data-a="term2Pay" data-v="cash2">💵 Przyjmij gotówkę</button>` : ''}`;
   else if (t.st === 'print' || t.st === 'hand') body = `${lcd(t.st === 'hand' ? 'PARAGON WYDRUKOWANY' : noSup ? '⚠️ BRAK ' + (b.sup.paper <= 0 ? 'PAPIERU' : 'TUSZU') : 'GOTOWE DO WYDRUKU')}
 <div class="rcpt2 ${t.st === 'hand' ? 'out' : ''}"><small>LOMBARD „DRUGIE ŻYCIE” S.C.</small><small>ul. Osiedlowa 7 · NIP 525-000-11-22</small><small>${dstr(gameDate())} · ${clock()}</small><b>PARAGON FISKALNY</b><span><em>${esc(t.name)}</em><em>${fmt(t.price)}</em></span><span class="sm"><em>w tym VAT 23%</em><em>${fmt(vat)}</em></span><span class="tot"><em>SUMA PLN</em><em>${fmt(t.price)}</em></span><span class="sm"><em>${t.method === 'card' ? 'Karta płatnicza' : 'Gotówka ' + fmt(t.given || t.price)}</em><em>${t.method === 'cash' && t.given > t.price ? 'reszta ' + fmt(t.given - t.price) : ''}</em></span><small>#${b.rc + (t.st === 'hand' ? 0 : 1)} · Dziękujemy, zapraszamy ponownie!</small><div class="barcode"></div></div>
@@ -8273,15 +8298,15 @@ ACT.term2Hand = () => { const t = ui.term; if (!t) return; ui.term = null; sfx('
 ACT.termSkip = () => { const t = ui.term, b = bInit(); if (!t) return; b.nr++; ui.term = null; toast('Sprzedaż bez paragonu – skarbówka tego nie lubi', 'bad'); save(); render(); goNext(700); };
 
 /* ===== Kasa v3: prawdziwa szuflada, latające banknoty, płynne przejścia ===== */
-const NOTE_C = { 500: ['#5a6a8a', '#2a3a5a', '#a8b8d8'], 200: ['#d8b040', '#8a6a1a', '#fff0b0'], 100: ['#4a9a5a', '#1a5a2a', '#b8f0c0'], 50: ['#3a7ac8', '#1a4a8a', '#b8d8ff'], 20: ['#8a5ab8', '#4a2a7a', '#e0c8ff'], 10: ['#b87a4a', '#6a3a1a', '#ffd8b0'] };
-function noteHTML(v, cls = '') { const c = NOTE_C[v]; return `<span class="note ${cls}" style="--n1:${c[0]};--n2:${c[1]};--n3:${c[2]}"><b>${v}</b><i class="por"></i><em>${v}</em><small>BANK OSIEDLOWY · ZŁOTYCH</small></span>`; }
+const NOTE_C = { 500: ['#8a7868', '#4a3a30', '#e8dccc'], 200: ['#e0a848', '#9a6a1a', '#fff0c8'], 100: ['#6a8a4a', '#34501e', '#e0f0c0'], 50: ['#3a6ab8', '#1a3a7a', '#c8dcff'], 20: ['#8a5aa8', '#4a2a6a', '#ecd8ff'], 10: ['#a85a40', '#5a2a18', '#ffdcc8'] };
+function noteHTML(v, cls = '') { const c = NOTE_C[v]; return `<span class="note n${v} ${cls}" style="--n1:${c[0]};--n2:${c[1]};--n3:${c[2]}"><b>${v}</b><i class="por"></i><i class="sec"></i><em>${v}</em><small>${v} ZŁOTYCH</small></span>`; }
 function coinHTML(v, cls = '') { return `<span class="cn c${v} ${cls}"><b>${v}</b></span>`; }
 function tillHTML(kind) {
   return `<div class="till"><div class="till-rail"></div><div class="till-notes">${[500, 200, 100, 50, 20, 10].map(v => `<button class="slot" data-a="tillAdd" data-v="${kind}|${v}" aria-label="${v} zł"><span class="pile">${noteHTML(v, 'p0')}${noteHTML(v, 'p1')}${noteHTML(v, 'p2')}</span><i class="clip"></i><small>${v}</small></button>`).join('')}</div>
 <div class="till-coins">${[5, 2, 1].map(v => `<button class="cup" data-a="tillAdd" data-v="${kind}|${v}" aria-label="${v} zł">${[0, 1, 2, 3, 4].map(i => coinHTML(v, 'k' + i)).join('')}<small>${v} zł</small></button>`).join('')}</div></div>`;
 }
 function trayItem(v, i) { const r = ((i * 37) % 11) - 5; return `<span class="ti" style="--r:${r}deg;--x:${(i % 6) * 9}px">${v >= 10 ? noteHTML(v) : coinHTML(v)}</span>`; }
-function tillGoLabel(go, left) { return left > 0 ? `${go} <small>brakuje ${fmt(left)}</small>` : left < 0 ? `Za dużo o ${fmt(-left)}` : go; }
+function tillGoLabel(go, left) { return left > 0 ? `<span class="gl">${go}<small>brakuje ${fmt(left)}</small></span>` : left < 0 ? `<span class="gl">Za dużo<small>o ${fmt(-left)}</small></span>` : go; }
 function tillBlock(kind, target, arr, l1, l2, go) {
   const g = sumOf(arr), left = target - g;
   return `<div class="cnt"><div><small>${l1}</small><b>${fmt(target)}</b></div><div id="tillBox" class="${left < 0 ? 'over' : left === 0 ? 'ok' : ''}"><small>${l2}</small><b id="tillSum">${fmt(g)}</b></div></div>
@@ -8350,6 +8375,9 @@ ACT.tillGo = v => {
   // wypłata przelewem i podpis: drobne dźwięki
   const _f = ACT.ctrFill; ACT.ctrFill = () => { _f(); const p = document.querySelector('.paper'); if (p) p.classList.add('typing'); setTimeout(() => { const q = document.querySelector('.paper'); if (q) q.classList.remove('typing'); }, 1400); };
 })();
+
+// dźwięk drukarki: krótkie „tyknięcia” podczas wydruku
+(function () { const _p = ACT.term2Print; ACT.term2Print = () => { const t = ui.term; _p(); if (ui.term === t && t && t.st === 'hand') { let n = 0; const T = setInterval(() => { if (++n > 9 || ui.term !== t) return clearInterval(T); sfx('tick'); }, 180); } }; })();
 
 /* ---------- Ciągłe animacje: neon i inne pętle nie restartują się przy odświeżeniu widoku ---------- */
 function syncLoops() {
