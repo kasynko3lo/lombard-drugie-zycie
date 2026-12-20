@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="7aa574ef93">
+<meta name="build" content="187e31d50f">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -1205,10 +1205,10 @@ body { background: var(--grain), radial-gradient(130% 70% at 50% -10%, #33291d 0
 .mbox.uv .spot.f { z-index: 2; }
 .tiles { display: grid; gap: 4px; border-radius: 14px; overflow: hidden; margin-bottom: 10px; }
 .tiles.g3 { grid-template-columns: repeat(3, 1fr); } .tiles.g4 { grid-template-columns: repeat(4, 1fr); }
-.tile { aspect-ratio: 1; padding: 0; border: 2px solid transparent; border-radius: 8px; background: radial-gradient(circle at 50% 40%, #e9dfc8, #b9a987); overflow: hidden; cursor: pointer; position: relative; }
-.tile svg { width: 100%; height: 100%; display: block; }
-.tile.on { border-color: #ff6b55; box-shadow: inset 0 0 0 2px rgba(255, 107, 85, .5); }
-.tile.on::after { content: '✕'; position: absolute; right: 4px; top: 2px; font: 800 14px var(--hd); color: #ff6b55; text-shadow: 0 1px 2px #000; }
+.mtl { aspect-ratio: 1; padding: 0; border: 2px solid transparent; border-radius: 8px; background: radial-gradient(circle at 50% 40%, #e9dfc8, #b9a987); overflow: hidden; cursor: pointer; position: relative; }
+.mtl svg { width: 100%; height: 100%; display: block; }
+.mtl.on { border-color: #ff6b55; box-shadow: inset 0 0 0 2px rgba(255, 107, 85, .5); }
+.mtl.on::after { content: '✕'; position: absolute; right: 4px; top: 2px; font: 800 14px var(--hd); color: #ff6b55; text-shadow: 0 1px 2px #000; }
 .holos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
 .holos em { display: block; text-align: center; font-style: normal; font-size: 11px; color: var(--mut); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
 .holo { display: grid; gap: 4px; padding: 8px; border-radius: 14px; background: linear-gradient(135deg, #c9d8ff, #f6c9ff 35%, #c9fff0 65%, #fff2c0); box-shadow: inset 0 0 12px rgba(255, 255, 255, .6); }
@@ -1227,6 +1227,11 @@ button.hc.on { border-color: #e0533f; background: rgba(224, 83, 63, .25); }
 .axis .axl { position: absolute; left: 8px; right: 8px; bottom: 6px; display: flex; justify-content: space-between; font-size: 11px; color: var(--mut); pointer-events: none; }
 .axis::before { content: ''; position: absolute; left: 0; right: 0; bottom: 24px; height: 2px; background: rgba(255, 255, 255, .12); }
 .axpin { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: var(--brass2); box-shadow: 0 0 10px var(--brass2); animation: pop .25s; }
+
+.tile.eslot.many { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px; text-align: left; }
+.tile.eslot.many .pic { width: 46px; flex: none; aspect-ratio: 1; margin: 0; background: rgba(0, 0, 0, .2); box-shadow: none; }
+.tile.eslot.many .pic .ic { width: 24px; height: 24px; margin: 0; }
+.tile.eslot.many b { font-size: 15px; } .tile.eslot.many div:last-child { display: flex; flex-direction: column; gap: 2px; }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -5782,7 +5787,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '7aa574ef93';
+const BUILD = '187e31d50f';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -5883,7 +5888,7 @@ const SVGDEF = `<filter id="hglow" x="-30%" y="-80%" width="160%" height="260%">
 <radialGradient id="hcone" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".38"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/></radialGradient>
 <linearGradient id="hwood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a30"/><stop offset="1" stop-color="#4a2c14"/></linearGradient>`;
 const dust = n => `<g class="dust">${_rep(n, i => `<circle cx="${(i * 67) % 400}" cy="${30 + (i * 41) % 150}" r="${1 + i % 2}" fill="#ffe9b0" opacity=".5" style="animation-delay:-${(i * 1.7) % 9}s"/>`)}</g>`;
-const bulb = (x, len = 34) => `<g class="swing" style="transform-origin:${x}px 0">${_L(`M${x} 0v${len}`, '#1a1a1a', 1.6)}${_R(x - 5, len, 10, 8, 2, '#2a2a2a')}${_C(x, len + 14, 8, '#fff6c8', 'filter="url(#hglow)"')}<path d="M${x - 14} ${len + 18}L${x - 120} 210h240L${x + 14} ${len + 18}z" fill="url(#hcone)"/></g>`;
+const bulb = (x, len = 34, sp = 120) => `<g class="swing" style="transform-origin:${x}px 0">${_L(`M${x} 0v${len}`, '#1a1a1a', 1.6)}${_R(x - 5, len, 10, 8, 2, '#2a2a2a')}${_C(x, len + 14, 8, '#fff6c8', 'filter="url(#hglow)"')}<path d="M${x - 14} ${len + 18}L${x - sp} 210h${sp * 2}L${x + 14} ${len + 18}z" fill="url(#hcone)"/></g>`;
 
 /* ---------- PÓŁKI: magazyn ---------- */
 function storeHeroHTML() {
@@ -5903,9 +5908,15 @@ ${_R(x0 - 14, 22, 8, plankY(rows - 1) - 8, 2, '#5a3a1e')}${_R(x0 + w + 6, 22, 8,
 <g class="neon2" filter="url(#hglow)">${_T(48, 40, 15, 'MAGAZYN', '#ffb35a', 900)}</g>${_R(14, 52, 68, 46, 4, '#1f2a22', 'stroke="#6a4a2a" stroke-width="4"')}${_T(48, 70, 9, 'MIEJSCA', '#e8e6df', 700, 'Georgia,serif')}${_T(48, 90, 17, `${S.shelf.length}/${n}`, S.shelf.length >= n ? '#ff8a7a' : '#e8e6df', 700, 'Georgia,serif')}
 ${_rep(1, i => `<g transform="translate(${60} ${150})">${_R(0, 0, 40, 26, 2, '#a87a44')}${_L('M0 9h40', '#7a5428', 1.5)}${_R(14, 13, 12, 6, 1, '#f1e3b8')}</g>`)}
 ${_rep(1, i => `<g transform="translate(${22 + i * 24} 150)">${_R(0, 0, 22, 26, 2, '#8a6a3a')}${_L('M0 8h22', '#5a3a1a', 1.5)}</g>`)}
-${bulb(60, 4)}<rect width="400" height="210" fill="url(#hvig)"/>`);
+${bulb(48, 4, 46)}<rect width="400" height="210" fill="url(#hvig)"/>`);
 }
-function emptySlotsHTML() { const k = Math.max(0, slots() - S.shelf.length); return _rep(k, () => `<div class="tile eslot"><div class="pic">${icon('box')}</div><b>Wolne miejsce</b><small>Kup coś przy ladzie</small></div>`); }
+function emptySlotsHTML() {
+  const k = Math.max(0, slots() - S.shelf.length); if (!k) return '';
+  // jedno puste miejsce wygląda jak karta, więcej – jako jeden zwarty pasek (bez przewijania przez puste karty)
+  if (k === 1 || (k === 2 && S.shelf.length % 2 === 0)) return _rep(k, () => `<div class="tile eslot"><div class="pic">${icon('box')}</div><b>Wolne miejsce</b><small>Kup coś przy ladzie</small></div>`);
+  const odd = S.shelf.length % 2 === 1;
+  return (odd ? `<div class="tile eslot"><div class="pic">${icon('box')}</div><b>Wolne miejsce</b><small>Kup coś przy ladzie</small></div>` : '') + `<div class="tile eslot many"><div class="pic">${icon('box')}</div><div><b>${odd ? 'Jeszcze ' + (k - 1) : 'Wolne miejsca: ' + k}${odd ? ' wolne' : ''}</b><small>Kupuj przy ladzie, żeby zapełnić półki</small></div></div>`;
+}
 
 /* ---------- ROZWÓJ: fasada sklepu ---------- */
 function upArt(id) {
@@ -7137,7 +7148,7 @@ const mDots = lv => `<span class="mlv" title="Trudność">${[0, 1, 2, 3, 4].map(
       const g = m.g, sz = 128 / g;
       const marks = s => s.t === 'flaw' ? `<path d="M${s.x * 2 - 8} ${s.y * 2 - 6}l5 5-3 4 6 6" stroke="#3a1a10" stroke-width="2.6" fill="none" opacity="${.95 - m.lv * .06}"/>` : s.t === 'gem' ? `<path d="M${s.x * 2} ${s.y * 2 - 6}l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#fff6cf" opacity=".8"/>` : `<path d="M${s.x * 2 - 7} ${s.y * 2 + 2}l14-5M${s.x * 2 - 4} ${s.y * 2 + 5}l9-3" stroke="#fff" stroke-width="${2 - m.lv * .2}" opacity="${.95 - m.lv * .08}" stroke-linecap="round" transform="rotate(${s.a} ${s.x * 2} ${s.y * 2})"/>`;
       const all = m.spots.map(marks).join('');
-      const cells = Array.from({ length: g * g }, (_, i) => { const x = 36 + (i % g) * sz, y = 36 + Math.floor(i / g) * sz; return `<button class="tile ${m.mark[i] ? 'on' : ''}" data-a="mtile" data-v="${i}"><svg viewBox="${x} ${y} ${sz} ${sz}">${itemInner(it, 'tl' + i, true)}${all}</svg></button>`; }).join('');
+      const cells = Array.from({ length: g * g }, (_, i) => { const x = 36 + (i % g) * sz, y = 36 + Math.floor(i / g) * sz; return `<button class="mtl ${m.mark[i] ? 'on' : ''}" data-a="mtile" data-v="${i}"><svg viewBox="${x} ${y} ${sz} ${sz}">${itemInner(it, 'tl' + i, true)}${all}</svg></button>`; }).join('');
       return card(`${head('Kontrola punktów · ' + esc(itemName(it)), 'Przedmiot podzielony na pola. <b>Zaznacz każde pole z rysą, wgnieceniem lub pęknięciem.</b> Zaznaczenie czystego pola się nie opłaca.')}${timer}<div class="tiles g${g}">${cells}</div><button class="btn main wide" data-a="mdone">Gotowe</button>`);
     }
     if (m.v === 'measure') {
