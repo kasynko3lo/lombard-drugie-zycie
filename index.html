@@ -1740,6 +1740,11 @@ button.hc.on { border-color: #e0533f; background: rgba(224, 83, 63, .25); }
 .up.stf .stpay { font-size: 12.5px; color: var(--mut); margin-top: 6px; } .up.stf .stpay b { color: var(--tx); }
 .up.stf .stbtns { display: flex; gap: 6px; margin-top: 8px; } .up.stf .stbtns .btn.main, .up.stf .stbtns .btn:first-child { flex: 1; }
 .lockbox { margin-top: 12px; } .lockbox p { max-width: 34ch; margin: 6px auto 0 !important; }
+
+.orin { display: flex; gap: 6px; } .orin input { flex: 1; min-width: 0; min-height: 46px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line2); background: rgba(0,0,0,.3); color: var(--tx); font: 500 16px var(--bd); outline: none; } .orin input:focus { border-color: var(--brass); }
+.orin .btn { width: auto !important; flex: none !important; padding: 0 16px; min-height: 46px; }
+.orin input { width: auto !important; flex: 1 1 auto !important; }
+.orhint { margin: 4px 0 6px !important; font-size: 12px !important; }
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
 <filter id="matF" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
@@ -4087,8 +4092,9 @@ function myPreview(c, o) {
                   : (o <= c.cur ? 'pewna' : r <= 1.12 ? 'duża' : r <= 1.3 ? 'średnia' : r <= 1.5 ? 'mała' : 'bardzo mała – klient może się obrazić');
   const prof = sell ? (c.pawn ? Math.round(o * PAWN.rate) : priceGuess(c) - o) : o - c.item.paid;
   const pt = sell && !c.pawn && !valKnown(c) ? 'Zysk nieznany – nie zrobiłeś wyceny' : c.pawn ? 'Odsetki: +' + fmt(prof) : prof >= 0 ? 'Zarobisz ok. ' + fmt(prof) : 'Stracisz ok. ' + fmt(-prof);
-  const cls = /pewna|duża/.test(ch) ? 'good' : ch === 'średnia' ? 'mid' : 'bad';
-  return { cls, t: 'Szansa, że się zgodzi: ' + ch, d: pt, pcls: sell && !c.pawn && !valKnown(c) ? '' : prof >= 0 ? 'good' : 'bad' };
+  // nie zdradzamy, ile klient jest gotów dać – o tym przekonasz się dopiero, gdy złożysz ofertę
+  const cls = '', eq = sell ? o >= c.cur : o <= c.cur;
+  return { cls, t: eq ? 'Tyle, ile proponuje klient' : 'Twoja propozycja: ' + fmt(o), d: pt, pcls: sell && !c.pawn && !valKnown(c) ? '' : prof >= 0 ? 'good' : 'bad' };
 }
 function myRowHTML(c) {
   const o = ui.myVal || 0, pv = myPreview(c, o), sell = c.kind === 'sell';
@@ -4860,7 +4866,8 @@ function orSheetHTML() {
 <div class="orlog">${c.hello ? `<div class="orhello"><small>Na początku powiedział:</small>„${esc(c.hello)}”</div>` : ''}${o.log.map(x => `<div class="orq">${esc(x.q)}</div><div class="ora">${esc(x.a)}</div>`).join('') || '<div class="orempty">Jeszcze o nic nie pytałeś.</div>'}
 ${o.db != null ? `<div class="ordb ${o.db ? 'bad' : 'ok'}">${o.db ? 'BAZA POLICJI: przedmiot zgłoszony jako skradziony!' : 'BAZA POLICJI: brak zgłoszeń. Towar czysty.'}</div>` : ''}</div>
 ${o.log.length ? `<div class="ornose ${st[1]}">Twój nos mówi: <b>${o.db != null ? (o.db ? 'kradzione, na pewno' : 'czyste') : st[1] === 'bad' ? 'coś tu śmierdzi' : st[1] === 'mid' ? 'trudno powiedzieć' : 'wygląda uczciwie'}</b></div>` : ''}
-<div class="orbtns">${qs.map(q => `<button class="btn ghost" data-a="orAsk" data-v="${q.id}" ${c.pat > 0 && ui.phase === 'talk' ? '' : 'disabled'}>„${esc(q.q)}”</button>`).join('')}
+<div class="orbtns"><div class="orin"><input id="orIn" type="text" maxlength="90" autocomplete="off" enterkeyhint="send" placeholder="Zadaj własne pytanie…" ${ui.phase === 'talk' ? '' : 'disabled'}><button class="btn main" data-a="orType" ${ui.phase === 'talk' ? '' : 'disabled'}>Zapytaj</button></div>
+<p class="hint orhint">Pytaj po swojemu – np. skąd to ma, czy ma dokumenty, jak tego używał.</p>
 ${o.db == null ? (S.up.guard ? `<button class="btn alt" data-a="orDb">${icon('shield')} Sprawdź numer seryjny w bazie policji</button>` : `<button class="btn ghost" disabled>${icon('lock')} Baza policji – wymaga ulepszenia „Ochrona i monitoring”</button>`) : ''}
 <button class="btn danger" data-a="orPolice">${icon('bell')} Zadzwoń na policję</button></div>
 <p class="hint">Jeśli zadzwonisz, a towar jest czysty – stracisz reputację.</p></div></div>`;
@@ -9104,6 +9111,32 @@ function upTabsHTML() {
 function empLockedHTML() {
   return `<div class="card nbox lockbox"><div class="nhero">${icon('lock')}</div><h3>Imperium jeszcze zamknięte</h3><p>Sieć lombardów w innych miastach i luksusy odblokujesz od 15. dnia albo gdy zbierzesz 60 000 zł.</p></div>`;
 }
+
+/* ---------- wypytywanie: własne pytania gracza ---------- */
+const OR_KEYS = {
+  from: ['skad', 'gdzie', 'kupil', 'kupi', 'dostal', 'pochodz', 'od kogo', 'zdobyl', 'wzial', 'wziol', 'zrodl', 'kiedy', 'czyje', 'czyj', 'twoje', 'pana', 'wlasnosc', 'ukradl', 'kradzion', 'znalazl', 'jak to', 'po kim'],
+  docs: ['paragon', 'faktur', 'gwaranc', 'papier', 'dokument', 'pudel', 'pudl', 'rachun', 'certyfikat', 'dowod zakupu', 'pokwit', 'karton', 'opakowan', 'umow'],
+  detail: ['opowie', 'opis', 'dzial', 'uzywa', 'uzyw', 'rys', 'uszkodz', 'stan', 'ile lat', 'szczegol', 'jak dlugo', 'wad', 'napraw', 'sprawn', 'co to', 'do czego', 'funkcj', 'bateri', 'graw', 'cechy', 'jaki jest']
+};
+const orNorm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l');
+function orMatch(t) {
+  const n = orNorm(t); let best = null, sc = 0;
+  for (const id in OR_KEYS) { const k = OR_KEYS[id].filter(w => n.includes(w)).length; if (k > sc) { sc = k; best = id; } }
+  return best;
+}
+ACT.orType = () => {
+  const c = S.cust, el = document.getElementById('orIn'); if (!c || !el || ui.phase !== 'talk') return;
+  const t = el.value.trim(); if (t.length < 3) { el.focus(); return; }
+  const o = c.checks.origin || (c.checks.origin = { log: [], asked: {}, db: null });
+  const id = orMatch(t), q = OR_Q.find(x => x.id === id);
+  if (!q) { o.log.push({ q: t, a: pick(['Nie bardzo rozumiem, o co pan pyta.', 'Co? Nie wiem, o co chodzi.', 'Hmm? Może pan zapytać inaczej?']), bad: false }); sfx('tick'); render(); return; }
+  if (o.asked[id]) { const prev = o.log.find(x => x.id === id); o.log.push({ q: t, a: 'Przecież już mówiłem: ' + (prev ? prev.a.charAt(0).toLowerCase() + prev.a.slice(1) : '…'), bad: !!(prev && prev.bad), id }); sfx('tick'); render(); return; }
+  ACT.orAsk(id);
+  const last = o.log[o.log.length - 1]; if (last) { last.q = t; last.id = id; }
+  if (ui.ask) render();
+};
+(function () { const _t = ACT.orType; ACT.orType = function () { _t.apply(this, arguments); setTimeout(() => { const l = document.querySelector('.orlog'); if (l) l.scrollTop = l.scrollHeight; const i = document.getElementById('orIn'); if (i && ui.ask) i.focus(); }, 0); }; })();
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'orIn') { e.preventDefault(); ACT.orType(); } });
 
 /* ---------- Ekspres do kawy: klienci cierpliwsi ---------- */
 (function () {
