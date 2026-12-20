@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="9c7ced30d2">
+<meta name="build" content="6787dd86fb">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -2665,7 +2665,7 @@ const UPS = [
 ];
 const slots = () => 6 + S.up.shelf * 3;
 function visitorsPerDay() { return Math.max(3, 6 + S.up.ads + Math.min(3, Math.floor(S.level / 3)) + ((S.event && S.event.vis) || 0)); }
-const rent = () => nice(60 + S.day * 6 + S.up.shelf * 25);
+const rent = () => nice((60 + S.day * 6 + S.up.shelf * 25) * (typeof diffK === 'function' ? diffK('rent') : 1));
 
 /* ---------- stan ---------- */
 let S;
@@ -5747,7 +5747,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '9c7ced30d2';
+const BUILD = '6787dd86fb';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -6897,6 +6897,57 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 (function () {
   if (typeof voteLabel === 'function') { const _vl = voteLabel; voteLabel = function (v) { return v.kind === 'safe' ? 'rozbudować sejf (+2 miejsca) za ' + fmt(v.cost || 0) : _vl.apply(this, arguments); }; }
   if (typeof voteRun === 'function') { const _vr = voteRun; voteRun = function (v) { if (v.kind === 'safe') { VOTE.exec = true; try { ACT.safeUp(); } finally { VOTE.exec = false; } return; } return _vr.apply(this, arguments); }; }
+})();
+
+/* ===== Poziom trudności (łagodny): Łatwy / Normalny / Trudny ===== */
+const DIFF = {
+  easy: { n: 'Łatwy', d: 'Niższy czynsz, cierpliwi klienci, towar nie traci wartości.', rent: .7, age: 0, pat: 0, wtp: 1 },
+  normal: { n: 'Normalny', d: 'Kupujący trochę mniej cierpliwi, towar zalegający ponad 5 dni powoli tanieje.', rent: 1, age: .015, pat: -1, wtp: 1 },
+  hard: { n: 'Trudny', d: 'Wyższy czynsz, twardsi kupujący, zalegający towar szybciej tanieje.', rent: 1.3, age: .03, pat: -1, wtp: .94 }
+};
+function diffId() { return (typeof NET !== 'undefined' && NET.on) ? 'normal' : (DIFF[S.diff] ? S.diff : 'normal'); }
+function diffK(k) { return DIFF[diffId()][k]; }
+(function () {
+  // kupujący: mniej cierpliwości i (na trudnym) trochę niższy budżet
+  const _mb = makeBuyer;
+  makeBuyer = function () {
+    const c = _mb.apply(this, arguments); if (!c || S.tut < 3) return c;
+    const d = DIFF[diffId()];
+    c.pat = c.patMax = Math.max(2, c.pat + d.pat);
+    if (d.wtp !== 1) { c.max = nice(c.max * d.wtp); c.cur = Math.min(c.cur, c.max); }
+    // sprytny kupujący: przy wyraźnie zawyżonej cenie mówi o tym od razu
+    if (d.age && !c.knowsFake && c.item.tag > marketVal(c.item) * 1.3 && rnd() < .6) c.said = pick(['Widziałem to w internecie sporo taniej…', 'Ta cena to chyba żart. Ale porozmawiajmy.', 'Za drogo, szefie. Wiem, ile to jest warte.']);
+    return c;
+  };
+  // zalegający towar powoli traci na wartości (raz na dzień, także w ekipie)
+  const _ad = advanceDay;
+  advanceDay = function () {
+    const r = _ad.apply(this, arguments);
+    const a = diffK('age'); let n = 0;
+    if (a) S.shelf.forEach(it => { if (it.days > 5) { if (it.var0 == null) it.var0 = it.var; const nv = Math.max(it.var0 * .75, it.var * (1 - a)); if (nv < it.var) { it.var = +nv.toFixed(3); n++; } } });
+    S.aged = n;
+    return r;
+  };
+  const _sd = startDay;
+  startDay = function () {
+    const r = _sd.apply(this, arguments);
+    if (S.aged) { setTimeout(() => toast('🕸 ' + S.aged + (S.aged === 1 ? ' rzecz zalega' : ' rzeczy zalegają') + ' na półkach ponad 5 dni i powoli tanieją', 'bad'), 1200); S.aged = 0; }
+    return r;
+  };
+  // wybór w ustawieniach
+  const _ov = overlayHTML;
+  overlayHTML = function () {
+    const h = _ov.apply(this, arguments);
+    if (!ui.settings) return h;
+    const co = typeof NET !== 'undefined' && NET.on, d = DIFF[diffId()];
+    const row = `<button class="row" data-a="diffCycle">${icon('flame')}<span>Poziom trudności</span><b>${d.n}</b></button><p class="hint">${co ? 'W ekipie zawsze gracie na poziomie Normalnym.' : esc(d.d)}</p>`;
+    return h.replace('<button class="row" data-a="help">', row + '<button class="row" data-a="help">');
+  };
+  ACT.diffCycle = () => {
+    if (typeof NET !== 'undefined' && NET.on) { toast('W ekipie poziom jest zawsze Normalny', 'bad'); return; }
+    const k = Object.keys(DIFF), i = k.indexOf(diffId());
+    S.diff = k[(i + 1) % k.length]; save(); render(); toast('Poziom trudności: ' + DIFF[S.diff].n, 'gold');
+  };
 })();
 
 /* ---------- Ciągłe animacje: neon i inne pętle nie restartują się przy odświeżeniu widoku ---------- */
