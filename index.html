@@ -386,7 +386,7 @@ input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 
 .nbox > p { color: var(--mut); margin: 4px 0 0; font-size: 14px; }
 .nhero { width: 64px; height: 64px; margin: 2px auto 4px; border-radius: 20px; display: grid; place-items: center; background: linear-gradient(160deg, #f2d27f, #b98629); color: #2a1a06; box-shadow: 0 6px 16px rgba(0, 0, 0, .4); }
 .nhero .ic { width: 32px; height: 32px; }
-.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 14px 0 6px; border-radius: 14px; background: rgba(0, 0, 0, .3); }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 4px; margin: 14px 0 6px; border-radius: 14px; background: rgba(0, 0, 0, .3); }
 .seg button { min-height: 40px; border-radius: 10px; font-weight: 700; font-size: 14px; color: var(--mut); }
 .seg button.on { background: var(--card2); color: var(--tx); box-shadow: 0 2px 6px rgba(0, 0, 0, .35); }
 .fld { display: block; text-align: left; margin-top: 10px; }
@@ -1103,7 +1103,7 @@ body { background: var(--grain), radial-gradient(130% 70% at 50% -10%, #33291d 0
 .lowm.lock { color: #ffb4a4; background: rgba(224, 83, 63, .14); border: 1px solid rgba(224, 83, 63, .4); border-radius: 10px; padding: 7px 10px; font-size: 13px; line-height: 1.35; }
 .rlh { margin: 4px 0 2px; font-size: 16px; }
 .rlrow { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 10px; font-size: 14px; } .rlrow small { color: var(--mut); }
-.seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 3px; border-radius: 12px; background: rgba(0,0,0,.3); border: 1px solid var(--line2); }
+.seg { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 3px; border-radius: 12px; background: rgba(0,0,0,.3); border: 1px solid var(--line2); }
 .seg button { padding: 8px 4px; border-radius: 9px; background: none; border: 0; color: var(--mut); font-weight: 700; font-size: 13px; cursor: pointer; }
 .seg button.on { background: var(--brass2); color: #1d1711; }
 .row.tg { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 10px 12px; margin: 6px 0; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid var(--line2); color: var(--tx); text-align: left; font-size: 13.5px; cursor: pointer; }
@@ -1711,6 +1711,18 @@ button.hc.on { border-color: #e0533f; background: rgba(224, 83, 63, .25); }
 .verdict.unk span { color: #cfc4a8 !important; opacity: 1 !important; }
 .verdict.unk span b { color: #f2c14e !important; display: inline; font-size: inherit; }
 .vline.unk b { color: #f2c14e !important; } .vline.unk span { color: #cfc4a8 !important; }
+
+/* poprawki układu: okno konta, ranking, przełączniki */
+.seg button { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.clhead { align-items: center !important; margin-bottom: 6px !important; }
+.clhead .clsafe { width: 48px; height: 48px; flex: none; }
+.cloudask h2 { font-size: 27px !important; }
+.cloudask .clp { margin: 0 0 6px; color: var(--mut); font-size: 14px; line-height: 1.45; text-align: left; }
+.cloudask .nbox.auth { background: none !important; border: 0 !important; box-shadow: none !important; padding: 4px 0 0 !important; margin: 0 !important; }
+.cloudask .nbox.auth h3 { margin-top: 8px; }
+.cloudask > .btn.ghost.wide { margin-top: 10px; }
+.rankbox .hint { font: 13px/1.4 var(--bd) !important; color: var(--mut) !important; text-align: center; margin: 4px 0 2px; }
+.rankbox .seg button { font-size: 13.5px; }
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
 <filter id="matF" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
@@ -6597,7 +6609,7 @@ function cloudAskHTML() {
   const form = ready ? authHTML().replace(/<div class="nhero">[\s\S]*?<\/div>/, '').replace('Graj wspólnie z maksymalnie 3 znajomymi w jednym lombardzie.', 'Jedno konto: Twój lombard bezpieczny na serwerze, a w przyszłości gra z ekipą.') : `<div class="card nbox"><div class="spin"></div><p>Łączenie z serwerem…</p></div>`;
   return `<div class="ov"><div class="card modal cloudask"><button class="x" data-a="clLater" aria-label="Nie teraz">${icon('x')}</button>
 <div class="clhead"><svg viewBox="0 0 64 64" class="clsafe"><rect x="8" y="8" width="48" height="48" rx="6" fill="#9fb3a4" stroke="#1b1714" stroke-width="4"/><circle cx="30" cy="32" r="12" fill="#f6ecd6" stroke="#1b1714" stroke-width="3"/><circle cx="30" cy="32" r="5" fill="#d23f2c" stroke="#1b1714" stroke-width="2"/><rect x="44" y="24" width="5" height="16" rx="2" fill="#f2b632" stroke="#1b1714" stroke-width="2"/></svg>
-<div><h2>Nie strać swojego lombardu!</h2><p>Pierwszy dzień za Tobą. Załóż darmowe konto, a postęp zapisze się na serwerze – nie zniknie po wyczyszczeniu telefonu i dokończysz grę na innym urządzeniu.</p></div></div>
+<div><h2>Nie strać swojego lombardu!</h2></div></div><p class="clp">Pierwszy dzień za Tobą. Załóż darmowe konto, a postęp zapisze się na serwerze – nie zniknie po wyczyszczeniu telefonu i dokończysz grę na innym urządzeniu.</p>
 ${form}
 <button class="btn ghost wide" data-a="clLater">Nie teraz</button></div></div>`;
 }
