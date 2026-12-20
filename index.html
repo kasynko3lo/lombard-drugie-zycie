@@ -3368,7 +3368,10 @@ const TREASURE_HELLO = [
 // rzadszy przedmiot niż zwykle – poziom wyżej niż normalnie dostępne
 function pickRareModel() {
   const hi = Math.min(5, maxRar() + 1), lo = Math.max(2, hi - 2);
-  const pool = cats().flatMap(c => CAT_ITEMS[c.id] || []).filter(x => x.rar >= lo && x.rar <= hi);
+  // skarb ma być miłą niespodzianką, a nie wygraną na loterii – wartość rośnie razem z lombardem
+  const cap = Math.max(4000, (S.money || 0) * 5, (S.level || 1) * 2500);
+  const all = cats().flatMap(c => CAT_ITEMS[c.id] || []).filter(x => x.rar >= lo && x.rar <= hi);
+  const pool = all.filter(x => (x.base || x.p || 0) <= cap).length ? all.filter(x => (x.base || x.p || 0) <= cap) : [];
   return pool.length ? pick(pool) : pickModel(maxRar());
 }
 function appearVal(it, ch = {}) {
@@ -3394,7 +3397,7 @@ function makeBuyer(forceItem) {
   const type = wpick([['regular', 3], ['collector', 2], ['trader', 3], ['demanding', 2], ['ignorant', 2]]);
   const seed = ri(1, 1e9);
   const knowsFake = it.fake && rnd() < .55;
-  const wtp = knowsFake ? marketVal(it) : (it.fake ? it.base * condF(it) * it.var * demand(it.cat) : marketVal(it)) * (1.05 + rnd() * .35 + S.up.window * .1) * (type === 'collector' ? 1.15 : 1) * (S.event && S.event.boost === it.cat ? 1.3 : 1);
+  const wtp = knowsFake ? marketVal(it) : (it.fake ? it.base * condF(it) * it.var * demand(it.cat) : marketVal(it)) * (.95 + rnd() * .2 + S.up.window * .06) * (type === 'collector' ? 1.1 : 1) * (S.event && S.event.boost === it.cat ? 1.3 : 1);
   const max = nice(wtp);
   const first = nice(Math.min(it.tag, max * (.68 + rnd() * .12)));
   return {
@@ -3466,6 +3469,13 @@ function offer() {
 function haggle() {
   const c = S.cust; if (!c || ui.phase !== 'talk' || (c.kind !== 'sell' && c.kind !== 'buy')) return;
   c.pat--;
+  // każde kolejne targowanie to ryzyko, że klient się rozmyśli – nie da się bezkarnie wycisnąć maksimum
+  c.hag = (c.hag || 0) + 1;
+  if (S.tut >= 3 && c.hag > 1) {
+    const near = c.kind === 'buy' ? c.cur / Math.max(1, c.max) : c.res / Math.max(1, c.cur);
+    const p = .1 * (c.hag - 1) + (near > .9 ? .12 : 0);
+    if (rnd() < p) { leave(c.kind === 'buy' ? pick(['Wie Pan co? Rozmyśliłem się. Do widzenia.', 'Za długo się targujemy. Poszukam gdzie indziej.', 'Dobra, odpuszczam. Za drogo się robi.']) : pick(['Dobra, to sprzedam gdzie indziej.', 'Szkoda mojego czasu. Do widzenia!', 'Pan chyba nie chce kupić. Idę.'])); return; }
+  }
   if (c.kind === 'sell') {
     if (c.cur <= c.res) { c.mood = -1; c.said = pick(['Niżej już nie zejdę!', 'To moja ostateczna cena.', 'Ani złotówki mniej!']); c.lastMove = 0; sfx('bad'); setTimeout(shake, 30); }
     else {
@@ -3477,7 +3487,7 @@ function haggle() {
   } else {
     if (c.cur >= c.max) { c.mood = -1; c.said = pick(['Więcej nie dam!', 'To moja ostateczna oferta.', 'Za tyle to już nie.']); c.lastMove = 0; sfx('bad'); setTimeout(shake, 30); }
     else {
-      const step = Math.max((c.max - c.cur) * (.35 + rnd() * .3), c.cur * .05);
+      const step = Math.max((c.max - c.cur) * (.25 + rnd() * .2), c.cur * .03);
       let n = Math.min(c.max, nice(c.cur + step)); if (n <= c.cur) n = c.max;
       c.lastMove = n - c.cur; c.cur = n; c.mood = 0;
       c.said = (n >= c.max ? 'Dobra, więcej nie dam: ' : pick(['No dobra, dam ', 'Niech stracę, ', 'Mogę dać '])) + fmt(n) + '.'; sfx('tick');
@@ -7521,6 +7531,8 @@ function diffK(k) { return DIFF[diffId()][k]; }
     const d = DIFF[diffId()];
     c.pat = c.patMax = Math.max(2, c.pat + d.pat);
     if (d.wtp !== 1) { c.max = nice(c.max * d.wtp); c.cur = Math.min(c.cur, c.max); }
+    // górny limit: kupujący nie przepłaca absurdalnie ponad wartość rynkową
+    if (!c.item.fake) { const lim = nice(marketVal(c.item) * (c.type === 'collector' ? 1.22 : 1.12)); if (c.max > lim) { c.max = lim; c.cur = Math.min(c.cur, nice(lim * .85)); } }
     // sprytny kupujący: przy wyraźnie zawyżonej cenie mówi o tym od razu
     if (d.age && !c.knowsFake && c.item.tag > marketVal(c.item) * 1.3 && rnd() < .6) c.said = pick(['Widziałem to w internecie sporo taniej…', 'Ta cena to chyba żart. Ale porozmawiajmy.', 'Za drogo, szefie. Wiem, ile to jest warte.']);
     return c;
