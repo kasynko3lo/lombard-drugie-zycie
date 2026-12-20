@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="515211189e">
+<meta name="build" content="7cbd148189">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -4701,7 +4701,7 @@ const HAGGLE_SELL = {
 const SB_URL = 'https://uqnplsqlvjltuxjrleza.supabase.co';
 const SB_KEY = 'sb_publishable_ZgXWQtYc56YIbrozDVGDRQ_jwHorPVa'; // klucz publishable (bezpieczny w kodzie strony)
 
-const SHARED = ['money', 'xp', 'level', 'rep', 'debt', 'up', 'shelf', 'stats', 'day', 'market', 'event', 'goal', 'seen', 'catDone', 'best', 'contrib', 'door', 'doorTook', 'rules', 'pawns', 'dvis', 'votes', 'tday', 'tgDone'];
+const SHARED = ['money', 'xp', 'level', 'rep', 'debt', 'up', 'shelf', 'stats', 'day', 'market', 'event', 'goal', 'seen', 'catDone', 'best', 'contrib', 'door', 'doorTook', 'rules', 'pawns', 'dvis', 'votes', 'tday', 'tgDone', 'hb', 'tfx'];
 const MODE_KEY = 'lombard-v2-mode';
 const PCOL = ['#c9942f', '#3a8fb7', '#5fb37a', '#c25a7a', '#8a6ad1', '#d0703a', '#4bb3a8', '#b8b04a', '#e06b5b', '#7d8fa3'];
 const NET = {
@@ -4960,6 +4960,10 @@ function diffShared(a, b) {
   Object.keys(tb).forEach(k => { const d = (tb[k] || 0) - (ta[k] || 0); if (d) op.tday[k] = d; });
   if (Object.keys(op.tday).length) any = true;
   if ((b.tgDone || 0) !== (a.tgDone || 0)) { op.tgdone = b.tgDone; any = true; }
+  op.hb = {}; Object.keys(b.hb || {}).forEach(k => { if ((b.hb[k] || 0) !== ((a.hb || {})[k] || 0)) op.hb[k] = b.hb[k]; }); if (Object.keys(op.hb).length) any = true;
+  const ax = new Map((a.tfx || []).map(x => [x.id, x])); op.xadd = []; op.xans = {};
+  (b.tfx || []).forEach(x => { const o = ax.get(x.id); if (!o) { op.xadd.push(clone(x)); return; } const n = {}; Object.keys(x.ans || {}).forEach(k => { if (!(o.ans || {})[k]) n[k] = x.ans[k]; }); if (Object.keys(n).length) op.xans[x.id] = n; });
+  if (op.xadd.length || Object.keys(op.xans).length) any = true;
   if (JSON.stringify(a.rules || null) !== JSON.stringify(b.rules || null)) { op.rules = clone(b.rules); any = true; }
   Object.keys(b.seen || {}).forEach(k => { if (!(a.seen || {})[k]) { op.seen.push(k); any = true; } });
   Object.keys(b.catDone || {}).forEach(k => { if (!(a.catDone || {})[k]) { op.cat.push(k); any = true; } });
@@ -4985,6 +4989,12 @@ function applyOp(st0, op) {
   const buying = op.add.length || Object.keys(op.up).length;
   if (buying && (op.num.money || 0) < 0 && st.money + op.num.money < 0) return null;
   if (op.day) { st.dvis = 0; st.tday = {}; }
+  if (op.hb) { st.hb = Object.assign({}, st.hb || {}); for (const k in op.hb) st.hb[k] = Math.max(st.hb[k] || 0, op.hb[k]); }
+  if (op.xadd || op.xans) {
+    st.tfx = (st.tfx || []).filter(x => Date.now() - x.at < 120000).slice(-10).map(x => Object.assign({}, x, { ans: Object.assign({}, x.ans || {}) }));
+    (op.xadd || []).forEach(x => { if (!st.tfx.some(y => y.id === x.id)) st.tfx.push(clone(x)); });
+    for (const id in (op.xans || {})) { const x = st.tfx.find(y => y.id === id); if (x) Object.assign(x.ans, op.xans[id]); }
+  }
   if (op.tgdone) { if ((st.tgDone || 0) >= op.tgdone) return null; st.tgDone = op.tgdone; }
   if (op.tday && !op.day) { st.tday = Object.assign({}, st.tday || {}); for (const k in op.tday) st.tday[k] = (st.tday[k] || 0) + op.tday[k]; }
   for (const k in op.num) { if (op.day && k === 'dvis') continue; st[k] = (st[k] || 0) + op.num[k]; }
@@ -5044,6 +5054,7 @@ async function netFlush() {
         NET.base = st; NET.ver = v; NET.pending = NET.pending.filter(o => !ops.includes(o));
         if (failed.length) { failed.forEach(op => { Object.keys(op.pdl || {}).forEach(k => { S.dayLog[k] = (S.dayLog[k] || 0) - op.pdl[k]; }); }); NET.snapDL = clone(S.dayLog); if (!(typeof coopDoorFailed === 'function' && coopDoorFailed(failed))) toast('Ktoś z ekipy był szybszy – część Twojej akcji cofnięto', 'bad'); netRebase(); }
         setNetStatus('ok'); NET.busy = false;
+        if (typeof bcSend === 'function') bcSend('ping');
         if (NET.pending.length) netFlushSoon(50);
         else if (NET.needPull) { NET.needPull = false; netPull().catch(() => { }); }
         return;
@@ -5101,7 +5112,7 @@ function netSubscribe() {
   if (typeof teamBcBind === 'function') teamBcBind(ch);
   ch.subscribe(st => {
     if (st === 'SUBSCRIBED') { NET.lastTrack = ''; netTrack(); setNetStatus('ok'); netPull().catch(() => { }); }
-    if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') setNetStatus('off');
+    if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') { setNetStatus('off'); const sid = id; clearTimeout(NET.resubT); NET.resubT = setTimeout(() => { if (NET.on && NET.shop && NET.shop.id === sid && NET.ch === ch) { try { NET.sb.removeChannel(ch); } catch (e) { } netSubscribe(); } }, 3000); }
   });
   NET.ch = ch;
 }
@@ -5268,7 +5279,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '515211189e';
+const BUILD = '7cbd148189';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -5925,7 +5936,7 @@ function doorList() {
   return (S.door || []).filter(e => doorExp(e) > now + 800 && (e.c.kind !== 'buy' || S.shelf.some(x => x.uid === e.c.item.uid)) && (e.c.kind !== 'redeem' || ((S.pawns || []).some(p => p.item.uid === e.c.pid) && !pids.has(e.c.pid) && pids.add(e.c.pid))));
 }
 function doorActive() {
-  const on = online(), ids = Object.entries(on).filter(([k, p]) => !p.done).map(([k]) => k);
+  const on = online(), ids = (typeof onlineAll === 'function' ? onlineAll() : Object.keys(on)).filter(k => !(on[k] && on[k].done));
   if (!S.shiftDone && !ids.includes(NET.user.id)) ids.push(NET.user.id);
   return ids.sort();
 }
@@ -6166,7 +6177,7 @@ ACT.ruleSet = v => {
 /* głosowania */
 const VOTE = { exec: false, busy: {} };
 const VOTE_T = 90000;
-function voteOnline() { return Object.keys(online()).filter(k => k !== NET.user.id); }
+function voteOnline() { return (typeof onlineAll === 'function' ? onlineAll() : Object.keys(online())).filter(k => k !== NET.user.id); }
 function voteLabel(v) { if (v.kind === 'loan') return 'wziąć kredyt 2 000 zł (do oddania 2 400 zł)'; if (v.kind === 'up') { const u = UPS.find(x => x.id === v.data); return 'kupić ulepszenie „' + (u ? u.n : v.data) + '” za ' + fmt(v.cost || 0); } return v.kind; }
 function voteRun(v) {
   VOTE.exec = true;
@@ -6178,7 +6189,7 @@ function propose(kind, data, cost) {
   if (!others.length) return false; // nikogo innego nie ma online – decyzja od razu
   if ((S.votes || []).some(v => !v.done && v.kind === kind && v.data === data && Date.now() - v.at < VOTE_T)) { toast('To głosowanie już trwa', 'bad'); return true; }
   const v = { id: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), kind, data, cost: cost || 0, by: NET.user.id, nick: NET.nick, at: Date.now(), voters: [NET.user.id].concat(others), yes: [NET.user.id], no: [], done: false, res: null };
-  S.votes = (S.votes || []).concat([v]); save(); netFlushSoon(30);
+  S.votes = (S.votes || []).concat([v]); save(); netFlushSoon(30); if (typeof teamPing === 'function') teamPing();
   toast('🗳️ Wysłano do ekipy – każdy musi się zgodzić', 'gold'); render(); return true;
 }
 function voteTick() {
@@ -6186,7 +6197,7 @@ function voteTick() {
   const me = NET.user.id, on = online();
   (S.votes || []).forEach(v => {
     if (v.done || VOTE.busy[v.id]) return;
-    const exec = on[v.by] ? v.by === me : v.voters.filter(u => on[u]).sort()[0] === me;
+    const alive = typeof onlineAll === 'function' ? onlineAll() : Object.keys(on); const exec = alive.includes(v.by) ? v.by === me : v.voters.filter(u => alive.includes(u)).sort()[0] === me;
     if (!exec) return;
     let res = null;
     if (v.no.length) res = 'no'; else if (v.voters.every(u => v.yes.includes(u))) res = 'yes'; else if (Date.now() - v.at > VOTE_T) res = 'timeout';
@@ -6204,7 +6215,7 @@ setInterval(voteTick, 1000);
 function voteCast(id, yes) {
   const v = (S.votes || []).find(x => x.id === id); if (!v || v.done) return;
   const me = NET.user.id; if (v.yes.includes(me) || v.no.includes(me)) return;
-  (yes ? v.yes : v.no).push(me); save(); netFlushSoon(30); sfx('tick'); voteBar();
+  (yes ? v.yes : v.no).push(me); save(); netFlushSoon(30); if (typeof teamPing === 'function') teamPing(); sfx('tick'); voteBar();
 }
 ACT.voteYes = id => voteCast(id, true); ACT.voteNo = id => voteCast(id, false);
 function voteBar() {
@@ -6214,7 +6225,7 @@ function voteBar() {
   const open = (S.votes || []).filter(v => !v.done && now - v.at < VOTE_T + 5000 && v.voters.includes(me));
   const html = open.map(v => {
     const mine = v.yes.includes(me) || v.no.includes(me), wait = v.voters.filter(u => !v.yes.includes(u) && !v.no.includes(u));
-    const nick = u => u === me ? 'Ty' : ((on[u] && on[u].nick) || ((NET.members.find(m => m.user_id === u) || {}).nick) || 'gracz');
+    const nick = u => typeof nickOf === 'function' ? nickOf(u) : u;
     const left = Math.max(0, Math.ceil((VOTE_T - (now - v.at)) / 1000));
     return `<div class="vcard"><div class="vh">🗳️ <b>${esc(v.by === me ? 'Twój wniosek' : v.nick + ' pyta ekipę')}</b><span data-vt="${v.at}">${left}s</span></div>
 <p>${v.by === me ? 'Chcesz' : 'Chce'} <b>${esc(voteLabel(v))}</b>. Każdy musi się zgodzić.</p>
@@ -6236,56 +6247,70 @@ ${mine ? `<small>Czekamy na: ${wait.map(u => esc(nick(u))).join(', ') || '–'}<
 })();
 
 /* ---------- Ekipa: więcej wspólnej zabawy ---------- */
-const TF = { ch: null, asks: {}, myAsk: null, feed: [], seen: {} };
+const TF = { ch: null, myAsk: null, hide: {}, seenAns: {} };
 function teamBcBind(ch) {
   TF.ch = ch;
-  ch.on('broadcast', { event: 'ask' }, ({ payload: p }) => { if (!p || p.by === NET.user.id) return; TF.asks[p.id] = Object.assign(p, { at: Date.now() }); sfx('tick'); teamBar(); });
-  ch.on('broadcast', { event: 'ans' }, ({ payload: p }) => { if (!p || !TF.myAsk || p.id !== TF.myAsk.id) return; TF.myAsk.ans[p.by] = p; sfx('tick'); toast('radzi: ' + ANS[p.v], '', { nick: p.nick, color: memberColor(p.by) }); if (ui.tab === 'lada') render(); });
-  ch.on('broadcast', { event: 'deal' }, ({ payload: p }) => { if (!p || p.by === NET.user.id) return; TF.feed.push(Object.assign(p, { at: Date.now() })); TF.feed = TF.feed.slice(-2); teamBar(); });
-  ch.on('broadcast', { event: 'react' }, ({ payload: p }) => { if (!p || p.to !== NET.user.id) return; toast('reaguje na Twój interes: ' + p.e, 'gold', { nick: p.nick, color: memberColor(p.by) }); sfx('tick'); });
+  ch.on('broadcast', { event: 'ping' }, () => { if (NET.on && !NET.busy) netPull().catch(() => { }); else NET.needPull = true; });
 }
-function bcSend(event, payload) { try { if (TF.ch && TF.ch.send) TF.ch.send({ type: 'broadcast', event, payload }); } catch (e) { } }
+function bcSend(event, payload) { try { if (TF.ch && TF.ch.send) TF.ch.send({ type: 'broadcast', event, payload: payload || {} }); } catch (e) { } }
+function teamPing() { }
 const ANS = { buy: '👍 Bierz!', no: '👎 Nie bierz', low: '💸 Zbij cenę', sell: '👍 Sprzedawaj', more: '📈 Żądaj więcej' };
+/* kto jest w grze: obecność z kanału + sygnał życia zapisany we wspólnym stanie */
+function onlineAll() {
+  const ids = new Set(Object.keys(online())), hb = S.hb || {}, now = Date.now();
+  Object.keys(hb).forEach(k => { if (now - hb[k] < 70000) ids.add(k); });
+  if (NET.user) ids.add(NET.user.id);
+  return [...ids];
+}
+function nickOf(u) { const p = online()[u], m = (NET.members || []).find(x => x.user_id === u); return u === NET.user.id ? 'Ty' : (p && p.nick) || (m && m.nick) || 'gracz'; }
+function teamBeat() { if (!coopOn()) return; S.hb = Object.assign({}, S.hb || {}, { [NET.user.id]: Date.now() }); save(); }
+setInterval(teamBeat, 20000); setTimeout(teamBeat, 3000);
+function tfxAdd(x) { S.tfx = (S.tfx || []).filter(y => Date.now() - y.at < 120000).concat([x]); save(); netFlushSoon(30); teamPing(); }
+function tfxSet(id, v) { const x = (S.tfx || []).find(y => y.id === id); if (!x) return; x.ans = Object.assign({}, x.ans || {}, { [NET.user.id]: v }); save(); netFlushSoon(30); teamPing(); }
 
 /* 1) Zapytaj ekipę o radę */
 function teamAskBtnHTML(c) {
-  if (!coopOn() || !c || ui.phase !== 'talk' || !Object.keys(online()).some(k => k !== NET.user.id)) return '';
-  const mine = TF.myAsk && TF.myAsk.cid === c.seed;
-  const ans = mine ? Object.values(TF.myAsk.ans) : [];
-  return `<div class="tadv">${mine ? `<span class="tadvh">🗣️ Ekipa radzi:</span>${ans.length ? ans.map(a => `<span class="tans">${avHTML(a.by, a.nick, 'xs')}${ANS[a.v]}</span>`).join('') : '<span class="tadvw">czekam na odpowiedzi…</span>'}` :
-    `<button class="btn ghost wide" data-a="teamAsk">🗣️ Zapytaj ekipę o radę</button>`}</div>`;
+  if (!coopOn() || !c || ui.phase !== 'talk' || onlineAll().length < 2) return '';
+  const x = TF.myAsk && TF.myAsk.cid === c.seed && (S.tfx || []).find(y => y.id === TF.myAsk.id);
+  if (TF.myAsk && TF.myAsk.cid === c.seed) {
+    const ans = Object.entries((x && x.ans) || {});
+    return `<div class="tadv"><span class="tadvh">🗣️ Ekipa radzi:</span>${ans.length ? ans.map(([u, v]) => `<span class="tans">${avHTML(u, nickOf(u), 'xs')}${ANS[v] || v}</span>`).join('') : '<span class="tadvw">czekam na odpowiedzi…</span>'}</div>`;
+  }
+  return `<div class="tadv"><button class="btn ghost wide" data-a="teamAsk">🗣️ Zapytaj ekipę o radę</button></div>`;
 }
 ACT.teamAsk = () => {
   const c = S.cust; if (!c || !coopOn()) return;
-  const sell = c.kind === 'sell';
-  const p = { id: 'a' + Date.now().toString(36), by: NET.user.id, nick: NET.nick, kind: sell ? (c.pawn ? 'pawn' : 'sell') : 'buy', item: clone(c.item), price: c.cur, est: sell ? priceGuess(c) : c.item.paid };
-  TF.myAsk = { id: p.id, cid: c.seed, ans: {} }; bcSend('ask', p); toast('Zapytano ekipę – odpowiedzi pojawią się na karcie', 'good'); render();
+  const sell = c.kind === 'sell', id = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  TF.myAsk = { id, cid: c.seed };
+  tfxAdd({ id, type: 'ask', by: NET.user.id, nick: NET.nick, at: Date.now(), kind: sell ? (c.pawn ? 'pawn' : 'sell') : 'buy', item: clone(c.item), price: c.cur, est: sell ? priceGuess(c) : c.item.paid, ans: {} });
+  toast('Zapytano ekipę – rady pojawią się na karcie klienta', 'good'); render();
 };
-ACT.teamAns = v => { const [id, a] = String(v).split(':'), q = TF.asks[id]; if (!q) return; bcSend('ans', { id, by: NET.user.id, nick: NET.nick, v: a }); delete TF.asks[id]; sfx('tick'); teamBar(); };
+ACT.teamAns = v => { const [id, a] = String(v).split(':'); tfxSet(id, a); sfx('tick'); teamBar(); };
 
-/* 2) Reakcje na mocne transakcje */
-function teamDeal(text, prof) { if (!coopOn() || Math.abs(prof) < 250) return; bcSend('deal', { id: 'f' + Date.now().toString(36), by: NET.user.id, nick: NET.nick, text, prof }); }
-ACT.teamReact = v => { const [id, e] = String(v).split('|'), f = TF.feed.find(x => x.id === id); if (!f) return; bcSend('react', { to: f.by, by: NET.user.id, nick: NET.nick, e }); TF.feed = TF.feed.filter(x => x !== f); sfx('tick'); teamBar(); };
-ACT.teamFeedX = v => { TF.feed = TF.feed.filter(x => x.id !== v); teamBar(); };
+/* 2) Reakcje na mocne interesy */
+function teamDeal(text, prof) { if (!coopOn() || Math.abs(prof) < 250) return; tfxAdd({ id: 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), type: 'deal', by: NET.user.id, nick: NET.nick, at: Date.now(), text, prof, ans: {} }); }
+ACT.teamReact = v => { const [id, e] = String(v).split('|'); tfxSet(id, e); sfx('tick'); teamBar(); };
+ACT.teamFeedX = v => { TF.hide[v] = 1; teamBar(); };
 
 function teamBar() {
   let el = document.getElementById('tbar'); if (!el) { el = document.createElement('div'); el.id = 'tbar'; document.body.appendChild(el); }
   if (!coopOn()) { el.innerHTML = ''; return; }
-  const now = Date.now();
-  Object.keys(TF.asks).forEach(k => { if (now - TF.asks[k].at > 30000) delete TF.asks[k]; });
-  TF.feed = TF.feed.filter(f => now - f.at < 12000);
-  const asks = Object.values(TF.asks).slice(-1).map(q => {
+  const now = Date.now(), me = NET.user.id, X = S.tfx || [];
+  // powiadom o nowych radach i reakcjach na moje rzeczy
+  X.filter(x => x.by === me).forEach(x => Object.entries(x.ans || {}).forEach(([u, v]) => { const k = x.id + u; if (TF.seenAns[k]) return; TF.seenAns[k] = 1; if (now - x.at > 120000) return; toast(x.type === 'ask' ? 'radzi: ' + (ANS[v] || v) : 'reaguje na Twój interes: ' + v, x.type === 'ask' ? '' : 'gold', { nick: nickOf(u), color: memberColor(u) }); sfx('tick'); if (x.type === 'ask' && ui.tab === 'lada') render(); }));
+  const vis = x => x.by !== me && !(x.ans || {})[me] && !TF.hide[x.id];
+  const asks = X.filter(x => x.type === 'ask' && vis(x) && now - x.at < 45000).slice(-1).map(q => {
     const sell = q.kind !== 'buy', opts = sell ? ['buy', 'low', 'no'] : ['sell', 'more', 'no'];
-    return `<div class="tcard ask"><div class="tch">${avHTML(q.by, q.nick, 'xs')}<b>${esc(q.nick)} pyta o radę</b></div>
+    return `<div class="tcard ask"><button class="tx" data-a="teamFeedX" data-v="${q.id}">×</button><div class="tch">${avHTML(q.by, q.nick, 'xs')}<b>${esc(q.nick)} pyta o radę</b></div>
 <div class="tci"><div class="tcart">${itemArt(q.item, 'tq' + q.id)}</div><div><b>${esc(itemName(q.item))}</b><span>Stan ${q.item.cond}% · ${q.kind === 'buy' ? 'klient daje' : q.kind === 'pawn' ? 'chce pożyczyć' : 'klient chce'} <em>${fmt(q.price)}</em></span><small>${q.kind === 'buy' ? 'kupione za ' + fmt(q.est) : 'na oko warte ~' + fmt(q.est)}</small></div></div>
 <div class="tbtns">${opts.map(o => `<button class="btn ${o === 'no' ? 'ghost' : 'alt'}" data-a="teamAns" data-v="${q.id}:${o}">${ANS[o]}</button>`).join('')}</div></div>`;
   }).join('');
-  const feed = TF.feed.slice(-1).map(f => `<div class="tcard feed ${f.prof > 0 ? 'up' : 'down'}"><button class="tx" data-a="teamFeedX" data-v="${f.id}">×</button><div class="tch">${avHTML(f.by, f.nick, 'xs')}<b>${esc(f.nick)}</b><span>${esc(f.text)}</span></div>
+  const feed = X.filter(x => x.type === 'deal' && vis(x) && now - x.at < 20000).slice(-1).map(f => `<div class="tcard feed ${f.prof > 0 ? 'up' : 'down'}"><button class="tx" data-a="teamFeedX" data-v="${f.id}">×</button><div class="tch">${avHTML(f.by, f.nick, 'xs')}<b>${esc(f.nick)}</b><span>${esc(f.text)}</span></div>
 <div class="treact">${['👏', '🔥', '😂', '💀'].map(e => `<button data-a="teamReact" data-v="${f.id}|${e}">${e}</button>`).join('')}</div></div>`).join('');
   const html = asks + feed;
   if (el.dataset.k !== html) { el.dataset.k = html; el.innerHTML = html; }
 }
-setInterval(teamBar, 2000);
+setInterval(teamBar, 1000);
 
 /* 3) Wspólny cel dnia ekipy */
 function teamGoal() { const n = Math.max(1, Math.min(4, (NET.members || []).length || 1)); return nice(600 + n * 450 + S.day * 60 * n); }
@@ -6368,7 +6393,7 @@ ACT.teamHand = () => {
 })();
 
 /* ekipa: zapasowe pobieranie stanu, gdy jakieś powiadomienie z serwera zginie */
-setInterval(() => { if (typeof NET !== 'undefined' && NET.on && NET.shop && !NET.busy && document.visibilityState === 'visible') netPull().catch(() => { }); }, 8000);
+setInterval(() => { if (typeof NET !== 'undefined' && NET.on && NET.shop && !NET.busy && document.visibilityState === 'visible') netPull().catch(() => { }); }, 3000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && typeof NET !== 'undefined' && NET.on && NET.shop && !NET.busy) netPull().catch(() => { }); });
 
 /* ---------- Ciągłe animacje: neon i inne pętle nie restartują się przy odświeżeniu widoku ---------- */
