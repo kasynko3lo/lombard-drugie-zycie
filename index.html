@@ -4387,7 +4387,7 @@ document.addEventListener('click', e => {
   ac(); musicStart();
   const el = e.target.closest('[data-a]'); if (!el || el.disabled) return;
   // tło okienka zamyka je tylko przy kliknięciu w samo tło, nie w pole tekstowe czy treść okna
-  if (el.classList.contains('ov') && e.target !== el) return;
+  if (el.classList.contains('ov') && (e.target !== el || Date.now() - (window.__kbAt || 0) < 700)) return; // po schowaniu klawiatury ekran się przesuwa – nie zamykaj okna przypadkiem
   const f = ACT[el.dataset.a]; if (f) { f(el.dataset.v, e); }
 });
 document.addEventListener('input', e => {
@@ -9144,6 +9144,10 @@ ACT.orType = () => {
 };
 (function () { const _t = ACT.orType; ACT.orType = function () { _t.apply(this, arguments); setTimeout(() => { const l = document.querySelector('.orlog'); if (l) l.scrollTop = l.scrollHeight; const i = document.getElementById('orIn'); if (i && ui.ask) i.focus(); }, 0); }; })();
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'orIn') { e.preventDefault(); ACT.orType(); } });
+
+// klawiatura na telefonie: zapamiętaj moment opuszczenia pola i wysyłaj pytanie bez gubienia fokusu
+document.addEventListener('focusout', e => { if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) window.__kbAt = Date.now(); });
+document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('[data-a=orType]'); if (b && !b.disabled) { e.preventDefault(); ACT.orType(); } });
 
 /* ---------- Ekspres do kawy: klienci cierpliwsi ---------- */
 (function () {
