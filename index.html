@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="ce779779bb">
+<meta name="build" content="5387750d2e">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -1176,6 +1176,16 @@ body { background: var(--grain), radial-gradient(130% 70% at 50% -10%, #33291d 0
 .trk em { font: 800 17px var(--hd); font-style: normal; white-space: nowrap; text-align: right; }
 .trk em.good { color: #7fe0b0; } .trk em.bad { color: #ff8a7a; }
 .trk.top { background: linear-gradient(90deg, rgba(241,207,124,.1), transparent); border-radius: 10px; }
+/* passa: mała na telefonie */
+.passa .pm { display: none; font: 800 14px/1 var(--hd); font-style: normal; color: #ffe2b0; }
+@media (max-width: 979px) {
+  .passa { padding: 3px 9px 3px 4px; gap: 3px; border-radius: 99px; top: 6px; left: 6px; backdrop-filter: none; }
+  .passa.low { top: 34px; }
+  .passa .pfull { display: none; } .passa .pm { display: block; }
+  .passa .flame, .passa.t2 .flame, .passa.t3 .flame { width: 18px; height: 18px; }
+  .passa.t3 { animation: none; }
+  .scene .evchip { max-width: 52%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -5290,7 +5300,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = 'ce779779bb';
+const BUILD = '5387750d2e';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -5686,7 +5696,7 @@ const PASSA_FLAME = `<svg viewBox="0 0 24 24" class="flame"><path d="M12 2c1 4 5
 function passaChipHTML() {
   const n = S.combo || 0; if (n < 1) return '';
   const t = passaTier(), next = PASSA_T.slice().reverse().find(x => x[0] > n);
-  return `<div class="passa ${t ? 't' + t[1].toString().replace('.', '') : ''} ${ui.passaPop ? 'pop' : ''} ${S.event ? 'low' : ''}">${PASSA_FLAME}<div><b>Passa ${n}</b><small>${t ? t[2] + ' · premia x' + t[1] : 'jeszcze ' + (2 - n) + ' do premii'}</small>${next ? `<i style="width:${Math.round(n / next[0] * 100)}%"></i>` : ''}</div></div>`;
+  return `<div class="passa ${t ? 't' + t[1].toString().replace('.', '') : ''} ${ui.passaPop ? 'pop' : ''} ${S.event ? 'low' : ''}">${PASSA_FLAME}<em class="pm">${n}${t ? ' · ×' + t[1] : ''}</em><div class="pfull"><b>Passa ${n}</b><small>${t ? t[2] + ' · premia x' + t[1] : 'jeszcze ' + (2 - n) + ' do premii'}</small>${next ? `<i style="width:${Math.round(n / next[0] * 100)}%"></i>` : ''}</div></div>`;
 }
 function passaUp(k, why) {
   const before = passaTier(); S.combo = (S.combo || 0) + k; S.comboDay = Math.max(S.comboDay || 0, S.combo); S.comboBest = Math.max(S.comboBest || 0, S.combo);
