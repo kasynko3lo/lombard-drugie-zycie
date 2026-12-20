@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="60653890c4">
+<meta name="build" content="c18446d8c0">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -4278,7 +4278,7 @@ const WS_INFO = {
   polish: ['Polerowanie', 'Pocieraj palcem brud i rdzę, aż cały przedmiot zabłyśnie.'],
   glue: ['Klejenie', 'Prowadź palcem dokładnie po pęknięciu – od kropki do kropki. Nie wyjeżdżaj klejem poza rysę!']
 };
-const wsKind = it => WS_KIND[it.cat] || 'glue';
+function wsKind(it) { return WS_KIND[it.cat] || 'glue'; }
 function wsToday() { if (S.wsDay !== S.day) { S.wsDay = S.day; S.wsCount = 0; } return S.wsCount || 0; }
 function wsCan(it) { return it && (it.cond < 92 || it.flaw) && !it.fake; }
 function wsCost(it) { return nice(Math.max(10, marketVal(it) * .04)); }
@@ -4339,13 +4339,14 @@ function wsMount() {
   const start = () => { if (!WS.started) { WS.started = true; WS.t0 = performance.now(); } };
   el.addEventListener('pointerdown', e => { down = true; start(); pos = wsXY(el, e); try { el.setPointerCapture(e.pointerId); } catch (x) { } wsMove(pos, true); e.preventDefault(); });
   el.addEventListener('pointermove', e => { if (!down) return; pos = wsXY(el, e); wsMove(pos, false); e.preventDefault(); });
-  const up = () => { down = false; pos = null; if (WS && WS.kind === 'solder') { const ir = document.getElementById('iron'); if (ir) ir.style.display = 'none'; } };
+  const up = () => { if (down && typeof wsUpX === 'function') wsUpX(); down = false; pos = null; if (WS && WS.kind === 'solder') { const ir = document.getElementById('iron'); if (ir) ir.style.display = 'none'; } };
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('pointerleave', up);
   if (WS.kind === 'polish') wsDirt();
   const loop = now => {
     if (!WS || WS.done || !document.querySelector('.wsboard')) return;
     const dt = Math.min(.05, (now - last) / 1000); last = now;
     if (WS.kind === 'solder' && down && pos) wsSolderTick(pos, dt);
+    if (typeof wsTickX === 'function') { wsTickX(dt, down, pos); if (!WS || WS.done) return; }
     if (WS.started) { WS.left = Math.max(0, WS.time - (now - WS.t0) / 1000); const t = document.getElementById('wsT'); if (t) { t.textContent = Math.ceil(WS.left) + 's'; t.className = WS.left < 5 ? 'low' : ''; } if (WS.left <= 0) { wsEnd(); return; } }
     if (WS.kind === 'polish' && WS.started && now - (WS.lastScan || 0) > 250) { WS.lastScan = now; wsScan(); }
     const p = document.getElementById('wsP'); if (p) p.style.width = Math.round(wsScore() * 100) + '%';
@@ -4420,6 +4421,232 @@ Object.assign(ACT, {
   wsGiveUp: () => { WS = null; ui.ws = false; render(); },
   wsClose: () => { WS = null; ui.ws = false; render(); }
 });
+
+/* ===== Warsztat: dużo różnych mini-gier dopasowanych do przedmiotu ===== */
+const WS_POOL = {
+  phones: ['solder', 'screws'], consoles: ['solder', 'screws'], laptops: ['solder', 'screws'], hifi: ['solder', 'screws'],
+  cameras: ['focus', 'screws', 'solder'], instruments: ['tune', 'polish'], watches: ['wind', 'screws', 'polish'],
+  jewelry: ['ultra', 'polish'], goldsilver: ['ultra', 'polish'], coins: ['ultra', 'polish'], luxury: ['sew', 'polish', 'ultra'],
+  bikes: ['pump', 'screws', 'polish'], sport: ['pump', 'sew', 'polish'], tools: ['screws', 'polish'],
+  porcelain: ['puzzle', 'glue'], figurines: ['whack', 'glue', 'puzzle'], toys: ['whack', 'screws', 'glue'],
+  vintage: ['polish', 'glue', 'whack'], antiques: ['polish', 'puzzle', 'glue'], paintings: ['whack', 'glue'],
+  cards: ['glue', 'whack'], oddities: ['polish', 'glue', 'whack'], zlom: ['polish', 'screws', 'whack']
+};
+const WSG = {};
+const wsPick = (pos, list, rad) => { let b = -1, bd = rad; list.forEach((o, i) => { const d = Math.hypot(o.x - pos.x, o.y - pos.y); if (d < bd) { bd = d; b = i; } }); return b; };
+const ring = (x, y, r, frac, col, w, extra = '') => { const C = 2 * Math.PI * r; return `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="${(C * frac).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${x} ${y})" ${extra}/>`; };
+const $id = id => document.getElementById(id);
+
+/* 1) Dokręcanie śrubek – puść w zielonym polu */
+WSG.screws = {
+  n: 'Dokręcanie śrubek', help: 'Przytrzymaj śrubkę – dokręca się. Puść, gdy wskaźnik jest w ZIELONYM polu. Za długo = zerwany gwint!', time: 22,
+  init(it, r) { const n = 4 + (it.cond < 50 ? 1 : 0) + (it.flaw ? 1 : 0); WS.sc = []; for (let i = 0; i < n; i++) for (let k = 0; k < 80; k++) { const x = 45 + r() * 210, y = 45 + r() * 210; if (WS.sc.every(p => Math.hypot(p.x - x, p.y - y) > 66)) { WS.sc.push({ x, y, t: 0, st: 0, spd: .9 + r() * .7 }); break; } } WS.act = -1; },
+  board() {
+    return `<rect width="300" height="300" rx="14" fill="#3a3f45"/><rect x="10" y="10" width="280" height="280" rx="10" fill="#4a5058" stroke="#2a2e33" stroke-width="3"/>${_rep(12, i => `<path d="M${20 + i * 24} 14v272" stroke="#fff" opacity=".04"/>`)}
+${WS.sc.map((s, i) => `<g id="sc${i}">${ring(s.x, s.y, 27, 1, '#2a2e33', 7)}${ring(s.x, s.y, 27, .25, '#3fbf6a', 7, `stroke-dashoffset="${(-2 * Math.PI * 27 * .7).toFixed(1)}" opacity=".85"`)}<circle class="tq" cx="${s.x}" cy="${s.y}" r="27" fill="none" stroke="#f1cf7c" stroke-width="3" stroke-dasharray="0 999" transform="rotate(-90 ${s.x} ${s.y})"/>
+<circle cx="${s.x}" cy="${s.y}" r="16" fill="#c9ced4" stroke="#7a8088" stroke-width="2"/><g class="slot" transform="rotate(0 ${s.x} ${s.y})"><path d="M${s.x - 10} ${s.y}h20M${s.x} ${s.y - 10}v20" stroke="#5a6068" stroke-width="3.5" stroke-linecap="round"/></g></g>`).join('')}`;
+  },
+  down(pos) { WS.act = wsPick(pos, WS.sc, 34); if (WS.act >= 0 && WS.sc[WS.act].st) WS.act = -1; },
+  up() { const s = WS.sc[WS.act]; if (s && !s.st) { if (s.t >= .7 && s.t <= .95) { s.st = 1; sfx('check'); } else if (s.t > .95) { s.st = 2; sfx('bad'); } } WS.act = -1; },
+  tick(dt, down) {
+    const s = WS.sc[WS.act]; if (down && s && !s.st) { s.t += dt / 1.6 * s.spd; if (s.t > 1.05) { s.st = 2; sfx('bad'); WS.act = -1; } }
+    WS.sc.forEach((s, i) => { const g = $id('sc' + i); if (!g) return; const C = 2 * Math.PI * 27;
+      g.querySelector('.tq').setAttribute('stroke-dasharray', `${(C * Math.min(1, s.t)).toFixed(1)} ${C.toFixed(1)}`);
+      g.querySelector('.tq').setAttribute('stroke', s.st === 1 ? '#5fe08a' : s.st === 2 ? '#e0533f' : s.t > .95 ? '#ff7a3a' : '#f1cf7c');
+      g.querySelector('.slot').setAttribute('transform', `rotate(${s.t * 540} ${s.x} ${s.y})`); });
+  },
+  score() { const ok = WS.sc.filter(s => s.st === 1).length, bad = WS.sc.filter(s => s.st === 2).length; return clamp((ok - bad * .5) / WS.sc.length, 0, 1); },
+  bad() { return WS.sc.filter(s => s.st === 2).length; }
+};
+
+/* 2) Strojenie strun – utrzymaj wszystkie na środku */
+WSG.tune = {
+  n: 'Strojenie strun', help: 'Przeciągaj struny w górę i w dół, aż wskazówki staną na środku. Struny same się rozstrajają – pilnuj ich do końca!', time: 18,
+  init(it, r) { WS.st = [0, 1, 2, 3].map(i => ({ x: 60 + i * 60, e: (r() < .5 ? -1 : 1) * (.45 + r() * .5), d: (r() - .5) * .12 })); WS.act = -1; WS.ly = 0; },
+  board() {
+    return `<rect width="300" height="300" rx="14" fill="#5a3418"/><rect x="20" y="20" width="260" height="190" rx="8" fill="#7a4a24"/>${_rep(9, i => `<path d="M20 ${30 + i * 20}h260" stroke="#3a2010" opacity=".25"/>`)}
+${WS.st.map((s, i) => `<g id="tn${i}"><circle cx="${s.x}" cy="30" r="9" fill="#d8c08a" stroke="#6a4a24" stroke-width="2"/><path class="str" d="M${s.x} 38V205" stroke="#e8e0c8" stroke-width="${3.5 - i * .5}"/>
+<g transform="translate(${s.x} 252)"><path d="M-24 0a24 24 0 0 1 48 0" fill="none" stroke="#2a1a0e" stroke-width="10"/><path d="M-6 -23.2a24 24 0 0 1 12 0" fill="none" stroke="#3fbf6a" stroke-width="10"/><path class="ndl" d="M0 0V-26" stroke="#f1cf7c" stroke-width="3" stroke-linecap="round"/><circle r="4" fill="#f1cf7c"/></g>
+<text x="${s.x}" y="285" text-anchor="middle" font-size="13" font-weight="800" fill="#f1e3c0" font-family="Arial">${'EADG'[i]}</text></g>`).join('')}`;
+  },
+  down(pos) { WS.act = wsPick(pos, WS.st.map(s => ({ x: s.x, y: clamp(pos.y, 38, 205) })), 32); WS.ly = pos.y; },
+  move(pos) { const s = WS.st[WS.act]; if (!s) return; s.e = clamp(s.e - (pos.y - WS.ly) / 110, -1.2, 1.2); WS.ly = pos.y; },
+  up() { WS.act = -1; },
+  tick(dt) {
+    WS.st.forEach((s, i) => { if (WS.started && i !== WS.act) { s.e += s.d * dt; if (Math.abs(s.e) < .05 && Math.random() < dt * .6) s.d = (Math.random() - .5) * .16; }
+      const g = $id('tn' + i); if (!g) return; const ok = Math.abs(s.e) < .1;
+      g.querySelector('.ndl').setAttribute('transform', `rotate(${clamp(s.e, -1.2, 1.2) * 60})`);
+      const str = g.querySelector('.str'); str.setAttribute('stroke', ok ? '#7fe0b0' : '#e8e0c8');
+      str.setAttribute('d', ok ? `M${s.x} 38V205` : `M${s.x} 38Q${s.x + s.e * 10 * Math.sin(performance.now() / 40)} 120 ${s.x} 205`); });
+  },
+  score() { return clamp(WS.st.reduce((a, s) => a + Math.max(0, 1 - Math.abs(s.e) * 2.2), 0) / WS.st.length, 0, 1); }
+};
+
+/* 3) Nakręcanie zegarka – kręć w kółko, zatrzymaj w zielonym */
+WSG.wind = {
+  n: 'Nakręcanie sprężyny', help: 'Kręć palcem w kółko wokół koronki, żeby nakręcić sprężynę. Zatrzymaj się w ZIELONYM polu – za mocno i sprężyna pęknie!', time: 16,
+  init() { WS.ten = 0; WS.br = 0; WS.ang = null; },
+  board(it) {
+    return `<rect width="300" height="300" rx="14" fill="#1e2430"/><circle cx="140" cy="150" r="96" fill="#d8c79c" stroke="#8a6a2e" stroke-width="10"/><circle cx="140" cy="150" r="80" fill="#f3ead6"/>
+${_rep(12, i => `<path d="M140 ${76}v10" stroke="#3a2a16" stroke-width="3" transform="rotate(${i * 30} 140 150)"/>`)}<g id="wh"><path d="M140 150V92" stroke="#2a1a0e" stroke-width="4" stroke-linecap="round"/><path d="M140 150l30 18" stroke="#2a1a0e" stroke-width="5" stroke-linecap="round"/></g><circle cx="140" cy="150" r="5" fill="#8a6a2e"/>
+<rect x="234" y="136" width="18" height="28" rx="4" fill="#c9a24a"/><path d="M140 40a110 110 0 0 1 104 74" fill="none" stroke="#f1cf7c" stroke-width="3" stroke-dasharray="6 6" opacity=".6"/><path d="M244 114l2 -14 -12 6z" fill="#f1cf7c" opacity=".7"/>
+<rect x="268" y="40" width="16" height="220" rx="8" fill="#0f1218" stroke="#3a4250" stroke-width="2"/><rect x="268" y="${40 + 220 * (1 - .92 / 1.1)}" width="16" height="${220 * (.17 / 1.1)}" fill="#3fbf6a" opacity=".85"/><rect id="wg" x="271" y="260" width="10" height="0" rx="5" fill="#f1cf7c"/>`;
+  },
+  down(pos) { WS.ang = Math.atan2(pos.y - 150, pos.x - 140); },
+  move(pos) { const a = Math.atan2(pos.y - 150, pos.x - 140); if (WS.ang == null) { WS.ang = a; return; } let d = a - WS.ang; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; WS.ang = a; WS.ten += Math.abs(d) / (2 * Math.PI * 5); if (WS.ten > 1) { WS.ten = .35; WS.br++; sfx('bad'); toast('Pękła sprężyna! Kręć delikatniej', 'bad'); } },
+  up() { WS.ang = null; },
+  tick() { const g = $id('wg'); if (g) { const h = 220 * Math.min(1.1, WS.ten) / 1.1; g.setAttribute('y', 260 - h + 3); g.setAttribute('height', Math.max(0, h - 6)); g.setAttribute('fill', WS.ten >= .75 && WS.ten <= .92 ? '#5fe08a' : WS.ten > .92 ? '#ff7a3a' : '#f1cf7c'); } const w = $id('wh'); if (w) w.setAttribute('transform', `rotate(${WS.ten * 720} 140 150)`); },
+  score() { const t = WS.ten, base = t >= .75 && t <= .92 ? 1 : t < .75 ? t / .75 * .75 : .55; return clamp(base - WS.br * .35, 0, 1); },
+  bad() { return WS.br; }
+};
+
+/* 4) Pompowanie – trzymaj ciśnienie w zielonym */
+WSG.pump = {
+  n: 'Pompowanie i centrowanie', help: 'Stukaj w pompkę, żeby podnieść ciśnienie. Utrzymaj wskazówkę w ZIELONYM polu przez 4 sekundy. Za mocno = pęknie dętka!', time: 15,
+  init() { WS.pr = .1; WS.inz = 0; WS.pops = 0; WS.pf = 0; },
+  board() {
+    return `<rect width="300" height="300" rx="14" fill="#23303a"/><g id="tire"><circle cx="105" cy="150" r="78" fill="none" stroke="#1a1a1a" stroke-width="26"/><circle cx="105" cy="150" r="64" fill="none" stroke="#8a9098" stroke-width="3"/>${_rep(16, i => `<path d="M105 150l0 -62" stroke="#c9ced4" stroke-width="1.2" transform="rotate(${i * 22.5} 105 150)"/>`)}<circle cx="105" cy="150" r="10" fill="#c9ced4"/></g>
+<g transform="translate(240 120)"><rect x="-14" y="0" width="28" height="140" rx="6" fill="#c23a2a"/><g id="pmp"><rect x="-4" y="-46" width="8" height="50" fill="#c9ced4"/><rect x="-26" y="-54" width="52" height="12" rx="6" fill="#1a1a1a"/></g><text x="0" y="80" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="Arial">STUKAJ</text></g>
+<g transform="translate(105 150)"><path d="M-34 0a34 34 0 0 1 68 0" fill="#f3ead6" stroke="#3a3a3a" stroke-width="3"/><path d="M${-34 * Math.cos(.6 * Math.PI)} ${-34 * Math.sin(.6 * Math.PI)}A34 34 0 0 1 ${-34 * Math.cos(.8 * Math.PI)} ${-34 * Math.sin(.8 * Math.PI)}" fill="none" stroke="#3fbf6a" stroke-width="7"/><path id="pn" d="M0 0V-30" stroke="#c23a2a" stroke-width="3" stroke-linecap="round"/><circle r="4" fill="#333"/></g>
+<rect x="20" y="272" width="170" height="10" rx="5" fill="#0f1218"/><rect id="pz" x="20" y="272" width="0" height="10" rx="5" fill="#5fe08a"/>`;
+  },
+  down() { WS.pr += .085; WS.pf = 1; sfx('tick'); if (WS.pr > 1) { WS.pr = .2; WS.pops++; sfx('bad'); toast('Bum! Pękła dętka', 'bad'); } },
+  tick(dt) { if (!WS.started) return; WS.pr = Math.max(0, WS.pr - .07 * dt); if (WS.pr >= .6 && WS.pr <= .8) WS.inz += dt; WS.pf = Math.max(0, WS.pf - dt * 6);
+    const n = $id('pn'); if (n) n.setAttribute('transform', `rotate(${-90 + WS.pr * 180})`); const t = $id('tire'); if (t) t.setAttribute('transform', `translate(105 150) scale(${.9 + WS.pr * .14}) translate(-105 -150)`);
+    const p = $id('pmp'); if (p) p.setAttribute('transform', `translate(0 ${WS.pf * 30})`); const z = $id('pz'); if (z) z.setAttribute('width', Math.min(1, WS.inz / 4) * 170);
+    if (WS.inz >= 4) wsEnd(); },
+  score() { return clamp(WS.inz / 4 - WS.pops * .25, 0, 1); },
+  bad() { return WS.pops; }
+};
+
+/* 5) Zaprawki farbą – stukaj odpryski, zanim znikną */
+WSG.whack = {
+  n: 'Zaprawki farbą', help: 'Na przedmiocie pojawiają się odpryski farby. Stuknij każdy, zanim zniknie – zamalujesz go pędzelkiem!', time: 14,
+  init(it, r) { WS.sp = []; WS.tot = 12; WS.nx = .5; WS.r = r; WS.hits = 0; WS.miss = 0; },
+  board(it) { return `<rect width="300" height="300" rx="14" fill="#efe3c4"/><g opacity=".55" transform="translate(50 50)">${itemInner(it, 'wk', true)}</g><g id="chips"></g>`; },
+  down(pos) { const i = wsPick(pos, WS.sp.filter(s => !s.hit && !s.gone), 30); const live = WS.sp.filter(s => !s.hit && !s.gone); if (i >= 0) { live[i].hit = true; WS.hits++; sfx('check'); } else { WS.miss++; } WS.dirty = 1; },
+  tick(dt) {
+    if (!WS.started) return; WS.nx -= dt;
+    if (WS.nx <= 0 && WS.sp.length < WS.tot) { WS.sp.push({ x: 55 + WS.r() * 190, y: 55 + WS.r() * 190, life: 1.35, s: 10 + WS.r() * 8, hit: false, gone: false }); WS.nx = .75; WS.dirty = 1; }
+    WS.sp.forEach(s => { if (!s.hit && !s.gone) { s.life -= dt; if (s.life <= 0) { s.gone = true; WS.dirty = 1; } } });
+    const g = $id('chips'); if (g) g.innerHTML = WS.sp.map(s => s.hit ? `<circle cx="${s.x}" cy="${s.y}" r="${s.s + 4}" fill="#5fe08a" opacity=".55"/>` : s.gone ? `<circle cx="${s.x}" cy="${s.y}" r="${s.s}" fill="#8a5a2a" opacity=".5"/>` :
+      `<circle cx="${s.x}" cy="${s.y}" r="${s.s + 12 * s.life / 1.35}" fill="none" stroke="#c23a2a" stroke-width="2" opacity=".7"/><path d="M${s.x - s.s} ${s.y}q${s.s / 2} ${-s.s} ${s.s} ${-s.s / 2}t${s.s} ${s.s / 3}q${-s.s / 3} ${s.s} ${-s.s} ${s.s * .8}z" fill="#6b4a2a"/>`).join('');
+    if (WS.sp.length >= WS.tot && WS.sp.every(s => s.hit || s.gone)) wsEnd();
+  },
+  score() { return clamp(WS.hits / WS.tot - WS.miss * .03, 0, 1); }
+};
+
+/* 6) Myjka ultradźwiękowa – trzymaj, ale nie przegrzej */
+WSG.ultra = {
+  n: 'Myjka ultradźwiękowa', help: 'Trzymaj palec na myjce – brud schodzi. Ale woda się grzeje! Puszczaj, zanim termometr dojdzie do czerwonego.', time: 18,
+  init() { WS.dt0 = 1; WS.temp = .2; WS.oh = 0; WS.cool = 0; WS.run = false; },
+  board(it) {
+    return `<rect width="300" height="300" rx="14" fill="#2a3440"/><rect x="30" y="70" width="200" height="190" rx="14" fill="#9aa1a8"/><rect x="42" y="82" width="176" height="166" rx="8" fill="#6fb6d8" opacity=".75"/>
+<g transform="translate(55 95) scale(.75)">${itemInner(it, 'wu', true)}</g><rect id="ud" x="42" y="82" width="176" height="166" rx="8" fill="#5a3a1e" opacity=".7"/><g id="bub"></g>
+<rect x="250" y="60" width="22" height="200" rx="11" fill="#0f1218" stroke="#3a4250" stroke-width="2"/><rect x="250" y="60" width="22" height="40" rx="11" fill="#e0533f" opacity=".45"/><rect id="ut" x="254" y="250" width="14" height="0" rx="7" fill="#f1cf7c"/>
+<text x="130" y="290" text-anchor="middle" font-size="14" font-weight="800" fill="#f1e3c0" font-family="Arial" id="ul">TRZYMAJ, ŻEBY MYĆ</text>`;
+  },
+  tick(dt, down) {
+    WS.run = down && WS.cool <= 0;
+    if (WS.cool > 0) WS.cool -= dt;
+    if (WS.run) { WS.dt0 = Math.max(0, WS.dt0 - .11 * dt); WS.temp += .33 * dt; if (WS.temp >= 1) { WS.oh++; WS.cool = 1.2; WS.temp = .75; sfx('bad'); toast('Za gorąco! Przedmiot ucierpiał', 'bad'); } }
+    else WS.temp = Math.max(.15, WS.temp - .28 * dt);
+    const d = $id('ud'); if (d) d.setAttribute('opacity', (.7 * WS.dt0).toFixed(2));
+    const t = $id('ut'); if (t) { const h = 192 * WS.temp; t.setAttribute('y', 256 - h); t.setAttribute('height', h); t.setAttribute('fill', WS.temp > .8 ? '#e0533f' : '#f1cf7c'); }
+    const l = $id('ul'); if (l) l.textContent = WS.cool > 0 ? 'STYGNIE…' : WS.run ? 'MYJE…' : 'TRZYMAJ, ŻEBY MYĆ';
+    const b = $id('bub'); if (b) b.innerHTML = WS.run ? _rep(10, i => `<circle cx="${50 + Math.random() * 160}" cy="${90 + Math.random() * 150}" r="${1.5 + Math.random() * 3}" fill="#fff" opacity=".6"/>`) : '';
+    if (WS.dt0 <= 0) wsEnd();
+  },
+  score() { return clamp(1 - WS.dt0 - WS.oh * .3, 0, 1); },
+  bad() { return WS.oh; }
+};
+
+/* 7) Sklejanie skorup – przeciągnij kawałki na miejsce */
+WSG.puzzle = {
+  n: 'Sklejanie skorup', help: 'Przeciągnij każdy kawałek dokładnie na jego obrys. Dopasowany kawałek sam się przyklei.', time: 22,
+  init(it, r) { const c = [150, 140], R = 72; WS.pz = [0, 1, 2, 3].map(i => { const a0 = i * Math.PI / 2 - Math.PI / 2 + (r() - .5) * .3, a1 = a0 + Math.PI / 2; return { a0, a1, ox: 0, oy: 0, tx: [-62, 62, 62, -62][i] + (r() - .5) * 16, ty: [-56, -50, 64, 70][i] + (r() - .5) * 12, ok: false }; }); WS.c = c; WS.R = R; WS.act = -1; WS.pz.forEach(p => { p.ox = p.tx; p.oy = p.ty; }); },
+  path(p) { const [cx, cy] = WS.c, R = WS.R; return `M${cx} ${cy}L${cx + R * Math.cos(p.a0)} ${cy + R * Math.sin(p.a0)}A${R} ${R} 0 0 1 ${cx + R * Math.cos(p.a1)} ${cy + R * Math.sin(p.a1)}Z`; },
+  board() {
+    return `<rect width="300" height="300" rx="14" fill="#3a2a1e"/><circle cx="${WS.c[0]}" cy="${WS.c[1]}" r="${WS.R + 6}" fill="#2a1e14"/>${WS.pz.map(p => `<path d="${this.path(p)}" fill="none" stroke="#f1cf7c" stroke-width="2" stroke-dasharray="5 4" opacity=".6"/>`).join('')}
+${WS.pz.map((p, i) => `<g id="pz${i}" transform="translate(${p.ox} ${p.oy})"><path d="${this.path(p)}" fill="#f6f2ea" stroke="#9aa8c8" stroke-width="2"/><circle cx="${WS.c[0] + WS.R * .55 * Math.cos((p.a0 + p.a1) / 2)}" cy="${WS.c[1] + WS.R * .55 * Math.sin((p.a0 + p.a1) / 2)}" r="9" fill="none" stroke="#3a5ab0" stroke-width="3"/><path d="${this.path(p)}" fill="none" stroke="#3a5ab0" stroke-width="1" opacity=".5" transform="scale(.97)" transform-origin="${WS.c[0]} ${WS.c[1]}"/></g>`).join('')}`;
+  },
+  center(p) { const m = (p.a0 + p.a1) / 2; return { x: WS.c[0] + WS.R * .5 * Math.cos(m) + p.ox, y: WS.c[1] + WS.R * .5 * Math.sin(m) + p.oy }; },
+  down(pos) { const list = WS.pz.map(p => p.ok ? { x: -999, y: -999 } : this.center(p)); WS.act = wsPick(pos, list, 48); WS.lp = pos; },
+  move(pos) { const p = WS.pz[WS.act]; if (!p) return; p.ox += pos.x - WS.lp.x; p.oy += pos.y - WS.lp.y; WS.lp = pos; const g = $id('pz' + WS.act); if (g) g.setAttribute('transform', `translate(${p.ox} ${p.oy})`); },
+  up() { const p = WS.pz[WS.act]; if (p && Math.hypot(p.ox, p.oy) < 20) { p.ox = 0; p.oy = 0; p.ok = true; sfx('check'); const g = $id('pz' + WS.act); if (g) g.setAttribute('transform', 'translate(0 0)'); if (WS.pz.every(q => q.ok)) setTimeout(wsEnd, 300); } WS.act = -1; },
+  score() { const t = WS.started ? (performance.now() - WS.t0) / 1000 : 0; const ok = WS.pz.filter(p => p.ok).length / 4; return clamp(ok - (ok === 1 ? Math.max(0, t - 12) * .015 : 0), 0, 1); }
+};
+
+/* 8) Ostrość – ustaw pierścień, aż obraz będzie ostry */
+WSG.focus = {
+  n: 'Kalibracja ostrości', help: 'Przesuwaj pierścień ostrości na dole. Gdy obraz będzie ostry, przytrzymaj chwilę – trzy razy pod rząd.', time: 20,
+  init(it, r) { WS.f = .1; WS.tg = .3 + r() * .6; WS.rd = 0; WS.hold = 0; WS.r = r; },
+  board(it) {
+    return `<defs><filter id="fb" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur id="fbs" stdDeviation="8"/></filter></defs><rect width="300" height="300" rx="14" fill="#14181e"/>
+<rect x="30" y="20" width="240" height="200" rx="10" fill="#cfd8de"/><g filter="url(#fb)"><g transform="translate(70 30) scale(.8)">${itemInner(it, 'wf', true)}</g><path d="M30 190h240" stroke="#7a8a96" stroke-width="20"/></g>
+<path d="M140 120h20M150 110v20" stroke="#e0533f" stroke-width="2"/><rect x="30" y="20" width="240" height="200" rx="10" fill="none" stroke="#0a0c10" stroke-width="6"/>
+<rect x="20" y="240" width="260" height="34" rx="17" fill="#2a2e33"/>${_rep(26, i => `<path d="M${30 + i * 9.6} 246v22" stroke="#555b62" stroke-width="2"/>`)}<rect id="fk" x="0" y="236" width="18" height="42" rx="6" fill="#f1cf7c"/>
+<text id="fr" x="150" y="294" text-anchor="middle" font-size="12" font-weight="800" fill="#9aa1a8" font-family="Arial">ostre ujęcia: 0/3</text>`;
+  },
+  down(pos) { if (pos.y > 225) WS.f = clamp((pos.x - 29) / 242, 0, 1); },
+  move(pos) { WS.f = clamp((pos.x - 29) / 242, 0, 1); },
+  tick(dt) {
+    const e = Math.abs(WS.f - WS.tg), s = $id('fbs'); if (s) s.setAttribute('stdDeviation', (e * 22).toFixed(1));
+    const k = $id('fk'); if (k) { k.setAttribute('x', 20 + WS.f * 242); k.setAttribute('fill', e < .04 ? '#5fe08a' : '#f1cf7c'); }
+    if (e < .04 && WS.started) { WS.hold += dt; if (WS.hold > .9) { WS.rd++; WS.hold = 0; sfx('check'); WS.tg = clamp(WS.tg + (WS.r() < .5 ? -1 : 1) * (.25 + WS.r() * .3), .05, .95); if (WS.rd >= 3) wsEnd(); } } else WS.hold = 0;
+    const r = $id('fr'); if (r) r.textContent = 'ostre ujęcia: ' + WS.rd + '/3';
+  },
+  score() { return clamp(WS.rd / 3 + (WS.rd < 3 ? Math.max(0, .3 - Math.abs(WS.f - WS.tg)) * .3 : 0), 0, 1); }
+};
+
+/* 9) Zszywanie – stukaj kolejne dziurki po szwie */
+WSG.sew = {
+  n: 'Zszywanie', help: 'Stukaj kolejne dziurki wzdłuż szwu – zawsze tę świecącą. Pomyłka = krzywy ścieg!', time: 15,
+  init(it, r) { WS.sw = []; let x = 40, y = 70 + r() * 40; for (let i = 0; i < 11; i++) { WS.sw.push({ x, y }); x += 21; y += (r() - .5) * 40 + Math.sin(i) * 8; y = clamp(y, 50, 250); } WS.si = 0; WS.miss = 0; },
+  board() {
+    return `<rect width="300" height="300" rx="14" fill="#6b4a2a"/><rect x="14" y="14" width="272" height="272" rx="10" fill="#8a6038"/>${_rep(30, i => `<circle cx="${(i * 47) % 280 + 10}" cy="${(i * 83) % 280 + 10}" r="2" fill="#5a3a1e" opacity=".5"/>`)}
+<path d="M${WS.sw.map(p => p.x + ' ' + p.y).join('L')}" fill="none" stroke="#3a2210" stroke-width="10" opacity=".4"/><polyline id="sst" points="" fill="none" stroke="#f1e3c0" stroke-width="3.5" stroke-dasharray="7 5"/><g id="sdots"></g>`;
+  },
+  down(pos) { const n = WS.sw[WS.si]; if (!n) return; if (Math.hypot(n.x - pos.x, n.y - pos.y) < 20) { WS.si++; sfx('tick'); if (WS.si >= WS.sw.length) setTimeout(wsEnd, 200); } else { WS.miss++; sfx('bad'); } },
+  tick() {
+    const d = $id('sdots'); if (d) d.innerHTML = WS.sw.map((p, i) => `<circle cx="${p.x}" cy="${p.y}" r="${i === WS.si ? 10 : 5}" fill="${i < WS.si ? '#f1e3c0' : i === WS.si ? '#f1cf7c' : '#2a1a0e'}" ${i === WS.si ? 'class="twk"' : ''}/>`).join('');
+    const s = $id('sst'); if (s) s.setAttribute('points', WS.sw.slice(0, WS.si).map(p => p.x + ',' + p.y).join(' '));
+  },
+  score() { return clamp(WS.si / WS.sw.length - WS.miss * .08, 0, 1); },
+  bad() { return WS.miss; }
+};
+
+/* ---------- podpięcie do warsztatu ---------- */
+Object.keys(WSG).forEach(k => { WS_INFO[k] = [WSG[k].n, WSG[k].help]; });
+(function () {
+  wsKind = function (it) {
+    const pool = WS_POOL[it.cat] || ['glue', 'polish'];
+    const r = seeded(hashStr(it.uid + 'k' + S.day + (it.repairs || 0)));
+    let k = pool[Math.floor(r() * pool.length)];
+    if (k === S.wsLast && pool.length > 1) k = pool[(pool.indexOf(k) + 1) % pool.length];
+    return k;
+  };
+  const _st = wsStart;
+  wsStart = function (uid) {
+    _st.apply(this, arguments);
+    if (!WS || WS.done || !WSG[WS.kind]) { if (WS) S.wsLast = WS.kind; return; }
+    const it = S.shelf.find(x => x.uid === uid), g = WSG[WS.kind];
+    S.wsLast = WS.kind; WS.time = g.time; g.init(it, seeded(hashStr(it.uid + S.day + (it.repairs || 0) + 'g'))); WS.gi = true;
+    render();
+  };
+  const _html = wsHTML;
+  wsHTML = function () {
+    let h = _html.apply(this, arguments); if (!WS || WS.done || !WSG[WS.kind] || !WS.gi) return h;
+    const it = S.shelf.find(x => x.uid === WS.uid); if (!it) return h;
+    return h.replace(/<div class="wsboard polishbox">[\s\S]*?<\/canvas><\/div>/, `<svg class="wsboard" viewBox="0 0 300 300">${WSG[WS.kind].board(it)}<g id="wsgo" style="pointer-events:none"><rect x="60" y="128" width="180" height="44" rx="22" fill="#000" opacity=".6"/><text x="150" y="156" text-anchor="middle" font-size="17" font-weight="800" fill="#f1cf7c" font-family="Arial">Stuknij, żeby zacząć</text></g></svg>`);
+  };
+  const _mv = wsMove;
+  wsMove = function (pos, first) { const g = WS && WSG[WS.kind]; if (!g) return _mv.apply(this, arguments); if (first) { g.down && g.down(pos); } else { g.move && g.move(pos); } };
+  const _sc = wsScore;
+  wsScore = function () { const g = WS && WSG[WS.kind]; return g ? g.score() : _sc.apply(this, arguments); };
+})();
+function wsTickX(dt, down, pos) { const g = WS && WSG[WS.kind]; if (WS && WS.started) { const o = $id('wsgo'); if (o) o.remove(); } if (g && g.tick) g.tick(dt, down, pos); }
+function wsUpX() { const g = WS && WSG[WS.kind]; if (g && g.up) g.up(); }
 
 /* ===== Licytacje na zapleczu ===== */
 const RIVALS = [
@@ -5307,7 +5534,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '60653890c4';
+const BUILD = 'c18446d8c0';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
