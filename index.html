@@ -3715,7 +3715,7 @@ function miniStop() {
 function finishMini() {
   const m = ui.mini; if (!m || m.done) return; m.done = true; stopMini();
   const c = S.cust; const it = c.item; let txt = '', kindToast = '';
-  c.pat--;
+  // sprawdzanie przedmiotu nie zabiera cierpliwości – cierpliwość zostaje na targowanie
   if (m.kind === 'cond') {
     const total = m.spots.length, f = m.found / total;
     const err = Math.round((1 - f) * 26);
@@ -4032,7 +4032,7 @@ ${auBannerHTML()}${S.tut >= 3 && S.day >= 2 && !S.challenge && !(typeof NET !== 
   ${tutHint()}
   <div class="item"><h3>${esc(itemName(it))} <span class="rar" style="--rc:${RAR[it.rar].c}">${RAR[it.rar].n}</span></h3></div>
   ${ui.phase === 'talk' ? dealHTML(c) : ''}
-  ${sell ? `<div class="checkbox"><div class="ckh">🔍 <b>Sprawdź przedmiot</b> <small>nie musisz, ale chroni przed podróbką · −1 ♥</small></div>
+  ${sell ? `<div class="checkbox"><div class="ckh">🔍 <b>Sprawdź przedmiot</b> <small>nie zabiera cierpliwości klienta</small></div>
   <div class="checks">${btn('web', 'chart', 'Ile to warte?')}${btn('cond', 'search', 'Usterki')}${btn('auth', 'shield', 'Podróbka?')}<button class="chk ${ch.origin && (ch.origin.db != null || ch.origin.log.length >= 3) ? 'done' : ''}" data-a="orOpen" ${ui.phase !== 'talk' ? 'disabled' : ''}>${icon('users')}<span>Kradzione?</span></button></div>
   ${known.length ? `<div class="facts">${known.map(f => `<div class="${f[2]}"><small>${f[0]}</small><b>${f[1]}</b></div>`).join('')}</div>` : ''}</div>` : `<div class="facts">${facts.map(f => `<div class="${f[2]}"><small>${f[0]}</small><b>${f[1]}</b></div>`).join('')}</div>`}
 </div>
@@ -4812,7 +4812,7 @@ function orSheetHTML() {
   const st = orState(c);
   return `<div class="ov low" data-a="orClose"><div class="sheet card orsheet">
 <button class="x" data-a="orClose" aria-label="Zamknij">${icon('x')}</button>
-<h3>Wypytaj klienta</h3><p class="hint">Uczciwy klient trzyma się swojej historii. Złodziej kręci albo sam sobie przeczy. Każde pytanie kosztuje 1 ♥.</p>
+<h3>Wypytaj klienta</h3><p class="hint">Uczciwy klient trzyma się swojej historii. Złodziej kręci albo sam sobie przeczy. Pytania nie zabierają cierpliwości, ale przyciśnięty złodziej może uciec.</p>
 <div class="orlog">${c.hello ? `<div class="orhello"><small>Na początku powiedział:</small>„${esc(c.hello)}”</div>` : ''}${o.log.map(x => `<div class="orq">${esc(x.q)}</div><div class="ora">${esc(x.a)}</div>`).join('') || '<div class="orempty">Jeszcze o nic nie pytałeś.</div>'}
 ${o.db != null ? `<div class="ordb ${o.db ? 'bad' : 'ok'}">${o.db ? 'BAZA POLICJI: przedmiot zgłoszony jako skradziony!' : 'BAZA POLICJI: brak zgłoszeń. Towar czysty.'}</div>` : ''}</div>
 ${o.log.length ? `<div class="ornose ${st[1]}">Twój nos mówi: <b>${o.db != null ? (o.db ? 'kradzione, na pewno' : 'czyste') : st[1] === 'bad' ? 'coś tu śmierdzi' : st[1] === 'mid' ? 'trudno powiedzieć' : 'wygląda uczciwie'}</b></div>` : ''}
@@ -4827,8 +4827,9 @@ Object.assign(ACT, {
   orAsk: v => {
     const c = S.cust, q = OR_Q.find(x => x.id === v); if (!c || !q || ui.phase !== 'talk') return;
     const o = c.checks.origin; if (o.asked[v]) return;
-    o.asked[v] = 1; const a = orAnswer(c, q); o.log.push(a); c.said = a.a; c.mood = a.bad ? -1 : 0; c.pat--; sfx('tick');
-    if (c.pat <= 0) { ui.ask = false; leave(c.item.stolen ? 'Dobra, nieważne… muszę lecieć! (Klient szybko wychodzi)' : 'Przesłuchanie jakieś? Do widzenia!'); return; }
+    o.asked[v] = 1; const a = orAnswer(c, q); o.log.push(a); c.said = a.a; c.mood = a.bad ? -1 : 0; sfx('tick');
+    // pytania nie zabierają cierpliwości; tylko złodziej przyciśnięty wieloma pytaniami może uciec
+    if (c.item.stolen && o.log.length >= 3 && rnd() < .3) { ui.ask = false; leave('Dobra, nieważne… muszę lecieć! (Klient szybko wychodzi)'); return; }
     render();
   },
   orDb: () => {
