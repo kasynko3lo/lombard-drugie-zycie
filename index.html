@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="833aa86788">
+<meta name="build" content="515211189e">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -1129,6 +1129,42 @@ body { background: var(--grain), radial-gradient(130% 70% at 50% -10%, #33291d 0
 .teamrow.mini .tm b { font-size: 12px; max-width: 86px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .teamrow.mini .tv { font-style: normal; font-size: 12px; }
 @media (min-width: 980px) { .dside .intent { transform: none; margin: 0 0 12px; } }
+/* ---------- ekipa: rada, reakcje, cel, MVP ---------- */
+.tadv { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 0; }
+.tadv .btn { min-height: 40px; font-size: 14px; }
+.tadvh { font-weight: 700; font-size: 13px; } .tadvw { font-size: 12.5px; color: var(--mut); }
+.tans { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px 3px 3px; border-radius: 99px; background: rgba(255,255,255,.07); font-size: 12.5px; }
+.btn.hand { margin-top: 6px; min-height: 38px; font-size: 13.5px; opacity: .85; }
+#tbar { position: fixed; z-index: 58; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 160px); width: min(340px, calc(100vw - 24px)); display: grid; gap: 8px; pointer-events: none; }
+@media (min-width: 980px) { #tbar { left: calc(var(--navw) + 18px); right: auto; bottom: 18px; } }
+.tcard { position: relative; pointer-events: auto; padding: 10px 12px; border-radius: 14px; background: var(--grain), #2a2017; border: 1px solid var(--brass2); box-shadow: 0 12px 34px rgba(0,0,0,.6); }
+.tcard.feed.up { border-color: #3f9a6a; } .tcard.feed.down { border-color: #c0503f; }
+.tch { display: flex; align-items: center; gap: 7px; font-size: 13.5px; flex-wrap: wrap; } .tch span { color: var(--mut); font-size: 12.5px; flex-basis: 100%; }
+.tci { display: flex; gap: 10px; align-items: center; margin: 8px 0; }
+.tcart { width: 58px; height: 58px; flex: none; } .tcart .art { width: 100%; height: 100%; }
+.tci b { display: block; font-size: 14px; line-height: 1.2; } .tci span, .tci small { display: block; font-size: 12px; color: var(--mut); } .tci em { font-style: normal; font-weight: 700; color: var(--tx); }
+.tbtns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; } .tbtns .btn { min-height: 38px; padding: 6px 4px; font-size: 12px; }
+.treact { display: flex; gap: 6px; margin-top: 8px; } .treact button { flex: 1; padding: 6px 0; border-radius: 10px; background: rgba(255,255,255,.07); border: 1px solid var(--line2); font-size: 20px; cursor: pointer; }
+.treact button:hover { transform: scale(1.08); }
+.tcard .tx { position: absolute; top: 4px; right: 6px; background: none; border: 0; color: var(--mut); font-size: 18px; cursor: pointer; }
+.tgoal { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: rgba(201,162,74,.08); border: 1px solid rgba(201,162,74,.35); }
+.tgoal.done { background: rgba(63,154,106,.12); border-color: rgba(63,154,106,.5); }
+.tgh { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; } .tgh span { font-size: 12.5px; color: var(--mut); }
+.tgoal i { display: block; height: 7px; margin: 6px 0 5px; border-radius: 7px; background: rgba(255,255,255,.08); overflow: hidden; }
+.tgoal u { display: block; height: 100%; background: linear-gradient(90deg, #b8862f, #f1cf7c); transition: width .5s; } .tgoal.done u { background: linear-gradient(90deg, #2f8f6a, #7fe0b0); }
+.tgoal small { font-size: 11.5px; color: var(--mut); }
+.mvp { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: linear-gradient(135deg, rgba(241,207,124,.18), rgba(241,207,124,.05)); border: 1px solid rgba(241,207,124,.5); text-align: left; }
+.mvph { font-size: 15px; } .mvph span { float: right; font-weight: 800; color: var(--brass2); }
+.mvpr { font-size: 13px; color: var(--mut); margin-top: 3px; } .mvpr em { float: right; font-style: normal; color: var(--tx); }
+.mvp small { display: block; margin-top: 6px; font-size: 11.5px; color: var(--mut); }
+.tch .av, .tans .av, .tcard .av { width: 24px; height: 24px; min-width: 24px; flex: none; display: inline-grid; place-items: center; border-radius: 50%; font: 800 12px/1 var(--hd); color: #1d1711; position: relative; }
+.tcard .av i, .tans .av i { display: none; }
+#tbar { top: calc(env(safe-area-inset-top) + 70px); bottom: auto; }
+@media (min-width: 980px) { #tbar { top: auto; bottom: 18px; } }
+.tab-lada > .tadv, .tab-lada > .hand { margin-left: 12px !important; margin-right: 12px !important; width: auto; }
+@media (min-width: 980px) { .dside > .tadv, .dside > .hand { margin-left: 0 !important; margin-right: 0 !important; } }
+.receipt .mvp { background: rgba(160,120,40,.12); border-color: rgba(120,85,25,.45); color: #3a2a16; }
+.receipt .mvph span { color: #8a5a10; } .receipt .mvpr, .receipt .mvp small { color: #6a5a46; } .receipt .mvpr em { color: #3a2a16; }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -3374,7 +3410,7 @@ function ladaHTML() {
     return `${sceneHTML()}<div class="idle card">
 ${goalHTML()}${questsMiniHTML()}${teamRowHTML()}<h2>${first ? 'Twój lombard jest gotowy' : ui.phase === 'closed' ? 'Lombard zamknięty' : 'Dzień ' + S.day}</h2>
 <p>${first ? 'Kupuj taniej, niż coś jest warte. Sprzedawaj drożej, niż kupiłeś. Różnica to Twój zysk.' : 'Dziś przyjdzie ' + visitorsPerDay() + ' klientów. Na koniec dnia czynsz: ' + fmt(rent()) + '.'}</p><button class="howbtn" data-a="howto">❓ Jak grać? (30 sekund)</button>
-${auBannerHTML()}${!S.challenge && !(typeof NET !== 'undefined' && NET.on) && !((dailyDone() || {}).date === warsawDate()) ? `<button class="btn ghost wide dgo" data-a="dailyStart">🎯 Wyzwanie dnia – ten sam zestaw klientów dla wszystkich</button>` : ''}${pawnNewsHTML()}${S.event ? `<div class="evbox ${S.event.bad ? 'bad' : ''}">${icon(S.event.ic)}<div><b>${esc(S.event.t)}</b><span>${esc(S.event.d)}</span></div></div>` : ''}
+${auBannerHTML()}${S.tut >= 3 && S.day >= 2 && !S.challenge && !(typeof NET !== 'undefined' && NET.on) && !((dailyDone() || {}).date === warsawDate()) ? `<button class="btn ghost wide dgo" data-a="dailyStart">🎯 Wyzwanie dnia – ten sam zestaw klientów dla wszystkich</button>` : ''}${pawnNewsHTML()}${S.event ? `<div class="evbox ${S.event.bad ? 'bad' : ''}">${icon(S.event.ic)}<div><b>${esc(S.event.t)}</b><span>${esc(S.event.d)}</span></div></div>` : ''}
 <button class="btn main lg" data-a="open">${icon('bell')} Wpuść klienta</button></div>`;
   }
   if (c.kind === 'quest') return sceneHTML() + questCardHTML(c);
@@ -4665,7 +4701,7 @@ const HAGGLE_SELL = {
 const SB_URL = 'https://uqnplsqlvjltuxjrleza.supabase.co';
 const SB_KEY = 'sb_publishable_ZgXWQtYc56YIbrozDVGDRQ_jwHorPVa'; // klucz publishable (bezpieczny w kodzie strony)
 
-const SHARED = ['money', 'xp', 'level', 'rep', 'debt', 'up', 'shelf', 'stats', 'day', 'market', 'event', 'goal', 'seen', 'catDone', 'best', 'contrib', 'door', 'doorTook', 'rules', 'pawns', 'dvis', 'votes'];
+const SHARED = ['money', 'xp', 'level', 'rep', 'debt', 'up', 'shelf', 'stats', 'day', 'market', 'event', 'goal', 'seen', 'catDone', 'best', 'contrib', 'door', 'doorTook', 'rules', 'pawns', 'dvis', 'votes', 'tday', 'tgDone'];
 const MODE_KEY = 'lombard-v2-mode';
 const PCOL = ['#c9942f', '#3a8fb7', '#5fb37a', '#c25a7a', '#8a6ad1', '#d0703a', '#4bb3a8', '#b8b04a', '#e06b5b', '#7d8fa3'];
 const NET = {
@@ -4920,6 +4956,10 @@ function diffShared(a, b) {
     const y = v.yes.filter(u => !o.yes.includes(u)), n = v.no.filter(u => !o.no.includes(u));
     if (y.length) op.vyes[v.id] = y; if (n.length) op.vno[v.id] = n; if (v.done && !o.done) op.vdone[v.id] = v.res; });
   if (op.vadd.length || Object.keys(op.vyes).length || Object.keys(op.vno).length || Object.keys(op.vdone).length) any = true;
+  const ta = a.tday || {}, tb = b.tday || {}; op.tday = {};
+  Object.keys(tb).forEach(k => { const d = (tb[k] || 0) - (ta[k] || 0); if (d) op.tday[k] = d; });
+  if (Object.keys(op.tday).length) any = true;
+  if ((b.tgDone || 0) !== (a.tgDone || 0)) { op.tgdone = b.tgDone; any = true; }
   if (JSON.stringify(a.rules || null) !== JSON.stringify(b.rules || null)) { op.rules = clone(b.rules); any = true; }
   Object.keys(b.seen || {}).forEach(k => { if (!(a.seen || {})[k]) { op.seen.push(k); any = true; } });
   Object.keys(b.catDone || {}).forEach(k => { if (!(a.catDone || {})[k]) { op.cat.push(k); any = true; } });
@@ -4944,7 +4984,9 @@ function applyOp(st0, op) {
   for (const k in op.up) if ((st.up[k] || 0) !== op.up[k][0]) return null;
   const buying = op.add.length || Object.keys(op.up).length;
   if (buying && (op.num.money || 0) < 0 && st.money + op.num.money < 0) return null;
-  if (op.day) st.dvis = 0;
+  if (op.day) { st.dvis = 0; st.tday = {}; }
+  if (op.tgdone) { if ((st.tgDone || 0) >= op.tgdone) return null; st.tgDone = op.tgdone; }
+  if (op.tday && !op.day) { st.tday = Object.assign({}, st.tday || {}); for (const k in op.tday) st.tday[k] = (st.tday[k] || 0) + op.tday[k]; }
   for (const k in op.num) { if (op.day && k === 'dvis') continue; st[k] = (st[k] || 0) + op.num[k]; }
   st.stats = st.stats || {}; for (const k in op.stats) st.stats[k] = (st.stats[k] || 0) + op.stats[k];
   for (const k in op.up) st.up[k] = op.up[k][1];
@@ -5003,6 +5045,7 @@ async function netFlush() {
         if (failed.length) { failed.forEach(op => { Object.keys(op.pdl || {}).forEach(k => { S.dayLog[k] = (S.dayLog[k] || 0) - op.pdl[k]; }); }); NET.snapDL = clone(S.dayLog); if (!(typeof coopDoorFailed === 'function' && coopDoorFailed(failed))) toast('Ktoś z ekipy był szybszy – część Twojej akcji cofnięto', 'bad'); netRebase(); }
         setNetStatus('ok'); NET.busy = false;
         if (NET.pending.length) netFlushSoon(50);
+        else if (NET.needPull) { NET.needPull = false; netPull().catch(() => { }); }
         return;
       }
       await netPull(); // konflikt: ktoś zapisał wcześniej
@@ -5015,7 +5058,7 @@ async function netFlush() {
 }
 async function netPull() {
   const sh = await rpc('get_shop', { p_shop: NET.shop.id });
-  if (sh.version !== NET.ver) { NET.base = sh.state; NET.ver = sh.version; netRebase(); }
+  if (sh.version > NET.ver || NET.ver == null) { NET.base = sh.state; NET.ver = sh.version; netRebase(); }
 }
 function netRebase() {
   let v = NET.base; NET.pending.forEach(op => { const r = applyOp(v, op); if (r) v = r; });
@@ -5039,7 +5082,7 @@ function netSubscribe() {
   const id = NET.shop.id;
   const ch = NET.sb.channel('shop-' + id, { config: { presence: { key: NET.user.id } } });
   ch.on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'shops', filter: 'id=eq.' + id }, p => {
-    const v = p.new && p.new.version; if (v && v > NET.ver && !NET.busy) netPull().catch(() => { });
+    const v = p.new && p.new.version; if (v && v > NET.ver) { if (!NET.busy) netPull().catch(() => { }); else NET.needPull = true; }
     if (p.new && p.new.name && NET.shop && p.new.name !== NET.shop.name) { NET.shop.name = p.new.name; render(); }
     if (p.new && p.new.code && NET.shop) NET.shop.code = p.new.code;
     if (p.new && p.new.owner && NET.shop && p.new.owner !== NET.shop.owner) { NET.shop.owner = p.new.owner; netMembers(); }
@@ -5055,6 +5098,7 @@ function netSubscribe() {
     NET.pres = ch.presenceState() || {};
     if (ui.tab === 'ekipa') render(); else { const h = $('#hud'); if (h) h.innerHTML = hudHTML(); const n = $('#nav'); if (n) n.innerHTML = navHTML(); const t = $('.teamrow'); if (t) t.outerHTML = teamRowHTML(); }
   });
+  if (typeof teamBcBind === 'function') teamBcBind(ch);
   ch.subscribe(st => {
     if (st === 'SUBSCRIBED') { NET.lastTrack = ''; netTrack(); setNetStatus('ok'); netPull().catch(() => { }); }
     if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') setNetStatus('off');
@@ -5224,7 +5268,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '833aa86788';
+const BUILD = '515211189e';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -6117,7 +6161,7 @@ ACT.ruleSet = v => {
   const _r = render;
   render = function () { if (coopOn()) { S.visit = S.dvis || 0; } return _r.apply(this, arguments); };
   const _sd = startDay;
-  startDay = function () { const d0 = S.day; const out = _sd.apply(this, arguments); if (coopOn() && S.day !== d0) { S.dvis = 0; S.visit = 0; if (NET.snap) NET.snap.dvis = 0; } return out; };
+  startDay = function () { const d0 = S.day; const out = _sd.apply(this, arguments); if (coopOn() && S.day !== d0) { S.dvis = 0; S.visit = 0; S.tday = {}; if (NET.snap) { NET.snap.dvis = 0; NET.snap.tday = {}; } } return out; };
 })();
 /* głosowania */
 const VOTE = { exec: false, busy: {} };
@@ -6190,6 +6234,142 @@ ${mine ? `<small>Czekamy na: ${wait.map(u => esc(nick(u))).join(', ') || '–'}<
     return _up.apply(this, arguments);
   };
 })();
+
+/* ---------- Ekipa: więcej wspólnej zabawy ---------- */
+const TF = { ch: null, asks: {}, myAsk: null, feed: [], seen: {} };
+function teamBcBind(ch) {
+  TF.ch = ch;
+  ch.on('broadcast', { event: 'ask' }, ({ payload: p }) => { if (!p || p.by === NET.user.id) return; TF.asks[p.id] = Object.assign(p, { at: Date.now() }); sfx('tick'); teamBar(); });
+  ch.on('broadcast', { event: 'ans' }, ({ payload: p }) => { if (!p || !TF.myAsk || p.id !== TF.myAsk.id) return; TF.myAsk.ans[p.by] = p; sfx('tick'); toast('radzi: ' + ANS[p.v], '', { nick: p.nick, color: memberColor(p.by) }); if (ui.tab === 'lada') render(); });
+  ch.on('broadcast', { event: 'deal' }, ({ payload: p }) => { if (!p || p.by === NET.user.id) return; TF.feed.push(Object.assign(p, { at: Date.now() })); TF.feed = TF.feed.slice(-2); teamBar(); });
+  ch.on('broadcast', { event: 'react' }, ({ payload: p }) => { if (!p || p.to !== NET.user.id) return; toast('reaguje na Twój interes: ' + p.e, 'gold', { nick: p.nick, color: memberColor(p.by) }); sfx('tick'); });
+}
+function bcSend(event, payload) { try { if (TF.ch && TF.ch.send) TF.ch.send({ type: 'broadcast', event, payload }); } catch (e) { } }
+const ANS = { buy: '👍 Bierz!', no: '👎 Nie bierz', low: '💸 Zbij cenę', sell: '👍 Sprzedawaj', more: '📈 Żądaj więcej' };
+
+/* 1) Zapytaj ekipę o radę */
+function teamAskBtnHTML(c) {
+  if (!coopOn() || !c || ui.phase !== 'talk' || !Object.keys(online()).some(k => k !== NET.user.id)) return '';
+  const mine = TF.myAsk && TF.myAsk.cid === c.seed;
+  const ans = mine ? Object.values(TF.myAsk.ans) : [];
+  return `<div class="tadv">${mine ? `<span class="tadvh">🗣️ Ekipa radzi:</span>${ans.length ? ans.map(a => `<span class="tans">${avHTML(a.by, a.nick, 'xs')}${ANS[a.v]}</span>`).join('') : '<span class="tadvw">czekam na odpowiedzi…</span>'}` :
+    `<button class="btn ghost wide" data-a="teamAsk">🗣️ Zapytaj ekipę o radę</button>`}</div>`;
+}
+ACT.teamAsk = () => {
+  const c = S.cust; if (!c || !coopOn()) return;
+  const sell = c.kind === 'sell';
+  const p = { id: 'a' + Date.now().toString(36), by: NET.user.id, nick: NET.nick, kind: sell ? (c.pawn ? 'pawn' : 'sell') : 'buy', item: clone(c.item), price: c.cur, est: sell ? priceGuess(c) : c.item.paid };
+  TF.myAsk = { id: p.id, cid: c.seed, ans: {} }; bcSend('ask', p); toast('Zapytano ekipę – odpowiedzi pojawią się na karcie', 'good'); render();
+};
+ACT.teamAns = v => { const [id, a] = String(v).split(':'), q = TF.asks[id]; if (!q) return; bcSend('ans', { id, by: NET.user.id, nick: NET.nick, v: a }); delete TF.asks[id]; sfx('tick'); teamBar(); };
+
+/* 2) Reakcje na mocne transakcje */
+function teamDeal(text, prof) { if (!coopOn() || Math.abs(prof) < 250) return; bcSend('deal', { id: 'f' + Date.now().toString(36), by: NET.user.id, nick: NET.nick, text, prof }); }
+ACT.teamReact = v => { const [id, e] = String(v).split('|'), f = TF.feed.find(x => x.id === id); if (!f) return; bcSend('react', { to: f.by, by: NET.user.id, nick: NET.nick, e }); TF.feed = TF.feed.filter(x => x !== f); sfx('tick'); teamBar(); };
+ACT.teamFeedX = v => { TF.feed = TF.feed.filter(x => x.id !== v); teamBar(); };
+
+function teamBar() {
+  let el = document.getElementById('tbar'); if (!el) { el = document.createElement('div'); el.id = 'tbar'; document.body.appendChild(el); }
+  if (!coopOn()) { el.innerHTML = ''; return; }
+  const now = Date.now();
+  Object.keys(TF.asks).forEach(k => { if (now - TF.asks[k].at > 30000) delete TF.asks[k]; });
+  TF.feed = TF.feed.filter(f => now - f.at < 12000);
+  const asks = Object.values(TF.asks).slice(-1).map(q => {
+    const sell = q.kind !== 'buy', opts = sell ? ['buy', 'low', 'no'] : ['sell', 'more', 'no'];
+    return `<div class="tcard ask"><div class="tch">${avHTML(q.by, q.nick, 'xs')}<b>${esc(q.nick)} pyta o radę</b></div>
+<div class="tci"><div class="tcart">${itemArt(q.item, 'tq' + q.id)}</div><div><b>${esc(itemName(q.item))}</b><span>Stan ${q.item.cond}% · ${q.kind === 'buy' ? 'klient daje' : q.kind === 'pawn' ? 'chce pożyczyć' : 'klient chce'} <em>${fmt(q.price)}</em></span><small>${q.kind === 'buy' ? 'kupione za ' + fmt(q.est) : 'na oko warte ~' + fmt(q.est)}</small></div></div>
+<div class="tbtns">${opts.map(o => `<button class="btn ${o === 'no' ? 'ghost' : 'alt'}" data-a="teamAns" data-v="${q.id}:${o}">${ANS[o]}</button>`).join('')}</div></div>`;
+  }).join('');
+  const feed = TF.feed.slice(-1).map(f => `<div class="tcard feed ${f.prof > 0 ? 'up' : 'down'}"><button class="tx" data-a="teamFeedX" data-v="${f.id}">×</button><div class="tch">${avHTML(f.by, f.nick, 'xs')}<b>${esc(f.nick)}</b><span>${esc(f.text)}</span></div>
+<div class="treact">${['👏', '🔥', '😂', '💀'].map(e => `<button data-a="teamReact" data-v="${f.id}|${e}">${e}</button>`).join('')}</div></div>`).join('');
+  const html = asks + feed;
+  if (el.dataset.k !== html) { el.dataset.k = html; el.innerHTML = html; }
+}
+setInterval(teamBar, 2000);
+
+/* 3) Wspólny cel dnia ekipy */
+function teamGoal() { const n = Math.max(1, Math.min(4, (NET.members || []).length || 1)); return nice(600 + n * 450 + S.day * 60 * n); }
+function teamProfit() { return Object.values(S.tday || {}).reduce((a, b) => a + b, 0); }
+function teamGoalHTML() {
+  const t = teamGoal(), p = Math.max(0, teamProfit()), done = (S.tgDone || 0) >= S.day, pct = Math.min(100, Math.round(p / t * 100));
+  return `<div class="tgoal ${done ? 'done' : ''}"><div class="tgh"><b>${done ? '🎉 Cel ekipy osiągnięty!' : '🎯 Cel ekipy na dziś'}</b><span>${fmt(p)} / ${fmt(t)} zysku</span></div><i><u style="width:${pct}%"></u></i><small>${done ? 'Premia dla wszystkich: +300 XP i reputacja' : 'Razem zarabiacie na sprzedaży – premia: +300 XP i +3 reputacji dla całego lombardu'}</small></div>`;
+}
+function teamGoalCheck() {
+  if (!coopOn() || (S.tgDone || 0) >= S.day || teamProfit() < teamGoal()) return;
+  S.tgDone = S.day; gainXP(300); S.rep = clamp(S.rep + 3, 0, 100);
+  netLog('info', '🎉 Ekipa osiągnęła cel dnia!'); toast('🎉 Cel ekipy osiągnięty! +300 XP dla lombardu', 'gold'); sfx('level'); save();
+}
+setInterval(() => { if (coopOn() && (S.tgDone || 0) >= S.day && TF.goalSeen !== S.day) { TF.goalSeen = S.day; } }, 3000);
+
+/* 4) MVP dnia w podsumowaniu */
+function mvpHTML() {
+  const t = S.tday || {}, ks = Object.keys(t); if (!ks.length) return '';
+  const rows = ks.map(k => [k, t[k], (online()[k] && online()[k].nick) || ((NET.members.find(m => m.user_id === k) || {}).nick) || 'gracz']).sort((a, b) => b[1] - a[1]);
+  return `<div class="mvp"><div class="mvph">👑 MVP dnia: <b>${esc(rows[0][2])}</b> <span>${fmt(rows[0][1])}</span></div>${rows.slice(1).map((r, i) => `<div class="mvpr"><span>${i + 2}.</span> ${esc(r[2])} <em>${fmt(r[1])}</em></div>`).join('')}<small>Zysk ekipy dziś: ${fmt(teamProfit())}${(S.tgDone || 0) >= S.day ? ' · 🎯 cel osiągnięty' : ''}</small></div>`;
+}
+
+/* 5) Przekaż klienta ekipie */
+function handBtnHTML(c) {
+  if (!coopOn() || !c || ui.phase !== 'talk' || c.kind === 'redeem' || c.kind === 'quest' || c.done) return '';
+  return `<button class="btn ghost wide hand" data-a="teamHand">🤝 Przekaż klienta ekipie</button>`;
+}
+ACT.teamHand = () => {
+  const c = S.cust; if (!c || !coopOn() || c.done || ui.phase !== 'talk') return;
+  const e = { id: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), c: clone(Object.assign({}, c, { doorId: undefined, from: NET.nick })), at: Date.now(), exp: Date.now() + 60000 };
+  delete e.c.checks; e.c.checks = {};
+  DOOR.at[e.id] = Date.now();
+  S.door = (S.door || []).concat([e]); S.dvis = Math.max(0, (S.dvis || 0) - 1); S.visit = S.dvis;
+  S.cust = null; ui.phase = 'open'; clearTimeout(nextT);
+  toast('🤝 Klient czeka przy drzwiach na kogoś z ekipy', 'good'); save(); netFlushSoon(30); render();
+};
+
+/* podpięcie pod grę */
+(function () {
+  const _sell = sell;
+  sell = function (price) {
+    const c = S.cust, it = c && S.shelf.find(x => x.uid === c.item.uid), paid = it ? it.paid : 0, name = it ? itemName(it) : '';
+    const m0 = S.money; _sell.apply(this, arguments);
+    if (!it || S.shelf.some(x => x.uid === it.uid) || !coopOn()) return;
+    const prof = (S.money - m0) - paid;
+    S.tday = Object.assign({}, S.tday || {}); S.tday[NET.user.id] = (S.tday[NET.user.id] || 0) + prof;
+    teamDeal('sprzedał(a) ' + name + ' – ' + (prof >= 0 ? 'zysk +' : 'strata ') + fmt(prof), prof);
+    teamGoalCheck(); save();
+  };
+  const _buy = buy;
+  buy = function (price) {
+    const c = S.cust, had = ui.reveal; _buy.apply(this, arguments);
+    const r = ui.reveal; if (!coopOn() || !r || r === had || !c || r.it !== c.item) return;
+    const v = marketVal(c.item) - price;
+    if (r.stamp[0] === 'JACKPOT' || r.stamp[0] === 'PODRÓBKA' || r.stamp[0] === 'KRADZIONE') teamDeal((r.stamp[0] === 'JACKPOT' ? 'trafił(a) JACKPOT: ' : r.stamp[0] === 'PODRÓBKA' ? 'kupił(a) podróbkę: ' : 'kupił(a) kradzione: ') + itemName(c.item), r.stamp[0] === 'JACKPOT' ? Math.max(300, v) : -Math.max(300, price));
+  };
+  const _lada = ladaHTML;
+  ladaHTML = function () {
+    let h = _lada.apply(this, arguments); const c = S.cust;
+    if (!coopOn()) return h;
+    if (c && ui.phase === 'talk' && c.kind !== 'redeem') h = h.replace('<div class="actbar">', teamAskBtnHTML(c) + handBtnHTML(c) + '<div class="actbar">');
+    return h;
+  };
+  const _door = doorCardHTML;
+  doorCardHTML = function () { const g = goalHTML(), h = _door.apply(this, arguments); return g ? h.replace(g, teamGoalHTML()) : h.replace('<div class="idle card doorcard">', '<div class="idle card doorcard">' + teamGoalHTML()); };
+  const _ov = overlayHTML;
+  overlayHTML = function () { let h = _ov.apply(this, arguments); if (ui.summary && coopOn() && h) h = h.replace('<small class="kick">', mvpHTML() + '<small class="kick">'); return h; };
+})();
+
+/* ---------- Zabezpieczenia znalezione testami ---------- */
+(function () {
+  // nowy gracz nie wyda całej kasy na ulepszenia przed pierwszym klientem (pułapka bez wyjścia)
+  const _up = ACT.up;
+  ACT.up = function (v) {
+    if (S.tut < 3 && !(typeof NET !== 'undefined' && NET.on)) { toast('Najpierw obsłuż pierwszych klientów – ulepszenia odblokują się po samouczku', 'bad'); return; }
+    return _up.apply(this, arguments);
+  };
+  const _ds = ACT.dailyStart;
+  ACT.dailyStart = function () { if (S.tut < 3) { toast('Wyzwanie dnia będzie dostępne po samouczku', 'bad'); return; } return _ds.apply(this, arguments); };
+})();
+
+/* ekipa: zapasowe pobieranie stanu, gdy jakieś powiadomienie z serwera zginie */
+setInterval(() => { if (typeof NET !== 'undefined' && NET.on && NET.shop && !NET.busy && document.visibilityState === 'visible') netPull().catch(() => { }); }, 8000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && typeof NET !== 'undefined' && NET.on && NET.shop && !NET.busy) netPull().catch(() => { }); });
 
 /* ---------- Ciągłe animacje: neon i inne pętle nie restartują się przy odświeżeniu widoku ---------- */
 function syncLoops() {
