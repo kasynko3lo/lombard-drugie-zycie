@@ -3146,8 +3146,14 @@ const UPS = [
   { id: 'shelf', n: 'Nowe półki', d: 'Więcej miejsca na towar (+3 miejsca).', ic: 'box', cost: [500, 1500, 4000, 10000, 25000] },
   { id: 'window', n: 'Witryna i oświetlenie', d: 'Kupujący płacą więcej za Twój towar.', ic: 'sparkle', cost: [900, 3500, 12000] },
   { id: 'ads', n: 'Reklama w okolicy', d: 'Więcej klientów dziennie i rzadsze przedmioty.', ic: 'mega', cost: [700, 3000, 11000] },
-  { id: 'guard', n: 'Ochrona i monitoring', d: 'Mniej oszustów i kradzionego towaru.', ic: 'shield', cost: [800, 4000] }
+  { id: 'guard', n: 'Ochrona i monitoring', d: 'Mniej oszustów i kradzionego towaru.', ic: 'shield', cost: [800, 4000] },
+  { id: 'coffee', n: 'Ekspres do kawy', d: 'Klient z kawą w ręku dłużej się targuje.', ic: 'sparkle', cost: [600, 2200, 7000] },
+  { id: 'terminal', n: 'Terminal płatniczy', d: 'Można płacić kartą, więc częściej ktoś coś kupuje.', ic: 'chart', cost: [700, 2600, 8000] },
+  { id: 'workshop', n: 'Warsztat naprawczy', d: 'Czyścisz i naprawiasz to, co kupisz. Lepszy stan, wyższa wartość.', ic: 'box', cost: [1200, 4500, 14000] },
+  { id: 'van', n: 'Bus dostawczy', d: 'Sam wozisz towar do hurtowni, więc hurtownik płaci więcej.', ic: 'box', cost: [1000, 3500, 9000] },
+  { id: 'ac', n: 'Klimatyzacja i gabloty', d: 'Towar na półkach wolniej traci na wartości.', ic: 'shield', cost: [900, 3200] }
 ];
+const wsRate = () => .55 + .07 * (S.up.van || 0);
 const slots = () => 6 + S.up.shelf * 3;
 function visitorsPerDay() { return Math.max(3, 6 + S.up.ads + Math.min(3, Math.floor(S.level / 3)) + ((S.event && S.event.vis) || 0)); }
 const rent = () => nice((60 + S.day * 6 + S.up.shelf * 25) * (typeof diffK === 'function' ? diffK('rent') : 1));
@@ -3157,7 +3163,7 @@ let S;
 function fresh() {
   return {
     v: 2, money: 1500, day: 1, xp: 0, level: 1, rep: 50, uid: 1, debt: 0,
-    up: { loupe: 0, laptop: 0, shelf: 0, window: 0, ads: 0, guard: 0 },
+    up: { loupe: 0, laptop: 0, shelf: 0, window: 0, ads: 0, guard: 0, coffee: 0, terminal: 0, workshop: 0, van: 0, ac: 0 },
     shelf: [], visit: 0, cust: null, dayLog: { buy: 0, sell: 0, spent: 0, earned: 0, profit: 0 },
     market: {}, event: null, tut: 0, best: 0,
     stats: { bought: 0, sold: 0, profit: 0, fakes: 0, jackpots: 0 },
@@ -3367,7 +3373,7 @@ function nextVisitor() {
   else if (S.tut === 2 && S.shelf.length) { c = makeBuyer(S.shelf[0]); S.tut = 3; }
   else if ((c = pawnVisitor() || qDeliverVisitor() || qOfferVisitor())) { }
   else {
-    const pBuy = S.shelf.length ? clamp(.22 + S.shelf.length * .08, .22, .6) : 0;
+    const tb = .06 * (S.up.terminal || 0), pBuy = S.shelf.length ? clamp(.22 + tb + S.shelf.length * .08, .22, .6 + tb) : 0;
     // gwarancja: po 2 klientach bez kupującego następny chce coś kupić (jeśli jest co)
     if ((S.nb || 0) >= 2 || rnd() < pBuy) c = makeBuyer();
     if (!c) c = S.day >= 2 && rnd() < .24 ? makePawnSeller() : makeSeller();
@@ -3442,6 +3448,7 @@ function buy(price) {
   if (S.shelf.some(x => x.uid === it.uid)) return;
   if (c.pawn) { pawnTake(c, price); return; }
   if (S.shelf.length >= slots()) { toast('Brak miejsca na półkach! Sprzedaj coś albo dokup półki.', 'bad'); return; }
+  if (S.up.workshop && !it.fake && it.cond < 99) { const c0 = it.cond; it.cond = Math.min(99, it.cond + 6 * S.up.workshop); setTimeout(() => toast('🔧 Warsztat: stan ' + c0 + '% → ' + it.cond + '%', 'good'), 1600); }
   S.money -= price; it.paid = price; it.tag = nice(Math.max(price * 1.1, marketVal(it) * 1.05)); it.days = 0;
   if (it.fake) it.tag = nice(price * 1.3);
   it.bv = S.vc || 0; it.bt = Date.now(); S.shelf.unshift(it); S.stats.bought++; S.dayLog.buy++; S.dayLog.spent += price;
@@ -3483,7 +3490,7 @@ function gainXP(x) {
 function quickSell(uid) {
   const it = S.shelf.find(x => x.uid === uid); if (!it) return;
   if (S.cust && !S.cust.done && S.cust.kind === 'buy' && S.cust.item.uid === uid) { toast('Ten przedmiot ogląda teraz klient przy ladzie', 'bad'); return; }
-  const p = nice(Math.max(5, (it.fake ? it.base * .05 : marketVal(it)) * .55));
+  const p = nice(Math.max(5, (it.fake ? it.base * .05 : marketVal(it)) * wsRate()));
   S.shelf = S.shelf.filter(x => x.uid !== it.uid); S.money += p;
   const prof = p - it.paid; goalAdd('profit', Math.max(0, prof)); qEvent('sell', { prof }); S.dayLog.earned += p; S.dayLog.profit += prof; S.stats.profit += prof; gainXP(Math.max(0, prof * .4));
   sfx('cash'); toast('Hurtownik zapłacił ' + fmt(p), prof >= 0 ? 'good' : 'bad'); ui.sheet = null; save(); render();
@@ -4086,7 +4093,7 @@ ${pawnsPageHTML()}
 <p class="hint">Stuknij przedmiot, żeby zmienić cenę na metce. Zbyt wysoka metka odstrasza kupujących.</p></div>`;
 }
 function sheetHTML(it) {
-  const mv = marketVal(it), qs = nice(Math.max(5, (it.fake ? it.base * .05 : mv) * .55));
+  const mv = marketVal(it), qs = nice(Math.max(5, (it.fake ? it.base * .05 : mv) * wsRate()));
   const mx = nice(Math.max(mv * 2.2, it.paid * 2, 50));
   return `<div class="sheet card"><button class="x" data-a="closeOver" aria-label="Zamknij">${icon('x')}</button>
 <div class="hero r${it.rar}">${itemArt(it, 's')}</div><h3>${esc(itemName(it))}</h3>
@@ -4107,7 +4114,12 @@ const UP_FX = {
   shelf: l => 'Miejsca na półkach: ' + (6 + l * 3),
   window: l => 'Kupujący płacą: +' + l * 10 + '%',
   ads: l => 'Klientów dziennie: ' + (6 + l + Math.min(3, Math.floor(S.level / 3))),
-  guard: l => 'Wykrywanie kradzieży: ' + pc(Math.min(1, .5 + l * .25))
+  guard: l => 'Wykrywanie kradzieży: ' + pc(Math.min(1, .5 + l * .25)),
+  coffee: l => 'Cierpliwość klientów: +' + l,
+  terminal: l => 'Szansa na kupującego: +' + l * 6 + '%',
+  workshop: l => 'Stan po naprawie: +' + l * 6 + ' pkt',
+  van: l => 'Hurtownik płaci: ' + Math.round((.55 + .07 * l) * 100) + '%',
+  ac: l => 'Tanienie zalegającego towaru: −' + Math.round(l * 35) + '%'
 };
 function upHTML() {
   const next = LVL_XP[S.level], prev = LVL_XP[S.level - 1] || 0, nu = (UNLOCK[S.level] || []).map(id => CAT[id].n);
@@ -6391,6 +6403,11 @@ function upArt(id) {
     shelf: `${_R(6, 6, 52, 52, 2, '#4a2c14')}${_rep(3, i => _R(6, 20 + i * 16, 52, 4, 1, '#a8743a'))}${_R(12, 10, 8, 10, 1, '#e84a3a')}${_R(24, 12, 10, 8, 1, '#3a8ad8')}${_C(44, 15, 5, '#f2c23a')}${_R(14, 28, 14, 8, 1, '#3ab86a')}${_R(36, 26, 8, 10, 1, '#d8b45a')}${_R(12, 44, 10, 8, 1, '#8a4ad8')}${_C(40, 48, 5, '#e8e8e8')}`,
     window: `${_R(6, 10, 52, 44, 3, '#3a2a1a')}${_R(10, 14, 44, 36, 1, '#ffe9a8', 'opacity=".9"')}${_C(32, 32, 8, '#d8b45a')}${_rep(6, i => _L(`M32 32l${Math.cos(i) * 16} ${Math.sin(i) * 16}`, '#fff', 1.5, 'opacity=".8"'))}${_P('M10 14l16 0-16 20z', '#fff', 'opacity=".5"')}`,
     ads: `${_R(8, 10, 48, 30, 2, '#e84a3a')}${_T(32, 24, 9, 'SALE', '#fff', 900)}${_T(32, 35, 7, '-50%', '#ffe84a', 900)}${_L('M20 40v18M44 40v18', '#5a5a5a', 3)}${_C(52, 8, 4, '#fff6c8', 'filter="url(#hglow)"')}`,
+    coffee: `${_R(12, 6, 40, 10, 3, '#2a2a2e')}${_R(15, 14, 34, 40, 4, '#4a4a52')}${_R(15, 50, 34, 6, 2, '#2a2a2e')}${_R(28, 18, 8, 6, 1, '#9aa1a8')}${_C(44, 11, 2.5, '#e84a3a')}${_P('M23 36h18l-2.5 13h-13z', '#f2ece0')}${_L('M41 39q6 0 4 5q-1.5 3-5 2.5', '#f2ece0', 2.2)}${_L('M29 33q-3-3 0-6M35 33q3-3 0-6', '#fff', 1.4, 'opacity=".6"')}`,
+    terminal: `${_R(16, 6, 28, 52, 6, '#26282c')}${_R(20, 10, 20, 14, 2, '#5fd38a')}${_T(30, 20, 7, 'OK', '#0d3a1e', 900)}${_rep(9, i => _R(20.5 + (i % 3) * 7, 28 + Math.floor(i / 3) * 7, 5, 5, 1.2, i === 8 ? '#3ab86a' : '#9aa1a8'))}${_R(34, 34, 24, 15, 2.5, '#d8b45a', 'transform="rotate(-18 46 41)"')}${_R(37, 38, 6, 4, 1, '#f6e3a0', 'transform="rotate(-18 46 41)"')}`,
+    workshop: `${_R(4, 46, 56, 9, 2, '#8a5a2e')}${_L('M8 55v6M56 55v6', '#5a3a1a', 3)}${_L('M14 42L36 20', '#9aa1a8', 6)}${_C(40, 16, 8, '#9aa1a8')}${_P('M40 8l5 0 2 6-5 3-4-4z', '#8a5a2e')}${_L('M48 42L34 28', '#e84a3a', 6)}${_L('M33 27L26 20', '#d8d8d8', 2.5)}`,
+    van: `${_R(4, 16, 38, 30, 3, '#ece4d0')}${_P('M42 24h9l7 11v11H42z', '#d8b45a')}${_P('M45 27h5l5 7h-10z', '#1a3a6a')}${_T(23, 35, 8, 'HURT', '#6a3a1a', 900)}${_C(15, 47, 6, '#1d1d1f')}${_C(15, 47, 2.4, '#aaa')}${_C(48, 47, 6, '#1d1d1f')}${_C(48, 47, 2.4, '#aaa')}`,
+    ac: `${_R(6, 8, 52, 22, 4, '#e6ecf0')}${_rep(4, i => _L(`M12 ${16 + i * 3}h34`, '#9aa8b2', 1.4))}${_C(51, 14, 2, '#5fd38a')}${_rep(3, i => _L(`M${18 + i * 14} 36v16M${11 + i * 14} 44h14M${13 + i * 14} 39l10 10M${23 + i * 14} 39l-10 10`, '#8fd0ff', 1.8))}`,
     guard: `${_P('M32 6l22 8v16q0 18-22 28q-22-10-22-28V14z', '#2a6ad8')}${_P('M32 12l16 6v12q0 12-16 20z', '#fff', 'opacity=".2"')}${_P('M22 30l7 7 13-14', 'none', 'stroke="#fff" stroke-width="4"')}`
   };
   return `<svg viewBox="0 0 64 64" class="upa">${A[id] || ''}</svg>`;
@@ -7434,7 +7451,7 @@ function diffK(k) { return DIFF[diffId()][k]; }
   const _ad = advanceDay;
   advanceDay = function () {
     const r = _ad.apply(this, arguments);
-    const a = diffK('age'); let n = 0;
+    const a = diffK('age') * Math.max(0, 1 - .35 * (S.up.ac || 0)); let n = 0;
     if (a) S.shelf.forEach(it => { if (it.days > 5) { if (it.var0 == null) it.var0 = it.var; const nv = Math.max(it.var0 * .75, it.var * (1 - a)); if (nv < it.var) { it.var = +nv.toFixed(3); n++; } } });
     S.aged = n;
     return r;
@@ -8546,4 +8563,11 @@ DESK_MQ.addEventListener ? DESK_MQ.addEventListener('change', () => render()) : 
 boot();
 setTimeout(() => document.body.classList.add('ready'), 50);
 netBoot();
+
+/* ---------- Ekspres do kawy: klienci cierpliwsi ---------- */
+(function () {
+  const pat = c => { const l = S.up.coffee || 0; if (c && l && !c.coffee) { c.pat += l; c.patMax += l; c.coffee = 1; } return c; };
+  const _s = makeSeller; makeSeller = function () { return pat(_s.apply(this, arguments)); };
+  const _b = makeBuyer; makeBuyer = function () { return pat(_b.apply(this, arguments)); };
+})();
 </script></body></html>
