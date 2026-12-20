@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="187e31d50f">
+<meta name="build" content="063ae66d96">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -1232,6 +1232,28 @@ button.hc.on { border-color: #e0533f; background: rgba(224, 83, 63, .25); }
 .tile.eslot.many .pic { width: 46px; flex: none; aspect-ratio: 1; margin: 0; background: rgba(0, 0, 0, .2); box-shadow: none; }
 .tile.eslot.many .pic .ic { width: 24px; height: 24px; margin: 0; }
 .tile.eslot.many b { font-size: 15px; } .tile.eslot.many div:last-child { display: flex; flex-direction: column; gap: 2px; }
+/* ===== kontrole w trakcie dnia ===== */
+.intent.in-tax { --ic: #9aa8c0; } .intent.in-police { --ic: #5a8ae0; }
+.inspcard .note b { color: var(--tx); }
+.rcpts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.rcpt { min-width: 0; display: flex; flex-direction: column; gap: 1px; padding: 8px 9px; text-align: left; border-radius: 6px; border: 2px solid transparent; background: repeating-linear-gradient(180deg, #fbf6e8 0 17px, #f1ead6 17px 18px); color: #2a2118; font: 500 11.5px var(--mono); box-shadow: 0 2px 0 rgba(0, 0, 0, .3); }
+.rcpt small { color: #8a7a60; font-size: 10px; } .rcpt b { font: 700 12.5px/1.15 var(--bd, Inter, sans-serif); margin-bottom: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.rcpt span { display: flex; justify-content: space-between; gap: 6px; } .rcpt em { font-style: normal; font-weight: 700; }
+.rcpt .tot { border-top: 1px dashed #b8a888; margin-top: 2px; padding-top: 2px; }
+.rcpt.on { border-color: #e0533f; background: repeating-linear-gradient(180deg, #ffe8e2 0 17px, #f8dcd4 17px 18px); }
+.rcpt.on::after { content: 'DO KOREKTY'; align-self: flex-end; margin-top: 3px; font: 800 10px var(--hd); color: #c0392b; border: 2px solid #c0392b; padding: 0 4px; transform: rotate(-6deg); }
+.pchips { display: grid; gap: 6px; margin-top: 8px; }
+.pchip { display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; border-radius: 12px; border: 2px solid var(--line); background: rgba(0, 0, 0, .2); text-align: left; color: var(--tx); }
+.pchip .pa { width: 44px; height: 44px; flex: none; border-radius: 8px; background: #2a2016; display: grid; place-items: center; }
+.pchip .pa .art { width: 40px; height: 40px; }
+.pchip b { display: block; font: 600 14px/1.15 var(--hd); } .pchip .flag { position: static; display: inline-block; margin-top: 2px; }
+.pchip.on { border-color: #5a8ae0; background: rgba(90, 138, 224, .15); }
+.ires { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 10px 0 4px; padding: 12px; border-radius: 14px; text-align: center; }
+.ires b { font: 700 22px var(--hd); } .ires span { font-size: 12.5px; color: var(--mut); }
+.ires.good { background: rgba(95, 179, 122, .12); border: 1px solid rgba(95, 179, 122, .4); } .ires.good b { color: #8fe0a6; }
+.ires.bad { background: rgba(224, 83, 63, .1); border: 1px solid rgba(224, 83, 63, .4); } .ires.bad b { color: #ff8a7a; }
+.ilines p { margin: 4px 0; font-size: 13px; }
+.inspcard .note > span { flex: 1; min-width: 0; }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -5787,7 +5809,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '187e31d50f';
+const BUILD = '063ae66d96';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -7183,6 +7205,145 @@ const mDots = lv => `<span class="mlv" title="Trudność">${[0, 1, 2, 3, 4].map(
   document.addEventListener('pointermove', e => { const m = ui.mini; if (!m || m.v !== 'uv') return; const b = $('#mbox'); if (!b) return; const r = b.getBoundingClientRect(); b.style.setProperty('--x', ((e.clientX - r.left) / r.width * 100) + '%'); b.style.setProperty('--y', ((e.clientY - r.top) / r.height * 100) + '%'); });
   document.addEventListener('pointerdown', e => { const m = ui.mini; if (!m || m.v !== 'uv') return; const b = $('#mbox'); if (!b) return; const r = b.getBoundingClientRect(); b.style.setProperty('--x', ((e.clientX - r.left) / r.width * 100) + '%'); b.style.setProperty('--y', ((e.clientY - r.top) / r.height * 100) + '%'); }, true);
 })();
+
+/* ===== Kontrole w trakcie dnia: skarbówka i policja przychodzą do lady (gra solo) ===== */
+INTENT.tax = ['📂', 'KONTROLA SKARBOWA', 'Urzędnik sprawdza Twoje paragony'];
+INTENT.police = ['🚓', 'KONTROLA POLICJI', 'Policja sprawdza towar na półkach'];
+SHIRT.tax = '#3a3d44'; SHIRT.police = '#1f3560';
+const inspSolo = () => !S.challenge && !(typeof NET !== 'undefined' && NET.on) && S.tut >= 3 && S.day >= 2;
+const taxMax = () => nice(Math.min(Math.max(150, S.money * .08), 300 + S.day * 30));
+let INSP_T = 0;
+(function () {
+  // poranne kontrole z komunikatem zostają tylko w ekipie; solo – zaplanuj wizytę w ciągu dnia
+  const sk = EV2.find(e => e.id === 'skarbowka'); if (sk) { const ok = sk.ok; sk.ok = () => ok() && typeof NET !== 'undefined' && NET.on; }
+  const _ad = advanceDay;
+  advanceDay = function () {
+    const solo = !(typeof NET !== 'undefined' && NET.on);
+    // w solo policja nie konfiskuje „z automatu” rano – przychodzi osobiście
+    const keep = solo ? S.shelf.filter(i => i.stolen) : [];
+    if (solo) keep.forEach(i => { i.stolen = false; i._st = 1; });
+    _ad.apply(this, arguments);
+    if (solo) S.shelf.forEach(i => { if (i._st) { i.stolen = true; delete i._st; } });
+    S.insp = null;
+    if (!solo || S.day < 3) return;
+    const n = visitorsPerDay(), at = 2 + Math.floor(rnd() * Math.max(1, n - 3));
+    const stolen = S.shelf.some(i => i.stolen);
+    if (stolen && rnd() < .5) S.insp = { t: 'police', at };
+    else if (!stolen && rnd() < .05) S.insp = { t: 'police', at };
+    else if (S.money > 600 && rnd() < .14) S.insp = { t: 'tax', at };
+  };
+  const _nv = nextVisitor;
+  nextVisitor = function () {
+    const q = S.insp;
+    if (!q || q.done || !inspSolo() || S.visit < q.at - 1 || S.visit >= visitorsPerDay() || (S.pday && S.day > S.pday)) return _nv.apply(this, arguments);
+    clearTimeout(nextT); S.cust = null; S.visit++; S.vc = (S.vc || 0) + 1; q.done = true;
+    const seed = ri(1, 1e9), police = q.t === 'police';
+    S.cust = {
+      kind: 'insp', t: q.t, type: q.t, seed, name: police ? 'Sierżant ' + pick(['Kowalczyk', 'Mazur', 'Wójcik', 'Zając', 'Krawczyk']) : 'Inspektor ' + pick(['Nowicka', 'Lewandowski', 'Grabowska', 'Pawlak', 'Dudek']),
+      mood: 0, pat: 3, patMax: 3, stage: 'start', sel: [],
+      said: police ? (S.shelf.some(i => i.stolen) ? 'Dzień dobry, policja. Mamy zgłoszenie, że może pan mieć kradziony towar. Pokaże pan, co jest na półkach?' : 'Dzień dobry, rutynowa kontrola. Rzucę tylko okiem na półki.') : 'Dzień dobry, Urząd Skarbowy. Kontrola dokumentów sprzedaży. Poproszę paragony z ostatnich dni.'
+    };
+    ui.phase = 'talk'; ui.anim = 'enter'; ui.custom = false; ui.my = false;
+    sfx('door'); setTimeout(() => toast(police ? '🚓 Do lombardu weszła policja!' : '📂 Kontrola ze skarbówki!', 'bad'), 600);
+    save(); render();
+  };
+  const _lada = ladaHTML;
+  ladaHTML = function () { const c = S.cust; if (c && c.kind === 'insp') return sceneHTML() + inspCardHTML(c); return _lada.apply(this, arguments); };
+  const _sc = sceneHTML;
+  sceneHTML = function () {
+    const h = _sc.apply(this, arguments), c = S.cust;
+    if (!c || c.kind !== 'insp') return h;
+    const prop = c.t === 'police'
+      ? `<svg class="art" viewBox="0 0 200 200">${_P('M100 30l52 18v44c0 40-26 62-52 76-26-14-52-36-52-76V48z', '#d8b45a', 'stroke="#8a6a20" stroke-width="5"')}${_C(100, 92, 26, '#1f3560')}${_T(100, 99, 18, '★', '#f1cf7c', 900)}${_T(100, 146, 12, 'POLICJA', '#1f3560', 900)}</svg>`
+      : `<svg class="art" viewBox="0 0 200 200">${_R(36, 46, 128, 110, 6, '#c8a060', 'transform="rotate(-6 100 100)"')}${_R(44, 40, 120, 110, 6, '#e8d8b0', 'transform="rotate(4 100 100)"')}${_rep(6, i => _L(`M60 ${66 + i * 13}h${80 - (i % 3) * 14}`, '#7a6a52', 2, 'transform="rotate(4 100 100)"'))}${_C(134, 132, 14, 'none', 'stroke="#c22" stroke-width="3" transform="rotate(4 100 100)"')}${_T(134, 136, 7, 'US', '#c22', 900)}</svg>`;
+    return h.replace('<div class="clock">', `<div class="onctr env ${ui.anim}">${prop}</div><div class="clock">`);
+  };
+})();
+
+/* --- skarbówka: paragony --- */
+function taxDocs() {
+  const r = seeded(hashStr(S.cust.seed + 'tx')), n = 5, errs = 1 + (r() < .55 ? 1 : 0) + (diffId() === 'hard' && r() < .5 ? 1 : 0);
+  const models = Object.values(MODELS).filter(m => m.base < 4000);
+  const docs = Array.from({ length: n }, (_, i) => {
+    const m = models[Math.floor(r() * models.length)], net = Math.round((40 + r() * 900) / 10) * 10, vat = Math.round(net * .23);
+    return { nr: 'PAR/' + (100 + Math.floor(r() * 899)) + '/' + S.day, n: m.brand + ' ' + m.model, net, vat, sum: net + vat, bad: false };
+  });
+  const idx = docs.map((_, i) => i).sort(() => r() - .5).slice(0, errs);
+  idx.forEach(i => { const d = docs[i]; d.bad = true; if (r() < .5) d.sum = d.net + d.vat + (r() < .5 ? -1 : 1) * (10 + Math.round(r() * 8) * 10); else d.vat = d.vat + (r() < .5 ? -1 : 1) * (5 + Math.round(r() * 5) * 5); });
+  return docs;
+}
+function inspCardHTML(c) {
+  const head = `${intentHTML(c.t)}<div class="who"><b>${esc(c.name)}</b><span>${c.t === 'police' ? 'Policja' : 'Urząd Skarbowy'}</span></div><div class="say">${esc(c.said)}</div>`;
+  if (c.stage === 'res') return `<div class="talk card inspcard">${head}${c.resHTML}</div><div class="actbar"><div class="btns"><button class="btn main wide" data-a="inspEnd">Dalej</button></div></div>`;
+  if (c.t === 'tax') {
+    const mx = taxMax();
+    if (c.stage === 'docs') {
+      return `<div class="talk card inspcard">${intentHTML('tax')}<p class="note">${icon('search')}<span>Zanim urzędnik przejrzy segregator, <b>znajdź paragony z błędem</b> (zła suma albo źle policzony VAT 23%) i zaznacz je do korekty. Dobry paragon oznaczony jako błędny też budzi podejrzenia.</span></p>
+<div class="mtime"><div class="mtbar"><i id="ibar" style="width:${c.left / c.time * 100}%"></i></div><span id="isec">${c.left.toFixed(0)} s</span></div>
+<div class="rcpts">${c.docs.map((d, i) => `<button class="rcpt ${c.sel[i] ? 'on' : ''}" data-a="inspDoc" data-v="${i}"><small>${d.nr}</small><b>${esc(d.n)}</b><span>Netto <em>${fmt(d.net)}</em></span><span>VAT 23% <em>${fmt(d.vat)}</em></span><span class="tot">Razem <em>${fmt(d.sum)}</em></span></button>`).join('')}</div></div>
+<div class="actbar"><div class="btns"><button class="btn main wide" data-a="inspDocsDone">Oddaj segregator (${c.sel.filter(Boolean).length} do korekty)</button></div></div>`;
+    }
+    return `<div class="talk card inspcard">${head}<div class="facts"><div><small>Możliwa kara</small><b>do ${fmt(mx)}</b></div><div><small>Ryczałt od ręki</small><b>${fmt(nice(mx * .45))}</b></div></div>
+<p class="note">Pokaż dokumenty i sam znajdź błędy – za wszystko poprawne nie ma kary, a do tego +reputacja. Albo zapłać ryczałt i miej spokój.</p></div>
+<div class="actbar"><div class="btns"><button class="btn ghost" data-a="inspPay">💸 Ryczałt<br><b>${fmt(nice(mx * .45))}</b></button><button class="btn main" data-a="inspDocs">📂 Pokaż dokumenty</button></div></div>`;
+  }
+  // policja
+  const items = S.shelf;
+  if (!items.length) return `<div class="talk card inspcard">${head}<p class="note">Półki są puste – nie ma czego sprawdzać.</p></div><div class="actbar"><div class="btns"><button class="btn main wide" data-a="inspPolice">Proszę bardzo</button></div></div>`;
+  return `<div class="talk card inspcard">${head}<p class="note">${icon('shield')}<span>Możesz <b>sam oddać podejrzany towar</b> – stracisz przedmiot, ale bez mandatu. Jeśli zatrzymasz kradzioną rzecz, a policja ją znajdzie: mandat ${fmt(nice(150 + S.day * 20))} i spadek reputacji.</span></p>
+<div class="pchips">${items.map((it, i) => `<button class="pchip ${c.sel[i] ? 'on' : ''}" data-a="inspSel" data-v="${i}"><span class="pa">${itemArt(it, 'pc' + i)}</span><span><b>${esc(itemName(it))}</b>${it.stolen ? '<em class="flag">kradzione</em>' : it.fake ? '<em class="flag">podróbka</em>' : ''}</span></button>`).join('')}</div></div>
+<div class="actbar"><div class="btns"><button class="btn ghost" data-a="inspPolice">Nie mam nic do ukrycia</button><button class="btn main" data-a="inspPolice" ${c.sel.some(Boolean) ? '' : 'disabled'}>Oddaję zaznaczone (${c.sel.filter(Boolean).length})</button></div></div>`;
+}
+function inspFinish(html, txt, kind) { const c = S.cust; c.stage = 'res'; c.resHTML = html; c.said = txt; clearInterval(INSP_T); toast(txt, kind); sfx(kind === 'bad' ? 'bad' : 'level'); save(); render(); }
+ACT.inspPay = () => {
+  const c = S.cust; if (!c || c.kind !== 'insp' || c.stage !== 'start') return;
+  const f = nice(taxMax() * .45); S.money -= f; S.dayLog.profit -= f;
+  inspFinish(`<div class="ires bad"><b>−${fmt(f)}</b><span>Zapłacony ryczałt</span></div>`, 'Dziękuję, wszystko załatwione. Do widzenia.', '');
+};
+ACT.inspDocs = () => {
+  const c = S.cust; if (!c || c.kind !== 'insp' || c.stage !== 'start') return;
+  c.stage = 'docs'; c.docs = taxDocs(); c.sel = c.docs.map(() => false); c.time = diffId() === 'easy' ? 40 : diffId() === 'hard' ? 24 : 32; c.left = c.time; c.t0 = Date.now();
+  clearInterval(INSP_T);
+  INSP_T = setInterval(() => {
+    const cc = S.cust; if (!cc || cc !== c || c.stage !== 'docs') return clearInterval(INSP_T);
+    c.left = Math.max(0, c.time - (Date.now() - c.t0) / 1000);
+    const b = $id('ibar'); if (b) b.style.width = (c.left / c.time * 100) + '%';
+    const s = $id('isec'); if (s) s.textContent = c.left.toFixed(0) + ' s';
+    if (c.left <= 0) ACT.inspDocsDone();
+  }, 250);
+  render();
+};
+ACT.inspDoc = v => { const c = S.cust; if (!c || c.stage !== 'docs') return; c.sel[+v] = !c.sel[+v]; sfx('tick'); render(); };
+ACT.inspDocsDone = () => {
+  const c = S.cust; if (!c || c.stage !== 'docs') return;
+  const bad = c.docs.filter(d => d.bad).length, found = c.docs.filter((d, i) => d.bad && c.sel[i]).length, wrong = c.docs.filter((d, i) => !d.bad && c.sel[i]).length;
+  const mx = taxMax(), raw = Math.min(mx, mx * (bad - found) / bad + mx * .15 * wrong), f = raw > 0 ? nice(raw) : 0;
+  if (f <= 0) {
+    S.rep = clamp(S.rep + 3, 0, 100); gainXP(60);
+    inspFinish(`<div class="ires good"><b>Bez zastrzeżeń</b><span>Znalazłeś wszystkie błędy (${found}/${bad}) · +3 reputacji · +60 XP</span></div>`, 'Wzorowa dokumentacja. Gratuluję, do widzenia!', 'good');
+  } else {
+    S.money -= f; S.dayLog.profit -= f;
+    inspFinish(`<div class="ires bad"><b>Kara: ${fmt(f)}</b><span>Znalezione błędy: ${found}/${bad}${wrong ? ' · źle oznaczone dobre paragony: ' + wrong : ''}</span></div>`, found ? 'Część błędów pan poprawił, ale nie wszystkie. Wystawiam mandat.' : 'Niestety, w papierach są nieprawidłowości. Wystawiam mandat.', 'bad');
+  }
+};
+ACT.inspSel = v => { const c = S.cust; if (!c || c.kind !== 'insp' || c.t !== 'police') return; c.sel[+v] = !c.sel[+v]; sfx('tick'); render(); };
+ACT.inspPolice = (v, e) => {
+  const c = S.cust; if (!c || c.kind !== 'insp' || c.t !== 'police' || c.stage === 'res') return;
+  const btn = e && e.target.closest('.btn'), giveSel = btn && btn.classList.contains('main') && c.sel.some(Boolean);
+  const given = giveSel ? S.shelf.filter((_, i) => c.sel[i]) : [];
+  const kept = S.shelf.filter(it => it.stolen && !given.includes(it));
+  const fine1 = nice(150 + S.day * 20);
+  let lines = [], fine = 0, rep = 0, lost = [];
+  given.forEach(it => { if (it.stolen) { lost.push(it); rep += 2; lines.push(`✅ ${esc(itemName(it))} – zabezpieczone, bez mandatu`); } else lines.push(`↩️ ${esc(itemName(it))} – czyste, oddane z powrotem`); });
+  kept.forEach(it => { if (rnd() < .65) { lost.push(it); fine += fine1; rep -= 8; lines.push(`🚨 ${esc(itemName(it))} – znalezione! Mandat ${fmt(fine1)}`); } else lines.push(`😮‍💨 ${esc(itemName(it))} – policja nie zauważyła`); });
+  S.shelf = S.shelf.filter(it => !lost.includes(it));
+  S.money -= fine; S.dayLog.profit -= fine; S.rep = clamp(S.rep + rep, 0, 100);
+  const clean = !S.shelf.some(i => i.stolen) && !fine;
+  if (clean && !given.some(i => i.stolen) && !kept.length) { S.rep = clamp(S.rep + 2, 0, 100); gainXP(40); lines.push('Wszystko czyste · +2 reputacji · +40 XP'); }
+  const txt = fine ? 'Mamy pana. Towar zabezpieczamy, mandat do zapłaty.' : lost.length ? 'Dziękujemy za współpracę. Towar zabieramy.' : 'Wszystko w porządku. Miłego dnia!';
+  inspFinish(`<div class="ires ${fine ? 'bad' : 'good'}">${fine ? `<b>Mandat: ${fmt(fine)}</b>` : `<b>${lost.length ? 'Bez mandatu' : 'Czysto!'}</b>`}<span>${rep ? (rep > 0 ? '+' : '') + rep + ' reputacji' : ''}</span></div><div class="ilines">${lines.map(l => `<p>${l}</p>`).join('')}</div>`, txt, fine ? 'bad' : 'good');
+};
+ACT.inspEnd = () => { const c = S.cust; if (!c || c.kind !== 'insp') return; c.done = true; ui.phase = 'gone'; ui.anim = 'leave'; render(); goNext(900); };
 
 /* ---------- Ciągłe animacje: neon i inne pętle nie restartują się przy odświeżeniu widoku ---------- */
 function syncLoops() {
