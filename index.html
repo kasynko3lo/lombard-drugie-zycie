@@ -2322,10 +2322,10 @@ const ORIGINS = ['Przyniesione przez wnuczka po dziadku.', 'Pochodzi z likwidacj
 const WEAR = [[85, 'Wygląda jak nowy.'], [65, 'Drobne ślady użytkowania.'], [45, 'Widoczne zarysowania i otarcia.'], [25, 'Mocno wyeksploatowany, liczne uszkodzenia kosmetyczne.'], [0, 'W opłakanym stanie.']];
 
 const CTYPES = {
-  urgent: { n: 'Pilnie potrzebuje gotówki', w: 20, noise: .2, res: .52, ask: 1.05, pat: 5, conc: .45, redeem: .55 },
+  urgent: { n: 'Pilnie potrzebuje gotówki', w: 20, noise: .2, res: .65, ask: 1.05, pat: 5, conc: .45, redeem: .55 },
   trader: { n: 'Sprytny handlarz', w: 14, noise: .05, res: .88, ask: 1.3, pat: 4, conc: .3, redeem: .6 },
   collector: { n: 'Kolekcjoner', w: 6, noise: .06, res: .92, ask: 1.18, pat: 4, conc: .25, redeem: .7 },
-  ignorant: { n: 'Nie zna wartości', w: 16, noise: .55, res: .6, ask: 1.15, pat: 5, conc: .5, redeem: .5 },
+  ignorant: { n: 'Nie zna wartości', w: 16, noise: .55, res: .72, ask: 1.15, pat: 5, conc: .5, redeem: .5 },
   cheater: { n: 'Podejrzany typ', w: 10, noise: .1, res: .72, ask: 1.25, pat: 4, conc: .35, redeem: .08 },
   regular: { n: 'Stały klient', w: 12, noise: .15, res: .72, ask: 1.1, pat: 5, conc: .45, redeem: .75 },
   demanding: { n: 'Bardzo wymagający', w: 8, noise: .1, res: .95, ask: 1.4, pat: 3, conc: .2, redeem: .6 }
@@ -3284,7 +3284,8 @@ function genItem(o = {}) {
   const fake = !o.real && rnd() < c.fk * (o.fakeMul || 1);
   const fl = FLAWS[c.g] || FLAWS.ogolne, gm = GEMS[c.g] || GEMS.ogolne;
   const flaw = !fake && rnd() < .16 ? { n: pick(fl)[0], mult: pick(fl)[1] } : null;
-  const gem = !fake && !flaw && rnd() < (o.gemP || .045) ? { n: pick(gm), mult: +(1.6 + rnd() * 1.6).toFixed(2) } : null;
+  // perełka podnosi wartość, ale przy drogim towarze umiarkowanie (bez „loterii” na setki tysięcy)
+  const gem = !fake && !flaw && rnd() < (o.gemP || .035) ? { n: pick(gm), mult: +((m.base > 15000 ? 1.2 : 1.3) + rnd() * (m.base > 15000 ? .3 : .7)).toFixed(2) } : null;
   return {
     uid: 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), cat: m.cat, brand: m.brand, model: m.model, rar: m.rar, base: m.base, note: m.note,
     cond, fake, flaw, gem, stolen: !!o.stolen, ci: ri(0, PAL.length - 1), var: +(0.85 + rnd() * .3).toFixed(3),
@@ -3358,10 +3359,11 @@ function makeSeller(force = {}) {
   const T = CTYPES[type];
   const o = { model: force.model };
   if (type === 'cheater') { o.fakeMul = 7; o.stolen = rnd() < .35 / (1 + S.up.guard); }
-  if (type === 'ignorant') o.gemP = .14;
+  if (type === 'ignorant') o.gemP = .07;
   // „skarb ze strychu”: klient nie ma pojęcia, że przyniósł coś cennego
-  const treasure = !!force.treasure || (type === 'ignorant' && !force.model && (S.day >= 2 || S.stats.bought >= 2) && rnd() < .35);
-  if (treasure) { o.model = pickRareModel(); o.real = true; o.gemP = .3; }
+  const treasure = !!force.treasure || (type === 'ignorant' && !force.model && (S.day >= 2 || S.stats.bought >= 2) && (S.day - (S.trDay || -9)) >= 3 && rnd() < .1);
+  if (treasure) S.trDay = S.day; // skarb najwyżej raz na 3 dni
+  if (treasure) { o.model = pickRareModel(); o.real = true; o.gemP = .12; }
   if (force.real) o.real = true;
   const it = genItem(o);
   const seed = force.seed || ri(1, 1e9);
@@ -3369,12 +3371,15 @@ function makeSeller(force = {}) {
   // klient nie zna podróbki / wady: wycenia jak oryginał
   const looks = appearVal(it, { flaw: informed, gem: informed && type === 'collector' });
   let perc = informed ? looks : looks * (1 + T.noise * (rnd() * 2 - 1));
-  if (type === 'ignorant') perc *= rnd() < .6 ? .35 + rnd() * .45 : 1 + rnd() * .5;
-  if (type === 'urgent') perc *= .8;
-  if (treasure) perc = marketVal(it) * (.16 + rnd() * .22);
+  if (type === 'ignorant') perc *= rnd() < .35 ? .55 + rnd() * .3 : 1 + rnd() * .5;
+  if (type === 'urgent') perc *= .88;
+  // kto ma naprawdę drogą rzecz, zwykle wie, że jest droga – okazje na drogim towarze są rzadkie
+  const mv0 = marketVal(it);
+  if (mv0 > 15000) perc = Math.max(perc, appearVal(it, { flaw: true, gem: false }) * (mv0 > 80000 ? .85 : .75));
+  if (treasure) perc = mv0 * (.3 + rnd() * .25);
   perc = Math.max(10, perc);
   const ask = nice(perc * T.ask * (.95 + rnd() * .1));
-  const res = nice(Math.min(ask * .97, perc * T.res * (.95 + rnd() * .08)));
+  const res = nice(Math.min(ask * .97, perc * Math.max(T.res, mv0 > 15000 ? .8 : 0) * (.95 + rnd() * .08)));
   return {
     kind: 'sell', type, seed, name: newName(seed), item: it, ask, res, cur: ask, pat: T.pat + 2, patMax: T.pat + 2, conc: T.conc,
     said: treasure ? pick(TREASURE_HELLO) : pick(LINES.hello[type]), mood: 0, est: initEst(it), checks: {}, offer: nice(ask * .6), last: null, treasure
@@ -3391,7 +3396,7 @@ const TREASURE_HELLO = [
 function pickRareModel() {
   const hi = Math.min(5, maxRar() + 1), lo = Math.max(2, hi - 2);
   // skarb ma być miłą niespodzianką, a nie wygraną na loterii – wartość rośnie razem z lombardem
-  const cap = Math.max(4000, (S.money || 0) * 5, (S.level || 1) * 2500);
+  const cap = Math.max(4000, (S.money || 0) * .5, (S.level || 1) * 3000);
   const all = cats().flatMap(c => CAT_ITEMS[c.id] || []).filter(x => x.rar >= lo && x.rar <= hi);
   const pool = all.filter(x => (x.base || x.p || 0) <= cap).length ? all.filter(x => (x.base || x.p || 0) <= cap) : [];
   return pool.length ? pick(pool) : pickModel(maxRar());
