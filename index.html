@@ -1703,6 +1703,14 @@ button.hc.on { border-color: #e0533f; background: rgba(224, 83, 63, .25); }
 .emphead .emt .pr { color: #f2c14e !important; font-weight: 700; }
 .up.camp .upi svg, .up.lux .upi svg { width: 100%; height: 100%; }
 .up.lux.maxed { border-color: rgba(242,193,78,.45); }
+
+.who small.cdesc { display: block; margin-top: 2px; font-size: 12px; font-style: italic; color: var(--mut); opacity: .9; line-height: 1.35; }
+.deal.unk .dnums b.qm { color: var(--mut); letter-spacing: 2px; }
+.verdict.unk { background: rgba(242,193,78,.07); border: 1px dashed rgba(242,193,78,.45); }
+.verdict.unk b { color: #f2e6c8 !important; opacity: 1 !important; }
+.verdict.unk span { color: #cfc4a8 !important; opacity: 1 !important; }
+.verdict.unk span b { color: #f2c14e !important; display: inline; font-size: inherit; }
+.vline.unk b { color: #f2c14e !important; } .vline.unk span { color: #cfc4a8 !important; }
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
 <filter id="matF" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
@@ -3904,6 +3912,24 @@ document.addEventListener('visibilitychange', () => { if (!AC) return; if (docum
 
 /* ===== Interfejs ===== */
 const ui = { catSheet: null, tab: 'lada', phase: 'open', anim: '', reveal: null, summary: null, levelUp: null, eventCard: null, sheet: null, settings: false, intro: false };
+const CDESC = {
+  urgent: ['spieszy się i co chwilę zerka na telefon', 'wygląda na zdenerwowanego – gotówka potrzebna od ręki', 'mówi szybko, jakby ktoś na niego czekał'],
+  trader: ['zna rynek i twardo negocjuje', 'pewny siebie, liczy każdy grosz', 'handluje tym na co dzień – nie da się go łatwo nabrać'],
+  collector: ['ogląda przedmiot z wielką uwagą', 'pasjonat – opowiada o rzeczy z błyskiem w oku', 'zna historię każdej rzeczy, którą przynosi'],
+  ignorant: ['nie bardzo wie, co przyniósł', 'robi porządki i chce się pozbyć gratów', 'pierwszy raz w lombardzie, trochę się rozgląda'],
+  cheater: ['unika patrzenia w oczy', 'nerwowo rozgląda się po sklepie', 'mówi za dużo i za szybko – coś tu nie gra'],
+  regular: ['bywa tu często, wita się jak ze znajomym', 'zna Twój lombard i Twoje ceny'],
+  demanding: ['marudzi i wszystko mu przeszkadza', 'oczekuje traktowania jak VIP'],
+  menel: ['pachnie piwnicą i tanim winem', 'przyszedł prosto spod sklepu']
+};
+const CMOOD = m => m > 0 ? 'zadowolony' : m < 0 ? 'zirytowany' : '';
+function custDescHTML(c) {
+  if (!c || !c.seed) return '';
+  const r = seeded(hashStr(String(c.seed) + 'desc')), list = CDESC[c.type] || ['zwykły klient z osiedla'], d = list[Math.floor(r() * list.length)];
+  let age = ''; try { if (typeof ageOf === 'function') age = ageOf(c) + ' l.'; } catch (e) { }
+  const mood = CMOOD(c.mood || 0);
+  return `<small class="cdesc">${[age, d, mood].filter(Boolean).map(esc).join(' · ')}</small>`;
+}
 const TYPE_N = { urgent: 'Pilnie potrzebuje gotówki', trader: 'Handlarz', collector: 'Kolekcjoner', ignorant: 'Nie zna wartości', cheater: 'Podejrzany typ', regular: 'Stały klient', demanding: 'Wymagający' };
 
 let lastOver = null;
@@ -4000,7 +4026,7 @@ ${auBannerHTML()}${S.tut >= 3 && S.day >= 2 && !S.challenge && !(typeof NET !== 
   return `${sceneHTML()}
 <div class="talk card simple">
   ${intentHTML(c.pawn ? 'pawn' : sell ? 'sell' : 'buy')}${teamRowHTML()}
-  <div class="who"><div><b>${esc(c.name)}</b><small class="${c.type === 'menel' ? 'menel' : ''}">${sell ? TYPE_N[c.type] : 'Chce kupić'}</small>${regChipHTML(c)}</div><div class="patw">${dots(c)}<small>cierpliwość</small></div></div>
+  <div class="who"><div><b>${esc(c.name)}</b><small class="${c.type === 'menel' ? 'menel' : ''}">${sell ? TYPE_N[c.type] : 'Chce kupić'}</small>${custDescHTML(c)}${regChipHTML(c)}</div><div class="patw">${dots(c)}<small>cierpliwość</small></div></div>
   ${c.pawn ? `<div class="pawninfo">${icon('clock')}<span>Pożyczasz <b>${fmt(c.cur)}</b> na ${c.days} dni. Klient odda <b>${fmt(repayOf(c.cur))}</b> – a jak nie wróci, rzecz zostaje u Ciebie.</span></div>` : ''}
   <div class="say m${c.mood}">${esc(c.said)}</div>
   ${tutHint()}
@@ -4021,9 +4047,9 @@ function myPreview(c, o) {
   const ch = sell ? (o >= c.cur ? 'pewna' : r >= .88 ? 'duża' : r >= .7 ? 'średnia' : r >= .5 ? 'mała' : 'bardzo mała – klient może się obrazić')
                   : (o <= c.cur ? 'pewna' : r <= 1.12 ? 'duża' : r <= 1.3 ? 'średnia' : r <= 1.5 ? 'mała' : 'bardzo mała – klient może się obrazić');
   const prof = sell ? (c.pawn ? Math.round(o * PAWN.rate) : priceGuess(c) - o) : o - c.item.paid;
-  const pt = c.pawn ? 'Odsetki: +' + fmt(prof) : prof >= 0 ? 'Zarobisz ok. ' + fmt(prof) : 'Stracisz ok. ' + fmt(-prof);
+  const pt = sell && !c.pawn && !valKnown(c) ? 'Zysk nieznany – nie zrobiłeś wyceny' : c.pawn ? 'Odsetki: +' + fmt(prof) : prof >= 0 ? 'Zarobisz ok. ' + fmt(prof) : 'Stracisz ok. ' + fmt(-prof);
   const cls = /pewna|duża/.test(ch) ? 'good' : ch === 'średnia' ? 'mid' : 'bad';
-  return { cls, t: 'Szansa, że się zgodzi: ' + ch, d: pt, pcls: prof >= 0 ? 'good' : 'bad' };
+  return { cls, t: 'Szansa, że się zgodzi: ' + ch, d: pt, pcls: sell && !c.pawn && !valKnown(c) ? '' : prof >= 0 ? 'good' : 'bad' };
 }
 function myRowHTML(c) {
   const o = ui.myVal || 0, pv = myPreview(c, o), sell = c.kind === 'sell';
@@ -4037,7 +4063,7 @@ function mySheetHTML() {
   const sell = c.kind === 'sell', o = ui.myVal || 0, pv = myPreview(c, o);
   return `<div class="ov low" data-a="myClose"><div class="sheet card mysheet"><button class="x" data-a="myClose" aria-label="Zamknij">${icon('x')}</button>
 <h3>${c.pawn ? 'Ile chcesz pożyczyć?' : sell ? 'Ile chcesz zapłacić?' : 'Za ile chcesz sprzedać?'}</h3>
-<p class="hint">${sell ? 'Klient chce ' + fmt(c.cur) + (c.pawn ? '' : ' · warte ok. ' + fmt(priceGuess(c))) : 'Klient daje ' + fmt(c.cur) + ' · zapłaciłeś ' + fmt(c.item.paid)}</p>
+<p class="hint">${sell ? 'Klient chce ' + fmt(c.cur) + (c.pawn || !valKnown(c) ? '' : ' · warte ok. ' + fmt(priceGuess(c))) : 'Klient daje ' + fmt(c.cur) + ' · zapłaciłeś ' + fmt(c.item.paid)}</p>
 <div class="myin"><input id="myIn" type="number" inputmode="numeric" pattern="[0-9]*" min="1" value="${o || ''}" placeholder="0" aria-label="Twoja kwota"><span>zł</span></div>
 <div class="mysteps">${[-100, -10, 10, 100].map(d => `<button data-a="myStep" data-v="${d}">${d > 0 ? '+' : '−'}${Math.abs(d)}</button>`).join('')}</div>
 <div class="mypv ${pv.cls}" id="myPv"><b>${pv.t}</b><span class="${pv.pcls || ''}">${pv.d}</span></div>
@@ -4049,10 +4075,18 @@ function myUpdate() {
   const el = $('#myPv'); if (el) { el.className = 'mypv small ' + (o ? pv.cls : 'empty'); el.innerHTML = o ? `<b>${pv.t}</b><span class="${pv.pcls || ''}">${pv.d}</span>` : ''; }
   const b = $('#mySend'); if (b) b.disabled = !(o >= 1 && !(sell && o > S.money));
 }
+// wartość przedmiotu klienta jest znana dopiero po wycenie („Ile to warte?”)
+const valKnown = c => !c || c.kind !== 'sell' || !!(c.checks && c.checks.web);
 function priceGuess(c) { return c.est ? Math.round((c.est.lo + c.est.hi) / 2) : marketVal(c.item); }
 const REC_TXT = { theirs: c => c.pawn ? 'POŻYCZ' : c.kind === 'sell' ? 'KUP' : 'SPRZEDAJ', haggle: c => c.kind === 'sell' ? 'ZBIJ CENĘ' : 'PODBIJ CENĘ', dismiss: () => 'NIE' };
 function dealHTML(c) {
-  const sell = c.kind === 'sell', rec = recOf(c), adv = `<div class="adv">👉 Najlepiej teraz: <b>${REC_TXT[rec](c)}</b></div>`;
+  const sell = c.kind === 'sell', rec = recOf(c), adv = sell && S.tut >= 3 ? '' : `<div class="adv">👉 Najlepiej teraz: <b>${REC_TXT[rec](c)}</b></div>`;
+  if (sell && !valKnown(c)) {
+    return `<div class="deal card unk">
+<div class="dnums"><div><small>${c.pawn ? 'Chce pożyczyć' : 'Klient chce'}</small><b data-l="${fmt(c.cur).length}">${fmt(c.cur)}</b>${c.lastMove ? `<em class="mv good">−${fmt(-c.lastMove)}</em>` : ''}</div><div class="vs">vs</div><div><small>To jest warte</small><b class="qm">???</b><em class="mv">nie wiesz</em></div></div>
+<div class="verdict unk"><b>🔍 Najpierw wycena</b><span>Nie wiesz, ile to jest warte. Zrób <b>„Ile to warte?”</b> poniżej, a potem sam zaproponuj cenę.</span></div>
+${myRowHTML(c)}</div>`;
+  }
   if (sell) {
     const V = priceGuess(c), prof = V - c.cur, unsure = !(c.checks && c.checks.web);
     let v;
@@ -4072,6 +4106,7 @@ ${myRowHTML(c)}</div>`;
 }
 function recOf(c) {
   const sell = c.kind === 'sell', canH = c.pat > 1;
+  if (sell && !valKnown(c)) return 'none';
   if (sell && c.cur > S.money) return canH ? 'haggle' : 'dismiss';
   if (sell) {
     const V = priceGuess(c), prof = V - c.cur;
@@ -4082,6 +4117,7 @@ function recOf(c) {
   return prof >= c.item.paid * .3 ? 'theirs' : prof > 0 ? (canH ? 'haggle' : 'theirs') : canH ? 'haggle' : 'dismiss';
 }
 function verdictOf(c) {
+  if (c.kind === 'sell' && !valKnown(c)) return ['unk', '❓ WARTOŚĆ NIEZNANA', 'Zrób wycenę, zanim zapłacisz'];
   if (c.kind === 'sell') {
     const V = priceGuess(c), prof = V - c.cur;
     if (c.pawn) return V >= c.cur * 1.1 ? ['good', '✅ BEZPIECZNIE', 'Rzecz jest warta więcej niż pożyczka.'] : ['bad', '⚠️ RYZYKOWNIE', 'Rzecz jest warta mniej niż pożyczka.'];
@@ -4093,7 +4129,7 @@ function verdictOf(c) {
 function actbarHTML(c) {
   if (ui.phase !== 'talk') return `<div class="actbar wait"><span>${ui.phase === 'done' ? 'Transakcja zawarta' : 'Klient wychodzi…'}</span></div>`;
   const sell = c.kind === 'sell', lowMoney = sell && c.cur > S.money, rec = recOf(c);
-  const R = k => rec === k ? ' rec' : '';
+  const R = k => rec === k && (!sell || S.tut < 3) ? ' rec' : '';
   const vv = verdictOf(c);
   return `<div class="actbar"><div class="vline ${vv[0]}"><b>${vv[1]}</b><span>${vv[2]}</span></div><div class="btns three">
   <button class="btn ghost${R('dismiss')}" data-a="dismiss">${icon('x')}<span>Nie</span><small>odpraw</small></button>
