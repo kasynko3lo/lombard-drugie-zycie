@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="8490ea2fda">
+<meta name="build" content="541f5060be">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -1358,6 +1358,9 @@ button.hc.on { border-color: #e0533f; background: rgba(224, 83, 63, .25); }
 .tpaper b { font: 700 12px Inter, sans-serif; margin: 4px 0; text-align: center; } .tpaper span { display: flex; justify-content: space-between; width: 100%; border-top: 1px dashed #b8a888; padding-top: 3px; } .tpaper em { font-style: normal; font-weight: 800; }
 @keyframes tpOut { 0% { transform: translateY(40px) scaleY(.1); opacity: 0; } 30% { transform: translateY(-40px) scaleY(1); opacity: 1; } 100% { transform: translateY(-60px); opacity: 1; } }
 .paper p, .paper { color: #2a2118; } .paper .pd { color: #7a6a52; }
+.tsay { margin: 10px 2px 0; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, .07); font-size: 13px; color: #e8ecf0; } .tsay b { color: var(--brass2); }
+.ov.noanim, .ov.noanim .term, .ov.noanim .modal { animation: none !important; }
+.tscr .tl.msg { color: #0f2a12 !important; opacity: 1 !important; filter: none; } .tscr .tl.msg { text-shadow: none; }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -5915,7 +5918,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '8490ea2fda';
+const BUILD = '541f5060be';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -7662,7 +7665,11 @@ const ageOf = c => { const t = gameDate(), b = new Date(idOf(c).birth); let a = 
   const _sell = sell;
   sell = function (price) {
     const c = S.cust, m0 = S.money, r = _sell.apply(this, arguments);
-    if (docsOn() && c && c.done && S.money > m0) { clearTimeout(nextT); ui.term = { name: itemName(c.item), price, typed: '', pay: null, st: 'enter' }; render(); }
+    if (docsOn() && c && c.done && S.money > m0) {
+      const need = c.payWith || (rnd() < .55 ? 'card' : 'cash');
+      c.said = need === 'card' ? pick(['Biorę! Płacę kartą.', 'Super, zapłacę kartą – może być zbliżeniowo?', 'Dobra, to kartą poproszę.']) : pick(['Biorę! Płacę gotówką.', 'Dobra, mam odliczone w gotówce.', 'Gotówką, proszę, bo karta mi się nie domaga.']);
+      clearTimeout(nextT); ui.term = { name: itemName(c.item), price, typed: '', pay: null, st: 'enter', need, say: c.said }; render();
+    }
     return r;
   };
   const _nv = nextVisitor;
@@ -7683,7 +7690,8 @@ function idCardHTML(c) {
 }
 function ctrHTML() {
   const c = S.cust, k = ui.ctr, d = idOf(c), today = dstr(gameDate());
-  const wrap = (t, inner) => `<div class="ov mini"><div class="card modal ctrm"><small class="kick">${t}</small>${inner}</div></div>`;
+  const na = k.drawn === k.step ? ' noanim' : ''; k.drawn = k.step;
+  const wrap = (t, inner) => `<div class="ov mini${na}"><div class="card modal ctrm"><small class="kick">${t}</small>${inner}</div></div>`;
   if (k.step === 'ask') return wrap(c.pawn ? 'Umowa pożyczki pod zastaw' : 'Umowa kupna-sprzedaży', `<p class="mdesc">Przy każdym skupie i zastawie <b>musisz spisać dane z dowodu osobistego</b> i sprawdzić, czy klient jest pełnoletni.</p>
 <div class="ctrcust">${avatar(c.seed, c.type, 0)}<div><b>${esc(c.name)}</b><small>${esc(itemName(c.item))} · ${fmt(k.price)}</small></div></div>
 <button class="btn main wide" data-a="ctrAsk">🪪 Poproś o dowód osobisty</button><button class="btn ghost wide" data-a="ctrCancel">Wróć do rozmowy</button>`);
@@ -7758,10 +7766,11 @@ function termHTML() {
   const t = ui.term, b = bInit(), noSup = b.sup.paper <= 0 || b.sup.ink <= 0;
   const disp = t.typed ? fmt(+t.typed) : '0 zł';
   const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⌫'];
-  return `<div class="ov mini"><div class="term ${t.st}">
+  const na = t.drawn ? ' noanim' : ''; t.drawn = 1;
+  return `<div class="ov mini${na}"><div class="term ${t.st}">
 <div class="tscr"><small>KASA FISKALNA · PAR ${b.rc + 1}/${S.day}</small><div class="tl"><span>${esc(t.name)}</span></div><div class="tl"><span>Do zapłaty:</span><b>${disp}</b></div>
 <div class="tl msg">${t.st === 'print' ? '🖨️ DRUKOWANIE…' : t.st === 'card' ? '💳 ZBLIŻ KARTĘ…' : t.err ? '⚠️ ' + esc(t.err) : noSup ? '⚠️ BRAK ' + (b.sup.paper <= 0 ? 'PAPIERU' : 'TUSZU') : 'Wbij kwotę i wybierz płatność'}</div></div>
-<p class="thint">Ustalona cena: <b>${fmt(t.price)}</b></p>
+<div class="tsay">💬 <b>Klient:</b> „${esc(t.say || '')}”</div><p class="thint">Ustalona cena: <b>${fmt(t.price)}</b></p>
 <div class="tkeys">${keys.map(k => `<button data-a="termKey" data-v="${k}">${k}</button>`).join('')}</div>
 <div class="tpay"><button class="${t.pay === 'cash' ? 'on' : ''}" data-a="termPay" data-v="cash">💵 Gotówka</button><button class="${t.pay === 'card' ? 'on' : ''}" data-a="termPay" data-v="card">💳 Karta</button></div>
 <button class="btn main wide" data-a="termPrint" ${noSup || !t.pay || !t.typed ? 'disabled' : ''}>🧾 Drukuj paragon</button>
@@ -7777,6 +7786,7 @@ ACT.termPay = v => { const t = ui.term; if (!t || t.st !== 'enter') return; t.pa
 ACT.termPrint = () => {
   const t = ui.term, b = bInit(); if (!t || t.st !== 'enter') return;
   if (+t.typed !== t.price) { t.err = 'KWOTA ≠ CENA SPRZEDAŻY'; sfx('fail'); render(); return; }
+  if (t.need && t.pay !== t.need) { t.err = t.need === 'card' ? 'KLIENT PŁACI KARTĄ' : 'KLIENT PŁACI GOTÓWKĄ'; sfx('fail'); render(); return; }
   if (b.sup.paper <= 0 || b.sup.ink <= 0) return;
   const go = () => {
     t.st = 'print'; b.sup.paper--; b.sup.ink--; b.rc++; sfx('stamp'); render();
