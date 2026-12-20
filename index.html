@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="6ea8119802">
+<meta name="build" content="0126e1f924">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -1418,6 +1418,15 @@ button.hc.on { border-color: #e0533f; background: rgba(224, 83, 63, .25); }
 }
 .llock .btn { margin-top: 12px; font-size: 15px; } .llock p strong { color: #1c2430; }
 .pmr small { color: #6a7484; font-size: 12px; }
+.lwin .hint { color: #5a6474 !important; }
+/* duże kwoty nie łamią się na dwie linie */
+.deal .dnums > div:not(.vs) { min-width: 0; }
+.deal .dnums b { white-space: nowrap; font-size: clamp(20px, 7vw, 30px); }
+.deal .dnums b:is([data-l="9"], [data-l="10"], [data-l="11"], [data-l="12"]) { font-size: clamp(18px, 5.8vw, 26px); }
+/* umowa: ściąga z ustaleniami */
+.ctrref { display: flex; gap: 8px; margin: 6px 0 2px; } .ctrref > div { flex: 1; padding: 7px 9px; border-radius: 10px; background: rgba(0, 0, 0, .25); border: 1px solid var(--line); }
+.ctrref small { display: block; font-size: 11px; color: var(--mut); } .ctrref b { font: 700 15px var(--mono); white-space: nowrap; }
+.ctrref.hide b { filter: blur(6px); }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -3750,7 +3759,7 @@ function dealHTML(c) {
     if (c.pawn) v = V >= c.cur * 1.1 ? ['good', '✅ BEZPIECZNIE', 'Rzecz jest warta więcej niż pożyczka.'] : ['bad', '⚠️ RYZYKOWNIE', 'Rzecz jest warta mniej niż pożyczka.'];
     else v = prof >= c.cur * .3 ? ['good', '✅ DOBRA CENA', 'Zarobisz ok. ' + fmt(prof)] : prof >= c.cur * .08 ? ['mid', '🟡 MAŁY ZYSK', 'Zarobisz tylko ok. ' + fmt(prof)] : prof >= 0 ? ['bad', '❌ ZA DROGO', 'Prawie nic nie zarobisz'] : ['bad', '❌ ZA DROGO', 'Stracisz ok. ' + fmt(-prof)];
     return `<div class="deal card ${v[0]}">
-<div class="dnums"><div><small>${c.pawn ? 'Chce pożyczyć' : 'Klient chce'}</small><b>${fmt(c.cur)}</b>${c.lastMove ? `<em class="mv good">−${fmt(-c.lastMove)}</em>` : ''}</div><div class="vs">vs</div><div><small>To jest warte</small><b>${unsure ? '~' : ''}${fmt(V)}</b>${unsure ? '<em class="mv">na oko</em>' : ''}</div></div>
+<div class="dnums"><div><small>${c.pawn ? 'Chce pożyczyć' : 'Klient chce'}</small><b data-l="${fmt(c.cur).length}">${fmt(c.cur)}</b>${c.lastMove ? `<em class="mv good">−${fmt(-c.lastMove)}</em>` : ''}</div><div class="vs">vs</div><div><small>To jest warte</small><b>${unsure ? '~' : ''}${fmt(V)}</b>${unsure ? '<em class="mv">na oko</em>' : ''}</div></div>
 <div class="verdict ${v[0]}"><b>${v[1]}</b><span>${v[2]}</span></div>${adv}
 ${myRowHTML(c)}</div>`;
   }
@@ -5975,7 +5984,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '6ea8119802';
+const BUILD = '0126e1f924';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -7675,13 +7684,13 @@ function lapWin(app) {
   } else if (app === 'perm') {
     const bossId = coopL() && NET.shop ? NET.shop.owner : null, boss = coopL() && coopBoss();
     if (!coopL()) c = `<div class="llock">👥<b>Uprawnienia dla ekipy</b><p>Grasz teraz solo, więc masz pełny dostęp do wszystkiego. Uprawnienia przydają się, gdy grasz ze znajomymi: załóż wspólny lombard w zakładce <strong>Ekipa</strong>, a jako szef nadasz tu dostęp do banku, faktur i podatków wybranym osobom.</p><button class="btn main" data-a="lapToTeam">👥 Przejdź do Ekipy</button></div>`;
-    else c = `<div class="perm"><p class="hint">${boss ? 'Jako szef decydujesz, kto ma dostęp do banku, faktur i podatków. Przełącz, żeby nadać albo odebrać dostęp.' : 'Uprawnienia może zmieniać tylko szef lombardu. Poproś go o dostęp, jeśli chcesz płacić faktury.'}</p>${(NET.members || []).map(m => { const isB = m.user_id === bossId, on = isB || !!b.perm[m.user_id], me = m.user_id === NET.user.id; return `<div class="pmr"><span><b>${esc(m.nick || nickOf(m.user_id))}</b>${me ? ' <small>(Ty)</small>' : ''}${isB ? ' <small>👑 szef</small>' : ''}</span>${isB ? '<em>pełny dostęp</em>' : boss ? `<button class="tog ${on ? 'on' : ''}" data-a="lapPerm" data-v="${m.user_id}" aria-label="Dostęp do banku"><i></i></button>` : `<em>${on ? '✅ ma dostęp' : '— brak dostępu'}</em>`}</div>`; }).join('')}</div>`;
+    else c = `<div class="perm"><p class="hint">${boss ? 'Jako szef decydujesz, kto ma dostęp do banku, faktur i podatków. Przełącz, żeby nadać albo odebrać dostęp.' : 'Uprawnienia może zmieniać tylko szef lombardu. Poproś go o dostęp, jeśli chcesz płacić faktury.'}</p>${lapMembers().map(m => { const isB = m.user_id === bossId, on = isB || !!b.perm[m.user_id], me = m.user_id === NET.user.id; return `<div class="pmr"><span><b>${esc(m.nick || nickOf(m.user_id))}</b>${me ? ' <small>(Ty)</small>' : ''}${isB ? ' <small>👑 szef</small>' : ''}</span>${isB ? '<em>pełny dostęp</em>' : boss ? `<button class="tog ${on ? 'on' : ''}" data-a="lapPerm" data-v="${m.user_id}" aria-label="Dostęp do banku"><i></i></button>` : `<em>${on ? '✅ ma dostęp' : '— brak dostępu'}</em>`}</div>`; }).join('')}</div>`;
   }
   return `<div class="lwin">${head}<div class="lwin-b">${c}</div></div>`;
 }
 ACT.lapOpen = () => { bInit(); ui.lap = 'home'; ui.lapDrawn = false; sfx('tick'); render(); ui.lapDrawn = true; };
 ACT.lapClose = (v, e) => { if (e && e.target.closest('.lap') && !e.target.closest('.lclose')) return; ui.lap = null; ui.lapDrawn = false; render(); };
-ACT.lapApp = v => { ui.lap = v; sfx('tick'); render(); };
+ACT.lapApp = v => { ui.lap = v; sfx('tick'); render(); if (v === 'perm' && coopL() && typeof netMembers === 'function') netMembers(); };
 ACT.lapPay = v => {
   if (!canBank()) return;
   const b = bInit(), i = b.inv.find(x => x.id === v); if (!i || i.paid) return;
@@ -7707,6 +7716,15 @@ ACT.lapRepay = () => { if (!canBank()) return; const m0 = S.money; repay(); if (
 ACT.lapPerm = v => { if (!coopL() || !coopBoss()) return; const b = bInit(); if (b.perm[v]) delete b.perm[v]; else b.perm[v] = true; sfx('tick'); save(); render(); };
 
 ACT.lapToTeam = () => { ui.lap = null; ui.lapDrawn = false; ui.tab = 'ekipa'; render(); };
+
+// lista członków: z bazy + każdy, kto jest teraz online albo był aktywny (żeby nikogo nie brakowało)
+function lapMembers() {
+  const list = (NET.members || []).slice(), ids = new Set(list.map(m => m.user_id));
+  const extra = new Set([...(typeof onlineAll === 'function' ? onlineAll() : []), ...Object.keys(S.hb || {}), ...Object.keys(S.contrib || {})]);
+  extra.forEach(u => { if (u && !ids.has(u)) { ids.add(u); list.push({ user_id: u, nick: nickOf(u) === 'Ty' ? (NET.nick || 'Ty') : nickOf(u) }); } });
+  return list;
+}
+setInterval(() => { if (ui.lap === 'perm' && coopL() && typeof netMembers === 'function') netMembers(); }, 8000);
 
 /* ===== Kasa fiskalna po sprzedaży + dowód osobisty i umowa przy skupie / zastawie ===== */
 const docsOn = () => S.tut >= 3 && !S.challenge && !(navigator.webdriver && !window.__docs);
@@ -7779,7 +7797,7 @@ ${idCardHTML(c)}<div class="ctrbtns"><button class="btn danger" data-a="ctrRefus
     const f = k.f, sel = k.sel, pawn = c.pawn;
     const field = (key, label) => `<div class="cf ${sel[key] != null ? (sel[key] === f[key].ok ? 'ok' : 'bad') : ''}"><small>${label}</small><div class="cfo">${f[key].opts.map(o => `<button class="${sel[key] === o ? 'on' : ''}" data-a="ctrPick" data-v="${key}|${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`;
     const all = ['nr', 'cena'].every(x => sel[x] === f[x].ok);
-    return wrap(pawn ? 'Umowa pożyczki pod zastaw' : 'Umowa kupna-sprzedaży', `<div class="paper"><h4>${pawn ? 'UMOWA POŻYCZKI Z ZASTAWEM' : 'UMOWA KUPNA-SPRZEDAŻY'}</h4><p class="pd">zawarta dnia ${today} w Lombardzie „Drugie Życie”</p>
+    return wrap(pawn ? 'Umowa pożyczki pod zastaw' : 'Umowa kupna-sprzedaży', `<div class="ctrref"><div><small>🪪 Dowód klienta</small><b>${d.nr}</b></div><div><small>🤝 Ustalona ${pawn ? 'pożyczka' : 'cena'}</small><b>${fmt(k.price)}</b></div></div><div class="paper"><h4>${pawn ? 'UMOWA POŻYCZKI Z ZASTAWEM' : 'UMOWA KUPNA-SPRZEDAŻY'}</h4><p class="pd">zawarta dnia ${today} w Lombardzie „Drugie Życie”</p>
 <p>${pawn ? 'Pożyczkobiorca' : 'Sprzedający'}: <b>${esc(d.name)}</b>, ur. ${dstr(new Date(d.birth))}</p>
 ${field('nr', 'Seria i numer dowodu – przepisz z dokumentu')}
 <p>Przedmiot: <b>${esc(itemName(c.item))}</b></p>
