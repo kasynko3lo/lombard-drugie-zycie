@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="c18446d8c0">
+<meta name="build" content="cdf03e7fe8">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -2832,7 +2832,9 @@ function initEst(it) {
 function makeBuyer(forceItem) {
   if (!S.shelf.length) return null;
   // kupujący nie przychodzi po rzecz kupioną przed chwilą (min. 3 wizyty przerwy)
-  const avail = forceItem ? S.shelf : S.shelf.filter(it => !((S.vc || 0) - (it.bv == null ? -99 : it.bv) < 3));
+  const co = typeof coopOn === 'function' && coopOn();
+  const fresh = it => (it.bt && Date.now() - it.bt < 25000) || (!co && (S.vc || 0) - (it.bv == null ? -99 : it.bv) < 3);
+  const avail = forceItem ? S.shelf : S.shelf.filter(it => !fresh(it));
   if (!avail.length) return null;
   const pool = avail.map(it => [it, Math.max(.05, 1.6 - it.tag / Math.max(1, marketVal(it) * 1.2)) * (1 + it.days * .15)]);
   const it = forceItem || wpick(pool);
@@ -2863,10 +2865,12 @@ function nextVisitor() {
   else if (S.tut === 2 && S.shelf.length) { c = makeBuyer(S.shelf[0]); S.tut = 3; }
   else if ((c = pawnVisitor() || qDeliverVisitor() || qOfferVisitor())) { }
   else {
-    const pBuy = S.shelf.length ? clamp(.15 + S.shelf.length * .07, .15, .5) : 0;
-    if (rnd() < pBuy) c = makeBuyer();
+    const pBuy = S.shelf.length ? clamp(.22 + S.shelf.length * .08, .22, .6) : 0;
+    // gwarancja: po 2 klientach bez kupującego następny chce coś kupić (jeśli jest co)
+    if ((S.nb || 0) >= 2 || rnd() < pBuy) c = makeBuyer();
     if (!c) c = S.day >= 2 && rnd() < .24 ? makePawnSeller() : makeSeller();
   }
+  if (c.kind === 'buy') S.nb = 0; else if (c.kind === 'sell' && S.shelf.length) S.nb = (S.nb || 0) + 1;
   if (c.item && c.kind !== 'buy') { S.recentM = (S.recentM || []).concat(c.item.model).slice(-12); }
   if (c.kind === 'sell' && c.item.stolen === false && c.type === 'cheater' && rnd() < .2) c.item.stolen = true;
   S.cust = c; ui.phase = 'talk'; ui.anim = 'enter'; ui.custom = false; ui.my = false; ui.myVal = 0;
@@ -2938,7 +2942,7 @@ function buy(price) {
   if (S.shelf.length >= slots()) { toast('Brak miejsca na półkach! Sprzedaj coś albo dokup półki.', 'bad'); return; }
   S.money -= price; it.paid = price; it.tag = nice(Math.max(price * 1.1, marketVal(it) * 1.05)); it.days = 0;
   if (it.fake) it.tag = nice(price * 1.3);
-  it.bv = S.vc || 0; S.shelf.unshift(it); S.stats.bought++; S.dayLog.buy++; S.dayLog.spent += price;
+  it.bv = S.vc || 0; it.bt = Date.now(); S.shelf.unshift(it); S.stats.bought++; S.dayLog.buy++; S.dayLog.spent += price;
   c.said = ln('accept', c); c.mood = 1; c.done = true; ui.phase = 'done'; sfx('cash');
   const tv = marketVal(it), ratio = tv / Math.max(1, price);
   const stamp = it.fake ? ['PODRÓBKA', 'bad'] : it.stolen ? ['KRADZIONE', 'bad'] : ratio >= 3 ? ['JACKPOT', 'gold'] : ratio >= 1.4 ? ['OKAZJA', 'good'] : ratio >= 1 ? ['UCZCIWIE', 'ok'] : ['PRZEPŁACONE', 'bad'];
@@ -4734,7 +4738,7 @@ function auEnd() {
   const a = AU; a.done = true; sfx(a.leader === 'me' ? 'cash' : 'fail');
   if (a.leader === 'me') {
     const it = a.it; S.money -= a.price; it.paid = a.price; it.tag = nice(Math.max(a.price * 1.1, marketVal(it) * 1.05)); it.days = 0;
-    it.bv = S.vc || 0; S.shelf.unshift(it); S.stats.bought++; S.dayLog.buy++; S.dayLog.spent += a.price; S.stats.auctions = (S.stats.auctions || 0) + 1;
+    it.bv = S.vc || 0; it.bt = Date.now(); S.shelf.unshift(it); S.stats.bought++; S.dayLog.buy++; S.dayLog.spent += a.price; S.stats.auctions = (S.stats.auctions || 0) + 1;
     if (typeof logSeen === 'function') logSeen(it);
     if (typeof netLog === 'function') netLog('buy', 'wygrał(a) licytację: ' + itemName(it) + ' za ' + fmt(a.price));
   }
@@ -5534,7 +5538,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = 'c18446d8c0';
+const BUILD = 'cdf03e7fe8';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -6090,7 +6094,7 @@ ${done ? `<div class="bxsum"><div><small>Zapłaciłeś</small><b>${fmt(c.cur)}</
 function boxFinish() {
   const b = ui.box; if (!b) return; const c = b.c, tot = Math.max(1, boxTotal(b)); let sold = 0;
   c.box.forEach(it => {
-    const v = marketVal(it); it.paid = nice(Math.max(1, c.cur * v / tot)); it.tag = nice(Math.max(it.paid * 1.1, v * 1.05)); it.days = 0; it.bv = S.vc || 0;
+    const v = marketVal(it); it.paid = nice(Math.max(1, c.cur * v / tot)); it.tag = nice(Math.max(it.paid * 1.1, v * 1.05)); it.days = 0; it.bv = S.vc || 0; it.bt = Date.now();
     if (S.shelf.length < slots()) { S.shelf.unshift(it); logSeen(it); } else { const g = nice(v * .5); S.money += g; S.dayLog.earned += g; S.dayLog.profit += g - it.paid; sold += g; }
   });
   S.stats.bought += c.box.length; S.dayLog.buy += c.box.length; S.stats.boxes = (S.stats.boxes || 0) + 1;
