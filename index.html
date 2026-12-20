@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="5387750d2e">
+<meta name="build" content="e9f26e919b">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -949,7 +949,7 @@ body { background: var(--grain), radial-gradient(130% 70% at 50% -10%, #33291d 0
 .intent.in-box { --ic: #e0a050; }
 .passa { position: absolute; left: 8px; top: 8px; z-index: 6; display: flex; align-items: center; gap: 6px; padding: 5px 12px 6px 6px; border-radius: 12px; background: rgba(20, 12, 6, .78); border: 1px solid rgba(255, 140, 40, .45); box-shadow: 0 4px 14px rgba(0,0,0,.45); color: #ffe2b0; backdrop-filter: blur(3px); }
 .passa.low { top: 40px; }
-.passa .flame { width: 26px; height: 26px; animation: flick 1.1s ease-in-out infinite; transform-origin: 50% 90%; }
+.passa .flame { width: 26px; height: 26px; animation: flameFlick 1.1s ease-in-out infinite; transform-origin: 50% 90%; }
 .passa b { display: block; font: 800 15px/1 var(--hd); letter-spacing: .5px; }
 .passa small { display: block; font-size: 10.5px; opacity: .85; margin-top: 2px; white-space: nowrap; }
 .passa i { display: block; height: 3px; margin-top: 4px; border-radius: 3px; background: linear-gradient(90deg, #ff4d1a, #ffd84a); }
@@ -959,7 +959,7 @@ body { background: var(--grain), radial-gradient(130% 70% at 50% -10%, #33291d 0
 .passa.t2 .flame, .passa.t3 .flame { width: 32px; height: 32px; }
 .passa.t3 { border-color: #ff4d1a; background: linear-gradient(90deg, rgba(120, 30, 5, .85), rgba(40, 10, 2, .85)); box-shadow: 0 0 28px rgba(255, 80, 20, .8); animation: hotGlow 1.2s ease-in-out infinite; }
 .passa.pop { animation: passaPop .6s cubic-bezier(.2, 1.6, .4, 1); }
-@keyframes flick { 0%, 100% { transform: scale(1) rotate(-2deg); } 50% { transform: scale(1.08, .94) rotate(3deg); } }
+@keyframes flameFlick { 0%, 100% { transform: scale(1) rotate(-2deg); } 50% { transform: scale(1.08, .94) rotate(3deg); } }
 @keyframes passaPop { 0% { transform: scale(.6); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
 @keyframes hotGlow { 50% { box-shadow: 0 0 40px rgba(255, 90, 20, 1); } }
 .onctr.box { width: 30%; bottom: 12%; }
@@ -1186,6 +1186,12 @@ body { background: var(--grain), radial-gradient(130% 70% at 50% -10%, #33291d 0
   .passa.t3 { animation: none; }
   .scene .evchip { max-width: 52%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+.sfstats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 4px 0 8px; }
+.sfstats > div { padding: 7px 8px; border-radius: 10px; background: rgba(255,255,255,.04); border: 1px solid var(--line2); }
+.sfstats small { display: block; font-size: 11px; color: var(--mut); } .sfstats b { font: 800 16px var(--hd); }
+.sfup { margin: 0 0 6px; font-size: 14px; } .sfup small, .sfacts small { display: block; font-size: 11px; opacity: .75; font-weight: 600; }
+.sfacts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 8px; } .sfacts .btn { min-height: 54px; font-size: 13.5px; padding: 6px 8px; line-height: 1.2; }
+.sfacts .btn, .btn.sfup { flex-direction: column; gap: 2px; text-align: center; }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -3949,12 +3955,13 @@ function envelopeSVG() {
 }
 
 /* ===== ZASTAWY: pożyczki pod zastaw ===== */
-const PAWN = { rate: .2, days: 3, max: () => 4 + S.up.shelf + S.up.guard };
+const PAWN = { rate: .2, days: 3, max: () => 4 + S.up.shelf + S.up.guard + 2 * (S.up.safe || 0) };
 function pInit() { if (!S.pawns) S.pawns = []; }
 // część sprzedających chce tylko pożyczyć pod zastaw
 function makePawnSeller() {
   const c = makeSeller(); if (c.type === 'cheater' && rnd() < .5) return c;
   pInit(); if (S.pawns.length >= PAWN.max()) return c;
+  const mv = marketVal(c.item); if (mv > 1500 && rnd() < Math.min(.75, .35 + mv / 20000)) return c; // drogie rzeczy częściej ktoś po prostu sprzedaje
   c.pawn = true; c.days = PAWN.days;
   c.ask = nice(c.ask * .7); c.res = nice(Math.min(c.ask * .95, c.res * .65)); c.cur = c.ask; c.offer = nice(c.ask * .7);
   c.said = ln('pawn', c) + ' Potrzebuję ' + fmt(c.ask) + '.';
@@ -4968,7 +4975,7 @@ function diffShared(a, b) {
   if (op.qadd.length || op.qtake.length) any = true;
   const ap = new Map((a.pawns || []).map(x => [x.item.uid, x])), bp = new Map((b.pawns || []).map(x => [x.item.uid, x]));
   op.padd = []; op.prm = []; op.pset = {};
-  bp.forEach((p, u) => { const o = ap.get(u); if (!o) op.padd.push(clone(p)); else if (!!o.decided !== !!p.decided || !!o.redeem !== !!p.redeem || o.due !== p.due) op.pset[u] = { decided: !!p.decided, redeem: !!p.redeem, due: p.due }; });
+  bp.forEach((p, u) => { const o = ap.get(u); if (!o) op.padd.push(clone(p)); else if (!!o.decided !== !!p.decided || !!o.redeem !== !!p.redeem || o.due !== p.due || o.repay !== p.repay || !!o.called !== !!p.called || !!o.ext !== !!p.ext) op.pset[u] = { decided: !!p.decided, redeem: !!p.redeem, due: p.due, repay: p.repay, called: !!p.called, ext: !!p.ext }; });
   ap.forEach((p, u) => { if (!bp.has(u)) op.prm.push(u); });
   if (op.padd.length || op.prm.length || Object.keys(op.pset).length) any = true;
   const av = new Map((a.votes || []).map(v => [v.id, v]));
@@ -5300,7 +5307,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '5387750d2e';
+const BUILD = 'e9f26e919b';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -5919,12 +5926,15 @@ function safeHTML() {
 <div><small>Pożyczyłeś</small><b>${fmt(sel.loan)}</b></div><div class="ok"><small>Odda z odsetkami</small><b>${fmt(sel.repay)}</b></div>
 <div><small>Termin wykupu</small><b>${left > 0 ? 'za ' + left + ' ' + (left === 1 ? 'dzień' : 'dni') : 'dziś'}</b></div><div class="${safe ? 'ok' : 'bad'}"><small>Warte ok.</small><b>${fmt(mv)}</b></div></div>
 <p class="note">${safe ? '✅ Spokojnie: nawet jak klient nie wróci, rzecz jest warta więcej niż pożyczka.' : '⚠️ Ryzyko: jeśli klient nie wróci, rzecz jest warta mniej niż pożyczka.'} Jeśli nie wykupi w terminie, przedmiot trafi na Twoje półki.</p>
+<div class="sfacts">
+<button class="btn alt" data-a="safeCall" data-v="${it.uid}" ${sel.called || sel.decided ? 'disabled' : ''}>📞 ${sel.called ? 'Klient przypomniany' : 'Zadzwoń z przypomnieniem'}<small>${sel.called ? 'większa szansa, że wróci' : 'zwiększa szansę wykupu'}</small></button>
+<button class="btn alt" data-a="safeExt" data-v="${it.uid}" ${sel.ext || sel.decided ? 'disabled' : ''}>⏳ ${sel.ext ? 'Termin przedłużony' : 'Przedłuż o 2 dni'}<small>${sel.ext ? 'odsetki już doliczone' : 'odda o ' + fmt(nice(sel.repay * .08)) + ' więcej'}</small></button></div>
 <button class="btn ghost wide" data-a="safeSel" data-v="">← Wróć do sejfu</button></div>`;
   }
   const inv = S.pawns.reduce((a, p) => a + p.loan, 0), back = S.pawns.reduce((a, p) => a + p.repay, 0);
   return `<div class="ov" data-a="safeClose"><div class="card modal safeov"><button class="x" data-a="safeClose" aria-label="Zamknij">${icon('x')}</button>
 <div class="sfhead">${safeArtSVG(true)}<div><h2>Sejf z zastawami</h2><small>${S.pawns.length}/${PAWN.max()} miejsc zajętych</small></div></div>
-${sel ? det : S.pawns.length ? `<div class="sumrow"><div><small>Pożyczone</small><b>${fmt(inv)}</b></div><div><small>Wróci z odsetkami</small><b>${fmt(back)}</b></div></div><div class="sfgrid">${list}</div><p class="hint">Stuknij przedmiot, żeby zobaczyć szczegóły.</p>` : `<p class="sfempty">Sejf jest pusty.<br>Gdy klient zostawi coś <b>w zastaw</b>, przedmiot trafi tutaj, a klient wróci go wykupić z odsetkami.</p>`}
+${sel ? '' : safeStatsHTML()}${sel ? det : S.pawns.length ? `<div class="sumrow"><div><small>Pożyczone</small><b>${fmt(inv)}</b></div><div><small>Wróci z odsetkami</small><b>${fmt(back)}</b></div></div><div class="sfgrid">${list}</div><p class="hint">Stuknij przedmiot, żeby zobaczyć szczegóły.</p>` : `<p class="sfempty">Sejf jest pusty.<br>Gdy klient zostawi coś <b>w zastaw</b>, przedmiot trafi tutaj, a klient wróci go wykupić z odsetkami.</p>`}
 </div></div>`;
 }
 Object.assign(ACT, {
@@ -5943,6 +5953,32 @@ Object.assign(ACT, {
     const h = _pp.apply(this, arguments);
     return `<button class="safecard" data-a="safeOpen">${safeArtSVG(false)}<div><b>Sejf z zastawami</b><small>${S.pawns.length ? S.pawns.length + ' ' + (S.pawns.length === 1 ? 'przedmiot' : S.pawns.length < 5 ? 'przedmioty' : 'przedmiotów') + ' · stuknij, żeby otworzyć' : 'pusty · stuknij, żeby zajrzeć'}</small></div><span class="go">›</span></button>` + h;
   };
+})();
+
+/* więcej opcji sejfu */
+const SAFE_COST = () => 800 + 700 * (S.up.safe || 0);
+function safeStatsHTML() {
+  const st = S.stats, lvl = S.up.safe || 0, can = lvl < 3;
+  return `<div class="sfstats"><div><small>Odsetki zarobione</small><b>${fmt(st.pawnInt || 0)}</b></div><div><small>Wykupione</small><b>${st.redeemed || 0}</b></div><div><small>Przepadło na półki</small><b>${st.pawnLost || 0}</b></div></div>
+${can ? `<button class="btn ghost wide sfup" data-a="safeUp">🔩 Większy sejf: +2 miejsca za ${fmt(SAFE_COST())}<small>poziom ${lvl}/3</small></button>` : '<p class="hint">Sejf rozbudowany na maksa.</p>'}`;
+}
+Object.assign(ACT, {
+  safeCall: v => { const p = (S.pawns || []).find(x => x.item.uid === v); if (!p || p.called || p.decided) return; p.called = true; sfx('tick'); toast('📞 ' + p.name + ': „Dobrze, że Pan dzwoni – postaram się przyjść!”', 'good'); save(); render(); },
+  safeExt: v => { const p = (S.pawns || []).find(x => x.item.uid === v); if (!p || p.ext || p.decided) return; p.ext = true; p.due += 2; p.repay = nice(p.repay * 1.08); sfx('cash'); toast('⏳ Termin przedłużony o 2 dni – klient odda ' + fmt(p.repay), 'good'); save(); render(); },
+  safeUp: () => {
+    const c = SAFE_COST(); if ((S.up.safe || 0) >= 3) return;
+    if (S.money < c) { toast('Brakuje pieniędzy na rozbudowę sejfu', 'bad'); return; }
+    if (typeof propose === 'function' && coopOn && coopOn() && !VOTE.exec && propose('safe', 'safe', c)) return;
+    S.money -= c; S.up.safe = (S.up.safe || 0) + 1; sfx('level'); toast('🔩 Sejf rozbudowany: ' + PAWN.max() + ' miejsc', 'gold'); save(); render();
+  }
+});
+(function () {
+  const _rc = redeemChance;
+  redeemChance = function (p) { const c = _rc.apply(this, arguments); return p && p.called ? Math.min(.97, c + .25) : c; };
+  const _pr = pawnRedeem;
+  pawnRedeem = function () { const c = S.cust, p = c && (S.pawns || []).find(x => x.item.uid === c.pid); const r = _pr.apply(this, arguments); if (p && !(S.pawns || []).includes(p)) { S.stats.pawnInt = (S.stats.pawnInt || 0) + (p.repay - p.loan); save(); } return r; };
+  const _pf = pawnForfeits;
+  pawnForfeits = function () { const out = _pf.apply(this, arguments); if (out && out.length) S.stats.pawnLost = (S.stats.pawnLost || 0) + out.length; return out; };
 })();
 
 /* ---------- Ekipa: wspólna kolejka klientów przy drzwiach – kto pierwszy, ten lepszy ---------- */
@@ -6416,6 +6452,12 @@ ACT.teamHand = () => {
 /* ekipa: zapasowe pobieranie stanu, gdy jakieś powiadomienie z serwera zginie */
 setInterval(() => { if (typeof NET !== 'undefined' && NET.on && NET.shop && !NET.busy && document.visibilityState === 'visible') netPull().catch(() => { }); }, 3000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && typeof NET !== 'undefined' && NET.on && NET.shop && !NET.busy) netPull().catch(() => { }); });
+
+/* głosowanie nad rozbudową sejfu */
+(function () {
+  if (typeof voteLabel === 'function') { const _vl = voteLabel; voteLabel = function (v) { return v.kind === 'safe' ? 'rozbudować sejf (+2 miejsca) za ' + fmt(v.cost || 0) : _vl.apply(this, arguments); }; }
+  if (typeof voteRun === 'function') { const _vr = voteRun; voteRun = function (v) { if (v.kind === 'safe') { VOTE.exec = true; try { ACT.safeUp(); } finally { VOTE.exec = false; } return; } return _vr.apply(this, arguments); }; }
+})();
 
 /* ---------- Ciągłe animacje: neon i inne pętle nie restartują się przy odświeżeniu widoku ---------- */
 function syncLoops() {
