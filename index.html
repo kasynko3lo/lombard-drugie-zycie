@@ -6951,8 +6951,10 @@ Object.assign(ACT, {
 
 /* ---------- Ekipa: wspólna kolejka klientów przy drzwiach – kto pierwszy, ten lepszy ---------- */
 const DOOR = { last: 0, seen: new Set(), at: {} };
-function doorSeenAt(e) { if (!DOOR.at[e.id]) DOOR.at[e.id] = Math.min(Date.now(), e.at + 4000 > Date.now() ? e.at : Date.now()); return DOOR.at[e.id]; }
-function doorExp(e) { return doorSeenAt(e) + (e.exp - e.at); }
+function doorSeenAt(e) { if (!DOOR.at[e.id]) { const n = Date.now(); DOOR.at[e.id] = n > e.exp + 20000 ? e.at : Math.min(n, e.at + 4000 > n ? e.at : n); } return DOOR.at[e.id]; }
+// nie dłużej niż do chwili, w której wspólny zapis i tak usuwa klienta (exp + 3 min, z zapasem) –
+// inaczej po ponownym wejściu do gry starzy klienci „ożywali”, a próba obsłużenia kończyła się błędem
+function doorExp(e) { return Math.min(doorSeenAt(e) + (e.exp - e.at), e.exp + 150000); }
 let DOOR_NV = null;
 function coopOn() { return typeof NET !== 'undefined' && NET.on && NET.user && NET.shop && S.tut >= 3 && !S.challenge; }
 function doorList() {
