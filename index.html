@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="3f000879ab">
+<meta name="build" content="44d7e060e8">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -1665,6 +1665,14 @@ button.hc.on { border-color: #e0533f; background: rgba(224, 83, 63, .25); }
 @keyframes btnWait { 0% { opacity: .35; pointer-events: none; } 100% { opacity: 1; pointer-events: auto; } }
 .st-hand .printer .pled { animation: blink .25s steps(1) 7; background: #febc2e; box-shadow: 0 0 6px #febc2e; }
 .term.t2 > .rcpt2.give { animation: rcGive .5s cubic-bezier(.5, 0, .75, 0) forwards !important; }
+/* ===== tryb szybki i usprawnienia ===== */
+.ctrtop { display: flex; justify-content: flex-end; margin: -4px -2px 2px; }
+.fastchip { padding: 4px 10px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, .05); color: var(--mut); font: 700 11.5px Inter, sans-serif; transition: background .2s, color .2s, border-color .2s; }
+.fastchip.on { background: rgba(241, 207, 124, .18); border-color: rgba(241, 207, 124, .5); color: var(--brass2); box-shadow: 0 0 12px rgba(241, 207, 124, .25); }
+.term.t2 .ctrtop { margin: -4px -2px 8px; }
+#tillAuto { white-space: nowrap; }
+.till + .ctrbtns { grid-template-columns: auto 1fr 1.4fr; }
+.till + .ctrbtns { grid-template-columns: 1fr 1.7fr; } #tillAuto { grid-column: 1 / -1; padding: 9px; font-size: 14px; }
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -6222,7 +6230,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '3f000879ab';
+const BUILD = '44d7e060e8';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -8378,6 +8386,74 @@ ACT.tillGo = v => {
 
 // dźwięk drukarki: krótkie „tyknięcia” podczas wydruku
 (function () { const _p = ACT.term2Print; ACT.term2Print = () => { const t = ui.term; _p(); if (ui.term === t && t && t.st === 'hand') { let n = 0; const T = setInterval(() => { if (++n > 9 || ui.term !== t) return clearInterval(T); sfx('tick'); }, 180); } }; })();
+
+/* ===== Usprawnienia: auto-wypełnianie, zapamiętany podpis, „Odlicz za mnie”, auto-wręczanie, tryb szybki ===== */
+const fastOn = () => !!(S.set && S.set.fast);
+const fastChip = () => `<button class="fastchip ${fastOn() ? 'on' : ''}" data-a="fastToggle" title="Tryb szybki">⚡ ${fastOn() ? 'Szybko' : 'Normalnie'}</button>`;
+ACT.fastToggle = () => { S.set.fast = !fastOn(); save(); toast(fastOn() ? '⚡ Tryb szybki włączony – umowy, podpisy i liczenie gotówki robią się same' : 'Tryb szybki wyłączony', fastOn() ? 'gold' : ''); render(); fastKick(); };
+function greedy(n) { const out = []; DEN.forEach(d => { while (n >= d) { out.push(d); n -= d; } }); return out; }
+(function () {
+  // przełącznik w nagłówkach umowy i kasy
+  const _c = ctrHTML;
+  ctrHTML = function () {
+    let h = _c.apply(this, arguments); const k = ui.ctr;
+    h = h.replace('<div class="ctrsteps">', '<div class="ctrtop">' + fastChip() + '</div><div class="ctrsteps">');
+    if (k && k.step === 'form' && k.filled && !k.sig.length && S.sig) h = h.replace('<button class="btn ghost" data-a="ctrSigClear">Wyczyść</button>', '<button class="btn alt" data-a="ctrMySig">✍️ Mój podpis</button>');
+    return h;
+  };
+  const _t = termHTML;
+  termHTML = function () { const h = _t.apply(this, arguments); return h.replace('<div class="term t2', '<div class="term t2').replace(/(<div class="term t2[^"]*">)/, '$1<div class="ctrtop">' + fastChip() + '</div>'); };
+  // przycisk „Odlicz za mnie” przy szufladzie
+  const _tb = tillBlock;
+  tillBlock = function (kind) { const h = _tb.apply(this, arguments); return h.replace('<button class="btn ghost" id="tillUndo"', `<button class="btn alt" id="tillAuto" data-a="tillAuto" data-v="${kind}">✨ Odlicz za mnie</button><button class="btn ghost" id="tillUndo"`); };
+  // po sprawdzeniu dowodu umowa wypełnia się sama
+  const _ok = ACT.ctrIdOk;
+  ACT.ctrIdOk = () => { _ok(); const k = ui.ctr; if (!k || k.step !== 'form') return; if (fastOn()) { k.filled = true; k.sig = S.sig ? clone(S.sig) : [[[.1, .6], [.3, .3], [.5, .7], [.7, .3], [.9, .5]]]; k.sigLen = 1; render(); setTimeout(() => { if (ui.ctr === k && k.step === 'form') ACT.ctrSign2(); }, 450); } else setTimeout(() => { if (ui.ctr === k && !k.filled) ACT.ctrFill(); }, 250); };
+  // zapamiętaj podpis gracza
+  const _s2 = ACT.ctrSign2;
+  ACT.ctrSign2 = () => { const k = ui.ctr; if (k && (k.sigLen || 0) >= .35 && k.sig.length && !fastOn()) S.sig = clone(k.sig); _s2(); setTimeout(fastKick, 1600); };
+  // tryb szybki w kasie: sam wybiera płatność, którą podał klient, i sam drukuje
+  const _sell = sell;
+  sell = function () { const r = _sell.apply(this, arguments); setTimeout(fastKick, 300); return r; };
+  // auto-wręczenie paragonu po wydruku
+  const _pr = ACT.term2Print;
+  ACT.term2Print = () => { const t = ui.term; _pr(); if (ui.term === t && t && t.st === 'hand') setTimeout(() => { if (ui.term === t && t.st === 'hand') ACT.term2Hand(); }, fastOn() ? 1200 : 2600); };
+})();
+ACT.ctrMySig = () => { const k = ui.ctr; if (!k || !S.sig) return; k.sig = clone(S.sig); k.sigLen = 1; sfx('stamp'); render(); };
+ACT.tillAuto = v => {
+  const x = tillCtx(v); if (!x) return;
+  if (x._auto) return; const need = x.target - sumOf(x.arr); if (need <= 0) return;
+  const seq = greedy(need); x._auto = 1; const btn = $id('tillAuto'); if (btn) btn.disabled = true;
+  let i = 0;
+  const step = () => {
+    const y = tillCtx(v); if (!y || i >= seq.length) { if (y) y._auto = 0; if (fastOn() && y && sumOf(y.arr) === y.target) setTimeout(() => ACT.tillGo(v), 350); return; }
+    const val = seq[i++], el = document.querySelector(`[data-a=tillAdd][data-v="${v}|${val}"]`);
+    ACT.tillAdd(`${v}|${val}`, el ? { target: el } : null); setTimeout(step, fastOn() ? 90 : 150);
+  };
+  step();
+};
+// automat dla trybu szybkiego: pcha kolejne kroki do przodu
+function fastKick() {
+  if (!fastOn()) return;
+  const k = ui.ctr;
+  if (k && k.step === 'pay') { if (k.price > 2000) { if (!k.tx) ACT.ctrTx(); } else setTimeout(() => ACT.tillAuto('ctr'), 300); return; }
+  const t = ui.term;
+  if (t && t.st === 'pay') { setTimeout(() => { if (ui.term === t && t.st === 'pay') { ACT.term2Pay(t.need); setTimeout(fastKick, 400); } }, 500); return; }
+  if (t && t.st === 'cash') { setTimeout(() => ACT.tillAuto('term'), 300); setTimeout(fastKick, 1500); return; }
+  if (t && t.st === 'print') { setTimeout(() => { if (ui.term === t && t.st === 'print') ACT.term2Print(); }, 300); return; }
+  if (t && t.st === 'card') setTimeout(fastKick, 900);
+}
+(function () {
+  // po zmianie kroku w trybie szybkim – kontynuuj
+  const _ch = ACT.term2Change; ACT.term2Change = () => { _ch(); setTimeout(fastKick, 300); };
+  const _pp = ACT.term2Pay; ACT.term2Pay = v => { _pp(v); setTimeout(fastKick, 1500); };
+  // wiersz w ustawieniach
+  const _ov = overlayHTML;
+  overlayHTML = function () {
+    const h = _ov.apply(this, arguments); if (!ui.settings) return h;
+    return h.replace('<button class="row" data-a="help">', `<button class="row" data-a="fastToggle"><span style="font-size:18px">⚡</span><span>Szybkie dokumenty</span><b>${fastOn() ? 'Włączone' : 'Wyłączone'}</b></button><p class="hint">Dowód sprawdzasz sam, a umowa, podpis, liczenie gotówki i paragon robią się automatycznie.</p><button class="row" data-a="help">`);
+  };
+})();
 
 /* ---------- Ciągłe animacje: neon i inne pętle nie restartują się przy odświeżeniu widoku ---------- */
 function syncLoops() {
