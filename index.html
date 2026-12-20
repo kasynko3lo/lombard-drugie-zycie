@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="0126e1f924">
+<meta name="build" content="a21c6fcacd">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -1427,6 +1427,82 @@ button.hc.on { border-color: #e0533f; background: rgba(224, 83, 63, .25); }
 .ctrref { display: flex; gap: 8px; margin: 6px 0 2px; } .ctrref > div { flex: 1; padding: 7px 9px; border-radius: 10px; background: rgba(0, 0, 0, .25); border: 1px solid var(--line); }
 .ctrref small { display: block; font-size: 11px; color: var(--mut); } .ctrref b { font: 700 15px var(--mono); white-space: nowrap; }
 .ctrref.hide b { filter: blur(6px); }
+/* ===== laptop: animacje ===== */
+.lap { perspective: 2200px; }
+.lbez { transform-origin: 50% 100%; transform-style: preserve-3d; }
+.lap.lid-open .lbez { animation: lidOpen 1.05s cubic-bezier(.2, .8, .25, 1) both; }
+.lap.lid-open .ldeck, .lap.lid-open .lfoot, .lap.lid-open .lhinge { animation: deckIn .5s ease both; }
+@keyframes lidOpen { 0% { transform: rotateX(-92deg); filter: brightness(.35); } 55% { filter: brightness(.7); } 100% { transform: rotateX(0); filter: none; } }
+@keyframes deckIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+.lap.lid-close .lbez { animation: lidClose .6s cubic-bezier(.5, 0, .75, .3) forwards; }
+.lap.lid-close .lscr > *:not(.lwp) { animation: scrOff .25s ease forwards; }
+.lapov.fading { animation: ovOut .6s ease forwards; }
+@keyframes lidClose { 0% { transform: rotateX(0); } 100% { transform: rotateX(-92deg); filter: brightness(.3); } }
+@keyframes scrOff { to { opacity: 0; } }
+@keyframes ovOut { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+.lap.wake .lscr { animation: wake .5s ease both; }
+@keyframes wake { from { filter: brightness(0); } to { filter: none; } }
+/* ekran startowy */
+.lboot { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; background: #000; animation: bootOut .45s ease 2s forwards; pointer-events: none; }
+.lboot svg { width: 64px; height: 64px; animation: bootLogo .6s ease .5s both; }
+.lpb { width: 150px; height: 5px; border-radius: 3px; background: #333; overflow: hidden; animation: bootLogo .3s ease .7s both; }
+.lpb i { display: block; height: 100%; width: 0; background: #fff; border-radius: 3px; animation: bootBar 1.2s cubic-bezier(.4, .1, .3, 1) .8s forwards; }
+@keyframes bootLogo { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bootBar { 0% { width: 0; } 40% { width: 45%; } 70% { width: 70%; } 100% { width: 100%; } }
+@keyframes bootOut { to { opacity: 0; visibility: hidden; } }
+/* tapeta powoli dryfuje */
+.lscr { background: #0a1028; }
+.lwp { position: absolute; inset: -10%; z-index: 0; background: radial-gradient(ellipse at 15% 10%, #ff9a6a 0, transparent 45%), radial-gradient(ellipse at 85% 20%, #6a7aff 0, transparent 50%), radial-gradient(ellipse at 60% 90%, #2ad0b0 0, transparent 55%), linear-gradient(160deg, #1a2050, #0a1028); animation: wpDrift 28s ease-in-out infinite alternate; will-change: transform; }
+@keyframes wpDrift { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-3%, 2%) scale(1.06) rotate(1deg); } 100% { transform: translate(3%, -2%) scale(1.03) rotate(-1deg); } }
+.lscr.dim { box-shadow: none; } .lscr.dim .lwp { filter: brightness(.6) saturate(.7); }
+.lwall { z-index: 1; }
+/* ikony na pulpicie i widżety wjeżdżają */
+.ldesk.in .lic { animation: icIn .45s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: calc(.1s + var(--i) * .06s); }
+.lap.lid-open .ldesk.in .lic { animation-delay: calc(2.05s + var(--i) * .06s); }
+@keyframes icIn { from { opacity: 0; transform: scale(.4) translateY(14px); } to { opacity: 1; transform: none; } }
+.lwidgets.in .lwg { animation: ntfIn .5s cubic-bezier(.2, .9, .3, 1) both; } .lwidgets.in .lwg:nth-child(2) { animation-delay: .12s; } .lwidgets.in .lwg:nth-child(3) { animation-delay: .24s; } .lwidgets.in .lwg:nth-child(4) { animation-delay: .36s; }
+.lap.lid-open .lwidgets.in .lwg { animation-delay: 2.3s; }
+@keyframes ntfIn { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+.lic { transition: transform .15s; } .lic:hover { transform: translateY(-3px); }
+.lic .lico, .ldi .lico { transition: transform .18s, filter .18s; } .lic:active .lico, .ldi:active .lico { transform: scale(.88); filter: brightness(.85); }
+/* dock: podskok przy uruchomieniu i powiększanie */
+.ldi.bounce .lico { animation: dockBounce .9s cubic-bezier(.3, 0, .3, 1); }
+@keyframes dockBounce { 0%, 100% { transform: none; } 20% { transform: translateY(-18px); } 40% { transform: none; } 58% { transform: translateY(-9px); } 75% { transform: none; } }
+.ldi:hover + .ldi, .ldi:has(+ .ldi:hover) { transform: translateY(-3px) scale(1.05); }
+.ldi.on::after { animation: dotIn .3s ease; } @keyframes dotIn { from { transform: scale(0); } }
+/* okna: otwieranie z docka i zamykanie */
+.lwin { animation: none; transform-origin: 50% 100%; }
+.lwin.open { animation: winOpen .42s cubic-bezier(.2, .9, .25, 1.05) both; }
+@keyframes winOpen { 0% { opacity: 0; transform: translateY(45%) scale(.25, .1); } 60% { opacity: 1; } 100% { transform: none; } }
+.lwin.closing { animation: winClose .22s ease-in forwards; }
+@keyframes winClose { to { opacity: 0; transform: translateY(30%) scale(.4, .2); } }
+.lwin-h .dots > *:hover { filter: brightness(.85); }
+/* bank: saldo i operacje */
+.lwin.open .bkcard { animation: cardIn .6s cubic-bezier(.2, .9, .3, 1) .15s both; }
+@keyframes cardIn { from { opacity: 0; transform: translateY(14px) rotateX(18deg); } to { opacity: 1; transform: none; } }
+.lwin.open .bkops > div, .lwin.open .ivr, .lwin.open .shr, .lwin.open .txc, .lwin.open .pmr { animation: rowIn .35s ease both; }
+.lwin.open .bkops > div:nth-child(2), .lwin.open .ivr:nth-child(2), .lwin.open .shr:nth-child(3), .lwin.open .pmr:nth-child(3) { animation-delay: .06s; }
+.lwin.open .bkops > div:nth-child(3), .lwin.open .ivr:nth-child(3), .lwin.open .shr:nth-child(4), .lwin.open .pmr:nth-child(4) { animation-delay: .12s; }
+.lwin.open .bkops > div:nth-child(n+4), .lwin.open .ivr:nth-child(n+4), .lwin.open .pmr:nth-child(n+5) { animation-delay: .18s; }
+@keyframes rowIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.bkcard { position: relative; overflow: hidden; } .bkcard::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .22) 50%, transparent 65%); transform: translateX(-100%); animation: shine 4s ease-in-out 1s infinite; }
+@keyframes shine { 0%, 70% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+/* faktura: pieczątka ZAPŁACONO */
+.ivr { position: relative; transition: opacity .3s; }
+.ivr.justpaid { opacity: 1 !important; animation: paidFlash .9s ease; }
+.ivr.justpaid::after { content: 'ZAPŁACONO'; position: absolute; right: 70px; top: 50%; padding: 2px 8px; border: 3px solid #1aa070; border-radius: 6px; color: #1aa070; font: 900 15px Inter, sans-serif; letter-spacing: 1px; transform: translateY(-50%) rotate(-12deg); animation: stamp .45s cubic-bezier(.3, 1.6, .5, 1) both; background: rgba(255, 255, 255, .7); }
+@keyframes stamp { from { opacity: 0; transform: translateY(-50%) rotate(-12deg) scale(2.4); } to { opacity: 1; transform: translateY(-50%) rotate(-12deg) scale(1); } }
+@keyframes paidFlash { 0% { background: #e8fff2; } 100% { background: #fff; } }
+/* drukarka: lekko pulsująca dioda */
+.prnimg { animation: prnIdle 3s ease-in-out infinite; } @keyframes prnIdle { 50% { transform: translateY(-3px); } }
+.tog i { transition: left .25s cubic-bezier(.3, 1.5, .5, 1); }
+@media (prefers-reduced-motion: reduce) { .lap *, .lapov { animation: none !important; transition: none !important; } }
+@media (max-width: 700px) {
+  .lap.lid-open .lbez { animation: phOn .55s cubic-bezier(.2, .9, .3, 1) both; }
+  .lap.lid-close .lbez { animation: phOff .5s ease-in forwards; }
+  @keyframes phOn { from { opacity: 0; transform: scale(.88) translateY(30px); } to { opacity: 1; transform: none; } }
+  @keyframes phOff { 0% { transform: none; } 40% { transform: scaleY(.02) scaleX(.9); filter: brightness(3); } 100% { transform: scaleY(0) scaleX(0); opacity: 0; } }
+}
 
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -5984,7 +6060,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '0126e1f924';
+const BUILD = 'a21c6fcacd';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -7643,14 +7719,16 @@ function lapHTML() {
   const active = app !== 'home' ? (LAPPS.find(a => a[0] === app) || [, ''])[1] : 'Pulpit';
   const bar = `<div class="lbar"><span class="lbl"><b class="logo">◉</b><b>${esc(active)}</b><i>Plik</i><i>Edycja</i><i>Widok</i><i>Okno</i></span><span class="lbr">${SI.wifi(!b.off.net)}${SI.bat()}<span>${dn} ${d.getDate()} ${mn}</span><b>${clock()}</b></span></div>`;
   const badge = id => id === 'inv' && u.length ? `<em>${u.length}</em>` : id === 'prn' && (b.sup.paper <= 5 || b.sup.ink <= 5) ? '<em>!</em>' : '';
-  const dock = `<div class="ldock">${apps.map(a => `<button class="ldi ${app === a[0] ? 'on' : ''}" data-a="lapApp" data-v="${a[0]}" title="${a[1]}">${lapIco(a)}${badge(a[0])}<small>${a[1]}</small></button>`).join('')}</div>`;
+  const fx = ui.lapFx || {};
+  const dock = `<div class="ldock">${apps.map(a => `<button class="ldi ${app === a[0] ? 'on' : ''} ${fx.bounce === a[0] ? 'bounce' : ''}" data-a="lapApp" data-v="${a[0]}" title="${a[1]}">${lapIco(a)}${badge(a[0])}<small>${a[1]}</small></button>`).join('')}</div>`;
   const notes = [b.off.power ? ['⚡', 'Odcięty prąd', 'Mniej klientów, dopóki nie zapłacisz faktury za energię.'] : null, b.off.net ? ['🌐', 'Brak internetu', 'Nie sprawdzisz cen w sieci – opłać NetOsiedle.'] : null, b.taxLate ? ['🏛️', 'Podatek po terminie', 'Spodziewaj się kontroli skarbowej.'] : null, u.length && !u.some(i => i.late) ? ['🧾', 'Nowe faktury', `${u.length} do zapłaty w programie Faktury.`] : null].filter(Boolean);
-  const desk = `<div class="ldesk">${apps.map(a => `<button class="lic" data-a="lapApp" data-v="${a[0]}">${lapIco(a, 'lg')}${badge(a[0])}<small>${a[1]}</small></button>`).join('')}</div>
-<div class="lwidgets"><div class="lwg clockw"><b>${clock()}</b><small>${dn} ${d.getDate()} ${mn} ${d.getFullYear()}</small></div>${notes.map(n => `<div class="lwg ntf"><span>${n[0]}</span><div><b>${n[1]}</b><small>${n[2]}</small></div></div>`).join('')}</div>`;
+  const desk = `<div class="ldesk ${fx.boot || fx.home ? 'in' : ''}">${apps.map((a, i) => `<button class="lic" style="--i:${i}" data-a="lapApp" data-v="${a[0]}">${lapIco(a, 'lg')}${badge(a[0])}<small>${a[1]}</small></button>`).join('')}</div>
+<div class="lwidgets ${fx.boot || fx.home ? 'in' : ''}"><div class="lwg clockw"><b>${clock()}</b><small>${dn} ${d.getDate()} ${mn} ${d.getFullYear()}</small></div>${notes.map(n => `<div class="lwg ntf"><span>${n[0]}</span><div><b>${n[1]}</b><small>${n[2]}</small></div></div>`).join('')}</div>`;
   const body = app === 'home' ? desk : lapWin(app);
   const keys = `<div class="lkb">${['§1234567890-=⌫', '⇥QWERTYUIOP[]', '⇪ASDFGHJKL;\'↵', '⇧ZXCVBNM,./⇧'].map(r => `<div>${[...r].map(k => `<i class="${'⌫⇥⇪↵⇧'.includes(k) ? 'w' : ''}">${k}</i>`).join('')}</div>`).join('')}<div class="sp"><i class="w"></i><i class="w"></i><i class="space"></i><i class="w"></i><i class="w"></i></div></div><div class="ltp"></div>`;
-  return `<div class="ov lapov ${ui.lapDrawn ? 'noanim' : ''}" data-a="lapClose"><div class="lap ${ui.lapDrawn ? '' : 'boot'}">
-<div class="lbez"><i class="cam"></i><div class="lscr ${b.off.power ? 'dim' : ''}">${bar}<div class="lwall">${body}</div>${dock}<div class="glare"></div></div></div>
+  const boot = fx.boot ? `<div class="lboot"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="none" stroke="#fff" stroke-width="4"/><path d="M26 20v24h14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="lpb"><i></i></div></div>` : '';
+  return `<div class="ov lapov ${ui.lapDrawn ? 'noanim' : ''} ${fx.lid === 'close' ? 'fading' : ''}" data-a="lapClose"><div class="lap ${fx.lid ? 'lid-' + fx.lid : ''} ${fx.wake ? 'wake' : ''}">
+<div class="lbez"><i class="cam"></i><div class="lscr ${b.off.power ? 'dim' : ''}"><div class="lwp"></div>${bar}<div class="lwall">${body}</div>${dock}${boot}<div class="glare"></div></div></div>
 <div class="lhinge"></div><div class="ldeck">${keys}</div><div class="lfoot"><i></i></div>
 <button class="lclose" data-a="lapClose" aria-label="Zamknij laptopa">${icon('x')}</button></div></div>`;
 }
@@ -7663,12 +7741,12 @@ function lapWin(app) {
   if (needPerm) c = lapLocked();
   else if (app === 'bank') {
     const ops = (S.blog || []).slice().reverse().slice(0, 14);
-    c = `<div class="bk"><div class="bkcard"><small>Bank Lombardowy 24 · rachunek firmowy</small><code>${b.acct}</code><span>Dostępne środki</span><b>${fmt(S.money)}</b>${S.debt ? `<small class="debt">Kredyt do spłaty: ${fmt(S.debt)}</small>` : ''}</div>
+    c = `<div class="bk"><div class="bkcard"><small>Bank Lombardowy 24 · rachunek firmowy</small><code>${b.acct}</code><span>Dostępne środki</span><b class="${(ui.lapFx || {}).win === 'bank' ? 'count' : ''}" data-to="${Math.round(S.money)}">${fmt(S.money)}</b>${S.debt ? `<small class="debt">Kredyt do spłaty: ${fmt(S.debt)}</small>` : ''}</div>
 <div class="bkbtns"><button class="btn alt" data-a="lapApp" data-v="inv">🧾 Zapłać faktury${unpaid().length ? ' (' + unpaid().length + ')' : ''}</button>${S.debt && !coopL() ? `<button class="btn ghost" data-a="lapRepay">Spłać kredyt</button>` : ''}</div>
 <h4>Ostatnie operacje</h4><div class="bkops">${ops.length ? ops.map(o => `<div><span><small>Dzień ${o.d} · ${o.h}</small>${esc(o.t)}</span><b class="${o.a < 0 ? 'neg' : 'pos'}">${o.a < 0 ? '−' : '+'}${fmt(Math.abs(o.a))}</b></div>`).join('') : '<p class="hint">Brak operacji. Pojawią się po pierwszych transakcjach.</p>'}</div></div>`;
   } else if (app === 'inv') {
     const list = b.inv.slice().reverse();
-    c = `<div class="inv">${list.length ? list.map(i => `<div class="ivr ${i.paid ? 'paid' : i.late ? 'late' : ''}"><span class="ivi">${INV_KIND[i.kind][2]}</span><span class="ivt"><b>${esc(i.who)}</b><small>${esc(i.n)} · ${i.id}</small><small>${i.paid ? 'Zapłacona' : i.late ? 'PO TERMINIE (+10% odsetek)' : 'Termin: dzień ' + i.due}</small></span><span class="iva"><b>${fmt(i.amt)}</b>${i.paid ? '<em>✓</em>' : `<button class="btn main sm" data-a="lapPay" data-v="${i.id}" ${S.money < i.amt ? 'disabled' : ''}>Zapłać</button>`}</span></div>`).join('') : '<p class="hint">Brak faktur. Rachunki za prąd, internet i ochronę przychodzą co kilka dni, a podatek co tydzień.</p>'}</div>`;
+    c = `<div class="inv">${list.length ? list.map(i => `<div class="ivr ${i.paid ? 'paid' : i.late ? 'late' : ''} ${(ui.lapFx || {}).paid === i.id ? 'justpaid' : ''}"><span class="ivi">${INV_KIND[i.kind][2]}</span><span class="ivt"><b>${esc(i.who)}</b><small>${esc(i.n)} · ${i.id}</small><small>${i.paid ? 'Zapłacona' : i.late ? 'PO TERMINIE (+10% odsetek)' : 'Termin: dzień ' + i.due}</small></span><span class="iva"><b>${fmt(i.amt)}</b>${i.paid ? '<em>✓</em>' : `<button class="btn main sm" data-a="lapPay" data-v="${i.id}" ${S.money < i.amt ? 'disabled' : ''}>Zapłać</button>`}</span></div>`).join('') : '<p class="hint">Brak faktur. Rachunki za prąd, internet i ochronę przychodzą co kilka dni, a podatek co tydzień.</p>'}</div>`;
   } else if (app === 'tax') {
     const base = Math.max(0, (S.stats.profit || 0) - (b.tax.last || 0)), next = S.day + ((8 - (S.day % 7)) % 7 || 7);
     c = `<div class="tx"><div class="txc"><small>Dochód od dnia ${b.tax.from}</small><b>${fmt(base)}</b><small>Szacowany podatek (12%)</small><b>${fmt(nice(base * .12))}</b><small>Deklaracja w dniu ${next}</small></div>
@@ -7686,16 +7764,46 @@ function lapWin(app) {
     if (!coopL()) c = `<div class="llock">👥<b>Uprawnienia dla ekipy</b><p>Grasz teraz solo, więc masz pełny dostęp do wszystkiego. Uprawnienia przydają się, gdy grasz ze znajomymi: załóż wspólny lombard w zakładce <strong>Ekipa</strong>, a jako szef nadasz tu dostęp do banku, faktur i podatków wybranym osobom.</p><button class="btn main" data-a="lapToTeam">👥 Przejdź do Ekipy</button></div>`;
     else c = `<div class="perm"><p class="hint">${boss ? 'Jako szef decydujesz, kto ma dostęp do banku, faktur i podatków. Przełącz, żeby nadać albo odebrać dostęp.' : 'Uprawnienia może zmieniać tylko szef lombardu. Poproś go o dostęp, jeśli chcesz płacić faktury.'}</p>${lapMembers().map(m => { const isB = m.user_id === bossId, on = isB || !!b.perm[m.user_id], me = m.user_id === NET.user.id; return `<div class="pmr"><span><b>${esc(m.nick || nickOf(m.user_id))}</b>${me ? ' <small>(Ty)</small>' : ''}${isB ? ' <small>👑 szef</small>' : ''}</span>${isB ? '<em>pełny dostęp</em>' : boss ? `<button class="tog ${on ? 'on' : ''}" data-a="lapPerm" data-v="${m.user_id}" aria-label="Dostęp do banku"><i></i></button>` : `<em>${on ? '✅ ma dostęp' : '— brak dostępu'}</em>`}</div>`; }).join('')}</div>`;
   }
-  return `<div class="lwin">${head}<div class="lwin-b">${c}</div></div>`;
+  const fx = ui.lapFx || {};
+  return `<div class="lwin ${fx.win === app ? 'open' : ''} ${fx.closing === app ? 'closing' : ''}">${head}<div class="lwin-b">${c}</div></div>`;
 }
-ACT.lapOpen = () => { bInit(); ui.lap = 'home'; ui.lapDrawn = false; sfx('tick'); render(); ui.lapDrawn = true; };
-ACT.lapClose = (v, e) => { if (e && e.target.closest('.lap') && !e.target.closest('.lclose')) return; ui.lap = null; ui.lapDrawn = false; render(); };
-ACT.lapApp = v => { ui.lap = v; sfx('tick'); render(); if (v === 'perm' && coopL() && typeof netMembers === 'function') netMembers(); };
+function lapFx(o, ms) { ui.lapFx = o; clearTimeout(ui._lfxT); ui._lfxT = setTimeout(() => { ui.lapFx = {}; }, ms); }
+const lapRM = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function lapCount() {
+  const el = document.querySelector('.bkcard b.count'); if (!el) return;
+  const to = +el.dataset.to, t0 = performance.now(), D = 900;
+  const step = t => { const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(Math.round(to * e)); if (k < 1 && document.body.contains(el)) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+ACT.lapOpen = () => {
+  bInit(); ui.lap = 'home'; ui.lapDrawn = false;
+  const first = !ui.lapBooted; ui.lapBooted = true;
+  lapFx(lapRM() ? {} : first ? { lid: 'open', boot: 1 } : { lid: 'open', wake: 1, home: 1 }, first ? 2600 : 1300);
+  sfx('tick'); render(); ui.lapDrawn = true;
+};
+ACT.lapClose = (v, e) => {
+  if (e && e.target.closest('.lap') && !e.target.closest('.lclose')) return;
+  if (ui.lapClosing) return;
+  const done = () => { ui.lapClosing = false; ui.lap = null; ui.lapDrawn = false; ui.lapFx = {}; render(); };
+  if (lapRM()) return done();
+  ui.lapClosing = true; lapFx({ lid: 'close' }, 900); render(); setTimeout(done, 620);
+};
+ACT.lapApp = v => {
+  const prev = ui.lap; if (v === prev || ui.lapSwitch) return;
+  const go = () => {
+    ui.lapSwitch = false; ui.lap = v;
+    lapFx(v === 'home' ? { home: 1 } : { win: v, bounce: prev === 'home' || !prev ? v : null }, 1000);
+    sfx('tick'); render(); if (v === 'bank') lapCount();
+    if (v === 'perm' && coopL() && typeof netMembers === 'function') netMembers();
+  };
+  // zamknięcie bieżącego okna z animacją
+  if (prev && prev !== 'home' && !lapRM()) { ui.lapSwitch = true; lapFx({ closing: prev }, 400); render(); setTimeout(go, 200); } else go();
+};
 ACT.lapPay = v => {
   if (!canBank()) return;
   const b = bInit(), i = b.inv.find(x => x.id === v); if (!i || i.paid) return;
   if (S.money < i.amt) { toast('Za mało środków na koncie', 'bad'); return; }
-  S.money -= i.amt; i.paid = true; S.dayLog.profit -= i.amt; blog('Przelew: ' + i.who, -i.amt);
+  S.money -= i.amt; i.paid = true; S.dayLog.profit -= i.amt; blog('Przelew: ' + i.who, -i.amt); lapFx({ paid: i.id }, 1400);
   if (i.kind === 'power') b.off.power = false;
   if (i.kind === 'net') b.off.net = false;
   if (i.kind === 'tax') { b.taxLate = b.inv.some(x => x.kind === 'tax' && !x.paid && x.late); if (!i.late) { S.rep = clamp(S.rep + 1, 0, 100); } }
