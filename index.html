@@ -917,8 +917,8 @@ body { background: var(--grain), radial-gradient(130% 70% at 50% -10%, #33291d 0
     background: repeating-linear-gradient(90deg, rgba(0,0,0,.12) 0 1px, transparent 1px 37px, rgba(255,255,255,.04) 37px 38px, transparent 38px 71px),
       linear-gradient(180deg, #a87747 0, #8a5c33 3px, #6e4626 9px, #4a2e18 16px);
     box-shadow: 0 -3px 6px rgba(0,0,0,.45); }
-  .dslots { position: absolute; inset: 6px 10px 13px; z-index: 1; display: flex; align-items: flex-end; justify-content: flex-start; gap: 4px; }
-  .dslot { position: relative; flex: 1 1 0; max-width: 110px; height: 100%; display: flex; align-items: flex-end; justify-content: center; padding: 0 2px; background: none; border: 0; cursor: pointer; }
+  .dslots { position: absolute; inset: 6px 10px 13px; z-index: 1; display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 110px)); align-items: end; justify-content: start; gap: 4px; }
+  .dslot { position: relative; min-width: 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; padding: 0 2px; background: none; border: 0; cursor: pointer; }
   .dslot .dpic { position: relative; display: block; width: 100%; height: 86%; transition: transform .18s; }
   .dslot .dpic::after { content: ''; position: absolute; left: 14%; right: 14%; bottom: -3px; height: 8px; border-radius: 50%; background: radial-gradient(rgba(0,0,0,.6), transparent 70%); z-index: -1; }
   .dslot .art { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 4px rgba(0,0,0,.5)); }
@@ -927,7 +927,11 @@ body { background: var(--grain), radial-gradient(130% 70% at 50% -10%, #33291d 0
   .dslot em::before { content: ''; position: absolute; left: 3px; top: calc(50% - 2px); width: 4px; height: 4px; border-radius: 50%; background: #3a2416; }
   .dslot.r3 .dpic, .dslot.r4 .dpic, .dslot.r5 .dpic { filter: drop-shadow(0 0 8px rgba(241,207,124,.45)); }
   .dslot.empty { cursor: default; align-items: center; }
-  .dslot.empty span { width: 70%; height: 70%; display: grid; place-items: center; border-radius: 8px; font: 700 14px 'Caveat', cursive; color: rgba(239,224,189,.22); border: 1px dashed rgba(239,224,189,.12); }
+  .dslot.empty span { width: 82%; max-width: 72px; height: 70%; display: grid; place-items: center; overflow: hidden; border-radius: 8px; font: 700 16px 'Caveat', cursive; color: rgba(239,224,189,.42); border: 1px dashed rgba(239,224,189,.2); }
+  .dslots.many { gap: 3px; }
+  .dslots.many .dslot { padding: 0 1px; }
+  .dslots.many .dslot.empty span { width: 88%; font-size: 0; }
+  .dslots.many .dslot em { font-size: 13px; padding: 1px 4px 1px 8px; top: 0; right: -2px; white-space: nowrap; }
   /* okna */
   #over { left: var(--navw); top: var(--hudh); }
   .sheet { border-radius: 22px; margin-bottom: 24px; scrollbar-width: none; }
@@ -3282,6 +3286,9 @@ function makeSeller(force = {}) {
   const o = { model: force.model };
   if (type === 'cheater') { o.fakeMul = 7; o.stolen = rnd() < .35 / (1 + S.up.guard); }
   if (type === 'ignorant') o.gemP = .14;
+  // „skarb ze strychu”: klient nie ma pojęcia, że przyniósł coś cennego
+  const treasure = !!force.treasure || (type === 'ignorant' && !force.model && (S.day >= 2 || S.stats.bought >= 2) && rnd() < .35);
+  if (treasure) { o.model = pickRareModel(); o.real = true; o.gemP = .3; }
   if (force.real) o.real = true;
   const it = genItem(o);
   const seed = force.seed || ri(1, 1e9);
@@ -3291,13 +3298,27 @@ function makeSeller(force = {}) {
   let perc = informed ? looks : looks * (1 + T.noise * (rnd() * 2 - 1));
   if (type === 'ignorant') perc *= rnd() < .6 ? .35 + rnd() * .45 : 1 + rnd() * .5;
   if (type === 'urgent') perc *= .8;
+  if (treasure) perc = marketVal(it) * (.16 + rnd() * .22);
   perc = Math.max(10, perc);
   const ask = nice(perc * T.ask * (.95 + rnd() * .1));
   const res = nice(Math.min(ask * .97, perc * T.res * (.95 + rnd() * .08)));
   return {
     kind: 'sell', type, seed, name: newName(seed), item: it, ask, res, cur: ask, pat: T.pat + 2, patMax: T.pat + 2, conc: T.conc,
-    said: pick(LINES.hello[type]), mood: 0, est: initEst(it), checks: {}, offer: nice(ask * .6), last: null
+    said: treasure ? pick(TREASURE_HELLO) : pick(LINES.hello[type]), mood: 0, est: initEst(it), checks: {}, offer: nice(ask * .6), last: null, treasure
   };
+}
+const TREASURE_HELLO = [
+  'Sprzątałam strych po babci. Pewnie stare graty, ale może pan coś za to da?',
+  'Znalazłem to w piwnicy po dziadku. Nie znam się, wezmę ile pan da.',
+  'Kupiłem na wyprzedaży garażowej za grosze. Chce pan? Bo mi tylko miejsce zajmuje.',
+  'Teściowa kazała wynieść z domu. Nie wiem nawet, co to jest.',
+  'Wygrzebałam to z pudła na działce. Wygląda staro, to może ktoś kupi?'
+];
+// rzadszy przedmiot niż zwykle – poziom wyżej niż normalnie dostępne
+function pickRareModel() {
+  const hi = Math.min(5, maxRar() + 1), lo = Math.max(2, hi - 2);
+  const pool = cats().flatMap(c => CAT_ITEMS[c.id] || []).filter(x => x.rar >= lo && x.rar <= hi);
+  return pool.length ? pick(pool) : pickModel(maxRar());
 }
 function appearVal(it, ch = {}) {
   if (it.fake && ch.fake) return marketVal(it);
@@ -3426,6 +3447,7 @@ function buy(price) {
   it.bv = S.vc || 0; it.bt = Date.now(); S.shelf.unshift(it); S.stats.bought++; S.dayLog.buy++; S.dayLog.spent += price;
   c.said = ln('accept', c); c.mood = 1; c.done = true; ui.phase = 'done'; sfx('cash');
   const tv = marketVal(it), ratio = tv / Math.max(1, price);
+  if (c.treasure && !it.fake && ratio >= 1.8) setTimeout(() => toast('💎 Skarb ze strychu! ' + c.name + ' nie miał(a) pojęcia, że to warte ~' + fmt(tv), 'gold'), 900);
   const stamp = it.fake ? ['PODRÓBKA', 'bad'] : it.stolen ? ['KRADZIONE', 'bad'] : ratio >= 3 ? ['JACKPOT', 'gold'] : ratio >= 1.4 ? ['OKAZJA', 'good'] : ratio >= 1 ? ['UCZCIWIE', 'ok'] : ['PRZEPŁACONE', 'bad'];
   if (it.fake) S.stats.fakes++; if (stamp[0] === 'JACKPOT') S.stats.jackpots++;
   goalAdd('buy'); if (stamp[0] === 'JACKPOT' || stamp[0] === 'OKAZJA') goalAdd('deal'); logSeen(it); qEvent('buy', { it, price, tv });
@@ -4444,7 +4466,7 @@ const PAWN = { rate: .2, days: 3, max: () => 4 + S.up.shelf + S.up.guard + 2 * (
 function pInit() { if (!S.pawns) S.pawns = []; }
 // część sprzedających chce tylko pożyczyć pod zastaw
 function makePawnSeller() {
-  const c = makeSeller(); if (c.type === 'cheater' && rnd() < .5) return c;
+  const c = makeSeller(); if (c.treasure || (c.type === 'cheater' && rnd() < .5)) return c;
   pInit(); if (S.pawns.length >= PAWN.max()) return c;
   const mv = marketVal(c.item); if (mv > 1500 && rnd() < Math.min(.75, .35 + mv / 20000)) return c; // drogie rzeczy częściej ktoś po prostu sprzedaje
   c.pawn = true; c.days = PAWN.days;
@@ -8488,17 +8510,18 @@ const DESK_MQ = window.matchMedia('(min-width: 980px)');
 const isDesk = () => DESK_MQ.matches;
 const DESK_LOGO = `<svg viewBox="0 0 64 64" class="dlogo"><rect x="6" y="8" width="52" height="46" rx="7" fill="#2b2218" stroke="#d6a94a" stroke-width="3"/><rect x="12" y="14" width="40" height="34" rx="4" fill="#3a2e22" stroke="#8a6a2e" stroke-width="2"/><circle cx="32" cy="31" r="10" fill="#1d1711" stroke="#d6a94a" stroke-width="3"/><path d="M32 23v4M32 35v4M24 31h4M36 31h4" stroke="#d6a94a" stroke-width="2.5" stroke-linecap="round"/><circle cx="32" cy="31" r="3" fill="#f1cf7c"/><rect x="14" y="54" width="8" height="4" rx="1" fill="#8a6a2e"/><rect x="42" y="54" width="8" height="4" rx="1" fill="#8a6a2e"/></svg>`;
 function deskBrandHTML() { return `<div class="dbrand">${DESK_LOGO}<div><b>Lombard</b><span>Drugie Życie</span></div></div>`; }
+const fmtK = v => v >= 1e6 ? (v / 1e6).toFixed(1).replace('.0', '').replace('.', ',') + 'm' : v >= 1000 ? (v / 1000).toFixed(v >= 1e5 ? 0 : 1).replace('.0', '').replace('.', ',') + 'k' : Math.round(v) + ' zł';
 function deskStripHTML() {
   const L = S.dayLog || {}, vp = visitorsPerDay(), v = Math.min(vp, Math.max(0, S.visit));
   const next = LVL_XP[S.level] || S.xp, prev = LVL_XP[S.level - 1] || 0, pct = clamp((S.xp - prev) / Math.max(1, next - prev), 0, 1);
   const n = slots(), cells = [];
-  for (let i = 0; i < n; i++) { const it = S.shelf[i]; cells.push(it ? `<button class="dslot r${it.rar}" data-a="sheet" data-v="${it.uid}" title="${esc(it.name)}"><span class="dpic">${itemArt(it, 'd' + i)}</span><em>${fmt(it.tag || it.paid)}</em></button>` : `<div class="dslot empty"><span>wolne</span></div>`); }
+  for (let i = 0; i < n; i++) { const it = S.shelf[i]; cells.push(it ? `<button class="dslot r${it.rar}" data-a="sheet" data-v="${it.uid}" title="${esc(it.name)}"><span class="dpic">${itemArt(it, 'd' + i)}</span><em>${n > 10 ? fmtK(it.tag || it.paid) : fmt(it.tag || it.paid)}</em></button>` : `<div class="dslot empty"><span>wolne</span></div>`); }
   const prof = Math.round(L.profit || 0);
   return `<div class="dstrip">
 <div class="dbox dday"><small>Dzień ${S.day} · ${clock()}</small><b>Klient ${Math.max(0, v)}/${vp}</b><div class="dbar2"><i style="width:${Math.round(v / Math.max(1, vp) * 100)}%"></i></div>
 <div class="dnums"><span><em>${L.buy || 0}</em>kupione</span><span><em>${L.sell || 0}</em>sprzedane</span><span class="${prof < 0 ? 'neg' : 'pos'}"><em>${prof < 0 ? '−' : '+'}${fmt(Math.abs(prof))}</em>zysk dziś</span></div></div>
 <div class="dbox dlv"><small>Poziom ${S.level} · Reputacja ${Math.round(S.rep)}</small><b>${Math.round(S.xp).toLocaleString('pl-PL')} XP</b><div class="dbar2 xp"><i style="width:${Math.round(pct * 100)}%"></i></div><div class="dnums"><span><em>${S.stats.sold || 0}</em>sprzedanych łącznie</span><span><em>${fmt(Math.round(S.stats.profit || 0))}</em>zysk łącznie</span></div></div>
-<div class="dbox dshelf"><small>Na półkach · ${S.shelf.length}/${n}<button class="dsafe" data-a="safeOpen">🔒 Sejf (${(S.pawns || []).length})</button></small><div class="dwood"><div class="dslots">${cells.join('')}</div></div></div>
+<div class="dbox dshelf"><small>Na półkach · ${S.shelf.length}/${n}<button class="dsafe" data-a="safeOpen">🔒 Sejf (${(S.pawns || []).length})</button></small><div class="dwood"><div class="dslots${n > 10 ? ' many' : ''}" style="--n:${n}">${cells.join('')}</div></div></div>
 </div>`;
 }
 const _renderDesk = render;
