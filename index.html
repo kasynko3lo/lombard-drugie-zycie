@@ -1406,6 +1406,7 @@ button.hc.on { border-color: #e0533f; background: rgba(224, 83, 63, .25); }
   .ldock .lico { width: 40px; height: 40px; }
   .lwin { max-width: none; }
   .lclose { top: 2px; right: 2px; }
+  .lbar { padding-right: 46px; }
 }
 
 .lap { width: min(96vw, 1040px, calc((100vh - 40px) / .93)); }
@@ -3567,7 +3568,7 @@ function sell(price) {
 function closeReveal() { if (!ui.reveal) return; ui.reveal = null; ui.anim = 'leave'; ui.phase = 'gone'; render(); goNext(900); }
 function gainXP(x) {
   S.xp += Math.round(x); const l = levelOf(S.xp);
-  if (l > S.level) { S.level = l; netLog('level', 'awans lombardu na poziom ' + l + ': ' + TITLES[l - 1]); const nu = (UNLOCK[l - 1] || []).map(id => CAT[id].n); ui.levelUp = { l, nu }; sfx('level'); }
+  if (l > S.level) { S.level = l; netLog('level', 'awans lombardu na poziom ' + l + ': ' + TITLES[Math.min(l, TITLES.length) - 1]); const nu = (UNLOCK[l - 1] || []).map(id => CAT[id].n); ui.levelUp = { l, nu }; sfx('level'); }
 }
 function quickSell(uid) {
   const it = S.shelf.find(x => x.uid === uid); if (!it) return;
@@ -4239,7 +4240,7 @@ function upHTML() {
   return `<div class="page">${shopHeroHTML()}
 <section class="card lvcard">
   <div class="lvtop"><div class="badge"><span>Poziom</span><b>${S.level}</b></div>
-  <div class="lvtx"><small>Twój lombard</small><b>${TITLES[S.level - 1]}</b>${next ? `<small>Kolejny: ${TITLES[S.level]}</small>` : ''}</div></div>
+  <div class="lvtx"><small>Twój lombard</small><b>${TITLES[Math.min(S.level, TITLES.length) - 1]}</b>${next ? `<small>Kolejny: ${TITLES[S.level]}</small>` : ''}</div></div>
   <div class="xpbar"><i style="width:${pct * 100}%"></i></div>
   <div class="xpnum"><span>${(S.xp - prev).toLocaleString('pl-PL')} / ${next ? (next - prev).toLocaleString('pl-PL') : '—'} XP</span><span>${next ? 'Zarabiaj na sprzedaży, by awansować' : 'Maksymalny poziom'}</span></div>
   ${nu.length ? `<div class="unl"><small>Odblokujesz</small>${nu.map(n => `<span>${icon('lock')}${esc(n)}</span>`).join('')}</div>` : ''}
@@ -4286,7 +4287,7 @@ function overlayHTML() {
 <ul><li>${icon('hand')}<span>Klienci przynoszą rzeczy – <b>targuj się</b> o cenę.</span></li><li>${icon('shield')}<span><b>Sprawdzaj towar</b>: podróbki i kradzione rzeczy to strata.</span></li><li>${icon('tag')}<span>Wystaw na półkę i <b>sprzedaj drożej</b> kolejnym klientom.</span></li><li>${icon('build')}<span>Za zysk <b>rozwijaj lombard</b> i odblokuj cenniejszy towar.</span></li></ul>
 <button class="btn main lg" data-a="introOk">Otwieramy!</button></div></div>`;
   if (ui.questDone) return questDoneHTML();
-  if (ui.levelUp) { const l = ui.levelUp; return `<div class="ov"><div class="card modal lvup"><div class="badge xl"><span>Poziom</span><b>${l.l}</b></div><h2>Awans!</h2><p>${TITLES[l.l - 1]}</p>${l.nu.length ? `<p class="nu">Nowy towar: <b>${l.nu.join(', ')}</b></p>` : ''}<button class="btn main lg" data-a="closeLv">Świetnie</button></div></div>`; }
+  if (ui.levelUp) { const l = ui.levelUp; return `<div class="ov"><div class="card modal lvup"><div class="badge xl"><span>Poziom</span><b>${l.l}</b></div><h2>Awans!</h2><p>${TITLES[Math.min(l.l, TITLES.length) - 1]}</p>${l.nu.length ? `<p class="nu">Nowy towar: <b>${l.nu.join(', ')}</b></p>` : ''}<button class="btn main lg" data-a="closeLv">Świetnie</button></div></div>`; }
   if (ui.reveal) {
     const r = ui.reveal, prof = r.tv - r.price;
     return `<div class="ov"><div class="card modal reveal"><small class="kick">${r.pawn ? 'Ekspertyza zastawu' : 'Ekspertyza po zakupie'}</small>
@@ -8616,7 +8617,7 @@ function fastKick() {
   const _ov = overlayHTML;
   overlayHTML = function () {
     const h = _ov.apply(this, arguments); if (!ui.settings) return h;
-    return h.replace('<button class="row" data-a="help">', `<button class="row" data-a="fastToggle"><span style="font-size:18px">⚡</span><span>Szybkie dokumenty</span><b>${fastOn() ? 'Włączone' : 'Wyłączone'}</b></button><p class="hint">Dowód sprawdzasz sam, a umowa, podpis, liczenie gotówki i paragon robią się automatycznie.</p><button class="row" data-a="help">`);
+    return h.replace('<button class="row" data-a="help">', `<button class="row" data-a="fastToggle">${icon('ff')}<span>Szybkie dokumenty</span><b>${fastOn() ? 'Włączone' : 'Wyłączone'}</b></button><p class="hint">Dowód sprawdzasz sam, a umowa, podpis, liczenie gotówki i paragon robią się automatycznie.</p><button class="row" data-a="help">`);
   };
 })();
 
@@ -8658,7 +8659,7 @@ function deskStripHTML() {
   const L = S.dayLog || {}, vp = visitorsPerDay(), v = Math.min(vp, Math.max(0, S.visit));
   const next = LVL_XP[S.level] || S.xp, prev = LVL_XP[S.level - 1] || 0, pct = clamp((S.xp - prev) / Math.max(1, next - prev), 0, 1);
   const n = slots(), cells = [];
-  for (let i = 0; i < n; i++) { const it = S.shelf[i]; cells.push(it ? `<button class="dslot r${it.rar}" data-a="sheet" data-v="${it.uid}" title="${esc(it.name)}"><span class="dpic">${itemArt(it, 'd' + i)}</span><em>${n > 10 ? fmtK(it.tag || it.paid) : fmt(it.tag || it.paid)}</em></button>` : `<div class="dslot empty"><span>wolne</span></div>`); }
+  for (let i = 0; i < n; i++) { const it = S.shelf[i]; cells.push(it ? `<button class="dslot r${it.rar}" data-a="sheet" data-v="${it.uid}" title="${esc(it.name)}"><span class="dpic">${itemArt(it, 'd' + i)}</span><em>${n > 10 || (it.tag || it.paid) >= 10000 ? fmtK(it.tag || it.paid) : fmt(it.tag || it.paid)}</em></button>` : `<div class="dslot empty"><span>wolne</span></div>`); }
   const prof = Math.round(L.profit || 0);
   return `<div class="dstrip">
 <div class="dbox dday"><small>Dzień ${S.day} · ${clock()}</small><b>Klient ${Math.max(0, v)}/${vp}</b><div class="dbar2"><i style="width:${Math.round(v / Math.max(1, vp) * 100)}%"></i></div>
@@ -9244,4 +9245,50 @@ document.addEventListener('pointerdown', e => { const b = e.target.closest && e.
     return r;
   };
 })();
-</script></body></html>
+</script>
+<style>
+/* ===== POPRAWKI: nic się nie ucina ===== */
+/* pasek górny na wąskich telefonach */
+@media (max-width: 400px) {
+  #hud { gap: 7px; padding-left: 10px; padding-right: 10px; }
+  .cash { gap: 5px; padding: 5px 10px 5px 6px; }
+  .cash b { font-size: 18px; }
+  #hud .lvl, #hud .ico { width: 34px; height: 34px; }
+  .day span { font-size: 15px; }
+  .day small { font-size: 11.5px; }
+}
+@media (max-width: 340px) {
+  .cash b { font-size: 16px; letter-spacing: 0; }
+  .cash .ic { width: 16px; height: 16px; }
+  #hud { gap: 5px; }
+}
+/* zakładki rozwoju */
+@media (max-width: 360px) { .uptabs button { font-size: 11px; letter-spacing: -.2px; padding-left: 1px; padding-right: 1px; } }
+/* kolekcje: nazwa nad licznikiem, nic nie nachodzi */
+.ccat span { flex: 1; min-width: 0; overflow-wrap: anywhere; hyphens: auto; line-height: 1.15; }
+.ccat b { flex: none; }
+@media (max-width: 420px) {
+  .ccat { flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; padding-right: 8px; }
+  .ccat span { font-size: 13px; }
+  .ccat b { font-size: 14px; }
+}
+/* komputer: pasek dnia i półka */
+@media (min-width: 980px) {
+  .dday .dnums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .dday .dnums span { min-width: 0; white-space: nowrap !important; line-height: 1.15; font-size: 11px; }
+  .dday { overflow: visible; }
+  .dday .dnums em { white-space: nowrap; }
+  .dslot.empty span { font-size: 14px; padding: 0; }
+}
+@media (min-width: 980px) and (max-width: 1280px) {
+  .dslot.empty span { font-size: 0; }
+  .dday { padding-left: 12px; padding-right: 12px; }
+  .dday .dnums { grid-template-columns: 1fr 1fr; gap: 2px 6px; }
+  .dday .dnums span { font-size: 11px !important; }
+  .dday .dnums span:nth-child(3) { grid-column: 1 / -1; flex-direction: row; align-items: baseline; gap: 6px; }
+  .dday .dnums em { font-size: 16px; }
+  .dday > b { font-size: 22px; }
+  .dslot em { font-size: 12px; padding: 1px 4px 1px 8px; top: 0; right: -1px; }
+  .dslot em { max-width: calc(100% + 6px); white-space: nowrap; }
+}
+</style></body></html>
