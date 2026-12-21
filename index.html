@@ -7158,16 +7158,16 @@ function coopDoorFailed(failed) {
   }
   return true;
 }
-const DOOR_KIND = c => c.kind === 'quest' ? ['quest', 'Ma dla Was zlecenie'] : c.kind === 'box' ? ['box', 'Pudło w ciemno'] : c.kind === 'redeem' ? ['redeem', 'Wykupuje zastaw'] : c.kind === 'buy' ? ['buy', 'Chce kupić'] : c.pawn ? ['pawn', 'Chce zastawić'] : ['sell', 'Chce sprzedać'];
+const DOOR_KIND = c => c.kind === 'cctv' ? ['quest', 'Policja: prośba o nagranie'] : c.kind === 'quest' ? ['quest', 'Ma dla Was zlecenie'] : c.kind === 'box' ? ['box', 'Pudło w ciemno'] : c.kind === 'redeem' ? ['redeem', 'Wykupuje zastaw'] : c.kind === 'buy' ? ['buy', 'Chce kupić'] : c.pawn ? ['pawn', 'Chce zastawić'] : ['sell', 'Chce sprzedać'];
 function doorCardHTML() {
   const l = doorList(), now = Date.now(), me = NET.user.id, on = online();
   const team = Object.entries(on).map(([k, p]) => `<div class="dtm ${k === me ? 'me' : ''} ${p.done ? 'off' : ''}">${avHTML(k, p.nick, 'xs', true)}<span><b>${esc(k === me ? 'Ty' : p.nick)}</b><small>${esc(k === me ? (S.shiftDone ? 'koniec zmiany' : 'przy drzwiach') : p.status)}</small></span></div>`).join('');
   const rows = l.map(e => {
     const c = e.c, k = DOOR_KIND(c), left = Math.max(0, e.exp - now), tot = e.exp - e.at;
     return `<div class="dq k-${k[0]}"><div class="dqav">${avatar(c.seed, c.type, 0)}</div>
-<div class="dqi"><small class="dqk">${k[1]}</small><b>${esc(c.kind === 'quest' ? ((QUESTS.find(q => q.id === c.qid) || {}).t || 'Zlecenie') : c.kind === 'box' ? 'Tajemnicze pudło' : itemName(c.item))}</b><span>${esc(c.name)} · ${c.kind === 'quest' ? 'nagroda <em>' + fmt((QUESTS.find(q => q.id === c.qid) || {}).cash || 0) + '</em>' : `${c.kind === 'redeem' ? 'oddaje' : c.kind === 'buy' ? 'daje' : 'chce'} <em>${fmt(c.kind === 'redeem' ? ((S.pawns || []).find(p => p.item.uid === c.pid) || {}).repay || 0 : c.cur)}</em>`}</span>
+<div class="dqi"><small class="dqk">${k[1]}</small><b>${esc(c.kind === 'cctv' ? 'Nagranie z monitoringu' : c.kind === 'quest' ? ((QUESTS.find(q => q.id === c.qid) || {}).t || 'Zlecenie') : c.kind === 'box' ? 'Tajemnicze pudło' : itemName(c.item))}</b><span>${esc(c.name)} · ${c.kind === 'cctv' ? 'nagroda <em>' + fmt(1500) + '</em>' : c.kind === 'quest' ? 'nagroda <em>' + fmt((QUESTS.find(q => q.id === c.qid) || {}).cash || 0) + '</em>' : `${c.kind === 'redeem' ? 'oddaje' : c.kind === 'buy' ? 'daje' : 'chce'} <em>${fmt(c.kind === 'redeem' ? ((S.pawns || []).find(p => p.item.uid === c.pid) || {}).repay || 0 : c.cur)}</em>`}</span>
 <i class="dqt"><u style="animation-duration:${(tot / 1000).toFixed(1)}s;animation-delay:-${((tot - left) / 1000).toFixed(1)}s"></u></i></div>
-<div class="dqart">${c.kind === 'box' ? boxSVG(0, 'dq' + e.id) : c.kind === 'quest' ? `<svg class="art" viewBox="0 0 64 64"><rect x="14" y="8" width="36" height="48" rx="3" fill="#f2ead6"/><path d="M20 20h24M20 28h24M20 36h16" stroke="#8a7a5a" stroke-width="2.5" stroke-linecap="round"/><circle cx="42" cy="46" r="7" fill="#c9942f"/><path d="M39 46l2 2 4-4" stroke="#fff" stroke-width="2" fill="none"/></svg>` : itemArt(c.item, 'dq' + e.id)}</div>
+<div class="dqart">${c.kind === 'box' ? boxSVG(0, 'dq' + e.id) : c.kind === 'quest' || c.kind === 'cctv' ? `<svg class="art" viewBox="0 0 64 64"><rect x="14" y="8" width="36" height="48" rx="3" fill="#f2ead6"/><path d="M20 20h24M20 28h24M20 36h16" stroke="#8a7a5a" stroke-width="2.5" stroke-linecap="round"/><circle cx="42" cy="46" r="7" fill="#c9942f"/><path d="M39 46l2 2 4-4" stroke="#fff" stroke-width="2" fill="none"/></svg>` : itemArt(c.item, 'dq' + e.id)}</div>
 <button class="btn main dqgo" data-a="doorTake" data-v="${e.id}">Obsłuż</button></div>`;
   }).join('') + doorTakenHTML();
   const vp = visitorsPerDay();
@@ -7492,7 +7492,7 @@ function mvpHTML() {
 
 /* 5) Przekaż klienta ekipie */
 function handBtnHTML(c) {
-  if (!coopOn() || !c || ui.phase !== 'talk' || c.kind === 'redeem' || c.kind === 'quest' || c.done) return '';
+  if (!coopOn() || !c || ui.phase !== 'talk' || c.kind === 'redeem' || c.kind === 'quest' || c.kind === 'cctv' || c.done) return '';
   return `<button class="btn ghost wide hand" data-a="teamHand">🤝 Przekaż klienta ekipie</button>`;
 }
 ACT.teamHand = () => {
@@ -9586,6 +9586,268 @@ document.addEventListener('pointerdown', e => { const b = e.target.closest && e.
     const r = _pr.apply(this, arguments);
     if (b && b.rc > rc) { S.stats.receipts = (S.stats.receipts || 0) + 1; save(); }
     return r;
+  };
+})();
+</script>
+<style>
+/* ===== MONITORING i misja „Nagranie dla policji” ===== */
+.cvapp { display: flex; flex-direction: column; gap: 10px; margin: -14px; padding: 14px; background: #12171d; color: #e8edf2; }
+.cvapp .llock { color: #e8edf2; }
+.camtabs, .camdays { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.camtabs button, .camdays button { flex: none; padding: 7px 11px; border-radius: 8px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12); color: #c9d2dc; font: 600 12.5px var(--bd); }
+.camtabs button.on, .camdays button.on { background: #2f6fd8; border-color: #5a9aff; color: #fff; }
+.camtabs button[disabled] { opacity: .4; }
+.camview { position: relative; border-radius: 8px; overflow: hidden; background: #0b0f12; aspect-ratio: 16 / 9; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
+.camview svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: grayscale(.55) contrast(1.08) brightness(.95); }
+.camview::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .18) 0 1px, transparent 1px 3px); }
+.camview::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(0, 0, 0, .55)); }
+.camview .ts { position: absolute; z-index: 3; left: 8px; top: 6px; font: 700 11px/1.2 'Courier New', monospace; color: #f2f2f2; text-shadow: 0 1px 2px #000; }
+.camview .rec { position: absolute; z-index: 3; right: 8px; top: 6px; font: 700 11px 'Courier New', monospace; color: #ff5a4a; text-shadow: 0 1px 2px #000; }
+.camview .rec::before { content: '● '; animation: camRec 1s steps(2) infinite; }
+@keyframes camRec { 50% { opacity: .2; } }
+.camview .nosig { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; font: 700 14px 'Courier New', monospace; color: #9aa; background: repeating-linear-gradient(45deg, #111 0 6px, #151515 6px 12px); }
+.camtl { position: relative; padding: 14px 0 4px; }
+.camtl .ticks { position: absolute; left: 10px; right: 10px; top: 4px; height: 8px; }
+.camtl .ticks i { position: absolute; top: 0; width: 2px; height: 8px; margin-left: -1px; background: #f0b44a; opacity: .75; border-radius: 1px; }
+.camtl .clipm { position: absolute; top: 2px; height: 12px; background: rgba(90, 154, 255, .35); border-left: 2px solid #5a9aff; border-right: 2px solid #5a9aff; }
+.camtl input { width: 100%; accent-color: #5a9aff; height: 26px; }
+.camtl .hrs { display: flex; justify-content: space-between; padding: 0 6px; font: 500 10px var(--bd); color: #8a96a3; }
+.camctl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; }
+.camctl button { padding: 8px 10px; border-radius: 8px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .14); color: #e8edf2; font: 700 12.5px var(--bd); }
+.camctl b.t { font: 700 20px var(--hd); min-width: 64px; text-align: center; color: #fff; }
+.camclip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px; border-radius: 10px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1); }
+.camclip span { font: 500 13px/1.35 var(--bd); color: #c9d2dc; } .camclip span b { color: #fff; }
+.camclip .bb { display: flex; gap: 6px; flex-wrap: wrap; }
+.camclip button { padding: 8px 10px; border-radius: 8px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .16); color: #fff; font: 700 12.5px var(--bd); }
+.camclip button.go { background: #2f6fd8; border-color: #5a9aff; }
+.camclip button[disabled] { opacity: .45; }
+.campb { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .1); overflow: hidden; } .campb i { display: block; height: 100%; background: linear-gradient(90deg, #2f6fd8, #6ab0ff); transition: width .2s; }
+.camhint { font: 400 12.5px/1.4 var(--bd); color: #9aa7b4; }
+.camnote { margin: 10px 0 4px; padding: 10px 12px; border-radius: 6px; background: #f4efe0; color: #2a2a2a; font: 500 13.5px/1.45 var(--bd); box-shadow: 0 3px 8px rgba(0, 0, 0, .35); transform: rotate(-.6deg); }
+.camnote b { color: #1d3a7a; } .camnote h4 { margin: 0 0 4px; font: 800 13px var(--bd); letter-spacing: .5px; color: #8a1d12; }
+.camst { display: grid; gap: 6px; margin: 8px 0 0; }
+.camst div { display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 8px; background: rgba(255, 255, 255, .05); font: 500 13px var(--bd); color: var(--mut); }
+.camst div b { color: var(--tx); text-align: right; } .camst div b.ok { color: #8fe0a6; } .camst div b.bad { color: #ff9a8a; }
+.camtimer { font-variant-numeric: tabular-nums; }
+</style>
+<script>
+/* ===== MONITORING i misja „Nagranie dla policji” ===== */
+(function () {
+  INTENT.cctv = ['🚓', 'POLICJA PROSI O NAGRANIE', 'Trudne zadanie: znajdź i zgraj nagranie z monitoringu'];
+  const CAMS = [['ent', 'Kamera 1 · Wejście'], ['ctr', 'Kamera 2 · Lada'], ['win', 'Kamera 3 · Witryna'], ['back', 'Kamera 4 · Zaplecze']];
+  const camsOn = () => (S.up.guard || 0) >= 2 ? 4 : (S.up.guard || 0) >= 1 ? 2 : 0;
+  const hm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  const DN = ['niedz.', 'pon.', 'wt.', 'śr.', 'czw.', 'pt.', 'sob.'];
+  const dstr2 = abs => { const d = gameDate(abs - S.day); return DN[d.getDay()] + ' ' + String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0'); };
+  const nowMin = () => { const c = clock().split(':'); return +c[0] * 60 + +c[1]; };
+  LAPPS.push(['cam', 'Monitoring', ['#1d2733', '#3a4a5c'], '<rect x="3" y="7" width="13" height="10" rx="2" fill="#fff"/><path d="M16 10.5 21 8v8l-5-2.5z" fill="#fff"/><circle cx="7" cy="10" r="1.3" fill="#ff4a3a"/>']);
+
+  /* --- nagrania: deterministyczne zdarzenia dla kamery i dnia --- */
+  const COLS = ['#3a5a8a', '#4a4a4a', '#6a8a4a', '#c9b27a', '#2a2a2a', '#7a5a9a', '#d8d8d8', '#5a7a8a', '#8a6a4a', '#2a4a3a'];
+  function events(cam, abs) {
+    const ci = CAMS.findIndex(c => c[0] === cam), r = seeded(((S.camSeed || 7) * 131 + ci * 977 + abs * 7919) >>> 0), ev = {};
+    const n = { ent: 70, ctr: 34, win: 28, back: 7 }[cam], from = cam === 'ent' ? 6 * 60 : 9 * 60, to = cam === 'ent' ? 21 * 60 : 18 * 60;
+    for (let i = 0; i < n; i++) { const m = from + Math.floor(r() * (to - from)); ev[m] = { col: COLS[Math.floor(r() * COLS.length)], x: 30 + Math.floor(r() * 260), d: r() < .5 ? 1 : -1, h: .85 + r() * .3 }; }
+    const k = S.cust && S.cust.kind === 'cctv' ? S.cust.req : (S.cctvReq || null);
+    if (k && cam === k.cam && abs === k.day) {
+      for (let m = k.t0 - 3; m <= k.t0 + 3; m++) delete ev[m];
+      ev[k.t0 - 80] = { col: '#2f5fb0', x: 205, d: 1, h: 1, owner: 1 };
+      k.decoys.forEach(m => { ev[m] = { col: '#c0302a', x: 60 + (m % 7) * 30, d: m % 2 ? 1 : -1, h: 1 }; });
+      ev[k.t0] = { thief: 0 }; ev[k.t0 + 1] = { thief: 1 }; ev[k.t0 + 2] = { thief: 2 };
+    }
+    return ev;
+  }
+  const person = (x, col, h = 1, pose = 0) => {
+    const y = 150, s = 28 * h;
+    return `<g transform="translate(${x} ${y}) scale(${h})"><ellipse cx="0" cy="2" rx="12" ry="3" fill="#000" opacity=".35"/>
+<rect x="-6" y="-26" width="5" height="26" fill="#22262b"/><rect x="1" y="-26" width="5" height="26" fill="#22262b"/>
+<rect x="-9" y="-${pose ? 44 : 52}" width="18" height="${pose ? 22 : 28}" rx="4" fill="${col}"/><circle cx="0" cy="-${pose ? 50 : 59}" r="7" fill="#d9b8a0"/><path d="M-7 -${pose ? 52 : 61}q7 -8 14 0" fill="#3a2a1a"/></g>`;
+  };
+  const bike = (x, tilt = 0) => `<g transform="translate(${x} 144) rotate(${tilt})" stroke="#2a2a2a" stroke-width="2.4" fill="none"><circle cx="-16" cy="0" r="11"/><circle cx="16" cy="0" r="11"/><path d="M-16 0l10-16h18l-12 16zM-6-16l-3-6M12-16l4 16M10-18h8" stroke="#1e6fd8"/></g>`;
+  function frameSVG(cam, abs, m) {
+    const k = S.cust && S.cust.kind === 'cctv' ? S.cust.req : null;
+    const e = events(cam, abs)[m];
+    let bg = '', fg = '';
+    if (cam === 'ent') {
+      bg = `<rect width="320" height="180" fill="#6c7278"/><rect width="320" height="92" fill="#8a8f94"/><rect x="0" y="92" width="320" height="4" fill="#5a5f64"/>
+<rect x="10" y="10" width="70" height="82" fill="#3c4247"/><rect x="16" y="16" width="58" height="76" fill="#55606a"/><text x="45" y="8" font-size="7" fill="#ddd" text-anchor="middle" font-family="Arial">LOMBARD</text>
+<rect x="100" y="20" width="80" height="50" fill="#4a5258"/><rect x="104" y="24" width="72" height="42" fill="#7a8a96" opacity=".6"/>
+<rect x="236" y="96" width="4" height="56" fill="#3a3f44"/><rect x="190" y="118" width="60" height="3" fill="#3a3f44"/><rect x="0" y="160" width="320" height="20" fill="#4a4f54"/>`;
+      const hasBike = k && cam === k.cam && abs === k.day && m >= k.t0 - 80 && m < k.t0;
+      if (hasBike) fg += bike(212);
+      if (e && e.thief === 0) fg += bike(212, -8) + person(226, '#c0302a', 1, 1);
+      else if (e && e.thief === 1) fg += bike(262, 0) + person(250, '#c0302a', 1);
+      else if (e && e.thief === 2) fg += bike(312, 0) + person(300, '#c0302a', 1);
+      else if (e && e.owner) fg += bike(212) + person(190, e.col, 1);
+      else if (e) fg += person(e.x, e.col, e.h);
+    } else if (cam === 'ctr') {
+      bg = `<rect width="320" height="180" fill="#5a5048"/><rect y="0" width="320" height="70" fill="#6a6058"/><rect x="0" y="120" width="320" height="60" fill="#3a3028"/><rect x="0" y="112" width="320" height="10" fill="#7a6a58"/>
+<rect x="30" y="20" width="60" height="40" fill="#4a4038"/><rect x="230" y="20" width="70" height="40" fill="#4a4038"/>`;
+      if (e) fg += person(e.x, e.col, e.h);
+      if (m >= 9 * 60 && m < 18 * 60) fg += `<g opacity=".9">${person(160, '#2a3a4a', .9)}</g>`;
+    } else if (cam === 'win') {
+      bg = `<rect width="320" height="180" fill="#2a2f34"/><rect x="20" y="30" width="280" height="110" fill="#3a4248"/>${[0, 1, 2, 3, 4].map(i => `<circle cx="${50 + i * 55}" cy="90" r="7" fill="#d8c070" opacity=".8"/>`).join('')}<rect x="0" y="140" width="320" height="40" fill="#1e2226"/>`;
+      if (e) fg += `<g opacity=".55">${person(e.x, e.col, 1.2)}</g>`;
+    } else {
+      bg = `<rect width="320" height="180" fill="#3a3a36"/><rect x="20" y="40" width="80" height="100" fill="#5a4a3a"/><rect x="120" y="60" width="50" height="40" fill="#7a6a4a"/><rect x="180" y="70" width="40" height="30" fill="#8a7a5a"/><rect x="250" y="30" width="50" height="120" fill="#2a2a26"/>`;
+      if (e) fg += person(e.x, e.col, e.h);
+    }
+    return `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice">${bg}${fg}</svg>`;
+  }
+  function viewHTML(cam, abs, m) {
+    const cn = (CAMS.find(c => c[0] === cam) || CAMS[0])[1].toUpperCase();
+    const fut = abs === S.day && m > nowMin(), off = cam === 'ent' ? false : (m < 8 * 60 || m > 19 * 60) && false;
+    return `${fut || off ? '<div class="nosig">BRAK NAGRANIA</div>' : frameSVG(cam, abs, m)}<span class="ts">${cn}<br>${dstr2(abs)} ${hm(m)}:${String((m * 37) % 60).padStart(2, '0')}</span><span class="rec">REC</span>`;
+  }
+  const C = () => (ui.cam = ui.cam || { cam: 'ent', abs: S.day - 1, m: 12 * 60, in: null, out: null, exp: 0 });
+
+  function camAppHTML() {
+    const n = camsOn(), c = C();
+    if (!n) return `<div class="cvapp"><div class="llock">📷<b>Brak kamer</b><p>Monitoring działa po zakupie ulepszenia „Ochrona i monitoring” w zakładce Rozwój. Poziom 1 to 2 kamery, poziom 2 to 4 kamery.</p></div></div>`;
+    if (CAMS.findIndex(x => x[0] === c.cam) >= n) c.cam = 'ent';
+    const ev = events(c.cam, c.abs), ticks = Object.keys(ev).map(m => `<i style="left:${(m / 1439 * 100).toFixed(2)}%"></i>`).join('');
+    const clipM = c.in != null && c.out != null ? `<span class="clipm" style="left:calc(10px + (100% - 20px) * ${(c.in / 1439).toFixed(4)});width:calc((100% - 20px) * ${((c.out - c.in) / 1439).toFixed(4)})"></span>` : '';
+    const days = [0, 1, 2, 3].map(k => S.day - k).filter(a => a >= 1);
+    const clipTxt = c.in != null && c.out != null ? `Klip: <b>${hm(c.in)}–${hm(c.out)}</b> (${c.out - c.in} min)` : c.in != null ? `Początek: <b>${hm(c.in)}</b>, ustaw koniec` : 'Ustaw początek i koniec klipu';
+    const usb = S.usb || 0;
+    return `<div class="cvapp">
+<div class="camtabs">${CAMS.map((x, i) => `<button class="${c.cam === x[0] ? 'on' : ''}" data-a="camSel" data-v="${x[0]}" ${i >= n ? 'disabled' : ''}>${x[1]}</button>`).join('')}</div>
+<div class="camdays">${days.map(a => `<button class="${c.abs === a ? 'on' : ''}" data-a="camDay" data-v="${a}">${a === S.day ? 'dziś' : dstr2(a)}</button>`).join('')}</div>
+<div class="camview" id="camView">${viewHTML(c.cam, c.abs, c.m)}</div>
+<div class="camtl"><div class="ticks">${ticks}${clipM}</div><input id="camT" type="range" min="0" max="1439" step="1" value="${c.m}" aria-label="Czas nagrania"><div class="hrs"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div></div>
+<div class="camctl"><button data-a="camStep" data-v="-10">−10</button><button data-a="camStep" data-v="-1">−1</button><b class="t" id="camTime">${hm(c.m)}</b><button data-a="camStep" data-v="1">+1</button><button data-a="camStep" data-v="10">+10</button></div>
+<p class="camhint">Żółte kreski na osi czasu to wykryty ruch. Przewijaj i szukaj zdarzenia.</p>
+<div class="camclip"><span>${clipTxt}<br>Pendrive w laptopie: <b>${usb ? usb + ' szt.' : 'brak'}</b></span><div class="bb"><button data-a="camIn">[ Początek</button><button data-a="camOut">Koniec ]</button><button class="go" data-a="camExport" ${c.in != null && c.out != null && !c.exp ? '' : 'disabled'}>Zgraj na pendrive</button></div></div>
+${c.exp ? `<div class="campb"><i style="width:${c.exp}%"></i></div>` : ''}
+${!usb ? `<button class="btn ghost wide" data-a="lapApp" data-v="shop">Kup pendrive w Hurtowni (29 zł)</button>` : ''}
+</div>`;
+  }
+  const _lw = lapWin;
+  lapWin = function (app) {
+    if (app !== 'cam') return _lw.apply(this, arguments);
+    const A = LAPPS.find(a => a[0] === 'cam');
+    return `<div class="lwin ${(ui.lapFx || {}).win === 'cam' ? 'open' : ''}"><div class="lwin-h"><span class="dots"><button data-a="lapApp" data-v="home" aria-label="Zamknij okno"></button><i></i><i></i></span><b>${lapIco(A, 'sm')}Monitoring</b><button class="lback" data-a="lapApp" data-v="home">Pulpit</button></div><div class="lwin-b">${camAppHTML()}</div></div>`;
+  };
+  // pendrive w Hurtowni
+  const _lw2 = lapWin;
+  lapWin = function (app) {
+    const h = _lw2.apply(this, arguments);
+    if (app !== 'shop') return h;
+    const row = `<div class="shr"><span class="ivi">💾</span><span class="ivt"><b>Pendrive 32 GB</b><small>Do zgrywania nagrań z monitoringu</small></span><button class="btn main sm" data-a="lapBuy" data-v="usb" ${S.money < 29 ? 'disabled' : ''}>${fmt(29)}</button></div>`;
+    return h.replace(/(data-v="both"[^>]*>[^<]*<\/button><\/div>)/, '$1' + row);
+  };
+  const _lb = ACT.lapBuy;
+  ACT.lapBuy = v => {
+    if (v !== 'usb') return _lb(v);
+    if (S.money < 29) return; S.money -= 29; S.dayLog.profit -= 29; if (typeof blog === 'function') blog('Hurtownia Biuro-Max', -29);
+    S.usb = (S.usb || 0) + 1; sfx('cash'); toast('Pendrive dostarczony 💾', 'good'); save(); render();
+  };
+
+  /* --- sterowanie monitoringiem --- */
+  const upd = () => { const c = C(), v = document.getElementById('camView'), t = document.getElementById('camTime'); if (v) v.innerHTML = viewHTML(c.cam, c.abs, c.m); if (t) t.textContent = hm(c.m); };
+  document.addEventListener('input', e => { if (e.target && e.target.id === 'camT') { C().m = +e.target.value; upd(); } });
+  Object.assign(ACT, {
+    camSel: v => { C().cam = v; sfx('tick'); render(); },
+    camDay: v => { C().abs = +v; sfx('tick'); render(); },
+    camStep: v => { const c = C(); c.m = clamp(c.m + +v, 0, 1439); const r = document.getElementById('camT'); if (r) r.value = c.m; upd(); },
+    camIn: () => { const c = C(); c.in = c.m; if (c.out != null && c.out < c.in) { const t = c.in; c.in = c.out; c.out = t; } sfx('tick'); render(); },
+    camOut: () => { const c = C(); c.out = c.m; if (c.in != null && c.out < c.in) { const t = c.in; c.in = c.out; c.out = t; } sfx('tick'); render(); },
+    camExport: () => {
+      const c = C(); if (c.in == null || c.out == null || c.exp) return;
+      if (c.out === c.in) { toast('Klip musi mieć co najmniej minutę', 'bad'); return; }
+      if (!(S.usb > 0)) { toast('Nie masz pendrive’a. Kup go w Hurtowni na laptopie.', 'bad'); return; }
+      c.exp = 1; render();
+      const T = setInterval(() => { if (!ui.cam) return clearInterval(T); c.exp = Math.min(100, c.exp + 9 + Math.random() * 9); const b = document.querySelector('.campb i'); if (b) b.style.width = c.exp + '%';
+        if (c.exp >= 100) { clearInterval(T); c.exp = 0; S.usb--; S.cctvClip = { cam: c.cam, abs: c.abs, in: c.in, out: c.out }; sfx('check'); toast('Nagranie zgrane na pendrive (' + hm(c.in) + '–' + hm(c.out) + ')', 'good'); save(); render(); } }, 180);
+    },
+    camGo: () => { ACT.lapOpen(); setTimeout(() => ACT.lapApp('cam'), 60); }
+  });
+
+  /* --- policjant przy ladzie --- */
+  function makeCop() {
+    const k = 1 + Math.floor(rnd() * 3), t0 = 10 * 60 + Math.floor(rnd() * 7.5 * 60);
+    const w0 = Math.floor((t0 - 10 - rnd() * 25) / 5) * 5, w1 = Math.ceil((t0 + 12 + rnd() * 25) / 5) * 5;
+    const decoys = [w0 + 3 + Math.floor(rnd() * 6), w1 - 3 - Math.floor(rnd() * 6)].filter(m => Math.abs(m - t0) > 4);
+    const g = QG.kowal, abs = S.day - k;
+    S.camSeed = Math.floor(rnd() * 1e6);
+    return { kind: 'cctv', type: g.type, seed: g.seed, name: g.n, mood: 0, pat: 3, patMax: 3,
+      req: { cam: 'ent', day: abs, t0, w0, w1, decoys },
+      said: `Dzień dobry, sierżant Kowal. ${k === 1 ? 'Wczoraj' : k === 2 ? 'Przedwczoraj' : 'Trzy dni temu'} spod Waszego stojaka ktoś ukradł rower. Wasza kamera na wejściu łapie chodnik. Potrzebuję nagrania z samą kradzieżą, na pendrive.` };
+  }
+  function noteHTML2(c) {
+    const r = c.req;
+    return `<div class="camnote"><h4>NOTATKA SŁUŻBOWA</h4>Kamera: <b>wejście (chodnik przed lombardem)</b><br>Dzień: <b>${dstr2(r.day)}</b><br>Godziny: <b>między ${hm(r.w0)} a ${hm(r.w1)}</b><br>Szukamy: <b>osoby w czerwonej kurtce, która odjeżdża niebieskim rowerem</b><br>Wymagania: <b>klip z momentem kradzieży, najwyżej 15 minut</b></div>`;
+  }
+  function copCardHTML(c) {
+    const clip = S.cctvClip, left = c.until ? Math.max(0, c.until - Date.now()) : 0;
+    const st = c.acc ? `<div class="camst"><div><span>Policjant czeka jeszcze</span><b class="camtimer" id="copT">${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, '0')}</b></div>
+<div><span>Pendrive</span><b class="${S.usb ? 'ok' : 'bad'}">${S.usb ? 'masz ' + S.usb + ' szt.' : 'brak – kup w Hurtowni'}</b></div>
+<div><span>Zgrane nagranie</span><b class="${clip ? 'ok' : ''}">${clip ? (CAMS.find(x => x[0] === clip.cam) || [, ''])[1].replace('Kamera ', 'K') + ', ' + dstr2(clip.abs) + ', ' + hm(clip.in) + '–' + hm(clip.out) : 'jeszcze nic'}</b></div>
+${c.tries ? `<div><span>Nieudane próby</span><b class="bad">${c.tries}/3</b></div>` : ''}</div>` : '';
+    return `<div class="talk card qtalk">${intentHTML('cctv')}<div class="who"><div><b>${esc(c.name)}</b><small>dzielnicowy</small></div><span class="qbadge">${icon('star')} Trudne</span></div>
+<div class="say ${c.mood > 0 ? 'm1' : c.mood < 0 ? 'm-1' : ''}">${esc(c.said)}</div>${noteHTML2(c)}${st}
+${!c.acc ? `<div class="qrew"><div><small>Nagroda</small><b>${fmt(1500)}</b></div><div><small>Reputacja</small><b>+5</b></div></div>` : ''}</div>
+${c.done ? `<div class="actbar wait"><span>${c.mood > 0 ? 'Policjant dziękuje' : 'Policjant wychodzi'}</span></div>` : !c.acc
+      ? `<div class="actbar"><div class="btns"><button class="btn ghost" data-a="copNo">Odmów</button><button class="btn main" data-a="copYes">${icon('check')} Przygotuję nagranie</button></div></div>`
+      : `<div class="actbar"><div class="btns"><button class="btn alt" data-a="camGo">💻 Monitoring</button><button class="btn main" data-a="copGive" ${clip ? '' : 'disabled'}>Wydaj pendrive</button></div></div>`}`;
+  }
+  const _lada = ladaHTML;
+  ladaHTML = function () { const c = S.cust; if (c && c.kind === 'cctv') return sceneHTML() + copCardHTML(c); return _lada.apply(this, arguments); };
+  function copLeave(txt, mood, rep) {
+    const c = S.cust; if (!c) return; c.said = txt; c.mood = mood; c.done = true; c.acc = false; ui.phase = 'gone'; ui.anim = 'leave';
+    if (rep) S.rep = clamp((S.rep || 0) + rep, 0, 100);
+    S.cctvClip = null; S.cctvReq = null; save(); render(); goNext(1600);
+  }
+  Object.assign(ACT, {
+    copYes: () => { const c = S.cust; if (!c || c.kind !== 'cctv' || c.acc) return; c.acc = true; c.until = Date.now() + 6 * 60000; c.tries = 0; S.cctvClip = null; S.cctvReq = clone(c.req);
+      ui.cam = { cam: 'ent', abs: S.day, m: 12 * 60, in: null, out: null, exp: 0 };
+      c.said = 'Dobrze, poczekam. Tylko proszę się nie guzdrać, mam jeszcze patrol.'; sfx('tick'); save(); render(); },
+    copNo: () => { const c = S.cust; if (!c || c.kind !== 'cctv') return; copLeave('Rozumiem. Wrócę z nakazem prokuratora... Szkoda, liczyłem na współpracę.', -1, -2); sfx('fail'); },
+    copGive: () => {
+      const c = S.cust, k = S.cctvClip; if (!c || c.kind !== 'cctv' || !c.acc || !k) return; const r = c.req;
+      let why = '';
+      if (k.cam !== r.cam) why = 'To nagranie z innej kamery. Mnie interesuje chodnik przed wejściem.';
+      else if (k.abs !== r.day) why = 'Data się nie zgadza. To nie ten dzień.';
+      else if (k.out < r.t0) why = 'Na tym nagraniu rower jeszcze spokojnie stoi. Kradzież była później.';
+      else if (k.in > r.t0) why = 'Tu roweru już nie ma. Złodziej był wcześniej.';
+      else if (k.out < r.t0 + 1) why = 'Widać, jak ktoś pochyla się nad rowerem, ale urywa się przed odjazdem. Potrzebuję całego momentu.';
+      else if (k.out - k.in > 15) why = 'Pół godziny nagrania? Proszę wyciąć sam moment kradzieży, najwyżej 15 minut.';
+      if (!why) {
+        S.money += 1500; S.dayLog.earned += 1500; S.rep = clamp((S.rep || 0) + 5, 0, 100); gainXP(350); S.stats.cctv = (S.stats.cctv || 0) + 1;
+        if (typeof netLog === 'function') netLog('goal', 'pomógł(a) policji nagraniem z monitoringu (+' + fmt(1500) + ')');
+        sfx('level'); setTimeout(() => typeof coinBurst === 'function' && coinBurst(14), 200);
+        ui.eventCard = { ic: 'shield', t: 'Złodziej namierzony!', d: 'Na nagraniu widać twarz i rower jak na dłoni. Sierżant Kowal dziękuje: +' + fmt(1500) + ' nagrody, +5 reputacji.' };
+        copLeave('Mamy go! Widać twarz jak na dłoni. Dziękuję za współpracę, takich lombardów potrzeba.', 1, 0);
+        return;
+      }
+      c.tries = (c.tries || 0) + 1; S.usb = (S.usb || 0) + 1; S.cctvClip = null; sfx('fail');
+      if (c.tries >= 3) { copLeave(why + ' Trudno, poradzimy sobie bez Pana.', -1, -3); return; }
+      c.said = why + ' Proszę poprawić, oddaję pendrive.'; c.mood = -1; save(); render();
+    }
+  });
+  // licznik czasu policjanta
+  setInterval(() => {
+    const c = S && S.cust; if (!c || c.kind !== 'cctv' || !c.acc || c.done) return;
+    const left = c.until - Date.now(), el = document.getElementById('copT');
+    if (el) el.textContent = Math.floor(Math.max(0, left) / 60000) + ':' + String(Math.floor(Math.max(0, left) / 1000) % 60).padStart(2, '0');
+    if (left <= 0) { if (ui.lap) { ui.lap = null; ui.lapDrawn = false; } copLeave('Nie mam całego dnia. Wrócę z nakazem.', -1, -2); toast('Policjant nie doczekał się nagrania', 'bad'); }
+  }, 1000);
+
+  /* --- kiedy przychodzi --- */
+  const copOk = () => S.tut >= 3 && S.day >= 4 && camsOn() >= 1 && !S.challenge && (S.day - (S.cctvDay || 0)) >= 4;
+  const _nv = nextVisitor;
+  nextVisitor = function () {
+    if (!(typeof coopOn === 'function' && coopOn()) && copOk() && !(S.pday && S.day > S.pday) && S.visit >= 1 && S.visit < visitorsPerDay() && rnd() < .12) {
+      clearTimeout(nextT); S.cust = null; S.visit++; S.vc = (S.vc || 0) + 1; S.cctvDay = S.day;
+      S.cust = makeCop(); ui.phase = 'talk'; ui.anim = 'enter'; ui.custom = false; ui.my = false;
+      sfx('door'); setTimeout(() => toast('🚓 Policja przy ladzie!', 'gold'), 700); save(); render(); return;
+    }
+    return _nv.apply(this, arguments);
+  };
+  const _dg = doorGen;
+  doorGen = function () {
+    if (typeof coopOn === 'function' && coopOn() && copOk() && !(S.door || []).some(e => e.c && e.c.kind === 'cctv') && rnd() < .06) { S.cctvDay = S.day; return clone(makeCop()); }
+    return _dg.apply(this, arguments);
   };
 })();
 </script></body></html>
