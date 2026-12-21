@@ -9487,4 +9487,105 @@ document.addEventListener('pointerdown', e => { const b = e.target.closest && e.
   const _qp = questsPageHTML;
   questsPageHTML = function () { const h = _qp.apply(this, arguments); return coopOn() ? h.replace(/(<h2 class="sec">[^<]*<\/h2>)/, '$1<p class="hint left">Zlecenia są wspólne dla całej ekipy: postęp liczy się każdemu, a nagroda trafia do wspólnej kasy.</p>') : h; };
 })();
+</script>
+<script>
+/* ===== Nowe zlecenia z życia lombardu ===== */
+(function () {
+  Object.assign(QG, {
+    stefan: { n: 'Pan Stefan', type: 'collector', seed: 2013, who: 'jubiler z rynku' },
+    kuba: { n: 'Kuba', type: 'ignorant', seed: 2031, who: 'student z akademika obok' },
+    kowal: { n: 'Sierżant Kowal', type: 'urgent', seed: 2051, who: 'dzielnicowy' },
+    bozena: { n: 'Pani Bożena', type: 'demanding', seed: 2057, who: 'urząd skarbowy' },
+    mirek: { n: 'Mirek', type: 'trader', seed: 2077, who: 'hurtownik z giełdy staroci' }
+  });
+  const jw = () => firstOpen(['jewelry', 'watches']);
+  const jwTxt = c => c === 'jewelry' ? 'sztuki biżuterii' : 'zegarki';
+  QUESTS.push(
+    { id: 'kuba1', g: 'kuba', t: 'Sesja za pasem', day: 2,
+      story: 'Siema! Stypendium dopiero za miesiąc, a cała ekipa z akademika nie ma na czynsz. Przyjmie Pan od nas coś w zastaw? Powiem chłopakom, że tu uczciwie.',
+      steps: () => [{ k: 'stat', key: 'pawns', n: 2, txt: 'Przyjmij 2 przedmioty w zastaw' }], cash: 450, xp: 180,
+      end: 'Dzięki, uratował Pan nam semestr! Wpadnę jeszcze, jak tylko przyjdzie stypendium.' },
+    { id: 'stefan1', g: 'stefan', t: 'Skup złota', day: 2,
+      story: 'Dzień dobry. Ceny złota szaleją, a klienci przynoszą mi same obrączki. Niech Pan skupi dla mnie trochę towaru, a ja się odwdzięczę.',
+      steps: () => { const c = jw(); return [{ k: 'buycat', cat: c, n: 2, txt: 'Kup 2 ' + jwTxt(c) }]; }, cash: 600, xp: 200,
+      end: 'Piękne sztuki. Widać, że ma Pan oko do kruszcu. Proszę, uczciwa prowizja.' },
+    { id: 'bozena1', g: 'bozena', t: 'Kontrola kasy', day: 3,
+      story: 'Dzień dobry, urząd skarbowy. Rutynowa kontrola. Sprawdzimy, czy każdy klient dostaje paragon. Proszę się nie denerwować.',
+      steps: () => [{ k: 'stat', key: 'receipts', n: 5, txt: 'Wydaj 5 paragonów z kasy fiskalnej' }], cash: 400, xp: 220,
+      end: 'Wszystko się zgadza. Rzadko widzę taki porządek. W protokole wpiszę same pozytywy, a za wzorową kasę należy się zwrot nadpłaty.' },
+    { id: 'kowal1', g: 'kowal', t: 'Fałszywki na osiedlu', day: 3,
+      story: 'Dzień dobry, dzielnicowy. Ktoś puszcza w obieg fałszywe dwusetki i pięćsetki. Niech Pan sprawdza banknoty przy kasie, każda złapana fałszywka to trop.',
+      steps: () => [{ k: 'stat', key: 'fakeNotes', n: 1, txt: 'Wyłap fałszywy banknot przy kasie (Sprawdź banknoty)' }], cash: 900, xp: 300,
+      need: () => !(typeof fastOn === 'function' && fastOn()),
+      end: 'Mamy ich! Drukarnia była w garażu na Lipowej. Komendant prosił przekazać nagrodę.' },
+    { id: 'mirek1', g: 'mirek', t: 'Towar z likwidacji', day: 4,
+      story: 'Siema, szefie! Likwiduję magazyn, mam pełno pudeł, nawet nie wiem, co w nich jest. Weź coś w ciemno, a dorzucę premię za odwagę.',
+      steps: () => [{ k: 'stat', key: 'boxes', n: 1, txt: 'Kup tajemnicze pudło w ciemno' }], cash: 500, xp: 200,
+      end: 'Ha, wiedziałem, że masz żyłkę hazardzisty! Trzymaj działkę.' },
+    { id: 'bozena2', g: 'bozena', t: 'Porządek w papierach', day: 5,
+      story: 'Znowu ja. Tym razem umowy kupna. Każdy skup od osoby prywatnej musi mieć umowę z danymi z dowodu. Pokaże Pan, że to działa?',
+      steps: () => [{ k: 'stat', key: 'contracts', n: 5, txt: 'Spisz 5 umów kupna z klientami' }], cash: 700, xp: 300,
+      need: () => QUESTS_DONE('bozena1'),
+      end: 'Dokumentacja bez zarzutu. Gdyby wszyscy tak prowadzili papiery, miałabym wolne popołudnia.' },
+    { id: 'kuba2', g: 'kuba', t: 'Wykup po stypendium', day: 5,
+      story: 'Stypendium przyszło! Teraz kumple chcą odebrać swoje rzeczy. Niech Pan pilnuje, żeby każdy oddał pożyczkę i dostał swoje z powrotem.',
+      steps: () => [{ k: 'stat', key: 'redeemed', n: 2, txt: 'Obsłuż 2 wykupy zastawu' }], cash: 600, xp: 250,
+      end: 'Wszystko wróciło do właścicieli. Jest Pan legendą akademika!' },
+    { id: 'kowal2', g: 'kowal', t: 'Paser z bazaru', day: 5,
+      story: 'Po osiedlu chodzi gość, który sprzedaje kradzione telefony i rowery. Jeśli przyjdzie do Pana, proszę go przepytać. Nie bierzmy na siebie paserstwa.',
+      steps: () => [{ k: 'stat', key: 'caught', n: 1, txt: 'Zdemaskuj złodzieja pytaniami („Kradzione?”)' }], cash: 1200, xp: 400,
+      need: () => QUESTS_DONE('kowal1'),
+      end: 'Zatrzymany! Wpisałem Pana do notatki jako wzorowego obywatela. Nagroda się należy.' },
+    { id: 'stefan2', g: 'stefan', t: 'Witryna jubilerska', day: 6,
+      story: 'Chciałbym polecać Pana klientom, którzy szukają taniej biżuterii. Ale potrzebuję pewności, że coś Pan ma na stanie.',
+      steps: () => { const c = jw(); return [{ k: 'shelf', cat: c, n: 3, txt: 'Miej naraz na półkach 3 ' + jwTxt(c) }]; }, cash: 1000, xp: 350,
+      end: 'Pięknie wyeksponowane. Od dziś odsyłam do Pana klientów z rynku.' },
+    { id: 'zenek3', g: 'zenek', t: 'Złota rączka', day: 6,
+      story: 'Za moich czasów połowa zarobku była z naprawy. Zepsuty zegarek po czyszczeniu sprzedasz dwa razy drożej. Pokaż, co potrafisz w warsztacie.',
+      steps: () => [{ k: 'stat', key: 'repairs', n: 3, txt: 'Napraw 3 przedmioty w warsztacie' }], cash: 900, xp: 350,
+      need: () => (S.up.workshop || 0) > 0 && QUESTS_DONE('zenek2'),
+      end: 'No, no! Fach w rękach. Teraz jestem spokojny o mój stary lombard.' },
+    { id: 'mirek2', g: 'mirek', t: 'Hurtowa wyprzedaż', day: 7,
+      story: 'Szefie, mam kupca z Niemiec na dużą partię. Sprzedaj sporo towaru, a dorzucę prowizję od całego obrotu.',
+      steps: () => [{ k: 'stat', key: 'sold', n: 10, txt: 'Sprzedaj 10 przedmiotów' }], cash: 1400, xp: 450,
+      need: () => QUESTS_DONE('mirek1'),
+      end: 'Kupiec zadowolony, ja zadowolony. Interesy z Tobą to czysta przyjemność!' }
+  );
+  window.QUESTS_DONE = id => { qInit(); return S.q.done.includes(id); };
+  const _qa = qAvailable;
+  qAvailable = function () { return _qa.apply(this, arguments).filter(q => { try { return !q.need || q.need(); } catch (e) { return false; } }); };
+
+  // postęp kroków opartych na statystykach (działa też w ekipie, bo statystyki są wspólne)
+  function qStatTick() {
+    if (!S || !S.q || !S.q.active || !S.q.active.length) return;
+    S.q.active.forEach(a => a.steps.forEach(st => {
+      if (st.k !== 'stat') return;
+      const v = (S.stats && S.stats[st.key]) || 0;
+      if (st.base == null) st.base = v;
+      st.p = Math.max(0, Math.min(st.n, v - st.base));
+    }));
+    const q = S.q.active.find(a => !a.fin && a.steps.every(s => s.p >= s.n));
+    if (q) { q.fin = 1; setTimeout(() => qComplete(q.id), 900); }
+  }
+  const _sv = save;
+  save = function () { try { qStatTick(); } catch (e) { } return _sv.apply(this, arguments); };
+  // zakup z danej kategorii
+  const _qe = qEvent;
+  qEvent = function (k, d = {}) {
+    if (k === 'buy' && d.it && !d.it.fake && S.q && S.q.active) {
+      let ch = false;
+      S.q.active.forEach(a => a.steps.forEach(st => { if (st.k === 'buycat' && st.p < st.n && d.it.cat === st.cat) { st.p++; ch = true; } }));
+      if (ch) { const q = S.q.active.find(a => !a.fin && a.steps.every(s => s.p >= s.n)); if (q) { q.fin = 1; setTimeout(() => qComplete(q.id), 700); } }
+    }
+    return _qe.apply(this, arguments);
+  };
+  // licznik paragonów
+  const _pr = ACT.term2Print;
+  ACT.term2Print = function () {
+    const b = typeof bInit === 'function' ? bInit() : null, rc = b ? b.rc : 0;
+    const r = _pr.apply(this, arguments);
+    if (b && b.rc > rc) { S.stats.receipts = (S.stats.receipts || 0) + 1; save(); }
+    return r;
+  };
+})();
 </script></body></html>
