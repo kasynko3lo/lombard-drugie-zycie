@@ -5676,6 +5676,13 @@ const EV2 = [
   { id: 'spadek', w: 1, ok: () => S.day >= 4, run: () => { const g = nice(200 + S.day * 30); S.money += g; return { ic: 'coin', t: 'Zwrot podatku', d: 'Urząd skarbowy oddał Ci nadpłatę: +' + fmt(g) + '.' }; } }
 ];
 (function () {
+  const _pr = ACT.term2Print;
+  ACT.term2Print = function () {
+    const t = ui.term;
+    if (t && t.st === 'print' && t.fake) { S.fakeDebt = (S.fakeDebt || 0) + t.fake.v; S.fakeLog = (S.fakeLog || []).concat([{ v: t.fake.v, k: t.fake.k }]); t.fake = null; }
+    if (t) t.bnDone = 1; ui.bn = false;
+    return _pr.apply(this, arguments);
+  };
   const _ad = advanceDay;
   advanceDay = function () {
     _ad.apply(this, arguments);
@@ -9291,4 +9298,141 @@ document.addEventListener('pointerdown', e => { const b = e.target.closest && e.
   .dslot em { font-size: 12px; padding: 1px 4px 1px 8px; top: 0; right: -1px; }
   .dslot em { max-width: calc(100% + 6px); white-space: nowrap; }
 }
-</style></body></html>
+</style>
+<style>
+/* ===== FAŁSZYWE BANKNOTY ===== */
+.bnchk { display: inline-flex; align-items: center; gap: 6px; margin: 8px auto 0; padding: 8px 14px; border-radius: 10px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .16); color: var(--tx); font: 600 13.5px var(--bd); }
+.bnchk svg { width: 16px; height: 16px; }
+.bnwarn { margin: 8px 0 0; padding: 7px 10px; border-radius: 8px; background: rgba(224, 83, 63, .16); border: 1px solid rgba(224, 83, 63, .5); color: #ffb4a6; font: 600 13px/1.35 var(--bd); text-align: center; animation: bnBlink 1s steps(2) 3; }
+@keyframes bnBlink { 50% { background: rgba(224, 83, 63, .35); } }
+.bnov .modal { max-width: 420px; }
+.bnmodes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin: 10px 0 12px; padding: 4px; border-radius: 12px; background: rgba(0, 0, 0, .3); }
+.bnmodes button { padding: 9px 2px; border-radius: 9px; font: 600 13px var(--bd); color: var(--mut); white-space: nowrap; }
+@media (max-width: 360px) { .bnmodes button { font-size: 12px; } .bnov h2 { font-size: 26px; } }
+.bnmodes button.on { background: rgba(255, 255, 255, .12); color: var(--tx); }
+.bnlist { display: flex; flex-direction: column; gap: 12px; max-height: min(52vh, 460px); overflow-y: auto; padding: 4px 2px 6px; }
+.bnrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.bnrow { grid-template-columns: minmax(0, 1fr) 92px; }
+.bnrow .bnact { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+.bnrow .bnact button { padding: 8px 10px; border-radius: 9px; font: 600 13px var(--bd); background: rgba(224, 83, 63, .14); border: 1px solid rgba(224, 83, 63, .45); color: #ffb4a6; }
+.bnrow .bnact span { font: 600 12.5px/1.25 var(--bd); text-align: center; color: var(--mut); }
+.bnrow .bnact span.good { color: #8fe0a6; }
+.bnv { position: relative; border-radius: 5px; transition: box-shadow .25s; }
+.bnv .bnote { width: 100%; transition: filter .25s; }
+.bnv .bnote b { font-size: 20px; } .bnv .bnote em { font-size: 11px; } .bnv .bnote small { font-size: 6px; }
+.bnv i.x { position: absolute; pointer-events: none; display: none; margin: 0; padding: 0; }
+.bnv .holo { display: block; right: 17%; top: 0; bottom: 0; width: 8%; background: linear-gradient(115deg, #ff7ad9, #ffe27a, #7affc9, #7ac4ff, #d07aff, #ff7ad9); background-size: 100% 320%; animation: bnHolo 2.4s linear infinite; opacity: .7; mix-blend-mode: screen; }
+@keyframes bnHolo { to { background-position: 0 320%; } }
+.bnv.fk-holo .holo { background: linear-gradient(180deg, #c5c8cc, #9a9ea3); animation: none; opacity: .55; mix-blend-mode: normal; }
+.bnv.m-light { box-shadow: 0 0 0 2px rgba(255, 255, 240, .5), 0 0 28px rgba(255, 252, 230, .55); }
+.bnv.m-light .bnote { filter: brightness(1.3) saturate(.55) contrast(.9); }
+.bnv.m-light .wm { display: block; left: 62%; top: 18%; width: 17%; height: 64%; border-radius: 50%; background: radial-gradient(ellipse at 50% 34%, rgba(40, 30, 20, .42) 0 17%, transparent 19%), radial-gradient(ellipse at 50% 92%, rgba(40, 30, 20, .34) 0 36%, transparent 38%), radial-gradient(ellipse, rgba(40, 30, 20, .14), transparent 70%); }
+.bnv.m-light .thr { display: block; left: 41%; top: 0; bottom: 0; width: 2px; background: rgba(20, 15, 10, .55); }
+.bnv.m-light .holo, .bnv.m-uv .holo { display: none; }
+.bnv.fk-wm.m-light .wm, .bnv.fk-wm.m-light .thr { display: none; }
+.bnv.m-uv { box-shadow: 0 0 0 2px rgba(150, 90, 255, .45), 0 0 22px rgba(120, 60, 255, .4); }
+.bnv.m-uv .bnote { filter: brightness(.3) saturate(.4) hue-rotate(210deg); }
+.bnv.m-uv .uvf { display: block; left: 0; top: 0; width: 100%; height: 100%; background-size: 100% 100% !important; background:
+  radial-gradient(circle at 12% 30%, #ff5a8a 0 1.2px, transparent 2px), radial-gradient(circle at 27% 72%, #ffe05a 0 1.2px, transparent 2px), radial-gradient(circle at 46% 22%, #5ad7ff 0 1.2px, transparent 2px),
+  radial-gradient(circle at 58% 64%, #ff5a8a 0 1.2px, transparent 2px), radial-gradient(circle at 71% 38%, #ffe05a 0 1.2px, transparent 2px), radial-gradient(circle at 86% 78%, #5ad7ff 0 1.2px, transparent 2px),
+  radial-gradient(circle at 36% 48%, #7aff9a 0 1.2px, transparent 2px), radial-gradient(circle at 92% 18%, #ff5a8a 0 1.2px, transparent 2px), radial-gradient(circle at 6% 84%, #7aff9a 0 1.2px, transparent 2px),
+  radial-gradient(ellipse 14% 22% at 28% 50%, rgba(255, 230, 90, .55), transparent 70%); }
+.bnv.fk-uv.m-uv .uvf { display: none; }
+.bnv.fk-uv.m-uv .bnote { filter: brightness(1.05) saturate(0) sepia(.4) hue-rotate(170deg) contrast(.7); }
+.bnv .led { position: absolute; left: 6px; top: 6px; display: flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 6px; background: rgba(0, 0, 0, .72); font: 700 10.5px var(--bd); color: #fff; }
+.bnv .led::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #3fdc7a; box-shadow: 0 0 6px #3fdc7a; }
+.bnv .led.bad::before { background: #ff4a3a; box-shadow: 0 0 6px #ff4a3a; }
+.bnv.gone { opacity: .35; }
+.bntip { margin: 2px 0 10px; font: 400 13.5px/1.4 var(--bd); color: var(--mut); text-align: center; }
+@media (prefers-reduced-motion: reduce) { .bnv .holo, .bnwarn { animation: none; } }
+</style>
+<script>
+/* ===== FAŁSZYWE BANKNOTY ===== */
+(function () {
+  UPS.push({ id: 'det', n: 'Detektor banknotów', d: 'Lampa UV z czujnikiem. Wyłapuje fałszywe banknoty od klientów.', ic: 'shield', cost: [900, 3500] });
+  UP_FX.det = l => l >= 2 ? 'Sam piszczy przy fałszywce' : 'Lampka przy sprawdzaniu banknotów';
+  const _fr = fresh; fresh = function () { const s = _fr.apply(this, arguments); s.up.det = 0; return s; };
+  if (S && S.up && S.up.det == null) S.up.det = 0;
+  const _ua = upArt; upArt = function (id) { if (id !== 'det') return _ua.apply(this, arguments);
+    return `<svg viewBox="0 0 64 64" class="upa"><rect x="8" y="30" width="48" height="24" rx="4" fill="#3a3d44"/><rect x="12" y="24" width="40" height="10" rx="3" fill="#2a2c31"/><rect x="14" y="26" width="36" height="5" rx="2" fill="#a46bff" opacity=".9"/><rect x="16" y="14" width="32" height="14" rx="2" fill="#6a8a4a" transform="rotate(-6 32 21)"/><circle cx="48" cy="44" r="3" fill="#3fdc7a"/><rect x="14" y="40" width="22" height="6" rx="2" fill="#1c1e22"/></svg>`; };
+  const KIND = ['wm', 'uv', 'holo'];
+  const DEF = { wm: 'brak znaku wodnego i nitki pod światło', uv: 'papier świeci cały na niebiesko w UV, brak włókien', holo: 'matowy, szary pasek zamiast hologramu' };
+  const notes = t => (t.paidWith || []).map((v, i) => ({ v, i })).filter(n => n.v >= 10).slice(0, 8);
+  const chance = () => Math.min(.16, .08 + (S.level || 1) * .006);
+
+  const _pay = ACT.term2Pay;
+  ACT.term2Pay = function (v) {
+    const r = _pay.apply(this, arguments); const t = ui.term;
+    if (t && (t.st === 'cash' || t.st === 'print') && t.method === 'cash' && !t.fakeSet) {
+      t.fakeSet = 1; t.bnRes = {};
+      if ((S.tut || 0) >= 3 && !(typeof fastOn === 'function' && fastOn()) && rnd() < chance()) {
+        const big = notes(t).filter(n => n.v >= 50);
+        if (big.length) { const n = big.sort((a, b) => b.v - a.v)[rnd() < .6 ? 0 : Math.floor(rnd() * big.length)]; t.fake = { i: n.i, v: n.v, k: pick(KIND) }; render(); }
+      }
+    }
+    return r;
+  };
+
+  function bnHTML() {
+    const t = ui.term, m = ui.bnMode || 'norm', det = S.up.det || 0;
+    const list = notes(t).map(n => {
+      const fk = t.fake && t.fake.i === n.i, res = t.bnRes[n.i];
+      const led = det >= 1 && !res ? `<span class="led ${fk ? 'bad' : ''}">${fk ? 'FAŁSZ' : 'OK'}</span>` : '';
+      const act = res === 'caught' ? '<span class="good">Wymieniony na prawdziwy</span>' : res === 'ok' ? '<span>Prawdziwy</span>' : `<button data-a="bnRej" data-v="${n.i}">Odrzuć</button>`;
+      return `<div class="bnrow"><div class="bnv m-${m} ${fk ? 'fk-' + t.fake.k : ''}">${noteHTML(n.v)}<i class="x holo"></i><i class="x wm"></i><i class="x thr"></i><i class="x uvf"></i>${led}</div><div class="bnact">${act}</div></div>`;
+    }).join('');
+    const tip = m === 'norm' ? 'Prawdziwy banknot ma mieniący się, kolorowy hologram.' : m === 'light' ? 'Pod światło widać ciemny znak wodny (portret) i nitkę zabezpieczającą.' : 'W UV prawdziwy papier jest ciemny, świecą tylko kolorowe włókna i plamka.';
+    return `<div class="ov mini bnov"><div class="card modal"><button class="x" data-a="bnClose" aria-label="Zamknij">${icon('x')}</button><h2>Sprawdź banknoty</h2>
+<div class="bnmodes">${[['norm', 'Normalnie'], ['light', 'Pod światło'], ['uv', 'Lampa UV']].map(([k, n]) => `<button class="${m === k ? 'on' : ''}" data-a="bnMode" data-v="${k}">${n}</button>`).join('')}</div>
+<p class="bntip">${tip}</p><div class="bnlist">${list}</div>
+<button class="btn main wide" data-a="bnClose" style="margin-top:12px">Gotowe, wracam do reszty</button></div></div>`;
+  }
+  const _th = termHTML;
+  termHTML = function () {
+    const t = ui.term;
+    if (t && ui.bn && (t.st === 'cash' || t.st === 'print') && t.method === 'cash') return bnHTML();
+    let h = _th.apply(this, arguments);
+    if (t && t.method === 'cash' && t.fakeSet && notes(t).length && (t.st === 'cash' || (t.st === 'print' && !t.bnDone))) {
+      const warn = t.fake && (S.up.det || 0) >= 2 ? `<div class="bnwarn">Detektor piszczy! Banknot ${fmt(t.fake.v)} wygląda na fałszywy.</div>` : '';
+      const btn = `<div style="text-align:center"><button class="bnchk" data-a="bnOpen">${icon('search')}Sprawdź banknoty</button></div>${warn}`;
+      if (t.st === 'cash') h = h.replace(/(<div class="handed">[\s\S]*?<\/div><\/div>)/, '$1' + btn);
+      else h = h.replace('<div class="rcpt2', btn + '<div class="rcpt2');
+    }
+    return h;
+  };
+  ACT.bnOpen = () => { if (!ui.term) return; ui.bn = true; ui.bnMode = ui.bnMode || 'norm'; sfx('tick'); render(); };
+  ACT.bnClose = () => { ui.bn = false; render(); };
+  ACT.bnMode = v => { ui.bnMode = v; sfx('tick'); render(); };
+  ACT.bnRej = v => {
+    const t = ui.term; if (!t) return; const i = +v;
+    if (t.fake && t.fake.i === i) {
+      t.bnRes[i] = 'caught'; S.stats.fakeNotes = (S.stats.fakeNotes || 0) + 1; S.rep = clamp((S.rep || 0) + 2, 0, 100); gainXP(40);
+      toast('Złapana fałszywka ' + fmt(t.fake.v) + '! Klient się zmieszał i dał prawdziwy banknot.', 'gold'); sfx('level');
+      if (typeof netLog === 'function') netLog('info', 'wyłapał(a) fałszywy banknot ' + fmt(t.fake.v));
+      t.fake = null;
+    } else {
+      t.bnRes[i] = 'ok'; S.rep = clamp((S.rep || 0) - 1, 0, 100);
+      toast('Ten banknot był prawdziwy. Klient się obraził, reputacja −1.', 'bad'); sfx('fail');
+    }
+    save(); render();
+  };
+  const _ch = ACT.term2Change;
+  ACT.term2Change = function () {
+    const t = ui.term; const ok = t && t.st === 'cash' && sumOf(t.give) === t.given - t.price;
+    if (ok && t.fake) { S.fakeDebt = (S.fakeDebt || 0) + t.fake.v; S.fakeLog = (S.fakeLog || []).concat([{ v: t.fake.v, k: t.fake.k }]); t.fake = null; }
+    ui.bn = false;
+    return _ch.apply(this, arguments);
+  };
+  const _ad = advanceDay;
+  advanceDay = function () {
+    const r = _ad.apply(this, arguments);
+    if (S.fakeDebt) {
+      const d = S.fakeDebt, log = S.fakeLog || []; S.money -= d; S.fakeDebt = 0; S.fakeLog = [];
+      const why = log.length ? DEF[log[0].k] : '';
+      ui.eventCard = { ic: 'bank', t: 'Bank odrzucił fałszywkę', d: `Przy wpłacie utargu bank wykrył ${log.length > 1 ? log.length + ' fałszywe banknoty' : 'fałszywy banknot'} na ${fmt(d)}. Tracisz te pieniądze. ${why ? 'Znak rozpoznawczy: ' + why + '.' : ''} Następnym razem stuknij „Sprawdź banknoty”, zanim wydasz resztę.` };
+      save(); setTimeout(render, 50);
+    }
+    return r;
+  };
+})();
+</script></body></html>
