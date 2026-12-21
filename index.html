@@ -7158,16 +7158,16 @@ function coopDoorFailed(failed) {
   }
   return true;
 }
-const DOOR_KIND = c => c.kind === 'redeem' ? ['redeem', 'Wykupuje zastaw'] : c.kind === 'buy' ? ['buy', 'Chce kupić'] : c.pawn ? ['pawn', 'Chce zastawić'] : ['sell', 'Chce sprzedać'];
+const DOOR_KIND = c => c.kind === 'quest' ? ['quest', 'Ma dla Was zlecenie'] : c.kind === 'box' ? ['box', 'Pudło w ciemno'] : c.kind === 'redeem' ? ['redeem', 'Wykupuje zastaw'] : c.kind === 'buy' ? ['buy', 'Chce kupić'] : c.pawn ? ['pawn', 'Chce zastawić'] : ['sell', 'Chce sprzedać'];
 function doorCardHTML() {
   const l = doorList(), now = Date.now(), me = NET.user.id, on = online();
   const team = Object.entries(on).map(([k, p]) => `<div class="dtm ${k === me ? 'me' : ''} ${p.done ? 'off' : ''}">${avHTML(k, p.nick, 'xs', true)}<span><b>${esc(k === me ? 'Ty' : p.nick)}</b><small>${esc(k === me ? (S.shiftDone ? 'koniec zmiany' : 'przy drzwiach') : p.status)}</small></span></div>`).join('');
   const rows = l.map(e => {
     const c = e.c, k = DOOR_KIND(c), left = Math.max(0, e.exp - now), tot = e.exp - e.at;
     return `<div class="dq k-${k[0]}"><div class="dqav">${avatar(c.seed, c.type, 0)}</div>
-<div class="dqi"><small class="dqk">${k[1]}</small><b>${esc(itemName(c.item))}</b><span>${esc(c.name)} · ${c.kind === 'redeem' ? 'oddaje' : c.kind === 'buy' ? 'daje' : 'chce'} <em>${fmt(c.kind === 'redeem' ? ((S.pawns || []).find(p => p.item.uid === c.pid) || {}).repay || 0 : c.cur)}</em></span>
+<div class="dqi"><small class="dqk">${k[1]}</small><b>${esc(c.kind === 'quest' ? ((QUESTS.find(q => q.id === c.qid) || {}).t || 'Zlecenie') : c.kind === 'box' ? 'Tajemnicze pudło' : itemName(c.item))}</b><span>${esc(c.name)} · ${c.kind === 'quest' ? 'nagroda <em>' + fmt((QUESTS.find(q => q.id === c.qid) || {}).cash || 0) + '</em>' : `${c.kind === 'redeem' ? 'oddaje' : c.kind === 'buy' ? 'daje' : 'chce'} <em>${fmt(c.kind === 'redeem' ? ((S.pawns || []).find(p => p.item.uid === c.pid) || {}).repay || 0 : c.cur)}</em>`}</span>
 <i class="dqt"><u style="animation-duration:${(tot / 1000).toFixed(1)}s;animation-delay:-${((tot - left) / 1000).toFixed(1)}s"></u></i></div>
-<div class="dqart">${itemArt(c.item, 'dq' + e.id)}</div>
+<div class="dqart">${c.kind === 'box' ? boxSVG(0, 'dq' + e.id) : c.kind === 'quest' ? `<svg class="art" viewBox="0 0 64 64"><rect x="14" y="8" width="36" height="48" rx="3" fill="#f2ead6"/><path d="M20 20h24M20 28h24M20 36h16" stroke="#8a7a5a" stroke-width="2.5" stroke-linecap="round"/><circle cx="42" cy="46" r="7" fill="#c9942f"/><path d="M39 46l2 2 4-4" stroke="#fff" stroke-width="2" fill="none"/></svg>` : itemArt(c.item, 'dq' + e.id)}</div>
 <button class="btn main dqgo" data-a="doorTake" data-v="${e.id}">Obsłuż</button></div>`;
   }).join('') + doorTakenHTML();
   const vp = visitorsPerDay();
@@ -9434,5 +9434,57 @@ document.addEventListener('pointerdown', e => { const b = e.target.closest && e.
     }
     return r;
   };
+})();
+</script>
+<script>
+/* ===== EKIPA: wspólne zlecenia i tajemnicze pudła ===== */
+(function () {
+  if (!SHARED.includes('q')) SHARED.push('q');
+  const Q0 = () => ({ active: [], done: [], offeredDay: 0, declined: {} });
+  const _d = diffShared;
+  diffShared = function (a, b) {
+    let op = _d.apply(this, arguments);
+    const qa = a.q || Q0(), qb = b.q || Q0(), am = new Map((qa.active || []).map(q => [q.id, q]));
+    const add = (qb.active || []).filter(q => !am.has(q.id) && !(qa.done || []).includes(q.id)).map(q => clone(q));
+    const done = (qb.done || []).filter(id => !(qa.done || []).includes(id));
+    const prog = {};
+    (qb.active || []).forEach(q => { const o = am.get(q.id); if (!o) return; q.steps.forEach((st, i) => { const d = (st.p || 0) - (((o.steps || [])[i] || {}).p || 0); if (d) (prog[q.id] = prog[q.id] || {})[i] = d; }); });
+    const decl = {}; Object.keys(qb.declined || {}).forEach(k => { if ((qb.declined[k] || 0) !== ((qa.declined || {})[k] || 0)) decl[k] = qb.declined[k]; });
+    const off = (qb.offeredDay || 0) > (qa.offeredDay || 0) ? qb.offeredDay : 0;
+    if (!(add.length || done.length || Object.keys(prog).length || Object.keys(decl).length || off)) return op;
+    if (!op) op = { by: NET.user ? NET.user.id : '', num: {}, stats: {}, up: {}, add: [], rm: [], set: {}, seen: [], cat: [], goal: null, day: null, best: b.best };
+    op.quest = { add, done, prog, decl, off };
+    return op;
+  };
+  const _a = applyOp;
+  applyOp = function (st0, op) {
+    const st = _a.apply(this, arguments); if (!st || !op || !op.quest) return st;
+    const o = op.quest, q = st.q = st.q ? clone(st.q) : Q0();
+    q.active = q.active || []; q.done = q.done || []; q.declined = q.declined || {};
+    for (const id of o.done || []) if (q.done.includes(id)) return null;          // ktoś już odebrał nagrodę
+    for (const n of o.add || []) if (q.active.some(x => x.id === n.id) || q.done.includes(n.id)) return null;
+    (o.add || []).forEach(n => q.active.push(clone(n)));
+    for (const id in (o.prog || {})) { const a = q.active.find(x => x.id === id); if (!a) continue; for (const i in o.prog[id]) { const s = a.steps[i]; if (s) s.p = Math.max(0, Math.min(s.n, (s.p || 0) + o.prog[id][i])); } }
+    (o.done || []).forEach(id => { q.active = q.active.filter(x => x.id !== id); q.done.push(id); });
+    for (const k in (o.decl || {})) q.declined[k] = Math.max(q.declined[k] || 0, o.decl[k]);
+    if (o.off) q.offeredDay = Math.max(q.offeredDay || 0, o.off);
+    if (q.active.length > QMAX) return null;
+    return st;
+  };
+  // przy drzwiach w ekipie: bywalcy ze zleceniami i pudła w ciemno
+  const _dg = doorGen;
+  doorGen = function () {
+    if (coopOn() && !(S.pday && S.day > S.pday)) {
+      const kv = S.visit; S.visit = S.dvis || 0; let c = null;
+      try { c = qOfferVisitor(); } catch (e) { c = null; }
+      S.visit = kv;
+      if (c) return clone(c);
+      const hasBox = (S.door || []).some(e => e.c && e.c.kind === 'box');
+      if (!hasBox && S.day >= 2 && S.shelf.length < slots() && rnd() < .08) { try { return clone(makeBox()); } catch (e) { } }
+    }
+    return _dg.apply(this, arguments);
+  };
+  const _qp = questsPageHTML;
+  questsPageHTML = function () { const h = _qp.apply(this, arguments); return coopOn() ? h.replace(/(<h2 class="sec">[^<]*<\/h2>)/, '$1<p class="hint left">Zlecenia są wspólne dla całej ekipy: postęp liczy się każdemu, a nagroda trafia do wspólnej kasy.</p>') : h; };
 })();
 </script></body></html>
