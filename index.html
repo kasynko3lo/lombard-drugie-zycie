@@ -9155,4 +9155,93 @@ document.addEventListener('pointerdown', e => { const b = e.target.closest && e.
   const _s = makeSeller; makeSeller = function () { return pat(_s.apply(this, arguments)); };
   const _b = makeBuyer; makeBuyer = function () { return pat(_b.apply(this, arguments)); };
 })();
+</script>
+<style>
+/* ===== ANIMACJA TARGOWANIA ===== */
+.hgfx { position: fixed; z-index: 70; pointer-events: none; }
+.hg-ghost { font: 800 26px/1 var(--hd); color: #d9cfbd; text-shadow: 0 2px 6px rgba(0, 0, 0, .7); white-space: nowrap; animation: hgGhost .9s cubic-bezier(.3, .6, .4, 1) forwards; }
+.hg-ghost::after { content: ''; position: absolute; left: -4%; top: 52%; height: 3px; width: 0; background: #e0533f; border-radius: 2px; transform: rotate(-8deg); box-shadow: 0 0 6px rgba(224, 83, 63, .6); animation: hgStrike .22s .05s ease-out forwards; }
+@keyframes hgStrike { to { width: 108%; } }
+@keyframes hgGhost { 0%, 35% { transform: translate(0, 0) rotate(0); opacity: 1; } 100% { transform: translate(-14px, 34px) rotate(-14deg); opacity: 0; } }
+.dnums b.hg-roll, .btn b.hg-roll { display: inline-block; animation: hgPunch .55s cubic-bezier(.2, 1.6, .4, 1); }
+.btn.main b.hg-roll.dn { color: #1d4a2a; text-shadow: none; }
+.dnums b.hg-roll.dn { color: #8fe0a6; text-shadow: 0 0 14px rgba(95, 179, 122, .55); }
+.btn.main b.hg-roll.up { color: #5a3a06; text-shadow: none; }
+.dnums b.hg-roll.up { color: #f1cf7c; text-shadow: 0 0 14px rgba(214, 169, 74, .55); }
+@keyframes hgPunch { 0% { transform: scale(1); } 30% { transform: scale(1.22) translateY(-2px); } 60% { transform: scale(.96); } 100% { transform: scale(1); } }
+.hg-react { font-size: 30px; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .5)); animation: hgReact 1.25s ease-out forwards; }
+@keyframes hgReact { 0% { transform: translate(-50%, 8px) scale(.3); opacity: 0; } 18% { transform: translate(-50%, -6px) scale(1.15); opacity: 1; } 30% { transform: translate(-50%, 0) scale(1); } 75% { opacity: 1; } 100% { transform: translate(-50%, -26px) scale(.9); opacity: 0; } }
+.hg-drop { width: 9px; height: 13px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: linear-gradient(160deg, #e6f6ff, #7cc4f2); box-shadow: inset -1px -2px 2px rgba(0, 60, 120, .3); animation: hgDrop .9s ease-in forwards; }
+@keyframes hgDrop { 0% { transform: translateY(0) scale(.4); opacity: 0; } 20% { opacity: 1; transform: translateY(0) scale(1); } 100% { transform: translateY(26px) scale(.8); opacity: 0; } }
+.hg-heart { font: 700 18px/1 var(--bd); color: #e0533f; text-shadow: 0 0 8px rgba(224, 83, 63, .6); animation: hgHeart .9s ease-in forwards; }
+@keyframes hgHeart { 0% { transform: scale(1.4); opacity: 1; } 25% { transform: scale(1.2) rotate(-12deg); } 100% { transform: translate(10px, 40px) rotate(40deg) scale(.6); opacity: 0; } }
+.hg-coin { width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3c4, #e8b94a 45%, #a8771c); box-shadow: 0 1px 3px rgba(0, 0, 0, .5); animation: hgCoin .7s cubic-bezier(.3, .1, .6, 1) forwards; }
+@keyframes hgCoin { 0% { transform: translate(0, 0) scale(.6); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(1); opacity: 0; } }
+.hg-stamp { font: 800 22px/1 var(--hd); letter-spacing: 1.5px; color: #ff6b57; border: 3px solid #ff6b57; border-radius: 8px; padding: 5px 10px 4px; background: rgba(40, 10, 6, .55); white-space: nowrap; transform: translate(-50%, -50%) rotate(-9deg); animation: hgStamp 1.4s ease-out forwards; }
+@keyframes hgStamp { 0% { transform: translate(-50%, -50%) rotate(-9deg) scale(2.2); opacity: 0; } 14% { transform: translate(-50%, -50%) rotate(-9deg) scale(.92); opacity: 1; } 22% { transform: translate(-50%, -50%) rotate(-9deg) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
+.btn.hg-press { animation: hgBtn .35s ease-out; }
+@keyframes hgBtn { 0% { transform: scale(1); } 35% { transform: scale(.92); } 100% { transform: scale(1); } }
+.btn.hg-press::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 0 rgba(143, 224, 166, .7); animation: hgRing .55s ease-out; pointer-events: none; }
+@keyframes hgRing { to { box-shadow: 0 0 0 14px rgba(143, 224, 166, 0); } }
+.cust.hg-flinch { animation: hgFlinch .45s ease-out; }
+@keyframes hgFlinch { 0% { transform: translateX(-50%); } 30% { transform: translateX(-50%) translateY(3px) scaleY(.97) rotate(-2deg); } 65% { transform: translateX(-50%) rotate(1.5deg); } 100% { transform: translateX(-50%); } }
+.cust.hg-no { animation: hgNo .5s ease-in-out; }
+@keyframes hgNo { 0%, 100% { transform: translateX(-50%); } 20% { transform: translateX(-53%) rotate(-2deg); } 45% { transform: translateX(-47%) rotate(2deg); } 70% { transform: translateX(-52%) rotate(-1deg); } }
+@media (prefers-reduced-motion: reduce) { .hgfx { display: none; } }
+</style>
+<script>
+/* ===== ANIMACJA TARGOWANIA ===== */
+(function () {
+  const rect = el => el && el.getBoundingClientRect();
+  const fx = (cls, html, x, y, ms, extra) => { const d = document.createElement('div'); d.className = 'hgfx ' + cls; d.innerHTML = html || ''; d.style.left = x + 'px'; d.style.top = y + 'px'; if (extra) Object.assign(d.style, extra); document.body.appendChild(d); setTimeout(() => d.remove(), ms || 1400); return d; };
+  const REACT = { sell: ['😤', '😩', '😓', '🙄', '😮‍💨'], buy: ['😬', '😒', '🤨', '😩', '😮‍💨'], no: ['😠', '✋', '😤'] };
+  function roll(b, from, to, kind) {
+    if (!b) return; b.classList.add('hg-roll', to < from ? 'dn' : 'up');
+    const t0 = performance.now(), D = 600;
+    const step = t => { if (!b.isConnected) return; const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3); b.textContent = fmt(Math.round(from + (to - from) * e)); if (k < 1) requestAnimationFrame(step); else { b.textContent = fmt(to); setTimeout(() => b.classList.remove('dn', 'up'), 900); } };
+    b.textContent = fmt(from); requestAnimationFrame(step);
+  }
+  function react(list) {
+    const cu = $('.cust'); const r = rect(cu); if (!r || !r.width) return;
+    cu.classList.remove('hg-flinch', 'hg-no'); void cu.offsetWidth; cu.classList.add(list === REACT.no ? 'hg-no' : 'hg-flinch');
+    fx('hg-react', pick(list), r.left + r.width * .78, Math.max(64, r.top + r.height * .06), 1300);
+    if (list !== REACT.no) for (let i = 0; i < 2; i++) setTimeout(() => fx('hg-drop', '', r.left + r.width * (.66 + i * .07), r.top + r.height * (.2 + i * .05), 1000), 120 + i * 200);
+  }
+  function heartLost(patBefore, patNow) {
+    if (patNow >= patBefore) return; const h = document.querySelectorAll('.hearts i')[patNow]; const r = rect(h); if (!r || !r.width) return;
+    fx('hg-heart', '♥', r.left, r.top, 1000);
+  }
+  function coins(fromEl, toEl, n) {
+    const a = rect(fromEl), b = rect(toEl); if (!a || !b || !a.width || !b.width) return;
+    for (let i = 0; i < n; i++) { const x = a.left + a.width / 2 + (rnd() - .5) * 30, y = a.top + a.height / 2; setTimeout(() => fx('hg-coin', '', x, y, 800, { '--dx': (b.left + b.width / 2 - x + (rnd() - .5) * 20) + 'px', '--dy': (b.top + b.height / 2 - y) + 'px' }), i * 70); }
+  }
+  const _h = haggle;
+  haggle = function () {
+    const c = S.cust; const ok = c && ui.phase === 'talk' && (c.kind === 'sell' || c.kind === 'buy');
+    const from = ok ? c.cur : 0, pat0 = ok ? c.pat : 0, kind = ok && c.kind;
+    const r = _h.apply(this, arguments);
+    if (!ok) return r;
+    try {
+      if (S.cust !== c || c.done || ui.phase !== 'talk') return r; // klient wyszedł – pożegnanie robi swoje
+      const btn = $('[data-a="haggle"]'); if (btn) { btn.classList.remove('hg-press'); void btn.offsetWidth; btn.classList.add('hg-press'); }
+      // cena w karcie bywa schowana pod dolnym paskiem – wtedy animujemy cenę na przycisku KUP/SPRZEDAJ
+      const bar = $('.actbar'), barTop = bar ? rect(bar).top : innerHeight;
+      const vis = el => { const r = rect(el); return r && r.width && r.bottom < barTop - 4 && r.top > 50; };
+      const b = $('.dnums > div:first-child b'), bb = $('[data-a="theirs"] b');
+      heartLost(pat0, c.pat);
+      if (c.cur !== from) {
+        const tgt = vis(b) ? b : bb, br = rect(tgt);
+        if (br && br.width) fx('hg-ghost', fmt(from), br.left, br.top - (tgt === bb ? 4 : 0), 1000, { width: br.width + 'px', textAlign: tgt === bb ? 'center' : '' });
+        roll(b, from, c.cur, kind); roll(bb, from, c.cur, kind);
+        react(REACT[kind]);
+        if (btn && tgt) coins(btn, tgt, Math.min(6, 2 + Math.round(Math.abs(c.cur - from) / Math.max(1, from) * 20)));
+      } else {
+        const box = vis($('.dnums')) ? $('.dnums') : $('[data-a="theirs"]'); const rr = rect(box);
+        if (rr && rr.width) fx('hg-stamp', kind === 'sell' ? 'NIŻEJ NIE ZEJDZIE' : 'WIĘCEJ NIE DA', Math.max(130, Math.min(innerWidth - 130, rr.left + rr.width / 2)), rr.top + (box.classList.contains('btn') ? -34 : rr.height / 2), 1500);
+        react(REACT.no);
+      }
+    } catch (e) { }
+    return r;
+  };
+})();
 </script></body></html>
