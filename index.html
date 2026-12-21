@@ -3241,14 +3241,14 @@ function fresh() {
 function save() { if (typeof NET !== 'undefined' && NET.on) { netSave(); return; } try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { } }
 function load() {
   try {
-    const d = JSON.parse(localStorage.getItem(SAVE_KEY)); if (!d || d.v !== 2) return null;
+    const d = JSON.parse(localStorage.getItem(SAVE_KEY)); if (!d) return null; if (d.v !== 2) { try { localStorage.setItem(SAVE_KEY + '-backup', JSON.stringify(d)); } catch (e2) { } return null; }
     const s = Object.assign(fresh(), d);
     s.up = Object.assign(fresh().up, d.up || {}); s.stats = Object.assign(fresh().stats, d.stats || {}); s.set = Object.assign(fresh().set, d.set || {});
     // usuń duplikaty z półek i połącz klienta z przedmiotem z półki
     const seen = new Set(); s.shelf = (s.shelf || []).filter(it => it && !seen.has(it.uid) && seen.add(it.uid));
     if (s.cust && s.cust.kind === 'buy') { const it = s.shelf.find(x => x.uid === s.cust.item.uid); if (it) s.cust.item = it; else s.cust = null; }
     return s;
-  } catch (e) { return null; }
+  } catch (e) { try { const raw = localStorage.getItem(SAVE_KEY); if (raw) localStorage.setItem(SAVE_KEY + '-backup', raw); } catch (e2) { } return null; }
 }
 
 /* ---------- przedmioty ---------- */
@@ -9350,7 +9350,7 @@ document.addEventListener('pointerdown', e => { const b = e.target.closest && e.
 /* ===== FAŁSZYWE BANKNOTY ===== */
 (function () {
   UPS.push({ id: 'det', n: 'Detektor banknotów', d: 'Lampa UV z czujnikiem. Wyłapuje fałszywe banknoty od klientów.', ic: 'shield', cost: [900, 3500] });
-  UP_FX.det = l => l >= 2 ? 'Sam piszczy przy fałszywce' : 'Lampka przy sprawdzaniu banknotów';
+  UP_FX.det = l => 'Detektor: ' + ['brak', 'lampka przy sprawdzaniu', 'sam piszczy przy kasie'][Math.min(2, l || 0)];
   const _fr = fresh; fresh = function () { const s = _fr.apply(this, arguments); s.up.det = 0; return s; };
   if (S && S.up && S.up.det == null) S.up.det = 0;
   const _ua = upArt; upArt = function (id) { if (id !== 'det') return _ua.apply(this, arguments);
@@ -9598,7 +9598,13 @@ document.addEventListener('pointerdown', e => { const b = e.target.closest && e.
 .camtabs button.on, .camdays button.on { background: #2f6fd8; border-color: #5a9aff; color: #fff; }
 .camtabs button[disabled] { opacity: .4; }
 .camview { position: relative; border-radius: 8px; overflow: hidden; background: #0b0f12; aspect-ratio: 16 / 9; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
-.camview svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: grayscale(.55) contrast(1.08) brightness(.95); }
+.camview svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: saturate(.55) contrast(1.12) brightness(.97) blur(.25px); }
+.camview svg.night { filter: grayscale(1) contrast(1.35) brightness(1.25) sepia(.25) hue-rotate(60deg); }
+.camview svg.dusk { filter: saturate(.4) contrast(1.15) brightness(.9) blur(.3px); }
+.camview .grain { position: absolute; inset: -20%; z-index: 2; pointer-events: none; opacity: .16; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); animation: cvGrain .4s steps(4) infinite; }
+@keyframes cvGrain { 0% { transform: translate(0, 0); } 25% { transform: translate(-6%, 4%); } 50% { transform: translate(5%, -3%); } 75% { transform: translate(-3%, -6%); } 100% { transform: translate(0, 0); } }
+@media (prefers-reduced-motion: reduce) { .camview .grain, .camview .rec::before { animation: none; } }
 .camview::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .18) 0 1px, transparent 1px 3px); }
 .camview::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(0, 0, 0, .55)); }
 .camview .ts { position: absolute; z-index: 3; left: 8px; top: 6px; font: 700 11px/1.2 'Courier New', monospace; color: #f2f2f2; text-shadow: 0 1px 2px #000; }
@@ -9657,47 +9663,87 @@ document.addEventListener('pointerdown', e => { const b = e.target.closest && e.
     }
     return ev;
   }
-  const person = (x, col, h = 1, pose = 0) => {
-    const y = 150, s = 28 * h;
-    return `<g transform="translate(${x} ${y}) scale(${h})"><ellipse cx="0" cy="2" rx="12" ry="3" fill="#000" opacity=".35"/>
-<rect x="-6" y="-26" width="5" height="26" fill="#22262b"/><rect x="1" y="-26" width="5" height="26" fill="#22262b"/>
-<rect x="-9" y="-${pose ? 44 : 52}" width="18" height="${pose ? 22 : 28}" rx="4" fill="${col}"/><circle cx="0" cy="-${pose ? 50 : 59}" r="7" fill="#d9b8a0"/><path d="M-7 -${pose ? 52 : 61}q7 -8 14 0" fill="#3a2a1a"/></g>`;
-  };
-  const bike = (x, tilt = 0) => `<g transform="translate(${x} 144) rotate(${tilt})" stroke="#2a2a2a" stroke-width="2.4" fill="none"><circle cx="-16" cy="0" r="11"/><circle cx="16" cy="0" r="11"/><path d="M-16 0l10-16h18l-12 16zM-6-16l-3-6M12-16l4 16M10-18h8" stroke="#1e6fd8"/></g>`;
+  /* --- rysunki do kamer: perspektywa z góry, cienie, pora dnia --- */
+  const SKINS = ['#e9c4a6', '#d9a882', '#b7835c', '#8a5a3a', '#f1d2bb'], HAIRS = ['#2a1e16', '#5a3a22', '#a9772f', '#cfc8bd', '#151515'], PANTS = ['#26303c', '#3a3a3a', '#4a4030', '#1e2a44', '#5a5a5a'];
+  // x, y = stopy; sc = skala (głębia); d = kierunek; pose: 0 idzie, 1 kuca, 2 stoi
+  function person(o) {
+    const { x, y, sc = 1, col = '#3a5a8a', pants = '#26303c', skin = '#e9c4a6', hair = '#2a1e16', d = 1, pose = 0, step = 0, bag = 0, hood = 0 } = o;
+    const L = step ? [[-4, 6], [4, -6]] : [[-2, 3], [2, -3]];
+    const legs = pose === 1
+      ? `<path d="M-5 -14 L-9 -2 L-3 0 M5 -14 L9 -4 L13 0" stroke="${pants}" stroke-width="5" stroke-linecap="round" fill="none"/>`
+      : `<path d="M-3 -24 L${-3 + L[0][0]} -1 M3 -24 L${3 + L[1][0]} -1" stroke="${pants}" stroke-width="5.2" stroke-linecap="round" fill="none"/><path d="M${-5 + L[0][0]} 0h5M${1 + L[1][0]} 0h5" stroke="#151515" stroke-width="3" stroke-linecap="round"/>`;
+    const by = pose === 1 ? -14 : -24, bh = pose === 1 ? 18 : 24;
+    const arms = pose === 1 ? `<path d="M-7 ${by - 14} L4 ${by + 2} M7 ${by - 14} L12 ${by + 4}" stroke="${col}" stroke-width="4.4" stroke-linecap="round"/>`
+      : `<path d="M-8 ${by - 18} L${-10 + L[1][0] * .6} ${by - 2} M8 ${by - 18} L${10 + L[0][0] * .6} ${by - 2}" stroke="${col}" stroke-width="4.4" stroke-linecap="round"/>`;
+    const head = `<circle cx="0" cy="${by - bh - 7}" r="6.4" fill="${skin}"/>${hood ? `<path d="M-7.5 ${by - bh - 6}q0-10 7.5-10t7.5 10l-2 3h-11z" fill="${col}"/>` : `<path d="M-6.6 ${by - bh - 7.5}q1-8 6.6-8t6.6 8q-2.5-3-6.6-3t-6.6 3z" fill="${hair}"/>`}`;
+    return `<g transform="translate(${x} ${y}) scale(${sc * d} ${sc})"><ellipse cx="${-6 * d}" cy="1" rx="14" ry="3.4" fill="#000" opacity=".28"/>${legs}
+<path d="M-8.5 ${by - bh + 2}q0-3 3-3h11q3 0 3 3v${bh - 2}h-17z" fill="${col}"/><path d="M-8.5 ${by - 6}h17v4h-17z" fill="#000" opacity=".12"/>${arms}${bag ? `<rect x="8" y="${by - 10}" width="7" height="9" rx="1.5" fill="#3a2a1a"/>` : ''}
+<rect x="-2" y="${by - bh - 2}" width="4" height="3" fill="${skin}"/>${head}</g>`;
+  }
+  const bike = (x, y, sc = 1, tilt = 0, col = '#1e6fd8') => `<g transform="translate(${x} ${y}) rotate(${tilt}) scale(${sc})"><ellipse cx="0" cy="1" rx="30" ry="4" fill="#000" opacity=".25"/>
+<g fill="none" stroke-linecap="round"><ellipse cx="-17" cy="-11" rx="11" ry="10.5" stroke="#161616" stroke-width="2.6"/><ellipse cx="17" cy="-11" rx="11" ry="10.5" stroke="#161616" stroke-width="2.6"/>
+<path d="M-17 -11 L-6 -27 L12 -27 L4 -11 Z M-6 -27 L-9 -33 M12 -27 L17 -11 M12 -27 L10 -35 h7" stroke="${col}" stroke-width="2.6" stroke-linejoin="round"/><path d="M-13 -34h8" stroke="#222" stroke-width="3"/>
+<circle cx="-17" cy="-11" r="1.6" fill="#999"/><circle cx="17" cy="-11" r="1.6" fill="#999"/><circle cx="4" cy="-11" r="2.6" stroke="#666" stroke-width="1.4"/></g></g>`;
+  const lightOf = m => m < 5 * 60 || m >= 21 * 60 ? 'night' : m < 7 * 60 || m >= 18 * 60 + 30 ? 'dusk' : 'day';
+  function looks(e) { const h = Math.abs(Math.floor(e.x * 7 + e.h * 100)); return { skin: SKINS[h % 5], hair: HAIRS[(h >> 2) % 5], pants: PANTS[(h >> 3) % 5], bag: h % 4 === 0, hood: h % 9 === 0 }; }
   function frameSVG(cam, abs, m) {
-    const k = S.cust && S.cust.kind === 'cctv' ? S.cust.req : null;
-    const e = events(cam, abs)[m];
+    const k = S.cust && S.cust.kind === 'cctv' ? S.cust.req : (S.cctvReq || null);
+    const e = events(cam, abs)[m], lt = lightOf(m), sec = (m * 37) % 60;
+    const P = (x, y, sc, ev, extra = {}) => person(Object.assign({ x, y, sc, col: ev.col, d: ev.d || 1, step: sec % 2 }, looks(ev), extra));
     let bg = '', fg = '';
     if (cam === 'ent') {
-      bg = `<rect width="320" height="180" fill="#6c7278"/><rect width="320" height="92" fill="#8a8f94"/><rect x="0" y="92" width="320" height="4" fill="#5a5f64"/>
-<rect x="10" y="10" width="70" height="82" fill="#3c4247"/><rect x="16" y="16" width="58" height="76" fill="#55606a"/><text x="45" y="8" font-size="7" fill="#ddd" text-anchor="middle" font-family="Arial">LOMBARD</text>
-<rect x="100" y="20" width="80" height="50" fill="#4a5258"/><rect x="104" y="24" width="72" height="42" fill="#7a8a96" opacity=".6"/>
-<rect x="236" y="96" width="4" height="56" fill="#3a3f44"/><rect x="190" y="118" width="60" height="3" fill="#3a3f44"/><rect x="0" y="160" width="320" height="20" fill="#4a4f54"/>`;
-      const hasBike = k && cam === k.cam && abs === k.day && m >= k.t0 - 80 && m < k.t0;
-      if (hasBike) fg += bike(212);
-      if (e && e.thief === 0) fg += bike(212, -8) + person(226, '#c0302a', 1, 1);
-      else if (e && e.thief === 1) fg += bike(262, 0) + person(250, '#c0302a', 1);
-      else if (e && e.thief === 2) fg += bike(312, 0) + person(300, '#c0302a', 1);
-      else if (e && e.owner) fg += bike(212) + person(190, e.col, 1);
-      else if (e) fg += person(e.x, e.col, e.h);
+      // ulica u góry, chodnik z płytami, fasada po lewej, stojak na rowery po prawej
+      bg = `<defs><linearGradient id="cvR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4f55"/><stop offset="1" stop-color="#3a3f44"/></linearGradient><linearGradient id="cvW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a7a49c"/><stop offset="1" stop-color="#8d8a83"/></linearGradient>
+<pattern id="cvT" width="22" height="11" patternUnits="userSpaceOnUse"><rect width="22" height="11" fill="url(#cvW)"/><path d="M0 10.5h22M11 0v11" stroke="#6f6c66" stroke-width=".9"/></pattern></defs>
+<rect width="320" height="180" fill="url(#cvR)"/><path d="M0 34h320" stroke="#e8e2c8" stroke-width="1.6" stroke-dasharray="18 14" opacity=".7"/>
+<rect x="0" y="0" width="320" height="8" fill="#2f3337"/>
+<g opacity=".9"><path d="M210 10h70q8 0 10 8l3 10h-96l3-10q2-8 10-8z" fill="#6a1e22"/><rect x="200" y="26" width="98" height="9" rx="3" fill="#2a2a2a"/><rect x="213" y="14" width="22" height="10" rx="2" fill="#8fb0c8" opacity=".6"/><rect x="250" y="14" width="22" height="10" rx="2" fill="#8fb0c8" opacity=".6"/></g>
+<path d="M0 54 L320 46 L320 180 L0 180 Z" fill="url(#cvT)"/><path d="M0 54 L320 46" stroke="#5a5852" stroke-width="3"/>
+<path d="M0 180 L0 40 L58 48 L72 180 Z" fill="#4a3a2c"/><path d="M8 60 L52 64 L60 160 L10 168 Z" fill="#26303a"/><path d="M14 68 L48 71 L54 150 L16 156 Z" fill="#6f8798" opacity=".55"/>
+<path d="M2 44 L60 50 L60 58 L2 53 Z" fill="#d6a94a"/><text x="30" y="55" font-size="5.5" font-weight="700" fill="#2a1a06" text-anchor="middle" font-family="Arial" transform="rotate(5 30 55)">LOMBARD</text>
+<g stroke="#4a4f55" stroke-width="3.4" fill="none" stroke-linecap="round"><path d="M200 128 v-22 q0-8 8-8 h10 q8 0 8 8 v22"/><path d="M240 132 v-22 q0-8 8-8 h10 q8 0 8 8 v22"/><path d="M280 136 v-22 q0-8 8-8 h10 q8 0 8 8 v22"/></g>
+<rect x="150" y="70" width="5" height="78" fill="#2e3236"/><ellipse cx="152" cy="148" rx="7" ry="2.5" fill="#000" opacity=".3"/><rect x="104" y="112" width="18" height="24" rx="3" fill="#2f5a3a"/><rect x="102" y="110" width="22" height="4" rx="2" fill="#24452c"/>`;
+      const want = k && cam === k.cam && abs === k.day;
+      const hasBike = want && m >= k.t0 - 80 && m < k.t0;
+      if (hasBike) fg += bike(222, 126, 1);
+      if (e && e.thief === 0) fg += bike(222, 126, 1, -10) + person({ x: 238, y: 130, sc: 1.05, col: '#c0302a', pants: '#26303c', skin: '#e9c4a6', hood: 1, pose: 1, d: -1 });
+      else if (e && e.thief === 1) fg += bike(262, 150, 1.1) + person({ x: 248, y: 152, sc: 1.1, col: '#c0302a', pants: '#26303c', skin: '#e9c4a6', hood: 1, step: 1 });
+      else if (e && e.thief === 2) fg += bike(318, 172, 1.2) + person({ x: 304, y: 174, sc: 1.2, col: '#c0302a', pants: '#26303c', skin: '#e9c4a6', hood: 1 });
+      else if (e && e.owner) fg += bike(222, 126, 1) + P(200, 128, 1, e, { pose: 2, d: 1 });
+      else if (e) { const y = 96 + (e.x % 70); fg += P(e.x, y, .75 + (y - 96) / 140, e); }
+      if (lt !== 'day') fg += `<radialGradient id="cvL"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/></radialGradient><ellipse cx="152" cy="120" rx="80" ry="50" fill="url(#cvL)"/>`;
     } else if (cam === 'ctr') {
-      bg = `<rect width="320" height="180" fill="#5a5048"/><rect y="0" width="320" height="70" fill="#6a6058"/><rect x="0" y="120" width="320" height="60" fill="#3a3028"/><rect x="0" y="112" width="320" height="10" fill="#7a6a58"/>
-<rect x="30" y="20" width="60" height="40" fill="#4a4038"/><rect x="230" y="20" width="70" height="40" fill="#4a4038"/>`;
-      if (e) fg += person(e.x, e.col, e.h);
-      if (m >= 9 * 60 && m < 18 * 60) fg += `<g opacity=".9">${person(160, '#2a3a4a', .9)}</g>`;
+      bg = `<defs><pattern id="cvF" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#8a7a66"/><rect width="12" height="12" fill="#7c6c58"/><rect x="12" y="12" width="12" height="12" fill="#7c6c58"/></pattern><linearGradient id="cvC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6a3c"/><stop offset="1" stop-color="#6a4424"/></linearGradient></defs>
+<rect width="320" height="180" fill="#5e5448"/><rect y="0" width="320" height="62" fill="#6a5f52"/>
+<g>${[0, 1, 2].map(i => `<rect x="${18 + i * 38}" y="10" width="32" height="46" fill="#3e352c"/><path d="M${18 + i * 38} 26h32M${18 + i * 38} 42h32" stroke="#2a241e" stroke-width="2"/><rect x="${22 + i * 38}" y="${16 + (i % 2) * 2}" width="9" height="9" rx="2" fill="${['#c9a24a', '#7a8a9a', '#a33'][i]}"/><rect x="${35 + i * 38}" y="32" width="10" height="9" rx="1" fill="#556"/>`).join('')}</g>
+<rect x="196" y="6" width="44" height="56" fill="#3a3028"/><rect x="200" y="10" width="36" height="48" fill="#a8c4d4" opacity=".35"/><circle cx="290" cy="20" r="11" fill="#f2ead6" stroke="#2a2a2a" stroke-width="2"/><path d="M290 20 V12 M290 20 L295 23" stroke="#222" stroke-width="1.6"/>
+<path d="M0 62 H320 V128 H0 Z" fill="url(#cvF)"/><path d="M0 62H320" stroke="#4a3f34" stroke-width="2"/>
+<path d="M-10 128 L330 128 L330 180 L-10 180 Z" fill="url(#cvC)"/><path d="M-10 128 H330" stroke="#c49a5c" stroke-width="3"/><rect x="40" y="134" width="120" height="30" rx="2" fill="#b8d4dc" opacity=".25" stroke="#6a8a94"/>
+<g transform="translate(232 132)"><rect width="46" height="26" rx="3" fill="#2a2d31"/><rect x="5" y="4" width="22" height="9" rx="1" fill="#6fd38f" opacity=".85"/><rect x="30" y="4" width="12" height="18" rx="2" fill="#3a3e44"/></g>`;
+      if (e) { const y = 104 + (e.x % 22); fg += P(40 + (e.x * 1.1) % 240, y, .95, e); }
+      if (m >= 9 * 60 && m < 18 * 60) fg += `<g transform="translate(168 186)"><ellipse rx="30" ry="22" fill="#2a3442"/><circle cx="0" cy="-26" r="13" fill="#3a2a1e"/></g>`;
     } else if (cam === 'win') {
-      bg = `<rect width="320" height="180" fill="#2a2f34"/><rect x="20" y="30" width="280" height="110" fill="#3a4248"/>${[0, 1, 2, 3, 4].map(i => `<circle cx="${50 + i * 55}" cy="90" r="7" fill="#d8c070" opacity=".8"/>`).join('')}<rect x="0" y="140" width="320" height="40" fill="#1e2226"/>`;
-      if (e) fg += `<g opacity=".55">${person(e.x, e.col, 1.2)}</g>`;
+      bg = `<defs><linearGradient id="cvS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb4c2"/><stop offset="1" stop-color="#7d8f9a"/></linearGradient></defs>
+<rect width="320" height="180" fill="url(#cvS)"/><rect y="70" width="320" height="40" fill="#8d8a83"/><rect y="0" width="320" height="70" fill="#7a8a94" opacity=".6"/>
+<path d="M0 0h320v12H0zM0 0v180h10V0zM310 0v180h10V0z" fill="#2a2420"/>
+<path d="M30 20 L80 10 L60 90 L20 100 Z" fill="#fff" opacity=".08"/><path d="M200 30 L250 18 L240 70 L196 80 Z" fill="#fff" opacity=".06"/>
+<rect x="0" y="118" width="320" height="62" fill="#1e1a17"/><path d="M0 118H320" stroke="#c9a24a" stroke-width="2" opacity=".7"/>
+${[0, 1, 2, 3, 4].map(i => `<g transform="translate(${36 + i * 60} 146)"><rect x="-24" y="-12" width="48" height="26" rx="3" fill="#3a2230"/>${[0, 1, 2].map(j => `<circle cx="${-13 + j * 13}" cy="0" r="4.3" fill="none" stroke="${i % 2 ? '#d9c07a' : '#cfd4d8'}" stroke-width="2"/><circle cx="${-13 + j * 13}" cy="-4.2" r="1.6" fill="#e8f4ff"/>`).join('')}</g>`).join('')}`;
+      if (e) fg += `<g opacity=".72" filter="url(#cvB)">${P(30 + e.x % 260, 108, 1.25, e)}</g><filter id="cvB"><feGaussianBlur stdDeviation="1.1"/></filter>`;
     } else {
-      bg = `<rect width="320" height="180" fill="#3a3a36"/><rect x="20" y="40" width="80" height="100" fill="#5a4a3a"/><rect x="120" y="60" width="50" height="40" fill="#7a6a4a"/><rect x="180" y="70" width="40" height="30" fill="#8a7a5a"/><rect x="250" y="30" width="50" height="120" fill="#2a2a26"/>`;
-      if (e) fg += person(e.x, e.col, e.h);
+      bg = `<rect width="320" height="180" fill="#4a463e"/><rect y="132" width="320" height="48" fill="#3a3630"/>
+<g>${[0, 1].map(i => `<g transform="translate(${16 + i * 96} 20)"><rect width="86" height="114" fill="none" stroke="#6a6e72" stroke-width="3"/><path d="M0 38h86M0 76h86" stroke="#6a6e72" stroke-width="3"/>${[0, 1, 2].map(r2 => [0, 1].map(c2 => `<rect x="${6 + c2 * 40}" y="${8 + r2 * 38}" width="${30 - (r2 + c2) % 2 * 6}" height="${26 - (r2 * 3 + c2) % 3 * 4}" fill="${['#b48a52', '#a27a46', '#c49a62'][(r2 + c2 + i) % 3]}"/><path d="M${6 + c2 * 40} ${16 + r2 * 38}h${30 - (r2 + c2) % 2 * 6}" stroke="#d8c08a" stroke-width="2" opacity=".6"/>`).join('')).join('')}</g>`).join('')}</g>
+<g transform="translate(228 70)"><rect width="56" height="62" rx="4" fill="#2c2f33"/><circle cx="40" cy="30" r="9" fill="none" stroke="#9aa0a6" stroke-width="3"/><rect x="6" y="6" width="44" height="50" rx="2" fill="none" stroke="#1c1e21" stroke-width="2"/><text x="28" y="54" font-size="5" fill="#9aa" text-anchor="middle" font-family="Arial">SEJF</text></g>
+<rect x="292" y="20" width="24" height="112" fill="#5a4a38"/><circle cx="296" cy="80" r="2" fill="#c9a24a"/><circle cx="268" cy="10" r="5" fill="#f2e6b0" opacity=".85"/>`;
+      if (e) fg += P(60 + e.x % 200, 150, 1.1, e, { bag: 1 });
     }
-    return `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice">${bg}${fg}</svg>`;
+    const tint = lt === 'night' ? `<rect width="320" height="180" fill="#0a1a10" opacity=".55"/>` : lt === 'dusk' ? `<rect width="320" height="180" fill="#1a1830" opacity=".28"/>` : '';
+    return `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" class="${lt}">${bg}${fg}${tint}</svg>`;
   }
   function viewHTML(cam, abs, m) {
     const cn = (CAMS.find(c => c[0] === cam) || CAMS[0])[1].toUpperCase();
     const fut = abs === S.day && m > nowMin(), off = cam === 'ent' ? false : (m < 8 * 60 || m > 19 * 60) && false;
-    return `${fut || off ? '<div class="nosig">BRAK NAGRANIA</div>' : frameSVG(cam, abs, m)}<span class="ts">${cn}<br>${dstr2(abs)} ${hm(m)}:${String((m * 37) % 60).padStart(2, '0')}</span><span class="rec">REC</span>`;
+    return `${fut || off ? '<div class="nosig">BRAK NAGRANIA</div>' : frameSVG(cam, abs, m)}<i class="grain"></i><span class="ts">${cn}<br>${dstr2(abs)} ${hm(m)}:${String((m * 37) % 60).padStart(2, '0')}</span><span class="rec">REC</span>`;
   }
   const C = () => (ui.cam = ui.cam || { cam: 'ent', abs: S.day - 1, m: 12 * 60, in: null, out: null, exp: 0 });
 
