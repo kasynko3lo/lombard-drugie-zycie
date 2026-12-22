@@ -11159,7 +11159,6 @@ ${sel != null ? `<div class="rmzoom">${shotSVG(R.team[sel], R.team[sel] === R.th
   const _sc = sceneHTML;
   sceneHTML = function () {
     let h = _sc.apply(this, arguments); const w = wxOf(), s = seasonOf();
-    h = h.replace('<div class="scene">', `<div class="scene"><div class="wxfx ${w.k}"></div>`);
     if (S.tut >= 3) {
       const W1 = WX[w.k]; let top = `<div class="evnews wx"><b>${W1[0]} ${w.t}°C</b><span>${W1[1]}. ${W1[3]}</span></div>`;
       if (s) top += `<div class="evnews ss"><b>${s[2]} SEZON</b><span>${s[3]}: ${s[4]}</span></div>`;
@@ -11265,6 +11264,39 @@ ${sel != null ? `<div class="rmzoom">${shotSVG(R.team[sel], R.team[sel] === R.th
 <div class="drep"><div class="row"><span>Reputacja</span><b>${rep}/100 · ${rep >= 85 ? 'świetna' : rep >= 60 ? 'dobra' : rep >= 35 ? 'przeciętna' : 'słaba'}</b></div><div class="bar"><i style="width:${rep}%;--r:${Math.max(.01, rep / 100)}"></i></div></div>
 <div class="dsum">Łącznie: <b>${(S.stats.sold || 0).toLocaleString('pl-PL')}</b> sprzedanych · <b class="${(S.stats.profit || 0) >= 0 ? 'pos' : 'neg'}">${fmtK(Math.round(S.stats.profit || 0))} zł</b> zysku</div></div>`;
     h = h.replace(/<div class="dbox dday">[\s\S]*?(?=<div class="dbox dlv">)/, day).replace(/<div class="dbox dlv">[\s\S]*?(?=<div class="dbox dshelf">)/, lv);
+    return h;
+  };
+})();
+</script>
+<script>
+/* pogoda widoczna tylko za oknem lombardu */
+(function () {
+  if (typeof sceneBG !== 'function' || typeof wxOf !== 'function') return;
+  const _bg = sceneBG;
+  sceneBG = function (t) {
+    let h = _bg.apply(this, arguments);
+    let w; try { w = wxOf(); } catch (e) { return h; }
+    if (!w || (S.tut || 0) < 3) return h;
+    const night = t >= .85, k = w.k;
+    const skyC = { rain: ['#6f7c88', '#9aa5ae'], storm: ['#3e4652', '#5e6874'], snow: ['#b9c4cc', '#e2e7ea'], fog: ['#c3c8cb', '#d9dcdd'], cloud: ['#a9b6bf', '#cfd6da'] }[k];
+    let sky = skyC && !night ? `<rect width="50" height="70" fill="${skyC[0]}"/><rect y="35" width="50" height="35" fill="${skyC[1]}" opacity=".7"/>` : '';
+    let fx = '';
+    if (k === 'rain' || k === 'storm') {
+      const lines = []; for (let i = 0; i < 16; i++) { const x = (i * 7.3) % 56 - 3, y = (i * 13.7) % 70; lines.push(`<path d="M${x.toFixed(1)} ${y.toFixed(1)}l-2 7" />`); }
+      fx = `<g stroke="#dfe8f2" stroke-opacity=".75" stroke-width=".9" stroke-linecap="round">${lines.join('')}<animateTransform attributeName="transform" type="translate" from="0 -70" to="-10 0" dur=".55s" repeatCount="indefinite"/></g>
+<g stroke="#dfe8f2" stroke-opacity=".75" stroke-width=".9" stroke-linecap="round">${lines.join('')}<animateTransform attributeName="transform" type="translate" from="10 0" to="0 70" dur=".55s" repeatCount="indefinite"/></g>`;
+      if (k === 'storm') fx += `<rect width="50" height="70" fill="#fff" opacity="0"><animate attributeName="opacity" values="0;0;0;.7;0;.5;0;0" keyTimes="0;.6;.86;.87;.89;.9;.92;1" dur="6s" repeatCount="indefinite"/></rect>`;
+      fx += `<rect y="66" width="50" height="4" fill="#4a5a68" opacity=".6"/>`;
+    } else if (k === 'snow') {
+      const fl = []; for (let i = 0; i < 18; i++) { const x = (i * 11.3) % 50, y = (i * 17.1) % 70, r = .8 + (i % 3) * .35; fl.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/>`); }
+      fx = `<g fill="#fff" opacity=".95">${fl.join('')}<animateTransform attributeName="transform" type="translate" from="0 -70" to="4 0" dur="5s" repeatCount="indefinite"/></g><g fill="#fff" opacity=".95">${fl.join('')}<animateTransform attributeName="transform" type="translate" from="-4 0" to="0 70" dur="5s" repeatCount="indefinite"/></g>
+<path d="M0 64q12-4 25 0t25-1v7H0z" fill="#f4f7f9"/>`;
+    } else if (k === 'fog') fx = `<rect width="50" height="70" fill="#e8ebec" opacity=".55"/><rect y="40" width="50" height="30" fill="#f2f4f5" opacity=".5"/>`;
+    else if ((k === 'sun' || k === 'heat') && t < .7) fx = `<circle cx="38" cy="12" r="${k === 'heat' ? 7 : 5.5}" fill="#fff3b8"/><circle cx="38" cy="12" r="${k === 'heat' ? 13 : 10}" fill="#fff3b8" opacity=".35"/>${k === 'heat' ? '<rect width="50" height="70" fill="#ffb24a" opacity=".12"/>' : ''}`;
+    else if (k === 'cloud') fx = `<g fill="#eef1f3" opacity=".9"><ellipse cx="14" cy="14" rx="10" ry="4.5"/><ellipse cx="20" cy="11" rx="7" ry="5"/><ellipse cx="38" cy="22" rx="9" ry="3.6"/></g>`;
+    const clip = `<clipPath id="wxClip"><rect width="50" height="70"/></clipPath>`;
+    if (sky) h = h.replace('<rect width="50" height="70" fill="url(#sky)"/>', '<rect width="50" height="70" fill="url(#sky)"/>' + sky);
+    h = h.replace('<rect x="8" y="0" width="1.8" height="70"', `${clip}<g clip-path="url(#wxClip)">${fx}</g><rect x="8" y="0" width="1.8" height="70"`);
     return h;
   };
 })();
