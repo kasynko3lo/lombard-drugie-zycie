@@ -4092,15 +4092,15 @@ ${auBannerHTML()}${S.tut >= 3 && S.day >= 2 && !S.challenge && !(typeof NET !== 
   const tool = (k, n, l, v, cls) => `<button class="chk ${ch[k] ? 'done' : ''} ${S.tut === 0 ? 'pulse' : ''}" data-a="check" data-v="${k}" ${ch[k] || ui.phase !== 'talk' ? 'disabled' : ''}>${window.LTOOL[k]}${ch[k] ? `<em class="${cls}">${v}</em><span>${l}</span>` : `<span>${n}</span>`}</button>`;
   const known = sell ? facts.slice(1).filter(f => f[1] !== '?' && f[1] !== '–' && f[1]) : [];
   return `${sceneHTML()}
-<div class="talk card simple ld2 ${S.tut < 3 ? 'tt' : ''}">
+<div class="talk card simple ld2 ${S.tut < 3 ? 'tt' : ''} ${ui.phase === 'talk' ? '' : 'ldfin'}" ${ui.phase === 'talk' ? '' : 'inert'}>
   <div class="say m${c.mood}">${esc(c.said)}</div>
   ${intentHTML(c.pawn ? 'pawn' : sell ? 'sell' : 'buy')}${teamRowHTML()}
   <div class="who"><div><b>${esc(c.name)}</b><small class="${c.type === 'menel' ? 'menel' : ''}">${sell ? TYPE_N[c.type] : 'Chce kupić'}</small>${custDescHTML(c)}${regChipHTML(c)}</div><div class="patw">${dots(c)}<small>cierpliwość</small></div></div>
   ${c.pawn ? `<div class="pawninfo">${icon('clock')}<span>Za ${c.days} dni odda <b>${fmt(repayOf(c.cur))}</b> albo rzecz jest Twoja.</span></div>` : ''}
   ${tutHint()}
   <div class="item"><h3>${esc(itemName(it))} <span class="rar" style="--rc:${RAR[it.rar].c}">${RAR[it.rar].n}</span></h3></div>
-  ${ui.phase === 'talk' ? dealHTML(c) : ''}
-  ${sell && ui.phase === 'talk' ? `<div class="checkbox"><div class="ckh"><b>Sprawdź przedmiot</b><small>nie zabiera cierpliwości klienta</small></div>
+  ${dealHTML(c)}
+  ${sell ? `<div class="checkbox"><div class="ckh"><b>Sprawdź przedmiot</b><small>nie zabiera cierpliwości klienta</small></div>
   <div class="checks">${tool('web', 'Ile to warte?', 'Wartość', '~' + fmt(priceGuess(c)), '')}${tool('cond', 'Usterki', 'Stan', cd ? (cd.exact ? cd.lo + '%' : cd.lo + '–' + cd.hi + '%') + (cd.flaw ? ' wada!' : cd.gem ? ' perełka!' : '') : '', stan[1])}${tool('auth', 'Podróbka?', 'Ekspertyza', auth[0].replace(' (raczej)', ''), auth[1])}<button class="chk ${orD ? 'done' : ''} ${orS[0] !== '?' && orS[0] !== '–' && orS[0] && !orD ? 'half' : ''}" data-a="orOpen" ${ui.phase !== 'talk' ? 'disabled' : ''}>${window.LTOOL.org}${ch.origin && orS[0] && orS[0] !== '?' && orS[0] !== '–' ? `<em class="${orS[1] || ''}">${orS[0].replace(/ \(baza\)|!/g, '').replace('KRADZIONE', 'Kradzione')}</em><span>Pochodzenie</span>` : '<span>Kradzione?</span>'}</button></div></div>` : ''}
 </div>
 ${actbarHTML(c)}`;
@@ -12817,6 +12817,35 @@ ${A ? `<div class="g2v"><button class="o" data-a="g2v" data-v="0">Oryginał</but
     h = h.replace(/<div class="evnews( wx| ss)?"><b>([\s\S]*?)<\/b><span>([\s\S]*?)<\/span><\/div>/g, (m, k, b, t) => { it.push(`<span class="tki${k || ''}"><b>${b.replace(EM, '').trim().replace('SEZON', 'Sezon').replace('NEWS', 'Giełda')}</b>${t}</span>`); return ''; });
     if (it.length) { const s = it.join(''), n = s.replace(/<[^>]*>/g, '').length, d = Math.max(18, Math.round(n * .17)); h = `<button class="tk ${ui.tkO ? 'open' : ''}" data-a="tkOpen" aria-label="Wiadomości"><span class="tkr" style="--d:${d}s;animation-delay:-${((Date.now() / 1000) % d).toFixed(2)}s"><span class="tkr0">${s}</span><span class="dup" aria-hidden="true">${s}</span></span></button>` + h; }
     h = h.replace(/(\d) zł\.<\/p>/, '$1\u00a0zł.</p>'); return h.replace('❓ Jak grać? (30 sekund)', 'Jak grać?<small>30 sekund</small>').replace('🎯 Wyzwanie dnia – ten sam zestaw klientów dla wszystkich', 'Wyzwanie dnia<small>ci sami klienci dla wszystkich</small>');
+  };
+  try { if (typeof S !== 'undefined' && S) render(); } catch (e) { }
+})();
+</script>
+<style>
+/* ===== LADA v2: klient wychodzi – kwit zostaje, z pieczątką ===== */
+.ld2.ldfin .deal.card { position: relative; } .ld2.ldfin .myrow { visibility: hidden; } .ld2.ldfin .checks { opacity: .5; }
+.ld2.ldfin .finst { position: absolute; left: 50%; bottom: 7px; z-index: 2; padding: 5px 16px 6px; border: 2.5px solid; border-radius: 7px; font: 900 18px/1.1 var(--bd); white-space: nowrap; color: #8a7650; transform: translateX(-50%) rotate(-3deg); animation: finSt .28s cubic-bezier(.2, 1.4, .4, 1); } .ld2.ldfin .finst.ok { color: #1f7a45; } .ld2.ldfin .finst.bad { color: #b3301f; }
+@keyframes finSt { from { opacity: 0; transform: translateX(-50%) rotate(-9deg) scale(1.7); } }
+@media (prefers-reduced-motion: reduce) { .ld2.ldfin .finst { animation: none; } }
+.actbar.wait { min-height: 112px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; } .dside > .actbar.wait { min-height: 121px; }
+</style>
+<script>
+/* ===== LADA v2: klient wychodzi ===== */
+(function () {
+  const _cd = custDescHTML; custDescHTML = function (c) { if (!c || ui.phase === 'talk') return _cd.apply(this, arguments); const m = c.mood; c.mood = 0; try { return _cd.apply(this, arguments); } finally { c.mood = m; } };
+  const _dl = dealHTML; dealHTML = function (c) {
+    const h = _dl.apply(this, arguments); if (ui.phase === 'talk') return h;
+    const ok = c.kind === 'sell' ? (c.pawn ? ui.phase === 'done' || c.mood > 0 : S.shelf.some(x => x.uid === c.item.uid)) : !S.shelf.some(x => x.uid === c.item.uid);
+    const t = ok ? (c.pawn ? 'Pożyczka udzielona' : c.kind === 'sell' ? 'Kupione' : 'Sprzedane') : 'Bez transakcji';
+    return h.replace(/<\/div>\s*$/, `<div class="finst ${ok ? 'ok' : c.mood < 0 ? 'bad' : ''}">${t}</div></div>`);
+  };
+  /* nowy klient i koniec rozmowy: ekran zawsze od góry, bo przewinięcie po poprzednim kliencie zasłaniało scenę */
+  const _r = render; let last = '';
+  render = function () {
+    const o = _r.apply(this, arguments);
+    const k = ui.tab === 'lada' ? S.day + ':' + S.visit + ':' + (S.cust ? ui.phase : '-') : 'x' + ui.tab;
+    if (k !== last) { last = k; if (ui.tab === 'lada' && window.scrollY > 0) window.scrollTo(0, 0); }
+    return o;
   };
   try { if (typeof S !== 'undefined' && S) render(); } catch (e) { }
 })();
