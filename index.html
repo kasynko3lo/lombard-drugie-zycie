@@ -11248,6 +11248,7 @@ ${sel != null ? `<div class="rmzoom">${shotSVG(R.team[sel], R.team[sel] === R.th
 /* ===== pasek na komputerze: dzień i poziom ===== */
 (function () {
   if (typeof deskStripHTML !== 'function') return;
+  const k2 = v => Math.abs(v) >= 1000 ? fmtK(v) : String(Math.round(v));
   const _ds = deskStripHTML;
   deskStripHTML = function () {
     let h = _ds.apply(this, arguments);
@@ -11256,13 +11257,13 @@ ${sel != null ? `<div class="rmzoom">${shotSVG(R.team[sel], R.team[sel] === R.th
     const segs = Array.from({ length: vp }, (_, i) => `<i class="${i < v - 1 || (i < v && !S.cust) ? 'on' : i === v - 1 && S.cust ? 'now' : ''}"></i>`).join('');
     const day = `<div class="dbox dday dday2"><div class="hd"><b>Dzień ${S.day}</b><span>${w ? `<i>${WXI[w.k] || ''}</i>${w.t}° · ` : ''}${clock()}</span></div>
 <div><div class="cl"><span>Klienci dziś</span><b>${v} z ${vp}</b></div><div class="dsegs" style="--k:${vp}">${segs}</div></div>
-<div class="dtiles"><div><small>Kupione</small><b>${L.buy || 0}</b></div><div><small>Sprzedane</small><b>${L.sell || 0}</b></div><div class="${prof < 0 ? 'neg' : prof > 0 ? 'pos' : ''}"><small>Zysk</small><b>${prof < 0 ? '−' : prof > 0 ? '+' : ''}${fmtK(Math.abs(prof))} zł</b></div></div><div class="dline"><span><b>${L.buy || 0}</b> kup.</span><span><b>${L.sell || 0}</b> sprzed.</span><span class="${prof < 0 ? 'neg' : prof > 0 ? 'pos' : ''}"><b>${prof < 0 ? '−' : prof > 0 ? '+' : ''}${fmtK(Math.abs(prof))} zł</b></span></div></div>`;
+<div class="dtiles"><div><small>Kupione</small><b>${L.buy || 0}</b></div><div><small>Sprzedane</small><b>${L.sell || 0}</b></div><div class="${prof < 0 ? 'neg' : prof > 0 ? 'pos' : ''}"><small>Zysk</small><b>${prof < 0 ? '−' : prof > 0 ? '+' : ''}${k2(Math.abs(prof))} zł</b></div></div><div class="dline"><span><b>${L.buy || 0}</b> kup.</span><span><b>${L.sell || 0}</b> sprzed.</span><span class="${prof < 0 ? 'neg' : prof > 0 ? 'pos' : ''}"><b>${prof < 0 ? '−' : prof > 0 ? '+' : ''}${k2(Math.abs(prof))} zł</b></span></div></div>`;
     const next = LVL_XP[S.level], prev = LVL_XP[S.level - 1] || 0, max = next == null, pct = max ? 1 : clamp((S.xp - prev) / Math.max(1, next - prev), 0, 1);
     const title = TITLES[Math.min(S.level, TITLES.length) - 1] || '';
     const rep = Math.round(S.rep || 0);
-    const lv = `<div class="dbox dlv dlv2"><div class="top"><div class="dmedal" style="--p:${pct.toFixed(3)}"><b>${S.level}</b></div><div class="tt"><small>Poziom ${S.level}</small><b>${esc(title)}</b><em>${max ? 'Najwyższy poziom · ' + fmtK(Math.round(S.xp)) + ' XP' : 'Do poziomu ' + (S.level + 1) + ': ' + fmtK(Math.max(0, Math.round(next - S.xp))) + ' XP'}</em></div></div>
+    const lv = `<div class="dbox dlv dlv2"><div class="top"><div class="dshop" title="Poziom ${S.level}">${shopIco(S.level)}<i style="--p:${pct.toFixed(3)}"></i></div><div class="tt"><small>Poziom ${S.level}</small><b>${esc(title)}</b><em>${max ? 'Najwyższy poziom · ' + k2(Math.round(S.xp)) + ' XP' : 'Do poziomu ' + (S.level + 1) + ': ' + k2(Math.max(0, Math.round(next - S.xp))) + ' XP'}</em></div></div>
 <div class="drep"><div class="row"><span>Reputacja</span><b>${rep}/100 · ${rep >= 85 ? 'świetna' : rep >= 60 ? 'dobra' : rep >= 35 ? 'przeciętna' : 'słaba'}</b></div><div class="bar"><i style="width:${rep}%;--r:${Math.max(.01, rep / 100)}"></i></div></div>
-<div class="dsum">Łącznie: <b>${(S.stats.sold || 0).toLocaleString('pl-PL')}</b> sprzedanych · <b class="${(S.stats.profit || 0) >= 0 ? 'pos' : 'neg'}">${fmtK(Math.round(S.stats.profit || 0))} zł</b> zysku</div></div>`;
+<div class="dsum">Łącznie: <b>${(S.stats.sold || 0).toLocaleString('pl-PL')}</b> sprzedanych · <b class="${(S.stats.profit || 0) >= 0 ? 'pos' : 'neg'}">${k2(Math.round(S.stats.profit || 0))} zł</b> zysku</div></div>`;
     h = h.replace(/<div class="dbox dday">[\s\S]*?(?=<div class="dbox dlv">)/, day).replace(/<div class="dbox dlv">[\s\S]*?(?=<div class="dbox dshelf">)/, lv);
     return h;
   };
@@ -11300,4 +11301,27 @@ ${sel != null ? `<div class="rmzoom">${shotSVG(R.team[sel], R.team[sel] === R.th
     return h;
   };
 })();
-</script></body></html>
+</script>
+<script>
+/* ikona lombardu rosnąca z poziomem */
+function shopIco(lv) {
+  const t = lv >= 10 ? 4 : lv >= 7 ? 3 : lv >= 4 ? 2 : 1;
+  const sign = '<rect x="14" y="8" width="36" height="9" rx="2" fill="#d6a94a"/><text x="32" y="15" font-size="6" font-weight="800" text-anchor="middle" fill="#2a1a06" font-family="Arial">LOMBARD</text>';
+  const win = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" fill="#8fb4cc"/><path d="M${x + 2} ${y + h - 3}l${w / 2} -${h / 2}" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/>`;
+  const B = {
+    1: `<rect x="18" y="20" width="28" height="30" rx="2" fill="#7a5a3a"/><path d="M14 22 L32 12 L50 22 Z" fill="#a33"/>${win(22, 26, 20, 10)}<rect x="28" y="38" width="8" height="12" fill="#3a2a1a"/>`,
+    2: `<rect x="10" y="18" width="44" height="32" rx="2" fill="#8a6a4a"/>${sign}${win(14, 24, 16, 14)}<rect x="36" y="26" width="12" height="24" fill="#3a2a1a"/><circle cx="46" cy="38" r="1" fill="#d6a94a"/>`,
+    3: `<rect x="8" y="16" width="48" height="34" rx="2" fill="#6a4a3a"/>${sign.replace('y="8"', 'y="6"').replace('y="15"', 'y="13"')}<path d="M6 18 h52 l-3 7 h-46z" fill="#c0392b"/><path d="M12 18 v7 M20 18 v7 M28 18 v7 M36 18 v7 M44 18 v7 M52 18 v7" stroke="#fff" stroke-width="2.4" opacity=".85"/>${win(12, 28, 18, 14)}${win(34, 28, 8, 14)}<rect x="44" y="30" width="9" height="20" fill="#2a1a10"/>`,
+    4: `<rect x="6" y="14" width="52" height="36" rx="2" fill="#3a3530"/><rect x="6" y="10" width="52" height="6" fill="#2a2520"/><text x="32" y="15" font-size="5.5" font-weight="800" text-anchor="middle" fill="#ff6a5a" font-family="Arial" style="filter:drop-shadow(0 0 2px #ff4a3a)">LOMBARD</text>${[10, 22, 34, 46].map(x => `<rect x="${x}" y="18" width="8" height="32" fill="#4a4540"/>`).join('')}${win(19, 22, 26, 14)}<rect x="27" y="38" width="10" height="12" fill="#d6a94a"/><path d="M4 50h56" stroke="#d6a94a" stroke-width="2"/>`
+  };
+  return `<svg viewBox="0 0 64 54"><ellipse cx="32" cy="51" rx="28" ry="3" fill="#000" opacity=".35"/>${B[t]}</svg>`;
+}
+</script>
+<style>
+@media (min-width: 980px) {
+  .dlv2 .top { grid-template-columns: 70px minmax(0, 1fr) !important; }
+  .dshop { position: relative; width: 70px; height: 60px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .dshop svg { width: 70px; height: 53px; }
+  .dshop i { display: block; height: 4px; margin-top: 3px; border-radius: 2px; background: linear-gradient(90deg, #f1cf7c calc(var(--p) * 100%), rgba(255, 255, 255, .1) 0); }
+}
+</style></body></html>
