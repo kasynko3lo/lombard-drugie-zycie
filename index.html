@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="7def11a2c5">
+<meta name="build" content="5ecf791025">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6438,7 +6438,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '7def11a2c5';
+const BUILD = '5ecf791025';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -12872,6 +12872,124 @@ ${A ? `<div class="g2v"><button class="o" data-a="g2v" data-v="0">Oryginał</but
     return o;
   };
   try { if (typeof S !== 'undefined' && S) render(); } catch (e) { }
+})();
+</script>
+<style>
+/* ===== Co robi klient: szeroki pasek nad klientem ===== */
+@media (max-width: 979px) {
+  .tab-lada > .scene { aspect-ratio: 16 / 8.1 !important; }
+  #main > .ld2 .say { margin: -45px 2px 11px; }
+  #main > .talk .intent, #main > .ld2 .intent { position: static; display: flex; align-items: center; justify-content: space-between; gap: 10px; width: auto; max-width: none; margin: 0 -11px 9px; padding: 7px 13px; border: 0; border-radius: 0; background: var(--ic); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 -2px 0 rgba(0, 0, 0, .18), 0 3px 8px rgba(0, 0, 0, .35); }
+  #main > .talk .intent > div, #main > .ld2 .intent > div { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 2px 10px; flex-wrap: wrap; }
+  #main > .talk .intent b, #main > .ld2 .intent b { font: 900 18px/1.2 var(--bd) !important; letter-spacing: -.2px; color: #14100a; } #main > .talk .intent small, #main > .ld2 .intent small { display: block; margin: 0; font: 600 12.5px/1.25 var(--bd) !important; color: #14100a; opacity: .85; }
+  #main > .talk .intent:is(.in-police, .in-cctv, .in-thug) :is(b, small) { color: #fff; }
+}
+@media (max-width: 979px) and (max-height: 860px) { .tab-lada > .scene { aspect-ratio: 16 / 7.1 !important; } #main > .ld2 .say { margin: -47px 2px 8px; } #main > .talk .intent, #main > .ld2 .intent { padding: 5px 13px; margin-bottom: 7px; } #main > .ld2 .chk { min-height: 62px; } #main > .ld2 .chk svg.tl { height: 32px; } #main > .ld2 .checks { padding: 4px; } .actbar .btns.three .btn { min-height: 55px; } .actbar .vline { margin-bottom: 7px; padding: 3px 12px; } }
+@media (max-width: 979px) and (max-height: 700px) { .tab-lada > .scene { aspect-ratio: 16 / 6.6 !important; } }
+@media (min-width: 980px) { .dside .talk .intent { padding: 9px 14px; border: 0; border-radius: 9px; background: var(--ic); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 3px 8px rgba(0, 0, 0, .3); } .dside .talk .intent b { font: 900 17px/1.2 var(--bd) !important; color: #14100a; } .dside .talk .intent small { font-size: 12px !important; color: #14100a; opacity: .85; } .dside .talk .intent:is(.in-police, .in-cctv, .in-thug) :is(b, small) { color: #fff; } }
+
+/* ===== Pieczątka v2 ===== */
+.pzm { padding-bottom: 12px; }
+.pzd { position: relative; height: 392px; margin: 8px -6px 0; border-radius: 12px; overflow: hidden; background: var(--wood); box-shadow: inset 0 3px 12px rgba(0, 0, 0, .55); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; }
+.pzp { position: absolute; left: 5%; right: 5%; top: 10px; height: 266px; padding: 13px 15px; border-radius: 3px; background: linear-gradient(180deg, #fdfaf2, #f3ecdb); color: #2a2118; font: 12.5px/1.4 Georgia, serif; box-shadow: 0 7px 14px rgba(0, 0, 0, .45); transform: rotate(-.6deg); overflow: hidden; }
+.pzp h4 { margin: 0 0 6px; text-align: center; font: 700 13.5px Georgia, serif; } .pzp p { margin: 0 0 3px; display: flex; justify-content: space-between; gap: 10px; color: #6d5c42; } .pzp p b { color: #1a3a8a; text-align: right; font-weight: 700; }
+.pzs { position: absolute; left: 15px; right: 15px; bottom: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; } .pzs div { border-top: 1px solid #8a7a60; font: 11px/1.5 Georgia, serif; text-align: center; color: #6d5c42; position: relative; } .pzs svg { position: absolute; left: 0; bottom: 100%; width: 100%; height: 30px; fill: none; stroke: #1a3a8a; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.pzt { position: absolute; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%; border: 2px dashed #a89877; display: grid; place-content: center; text-align: center; font: italic 11.5px/1.25 Georgia, serif; color: #8f7e5d; transition: border-color .15s, background .15s; } .pzt.on { border: 2px solid #2a8a50; background: rgba(42, 138, 80, .1); color: transparent; }
+.pzi { position: absolute; width: 104px; height: 104px; margin: -52px 0 0 -52px; mix-blend-mode: multiply; pointer-events: none; }
+.pzk { position: absolute; left: 6%; bottom: 13px; width: 132px; height: 88px; } .pzk svg, .pzg svg { display: block; width: 100%; height: 100%; }
+.pzk.hit { animation: pzK .22s; } @keyframes pzK { 50% { transform: scale(1.02, .95); } }
+.pzh { position: absolute; right: 8%; bottom: 10px; width: 92px; height: 34px; border-radius: 50%; background: rgba(0, 0, 0, .3); box-shadow: inset 0 2px 5px rgba(0, 0, 0, .5); }
+.pzsh { position: absolute; left: 0; top: 0; width: 84px; height: 30px; margin: -15px 0 0 -42px; border-radius: 50%; background: rgba(0, 0, 0, .5); filter: blur(5px); pointer-events: none; will-change: transform; }
+.pzg { position: absolute; left: 0; top: 0; width: 100px; height: 138px; margin: -126px 0 0 -50px; pointer-events: none; will-change: transform; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .35)); }
+.pzg .drp { opacity: 0; transition: opacity .2s; } .pzg.inked .drp { opacity: 1; } .pzg.inked .rub { fill: #27408f; }
+.pzr { position: absolute; left: 0; top: 0; width: 124px; height: 124px; margin: -62px 0 0 -62px; pointer-events: none; opacity: 0; transition: opacity .15s; } .pzr.on { opacity: 1; } .pzr circle { fill: none; stroke-width: 9; } .pzr .z { stroke: rgba(20, 14, 6, .45); } .pzr .g { stroke: #2fae66; opacity: .55; } .pzr .p { stroke-linecap: butt; }
+.pzc { min-height: 44px; margin: 10px 0 0; display: grid; place-content: center; text-align: center; font: 500 14.5px/1.4 var(--bd); color: var(--tx); } .pzc b { font-weight: 800; font-size: 17px; } .pzc.good b { color: #8ff0b6; } .pzc.mid b { color: #ffd873; }
+.pza { display: block; margin: 4px auto 0; padding: 8px 14px; color: var(--mut); font: 500 13px var(--bd); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-height: 700px) { .pzd { height: 340px; } .pzp { height: 224px; padding-top: 9px; font-size: 12px; } .pzp p { margin: 0; } .pzk { width: 116px; height: 78px; bottom: 8px; } }
+</style>
+<script>
+/* ===== Pieczątka v2: tusz, celowanie, docisk ===== */
+(function () {
+  const TOOL = `<svg viewBox="0 0 100 138" aria-hidden="true"><defs><linearGradient id="pzw" x1="0" x2="1"><stop offset="0" stop-color="#5a2a10"/><stop offset=".35" stop-color="#b56a35"/><stop offset=".6" stop-color="#8a4820"/><stop offset="1" stop-color="#431d09"/></linearGradient><linearGradient id="pzb" x1="0" x2="1"><stop offset="0" stop-color="#7a5a18"/><stop offset=".35" stop-color="#ffe9a3"/><stop offset=".65" stop-color="#c8973a"/><stop offset="1" stop-color="#6a4a10"/></linearGradient></defs>
+<path class="rub" d="M9 113v9c0 7 18 13 41 13s41-6 41-13v-9z" fill="#5c3a3a"/><path d="M7 101v11c0 8 19 14 43 14s43-6 43-14v-11z" fill="url(#pzw)"/><ellipse cx="50" cy="101" rx="43" ry="13" fill="#a45c2c"/><ellipse cx="50" cy="100" rx="38" ry="10" fill="none" stroke="#d08a50" stroke-width="1.2" opacity=".6"/>
+<path d="M33 88h34l4 11c0 4-9 7-21 7s-21-3-21-7z" fill="url(#pzb)"/><path d="M40 46c2 15-5 27-7 42 0 4 8 6 17 6s17-2 17-6c-2-15-9-27-7-42z" fill="url(#pzw)"/><ellipse cx="50" cy="47" rx="13" ry="4.5" fill="url(#pzb)"/><ellipse cx="50" cy="26" rx="25" ry="23" fill="url(#pzw)"/><ellipse cx="41" cy="16" rx="9" ry="6" fill="#fff" opacity=".3"/><g class="drp" fill="#27408f"><path d="M22 133c0 3-4 3-4 0l2-5zM74 133c0 3-4 3-4 0l2-5z"/></g></svg>`;
+  const PAD = `<svg viewBox="0 0 132 88" aria-hidden="true"><path d="M14 4h104l8 20H6z" fill="#3b5a49"/><path d="M14 4h104l2 5H12z" fill="#6f9680"/><text x="66" y="19" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="700" fill="#e9dfc6">TUSZ</text><rect x="4" y="24" width="124" height="60" rx="7" fill="#243a2f"/><rect x="4" y="24" width="124" height="55" rx="7" fill="#44695a"/><rect x="12" y="30" width="108" height="43" rx="4" fill="#141f4a"/><rect x="13" y="32" width="106" height="40" rx="4" fill="#2b4499"/><g stroke="#4a66c4" stroke-width="1" opacity=".5"><path d="M20 38h92M20 45h92M20 52h92M20 59h92M20 66h92" stroke-dasharray="2 4"/></g><ellipse cx="42" cy="42" rx="22" ry="5" fill="#fff" opacity=".12"/></svg>`;
+  /* odcisk: rozmycie, blade miejsca i podwójny kontur zależą od tego, jak przybito */
+  const print = (q, id) => {
+    const col = '#27408f', dt = dstr(gameDate()), g = `<g fill="none" stroke="${col}"><circle cx="60" cy="60" r="55" stroke-width="3.4"/><circle cx="60" cy="60" r="50.5" stroke-width="1.2"/><circle cx="60" cy="60" r="34" stroke-width="1.4"/></g><g fill="${col}" font-family="Arial" font-weight="700"><path id="${id}a" d="M60 60m-39 0a39 39 0 1 1 78 0" fill="none"/><path id="${id}b" d="M60 60m-45.5 0a45.5 45.5 0 0 0 91 0" fill="none"/><text font-size="11"><textPath href="#${id}a" startOffset="50%" text-anchor="middle" textLength="108">DRUGIE ŻYCIE</textPath></text><text font-size="9.5"><textPath href="#${id}b" startOffset="50%" text-anchor="middle" textLength="92">SKUP I ZASTAW</textPath></text><text x="60" y="53" text-anchor="middle" font-size="12.5" font-weight="900">LOMBARD</text><rect x="31" y="57" width="58" height="13" rx="2" fill="none" stroke="${col}" stroke-width="1.2"/><text x="60" y="67" text-anchor="middle" font-size="9.5">${dt}</text><path d="M60 74l2 4.3 4.7.5-3.5 3.1 1 4.6-4.2-2.4-4.2 2.4 1-4.6-3.5-3.1 4.7-.5z"/></g>`;
+    const rr = seeded(hashStr(id)), gaps = Array.from({ length: Math.round(8 + q.gap * 26) }, () => `<circle cx="${(rr() * 120).toFixed(1)}" cy="${(rr() * 120).toFixed(1)}" r="${(.6 + rr() * (1 + q.gap * 5)).toFixed(1)}" fill="#000"/>`).join('');
+    return `<svg viewBox="0 0 120 120" style="width:100%;height:100%;overflow:visible;opacity:${q.op}"><defs><mask id="${id}m"><rect width="120" height="120" fill="#fff"/>${gaps}</mask></defs><g mask="url(#${id}m)" transform="rotate(${q.rot} 60 60)">${q.smear ? `<g opacity=".35" transform="translate(${q.smear} ${q.smear * .5})">${g.replace(/ id="[^"]*"/g, '')}</g>` : ''}${g}</g></svg>`;
+  };
+  const LO = .45, HI = .82, C = 2 * Math.PI * 54;
+  const ring = `<svg viewBox="0 0 124 124"><g transform="rotate(-90 62 62)"><circle class="z" cx="62" cy="62" r="54"/><circle class="g" cx="62" cy="62" r="54" stroke-dasharray="0 ${C * LO} ${C * (HI - LO)} ${C}"/><circle class="p" cx="62" cy="62" r="54" stroke="#ffd873" stroke-dasharray="0 ${C}"/></g></svg>`;
+  const _c = ctrHTML; ctrHTML = function () {
+    const k = ui.ctr, h = _c.apply(this, arguments); if (!k || k.step !== 'sign' || !k.wst) return h;
+    const c = S.cust; if (!c) return h; const d = idOf(c);
+    if (!k.pz) k.pz = { tx: 30 + rnd() * 40, x: null, y: null, ink: 0, p: 0, lift: 1, say: ['', 'Przeciągnij pieczątkę na poduszkę z tuszem'] };
+    const head = h.slice(0, h.indexOf('<small class="kick">')).replace('ctrm stm', 'ctrm pzm');
+    return `${head}<small class="kick">Przybij pieczątkę</small><div class="pzd"><div class="pzp"><h4>${c.pawn ? 'UMOWA POŻYCZKI Z ZASTAWEM' : 'UMOWA KUPNA-SPRZEDAŻY'}</h4><p><span>${c.pawn ? 'Pożyczkobiorca' : 'Sprzedający'}</span><b>${esc(d.name)}</b></p><p><span>Przedmiot</span><b>${esc(itemName(c.item))}</b></p><p><span>Kwota</span><b>${fmt(k.price)}</b></p><div class="pzt" style="left:${k.pz.tx.toFixed(1)}%;top:58%">miejsce<br>na pieczęć</div><div class="pzs"><div><svg viewBox="0 0 120 40" preserveAspectRatio="none">${(k.sig || []).map(l => `<path vector-effect="non-scaling-stroke" d="${l.map((q, i) => (i ? 'L' : 'M') + (q[0] * 120).toFixed(1) + ' ' + (q[1] * 40).toFixed(1)).join('')}"/>`).join('')}</svg>Lombard</div><div><svg viewBox="0 0 120 40"><path d="${c.seed % 2 ? 'M8 26c6-20 14-20 12-2 0 10 10-12 20-8s0 12 12 6 8-16 16-10 2 14 14 6 14-8 28-4' : 'M6 30c14-4 10-24 20-20s-6 22 8 18 8-18 18-14-2 16 10 12 12-14 22-10 8 8 22 6'}"/></svg>${c.pawn ? 'Pożyczkobiorca' : 'Sprzedający'}</div></div></div><div class="pzk">${PAD}</div><div class="pzh"></div><div class="pzr">${ring}</div><div class="pzsh"></div><div class="pzg">${TOOL}</div></div><div class="pzc" aria-live="polite"></div><button class="pza" data-a="pzAuto">Przybij za mnie</button></div></div>`;
+  };
+  const _d = dealHTML; dealHTML = function () { return _d.apply(this, arguments).replace(/placeholder="Twoja cena, np\. ([^"]{6,})"/, 'placeholder="Np. $1"'); };
+  const q = s => document.querySelector('.pzd ' + s);
+  let drag = null, last = 0, raf = 0;
+  const box = () => { const D = document.querySelector('.pzd'); if (!D) return null; const r = D.getBoundingClientRect(), loc = e => { const b = e.getBoundingClientRect(); return { x: b.left - r.left + b.width / 2, y: b.top - r.top + b.height / 2, w: b.width, h: b.height }; }; return { r, t: loc(q('.pzt')), k: loc(q('.pzk')), h: loc(q('.pzh')), p: loc(q('.pzp')) }; };
+  const vib = n => { if (navigator.vibrate) try { navigator.vibrate(n); } catch (e) { } };
+  const say = (P, cl, t) => { P.say = [cl, t]; };
+  function done(k) { setTimeout(() => { if (ui.ctr !== k || k.step !== 'sign') return; k.step = 'pay'; k.wst = 0; k.give = []; render(); setTimeout(fastKick, 300); }, 1500); }
+  function hit(k, B) {
+    const P = k.pz; if (P.end) return; P.end = 1; drag = null;
+    const off = Math.hypot(P.x - B.t.x, P.y - B.t.y) / 48, p = P.p, dry = P.ink < .7, pale = p < LO, heavy = p > HI, mv = P.mv > 5;
+    const bad = [dry && 'za mało tuszu', pale && 'za słaby docisk', heavy && 'za mocny docisk', mv && 'ręka się ruszyła', off > .2 && (off > .7 ? 'nie w tym miejscu' : 'trochę krzywo')].filter(Boolean);
+    const im = { op: clamp(.32 + P.ink * .3 + Math.min(p, HI) * .4, .3, .92).toFixed(2), gap: clamp((dry ? .5 : 0) + (pale ? (LO - p) * 2 : 0), 0, 1), smear: heavy || mv ? 3.5 + (p - HI) * 8 : 0, rot: ((rnd() - .5) * 12).toFixed(1) };
+    const pp = q('.pzp'); if (pp) { const el = document.createElement('div'); el.className = 'pzi'; el.style.left = (P.x - B.p.x + pp.offsetWidth / 2) + 'px'; el.style.top = (P.y - B.p.y + pp.offsetHeight / 2) + 'px'; el.innerHTML = print(im, 'pzi' + (S.day * 100 + S.visit)); pp.appendChild(el); }
+    P.lift = 0; P.back = performance.now() + 170; sfx('stamp'); tone(85, .14, 'sine', .16, 0, 50); vib(35);
+    const n = bad.length; let xp = 0;
+    if (P.auto) say(P, '', '<b>Umowa przybita</b>Za własnoręczną idealną pieczątkę jest +15 XP');
+    else if (!n) { S.pzSer = (S.pzSer || 0) + 1; S.stats.pz = (S.stats.pz || 0) + 1; xp = 15; const five = S.pzSer % 5 === 0; if (five) S.rep = clamp(S.rep + 1, 0, 100); say(P, 'good', `<b>Idealna pieczątka!</b>+15 XP · seria ${S.pzSer}${five ? ' · +1 reputacji' : ''}`); setTimeout(() => sfx('good'), 150); }
+    else { S.pzSer = 0; if (n === 1 && off < .7 && !dry) xp = 5; say(P, 'mid', `<b>${xp ? 'Dobra pieczątka' : 'Umowa ważna, ale brzydka'}</b>${bad[0][0].toUpperCase() + bad[0].slice(1)}${n > 1 ? ' i ' + bad[1] : ''}${xp ? ' · +5 XP' : ''}`); }
+    if (xp) gainXP(xp); save(); done(k);
+  }
+  function loop(now) {
+    raf = 0; const k = ui.ctr; if (!k || k.step !== 'sign' || !k.wst || !k.pz) { drag = null; return; } raf = requestAnimationFrame(loop);
+    const B = box(); if (!B) return; const P = k.pz, dt = Math.min(60, now - (last || now)); last = now;
+    if (!B.t.w) return;
+    if (P.x == null) { P.x = B.h.x; P.y = B.h.y; }
+    if (typeof fastOn === 'function' && fastOn() && !P.auto && !P.end) ACT.pzAuto();
+    const overPad = Math.abs(P.x - B.k.x) < B.k.w * .52 && Math.abs(P.y - B.k.y) < B.k.h * .55, overPaper = Math.abs(P.x - B.p.x) < B.p.w / 2 - 8 && P.y < B.p.y + B.p.h / 2 - 4 && P.y > 24;
+    if (P.auto && !P.end) {
+      const a = P.auto, to = P.ink < 1 ? { x: B.k.x, y: B.k.y + 6 } : B.t; P.x += (to.x - P.x) * Math.min(1, dt / 70); P.y += (to.y - P.y) * Math.min(1, dt / 70);
+      if (Math.hypot(P.x - to.x, P.y - to.y) < 2) { if (P.ink < 1) { P.ink = Math.min(1, P.ink + dt / 220); P.lift = .1; if (P.ink >= 1) sfx('tick'); } else { P.p += dt / 700; P.lift = 1 - P.p; if (P.p > .62) { P.p = .62; P.mv = 0; hit(k, B); } } } else P.lift = 1;
+    } else if (drag && !P.end) {
+      const v = Math.hypot(P.x - (P.lx == null ? P.x : P.lx), P.y - (P.ly == null ? P.y : P.ly));
+      if (overPad) { P.p = 0; if (P.ink < 1) { const was = P.ink; P.ink = Math.min(1, P.ink + dt / 420); P.lift = .05; if (!was) { tone(130, .1, 'sine', .08, 0, 80); const e = q('.pzk'); if (e) { e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); } vib(12); } if (P.ink >= 1) { sfx('tick'); vib(10); } say(P, '', P.ink < 1 ? 'Nabieram tusz…' : 'Tusz jest. Teraz przeciągnij ją na kółko w umowie'); } }
+      else if (overPaper && P.ink > .15) {
+        if (P.p < .12 && v > 2.2) { P.p = 0; P.mv = 0; P.lift = 1; say(P, '', 'Ustaw nad kółkiem i przytrzymaj'); }
+        else { P.p += dt / 1250; P.mv = (P.mv || 0) + (P.p > .15 ? v : 0); P.lift = Math.max(0, 1 - P.p * 1.6); say(P, '', P.p < LO ? 'Dociskaj…' : P.p <= HI ? '<b style="color:#8ff0b6">Puść teraz!</b>' : 'Za mocno!'); if (P.p >= LO && !P.bz) { P.bz = 1; sfx('tick'); vib(15); } if (P.p >= 1) { hit(k, B); } }
+      } else { P.p = 0; P.bz = 0; P.mv = 0; P.lift = 1; say(P, '', overPaper ? 'Najpierw tusz – przeciągnij ją na poduszkę' : P.ink > .15 ? 'Przeciągnij na kółko w umowie' : 'Przeciągnij pieczątkę na poduszkę z tuszem'); }
+      if (!overPaper) P.bz = 0;
+    } else if (P.end) { if (now > P.back) { P.lift += (1.2 - P.lift) * .2; P.x += (B.h.x - P.x) * .14; P.y += (B.h.y - P.y) * .14; if (Math.hypot(P.x - B.h.x, P.y - B.h.y) < 30) P.lift *= .6; } }
+    else { P.x += (B.h.x - P.x) * .2; P.y += (B.h.y - P.y) * .2; P.lift += (0 - P.lift) * .2; P.p = 0; }
+    P.lx = P.x; P.ly = P.y;
+    const L = P.lift * 20, g = q('.pzg'), sh = q('.pzsh'), rg = q('.pzr');
+    g.style.transform = `translate(${P.x}px, ${P.y - L}px)`; g.classList.toggle('inked', P.ink > .15 && !P.end);
+    sh.style.transform = `translate(${P.x + L * .5}px, ${P.y + L * .25}px) scale(${1 + L * .008})`; sh.style.opacity = .85 - L * .02;
+    const on = !P.end && !P.auto && P.p > .02 && !!drag; rg.classList.toggle('on', on); rg.style.transform = `translate(${P.x}px, ${P.y}px)`;
+    if (on) { const c = rg.querySelector('.p'), f = clamp(P.p, 0, 1); c.setAttribute('stroke-dasharray', `${C * f} ${C}`); c.setAttribute('stroke', f < LO ? '#ffd873' : f <= HI ? '#6ff0a4' : '#ff6a55'); }
+    q('.pzt').classList.toggle('on', !P.end && overPaper && Math.hypot(P.x - B.t.x, P.y - B.t.y) < 9.6); if (P.end) q('.pzt').style.opacity = 0;
+    const cEl = document.querySelector('.pzc'), s = P.say.join('|'); if (cEl && cEl._s !== s) { cEl._s = s; cEl.className = 'pzc ' + P.say[0]; cEl.innerHTML = `<div>${P.say[1].replace(/^(<b>[^<]*<\/b>)(?=.)/, '$1<br>')}</div>`; }
+  }
+  ACT.pzAuto = () => { const k = ui.ctr; if (!k || !k.pz || k.pz.end || k.pz.auto) return; drag = null; k.pz.auto = 1; k.pz.p = 0; k.pz.mv = 0; say(k.pz, '', 'Przybijam…'); };
+  document.addEventListener('pointerdown', e => {
+    const D = e.target.closest && e.target.closest('.pzd'), k = ui.ctr; if (!D || !k || !k.pz || k.pz.end || k.pz.auto || drag || k.pz.x == null) return; e.preventDefault();
+    const r = D.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, P = k.pz;
+    /* złapanie za rączkę zachowuje odstęp palca; stuknięcie gdzie indziej podnosi pieczątkę do palca */
+    const near = Math.abs(x - P.x) < 55 && y < P.y + 22 && y > P.y - 135; drag = { id: e.pointerId, dx: near ? P.x - x : 0, dy: near ? P.y - y : 62 }; P.p = 0; P.mv = 0; P.bz = 0; if (!near) { P.x = x; P.y = y + 62; }
+    try { D.setPointerCapture(e.pointerId); } catch (x2) { } sfx('tick');
+  });
+  document.addEventListener('pointermove', e => { const k = ui.ctr; if (!drag || e.pointerId !== drag.id || !k || !k.pz || k.pz.end) return; const D = document.querySelector('.pzd'); if (!D) return; const r = D.getBoundingClientRect(); k.pz.x = clamp(e.clientX - r.left + drag.dx, 20, r.width - 20); k.pz.y = clamp(e.clientY - r.top + drag.dy, 30, r.height - 12); }, { passive: true });
+  const up = e => { const k = ui.ctr; if (!drag || e.pointerId !== drag.id) return; drag = null; if (!k || !k.pz || k.pz.end) return; const P = k.pz; if (e.type === 'pointerup' && P.p > .12) { const B = box(); if (B) hit(k, B); } else { P.p = 0; if (P.ink > .15) say(P, '', 'Przeciągnij na kółko w umowie i przytrzymaj'); } };
+  document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+  const _r = render; render = function () { const o = _r.apply(this, arguments); if (!raf && ui.ctr && ui.ctr.wst) { last = 0; raf = requestAnimationFrame(loop); } return o; };
 })();
 </script>
 <script>bootEnd();</script>
