@@ -32,6 +32,19 @@ create table if not exists public.adm_reports (
   id bigint generated always as identity primary key, user_id uuid not null, kind text not null, body text not null, info jsonb not null default '{}',
   status text not null default 'new', reply text, created_at timestamptz not null default now());
 create index if not exists adm_reports_user on public.adm_reports (user_id, created_at);
+-- zgłoszenia jako rozmowa (tickety)
+alter table public.adm_reports add column if not exists title text not null default '';
+alter table public.adm_reports add column if not exists prio int not null default 1;
+alter table public.adm_reports add column if not exists updated_at timestamptz not null default now();
+alter table public.adm_reports add column if not exists user_new boolean not null default false;
+alter table public.adm_reports add column if not exists admin_new boolean not null default false;
+alter table public.adm_reports add column if not exists shot text;
+create table if not exists public.adm_report_msgs (
+  id bigint generated always as identity primary key, report_id bigint not null references public.adm_reports(id) on delete cascade,
+  from_admin boolean not null, author uuid, body text not null, created_at timestamptz not null default now());
+create index if not exists adm_report_msgs_r on public.adm_report_msgs (report_id);
+insert into public.adm_report_msgs (report_id, from_admin, body, created_at)
+  select r.id, true, r.reply, r.created_at from public.adm_reports r where r.reply is not null and not exists (select 1 from public.adm_report_msgs m where m.report_id = r.id);
 create table if not exists public.adm_polls (
   id bigint generated always as identity primary key, question text not null, options jsonb not null, active boolean not null default true,
   created_at timestamptz not null default now(), ends_at timestamptz);
@@ -43,7 +56,7 @@ create table if not exists public.adm_audit (
 
 -- Nikt nie czyta tych tabel bezpośrednio. Dostęp jest tylko przez funkcje niżej.
 do $$ declare t text; begin
-  foreach t in array array['adm_online','adm_hour','adm_config','adm_codes','adm_code_use','adm_inbox','adm_inbox_read','adm_reports','adm_polls','adm_votes','adm_bans','adm_audit'] loop
+  foreach t in array array['adm_online','adm_hour','adm_config','adm_codes','adm_code_use','adm_inbox','adm_inbox_read','adm_reports','adm_report_msgs','adm_polls','adm_votes','adm_bans','adm_audit'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from anon, authenticated', t);
   end loop;
@@ -78,7 +91,8 @@ begin
   select count(*) into n from adm_online where seen > now() - interval '3 minutes';
   insert into adm_hour (h, peak) values (date_trunc('hour', now()), n)
     on conflict (h) do update set peak = excluded.peak where adm_hour.peak < excluded.peak;
-  if random() < .005 then delete from adm_online where seen < now() - interval '30 days'; delete from adm_hour where h < now() - interval '90 days'; end if;
+  if random() < .005 then delete from adm_online where seen < now() - interval '30 days'; delete from adm_hour where h < now() - interval '90 days';
+    update adm_reports set shot = null where shot is not null and status = 'done' and updated_at < now() - interval '30 days'; end if;
 
   r := jsonb_build_object('maint', (select value from adm_config where key = 'maint'));
   select id into pid from adm_polls where active and (ends_at is null or ends_at > now()) order by id desc limit 1;
@@ -93,6 +107,7 @@ begin
       elsif isb is true then r := r || jsonb_build_object('ban', jsonb_build_object('reason', b.reason, 'until', b.until));
       end if;
     end if;
+    r := r || jsonb_build_object('tickets', (select count(*) from adm_reports where user_id = u and user_new));
     r := r || jsonb_build_object('inbox', coalesce((select jsonb_agg(jsonb_build_object('id', m.id, 'title', m.title, 'body', m.body, 'money', m.money, 'xp', m.xp, 'at', m.created_at) order by m.id)
       from adm_inbox m where (m.user_id = u or m.user_id is null) and m.expires_at > now()
         and not exists (select 1 from adm_inbox_read x where x.msg_id = m.id and x.user_id = u)), '[]'));
@@ -135,6 +150,71 @@ begin
     case when length(coalesce(p_info, '{}')::text) > 400 then '{}'::jsonb else coalesce(p_info, '{}') end);
 end $$;
 
+-- ---------- zgłoszenia (tickety) ----------
+create or replace function public.adm_ticket_json(r public.adm_reports) returns jsonb language sql stable security definer set search_path = public, pg_temp as $$
+  select jsonb_build_object('id', r.id, 'user_id', r.user_id, 'kind', r.kind, 'title', r.title, 'body', r.body, 'status', r.status, 'prio', r.prio, 'created_at', r.created_at, 'updated_at', r.updated_at,
+    'user_new', r.user_new, 'admin_new', r.admin_new, 'shot', r.shot is not null,
+    'msgs', coalesce((select jsonb_agg(jsonb_build_object('a', m.from_admin, 'body', m.body, 'at', m.created_at) order by m.id) from adm_report_msgs m where m.report_id = r.id), '[]')) $$;
+
+create or replace function public.ticket_new(p_kind text, p_title text, p_text text, p_info jsonb default '{}', p_shot text default null) returns bigint language plpgsql security definer set search_path = public, pg_temp as $$
+declare u uuid := auth.uid(); i bigint;
+begin
+  if u is null then raise exception 'not_authenticated'; end if;
+  if length(trim(coalesce(p_title, ''))) < 3 or length(trim(coalesce(p_text, ''))) < 5 then raise exception 'report_short'; end if;
+  if (select count(*) from adm_reports where user_id = u and created_at > now() - interval '1 day') >= 5 then raise exception 'report_limit'; end if;
+  if p_shot is not null and (length(p_shot) > 400000 or p_shot !~ '^data:image/jpeg;base64,[A-Za-z0-9+/=]+$') then p_shot := null; end if;
+  insert into adm_reports (user_id, kind, title, body, info, shot) values (u, case when p_kind in ('bug', 'help', 'account', 'idea', 'player', 'other') then p_kind else 'other' end, left(trim(p_title), 80), left(trim(p_text), 1500),
+    case when p_info is null or jsonb_typeof(p_info) <> 'object' or length(p_info::text) > 2000 then '{}'::jsonb else p_info end, p_shot) returning id into i;
+  return i;
+end $$;
+
+create or replace function public.my_tickets() returns jsonb language sql stable security definer set search_path = public, pg_temp as $$
+  select coalesce((select jsonb_agg(adm_ticket_json(q) - 'prio' - 'admin_new' order by q.updated_at desc) from (select * from adm_reports where user_id = auth.uid() order by updated_at desc limit 30) q), '[]') $$;
+
+create or replace function public.ticket_read(p_id bigint) returns void language sql security definer set search_path = public, pg_temp as $$
+  update adm_reports set user_new = false where id = p_id and user_id = auth.uid() $$;
+
+create or replace function public.ticket_reply(p_id bigint, p_text text) returns void language plpgsql security definer set search_path = public, pg_temp as $$
+declare u uuid := auth.uid();
+begin
+  if u is null then raise exception 'not_authenticated'; end if;
+  if length(trim(coalesce(p_text, ''))) < 1 then raise exception 'report_short'; end if;
+  if not exists (select 1 from adm_reports where id = p_id and user_id = u) then raise exception 'not_found_row'; end if;
+  if (select count(*) from adm_report_msgs where author = u and not from_admin and created_at > now() - interval '1 day') >= 30 then raise exception 'reply_limit'; end if;
+  insert into adm_report_msgs (report_id, from_admin, author, body) values (p_id, false, u, left(trim(p_text), 1000));
+  update adm_reports set admin_new = true, user_new = false, updated_at = now(), status = case when status = 'done' then 'work' else status end where id = p_id;
+end $$;
+
+create or replace function public.ticket_close(p_id bigint) returns void language sql security definer set search_path = public, pg_temp as $$
+  update adm_reports set status = 'done', user_new = false, updated_at = now() where id = p_id and user_id = auth.uid() $$;
+
+create or replace function public.admin_tickets() returns jsonb language plpgsql stable security definer set search_path = public, pg_temp as $$
+begin perform adm_check(); return coalesce((select jsonb_agg(adm_ticket_json(q) || jsonb_build_object('nick', adm_nick(q.user_id), 'info', q.info)) from
+  (select * from adm_reports order by (status = 'done'), (status = 'new' or admin_new) desc, prio desc, updated_at desc limit 300) q), '[]'); end $$;
+
+create or replace function public.admin_ticket_shot(p_id bigint) returns text language plpgsql stable security definer set search_path = public, pg_temp as $$
+begin perform adm_check(); return (select shot from adm_reports where id = p_id); end $$;
+
+create or replace function public.admin_ticket_reply(p_id bigint, p_text text, p_status text, p_money int default 0) returns void language plpgsql security definer set search_path = public, pg_temp as $$
+declare r adm_reports; m int := least(greatest(coalesce(p_money, 0), 0), 10000000);
+begin
+  perform adm_check();
+  if length(trim(coalesce(p_text, ''))) < 1 then raise exception 'reply_empty'; end if;
+  if p_status not in ('new', 'work', 'done') then raise exception 'bad_status'; end if;
+  update adm_reports set status = p_status, admin_new = false, user_new = true, updated_at = now() where id = p_id returning * into r;
+  if not found then raise exception 'not_found_row'; end if;
+  insert into adm_report_msgs (report_id, from_admin, author, body) values (p_id, true, auth.uid(), left(trim(p_text), 1000));
+  if m > 0 then insert into adm_inbox (user_id, title, body, money, expires_at) values (r.user_id, 'Nagroda za zgłoszenie', 'Dzięki za pomoc przy grze!', m, now() + interval '60 days'); end if;
+  perform adm_write('Odpowiedź na zgłoszenie', '#' || p_id || ', ' || adm_nick(r.user_id) || case when m > 0 then ', nagroda ' || m || ' zł' else '' end);
+end $$;
+
+create or replace function public.admin_ticket_set(p_id bigint, p_status text, p_prio int) returns void language plpgsql security definer set search_path = public, pg_temp as $$
+begin perform adm_check(); if p_status not in ('new', 'work', 'done') then raise exception 'bad_status'; end if;
+  update adm_reports set status = p_status, prio = least(greatest(coalesce(p_prio, 1), 0), 2), admin_new = false where id = p_id; end $$;
+
+create or replace function public.admin_ticket_delete(p_id bigint) returns void language plpgsql security definer set search_path = public, pg_temp as $$
+begin perform adm_check(); delete from adm_reports where id = p_id; perform adm_write('Usunięte zgłoszenie', '#' || p_id); end $$;
+
 create or replace function public.vote_poll(p_poll bigint, p_option int, p_visitor text) returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
 declare v text := coalesce(auth.uid()::text, p_visitor); p adm_polls;
 begin
@@ -164,7 +244,7 @@ begin
     'builds', coalesce((select jsonb_agg(jsonb_build_object('build', b, 'n', n) order by n desc) from (select left(info->>'build', 12) b, count(*) n from adm_online where seen > now() - interval '1 day' group by 1 order by 2 desc limit 6) q), '[]'),
     'phones', (select count(*) from adm_online where seen > now() - interval '1 day' and info->>'dev' = 'phone'),
     'installed', (select count(*) from adm_online where seen > now() - interval '1 day' and info->>'app' = '1'),
-    'reports_new', (select count(*) from adm_reports where status = 'new'),
+    'reports_new', (select count(*) from adm_reports where status = 'new' or admin_new),
     'config', coalesce((select jsonb_object_agg(key, value) from adm_config), '{}'),
     'bans', coalesce((select jsonb_agg(jsonb_build_object('user_id', user_id, 'reason', reason, 'until', until)) from adm_bans), '[]'));
 end $$;
@@ -296,7 +376,7 @@ do $$ declare f record; begin
   for f in select p.oid::regprocedure as sig, p.proname as n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in (
     'adm_check','adm_write','adm_nick','adm_poll_json','game_ping','inbox_take','redeem_code','send_report','vote_poll','admin_extra','admin_reports','admin_report_done','admin_message','admin_messages',
     'admin_message_delete','admin_codes','admin_code_add','admin_code_set','admin_code_delete','admin_polls','admin_poll_add','admin_poll_set','admin_poll_delete','admin_ban_for','admin_set_config',
-    'admin_solo','admin_delete_score','admin_log_action','admin_audit') loop
+    'adm_ticket_json','ticket_new','my_tickets','ticket_read','ticket_reply','ticket_close','admin_tickets','admin_ticket_shot','admin_ticket_reply','admin_ticket_set','admin_ticket_delete','admin_solo','admin_delete_score','admin_log_action','admin_audit') loop
     execute format('revoke all on function %s from public, anon, authenticated', f.sig);
     if f.n not like 'adm\_%' then execute format('grant execute on function %s to authenticated', f.sig); end if;
     if f.n in ('game_ping', 'vote_poll') then execute format('grant execute on function %s to anon', f.sig); end if;
