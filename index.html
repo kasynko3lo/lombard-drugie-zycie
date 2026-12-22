@@ -10163,8 +10163,8 @@ ${namedH}${ps.length ? `<div class="crm">${ps.slice(0, 40).map(p => { const [k, 
   };
   ACT.revReply = v => {
     const [id, k] = String(v).split(':'), r = R().find(x => x.id === id); if (!r || r.rp) return;
-    r.rp = k; r.rpt = REPLY[k][1];
-    if (k === 'thx') { S.rep = clamp((S.rep || 0) + 1, 0, 100); toast('Odpowiedź opublikowana. Reputacja +1', 'good'); }
+    r.rp = k; r.rpt = REPLY[k][1]; ui.rvJust = r.id;
+    if (k === 'thx') { const t = S.rvThx && S.rvThx.d === S.day ? S.rvThx : (S.rvThx = { d: S.day, n: 0 }); if (t.n < 3) { t.n++; S.rep = clamp((S.rep || 0) + 1, 0, 100); toast('Odpowiedź opublikowana. Reputacja +1', 'good'); } else toast('Odpowiedź opublikowana', 'good'); }
     else if (k === 'sorry') { if (rnd() < .5) { r.st2 = Math.min(5, r.st + 1 + (rnd() < .4 ? 1 : 0)); toast('Klient docenił przeprosiny i podniósł ocenę!', 'good'); } else toast('Odpowiedź opublikowana', 'good'); S.rep = clamp((S.rep || 0) + 1, 0, 100); }
     else if (k === 'fact') { if (rnd() < .3) { r.st2 = Math.min(5, r.st + 1); toast('Klient przyjął wyjaśnienie i zmienił ocenę', 'good'); } else toast('Odpowiedź opublikowana', 'good'); }
     else if (k === 'rude') {
@@ -10173,13 +10173,38 @@ ${namedH}${ps.length ? `<div class="crm">${ps.slice(0, 40).map(p => { const [k, 
     }
     sfx('tick'); save(); render();
   };
+  const RH = { sorry: '+1 reputacji, klient może podnieść ocenę', fact: 'klient może zmienić ocenę', rude: 'ryzyko: viral albo fala hejtu', thx: '+1 reputacji (do 3 dziennie)' };
+  const rvAgo = d => d >= S.day ? 'dziś' : d === S.day - 1 ? 'wczoraj' : (S.day - d) + ' dni temu';
+  const rvMatch = (r, f) => { const s = r.st2 || r.st; return f === 'todo' ? !r.rp : f === 'neg' ? s <= 2 : f === 'pos' ? s >= 4 : /^s\d$/.test(f) ? s === +f[1] : true; };
+  const rvFilt = () => ui.rvF || (R().slice(0, 30).some(r => !r.rp) ? 'todo' : 'all');
+  ACT.rvF = v => { ui.rvF = v; ui.rvJust = null; render(); const w = document.querySelector('.rvfil'); if (w) w.scrollIntoView({ block: 'start' }); };
+  ACT.revThxAll = () => {
+    const l = R().slice(0, 30).filter(r => !r.rp && (r.st2 || r.st) >= 4); if (!l.length) return;
+    const t = S.rvThx && S.rvThx.d === S.day ? S.rvThx : (S.rvThx = { d: S.day, n: 0 }); let g = 0;
+    l.forEach(r => { r.rp = 'thx'; r.rpt = REPLY.thx[1]; if (t.n < 3) { t.n++; g++; } });
+    S.rep = clamp((S.rep || 0) + g, 0, 100);
+    toast(`Podziękowano za ${l.length} ${l.length === 1 ? 'opinię' : l.length < 5 ? 'opinie' : 'opinii'}` + (g ? `. Reputacja +${g}` : ''), 'good'); sfx('tick'); save(); render();
+  };
+  ACT.revNext = () => { const n = document.querySelector('.rv.todo:not(.just)'); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
   function revAppHTML() {
-    const l = R(), avg = revAvg(), cnt = [5, 4, 3, 2, 1].map(s => l.filter(r => (r.st2 || r.st) === s).length), mx = Math.max(1, ...cnt);
-    return `<div class="lapp2" style="background:#f1f3f4;color:#202124"><div><h3 style="color:#202124">Lombard „Drugie Życie” – opinie</h3><p class="sub" style="color:#5f6368">Średnia z ostatnich 25 opinii wpływa na liczbę klientów. Na opinie możesz odpowiadać.</p></div>
-<div class="rvtop"><div class="big"><b>${l.length ? avg.toFixed(1).replace('.', ',') : '–'}</b>${stars(avg || 0)}<small>${l.length} ${l.length === 1 ? 'opinia' : l.length % 10 >= 2 && l.length % 10 <= 4 && (l.length % 100 < 10 || l.length % 100 > 20) ? 'opinie' : 'opinii'}</small></div>
-<div class="rvbars">${[5, 4, 3, 2, 1].map((s, i) => `<div><b>${s}</b><span><i style="width:${cnt[i] / mx * 100}%"></i></span></div>`).join('')}</div></div>
-<div class="rvlist">${l.length ? l.slice(0, 30).map(r => `<div class="rv"><div class="h"><div class="av">${avatar(r.seed, r.type || 'regular', 0)}</div><div><b>${esc(r.n)}</b><small>${stars(r.st2 || r.st)} · dzień ${r.d}${r.st2 ? `<span class="upd">zmieniono z ${r.st}★</span>` : ''}</small></div></div><p>${esc(r.txt)}</p>
-${r.rp ? `<div class="rp"><b>Odpowiedź właściciela</b>${esc(r.rpt)}</div>` : `<div class="rbtns">${((r.st2 || r.st) >= 4 ? ['thx'] : ['sorry', 'fact', 'rude']).map(k => `<button data-a="revReply" data-v="${r.id}:${k}">${REPLY[k][0]}</button>`).join('')}</div>`}</div>`).join('') : '<div class="rv"><p>Na razie brak opinii. Pojawią się po obsłużeniu pierwszych klientów.</p></div>'}</div></div>`;
+    const all = R(), l = all.slice(0, 30), avg = revAvg(), cnt = [5, 4, 3, 2, 1].map(s => all.filter(r => (r.st2 || r.st) === s).length), mx = Math.max(1, ...cnt);
+    const f = rvFilt(), todo = l.filter(r => !r.rp).length, posTodo = l.filter(r => !r.rp && (r.st2 || r.st) >= 4).length;
+    const shown = l.filter(r => rvMatch(r, f) || r.id === ui.rvJust);
+    const eff = all.length < 5 ? `Ocena zacznie wpływać na ruch po ${5 - all.length} ${5 - all.length === 1 ? 'opinii' : 'kolejnych opiniach'}.` : (() => { const v = avg >= 4.5 ? 2 : avg >= 4 ? 1 : avg < 2 ? -2 : avg < 2.6 ? -1 : 0; return v > 0 ? `<span class="g">+${v} ${v === 1 ? 'klient' : 'klientów'} dziennie</span> dzięki dobrej ocenie` : v < 0 ? `<span class="r">${v} ${v === -1 ? 'klient' : 'klientów'} dziennie</span> przez słabą ocenę` : 'Ocena nie zmienia liczby klientów. Od 4,0 przyjdzie ich więcej.'; })();
+    const pl = n => n === 1 ? 'opinia' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 > 20) ? 'opinie' : 'opinii';
+    const chip = (k, t, n) => `<button class="${f === k ? 'on' : ''}" data-a="rvF" data-v="${k}">${t}${n != null ? `<i>${n}</i>` : ''}</button>`;
+    const thx = S.rvThx && S.rvThx.d === S.day ? S.rvThx.n : 0;
+    const card = r => { const s = r.st2 || r.st, just = r.id === ui.rvJust, ks = s >= 4 ? ['thx'] : ['sorry', 'fact', 'rude'];
+      return `<article class="rv ${r.rp ? '' : 'todo'} ${just ? 'just' : ''} ${s <= 2 ? 'neg' : ''}" id="rv-${r.id}"><div class="h"><div class="av">${avatar(r.seed, r.type || 'regular', 0)}</div><div><b>${esc(r.n)}</b><small>${stars(s)}<span class="ago">${rvAgo(r.d)}</span>${r.d >= S.day ? '<span class="new">nowa</span>' : ''}${r.st2 ? `<span class="upd">zmieniono z ${r.st}★</span>` : ''}</small></div></div><p>${esc(r.txt)}</p>
+${r.rp ? `<div class="rp"><b>Twoja odpowiedź</b>${esc(r.rpt)}</div>${just && todo ? `<button class="rnext" data-a="revNext">Następna bez odpowiedzi ↓</button>` : ''}` : `<div class="rbtns">${ks.map(k => `<button class="${k}" data-a="revReply" data-v="${r.id}:${k}"><b>${REPLY[k][0]}</b><small>${k === 'thx' && thx >= 3 ? 'dziś już bez reputacji' : RH[k]}</small></button>`).join('')}</div>`}</article>`; };
+    return `<div class="lapp2 rvapp"><div class="rvhead"><div class="rvt"><h3>Lombard „Drugie Życie”</h3><small>Opinie w internecie</small></div>
+<div class="rvtop"><div class="big"><b>${all.length ? avg.toFixed(1).replace('.', ',') : '–'}</b>${stars(avg || 0)}<small>${all.length} ${pl(all.length)}</small></div>
+<div class="rvbars">${[5, 4, 3, 2, 1].map((s, i) => `<button class="${f === 's' + s ? 'on' : ''}" data-a="rvF" data-v="${f === 's' + s ? 'all' : 's' + s}"><b>${s}</b><span><i style="width:${cnt[i] / mx * 100}%"></i></span><em>${cnt[i]}</em></button>`).join('')}</div></div>
+<div class="rveff">${eff}</div></div>
+<div class="rvfil">${chip('todo', 'Bez odpowiedzi', todo)}${chip('all', 'Wszystkie', l.length)}${chip('neg', 'Negatywne', l.filter(r => (r.st2 || r.st) <= 2).length)}${chip('pos', 'Pozytywne', l.filter(r => (r.st2 || r.st) >= 4).length)}</div>
+${posTodo >= 2 && (f === 'todo' || f === 'pos' || f === 'all') ? `<button class="rvbulk" data-a="revThxAll">Podziękuj za wszystkie pozytywne (${posTodo})</button>` : ''}
+<div class="rvlist">${shown.length ? shown.map(card).join('') : !all.length ? '<div class="rvempty"><b>Na razie brak opinii</b>Pojawią się po obsłużeniu pierwszych klientów.</div>' : f === 'todo' ? `<div class="rvempty"><b>Wszystkie opinie mają odpowiedź</b>Nowe pojawią się, gdy obsłużysz kolejnych klientów.<button data-a="rvF" data-v="all">Pokaż wszystkie</button></div>` : `<div class="rvempty"><b>Brak opinii w tym widoku</b><button data-a="rvF" data-v="all">Pokaż wszystkie</button></div>`}</div>
+${all.length > 30 ? '<p class="rvmore">Pokazano 30 najnowszych opinii.</p>' : ''}</div>`;
   }
   const _vpd = visitorsPerDay;
   visitorsPerDay = function () {
@@ -11324,4 +11349,60 @@ function shopIco(lv) {
   .dshop svg { width: 70px; height: 53px; }
   .dshop i { display: block; height: 4px; margin-top: 3px; border-radius: 2px; background: linear-gradient(90deg, #f1cf7c calc(var(--p) * 100%), rgba(255, 255, 255, .1) 0); }
 }
-</style></body></html>
+</style>
+<style>
+/* ===== Opinie: nowy wygląd ===== */
+.rvapp { background: #eef0f2; color: #202124; gap: 10px; }
+.rvhead { padding: 14px; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgba(60,64,67,.15); }
+.rvt h3 { margin: 0; font: 600 17px/1.2 var(--bd); color: #202124; } .rvt small { font: 400 12.5px var(--bd); color: #5f6368; }
+.rvapp .rvtop { padding: 12px 0 0; background: none; border-radius: 0; }
+.rvapp .rvtop .big { text-align: center; min-width: 86px; }
+.rvbars { display: flex; flex-direction: column; gap: 3px; }
+.rvbars button { display: grid; grid-template-columns: 12px minmax(0,1fr) 22px; gap: 8px; align-items: center; padding: 2px 6px; margin: 0 -6px; border-radius: 6px; background: none; border: 0; color: #3c4043; font: 600 11.5px var(--bd); text-align: left; }
+.rvbars button span { display: block; height: 8px; border-radius: 4px; background: #e8eaed; overflow: hidden; }
+.rvbars button span i { display: block; height: 100%; border-radius: 4px; background: #f4b400; }
+.rvbars button em { font: 400 11px var(--bd); color: #5f6368; font-style: normal; text-align: right; }
+.rvbars button.on { background: #fef7e0; }
+.rveff { margin-top: 12px; padding-top: 10px; border-top: 1px solid #e8eaed; font: 400 12.5px/1.4 var(--bd); color: #5f6368; }
+.rveff .g { color: #188038; font-weight: 700; } .rveff .r { color: #c5221f; font-weight: 700; }
+.rvfil { position: sticky; top: -14px; z-index: 3; display: flex; gap: 6px; overflow-x: auto; margin: 0 -14px; padding: 8px 14px; background: #eef0f2; scrollbar-width: none; }
+.rvfil::-webkit-scrollbar { display: none; }
+.rvfil button { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; border: 1px solid #dadce0; background: #fff; color: #3c4043; font: 600 12.5px var(--bd); }
+.rvfil button i { font-style: normal; min-width: 18px; padding: 1px 5px; border-radius: 999px; background: #e8eaed; font: 700 11px var(--bd); text-align: center; }
+.rvfil button.on { background: #1a73e8; border-color: #1a73e8; color: #fff; } .rvfil button.on i { background: rgba(255,255,255,.25); }
+.rvbulk { align-self: stretch; padding: 10px; border-radius: 12px; border: 1px dashed #1a73e8; background: #e8f0fe; color: #1a73e8; font: 600 13px var(--bd); }
+.rvapp .rv { border: 1px solid transparent; box-shadow: 0 1px 2px rgba(60,64,67,.12); scroll-margin: 70px 0 20px; }
+.rvapp .rv.todo.neg { border-left: 4px solid #ea4335; }
+.rvapp .rv.just { border-color: #1a73e8; animation: rvJust .9s ease; }
+@keyframes rvJust { 0% { box-shadow: 0 0 0 0 rgba(26,115,232,.45); } 100% { box-shadow: 0 0 0 10px rgba(26,115,232,0); } }
+.rvapp .rv .h small { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.rvapp .rv .ago { color: #5f6368; }
+.rvapp .rv .new { padding: 0 6px; border-radius: 999px; background: #e6f4ea; color: #188038; font: 700 10.5px/16px var(--bd); }
+.rvapp .rv .upd { margin: 0; }
+.rvapp .rv .rbtns { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px; }
+.rvapp .rv .rbtns button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 8px 10px; border-radius: 10px; border: 1px solid #dadce0; background: #fff; color: #1a73e8; text-align: left; }
+.rvapp .rv .rbtns button b { font: 600 12.5px/1.2 var(--bd); } .rvapp .rv .rbtns button small { font: 400 11px/1.3 var(--bd); color: #5f6368; }
+.rvapp .rv .rbtns button.rude { color: #c5221f; } .rvapp .rv .rbtns button.thx { color: #188038; }
+.rvapp .rv .rbtns button:active { background: #f1f3f4; }
+.rvapp .rv .rp { animation: rvIn .35s ease; } @keyframes rvIn { from { opacity: 0; transform: translateY(-4px); } }
+.rnext { margin-top: 10px; width: 100%; padding: 9px; border-radius: 10px; border: 0; background: #1a73e8; color: #fff; font: 600 13px var(--bd); }
+.rvempty { padding: 24px 16px; border-radius: 12px; background: #fff; text-align: center; font: 400 13px/1.5 var(--bd); color: #5f6368; }
+.rvempty b { display: block; font: 600 15px var(--bd); color: #202124; margin-bottom: 4px; }
+.rvempty button { margin-top: 10px; padding: 8px 14px; border-radius: 999px; border: 1px solid #dadce0; background: #fff; color: #1a73e8; font: 600 13px var(--bd); }
+.rvmore { margin: 0; text-align: center; font: 400 12px var(--bd); color: #5f6368; }
+@media (prefers-reduced-motion: reduce) { .rvapp .rv.just, .rvapp .rv .rp { animation: none; } }
+</style>
+<script>
+/* laptop: zachowanie przewinięcia przy odświeżaniu tej samej aplikacji */
+(function () {
+  const SEL = ['.lapov', '.lwall', '.lwin-b'], _r = render;
+  render = function () {
+    const app = ui.lap, keep = SEL.map(q => { const e = document.querySelector(q); return e ? e.scrollTop : 0; });
+    const out = _r.apply(this, arguments);
+    if (app && app !== 'home' && app === ui.lap) SEL.forEach((q, i) => { const e = document.querySelector(q); if (e && keep[i] && e.scrollTop !== keep[i]) e.scrollTop = keep[i]; });
+    return out;
+  };
+  const _la = ACT.lapApp; ACT.lapApp = function (v) { if (v !== 'rev') { ui.rvJust = null; } return _la.apply(this, arguments); };
+})();
+</script>
+</body></html>
