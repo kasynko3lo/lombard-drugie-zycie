@@ -1760,6 +1760,16 @@ button.hc.on { border-color: #e0533f; background: rgba(224, 83, 63, .25); }
 <div id="app"><header id="hud"></header><div id="annbar"></div><main id="main"></main></div>
 <nav id="nav" aria-label="Nawigacja"></nav><div id="over"></div><div id="toast" aria-live="polite"></div>
 <script>
+/* ikony narzędzi: potrzebne już przy pierwszym rysowaniu */
+  /* rysowane narzędzia */
+  window.LTOOL = {
+    web: '<svg class="tl" viewBox="0 0 44 40" aria-hidden="true"><rect x="7" y="5" width="30" height="21" rx="2.5" fill="#23272e" stroke="#0c0e11"/><rect x="9.5" y="7.5" width="25" height="16" fill="#eaf2fa"/><path d="M12 20l5-5 4 3 9-8" fill="none" stroke="#1f8a4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 10h4v4" fill="none" stroke="#1f8a4a" stroke-width="2.4"/><path d="M3 27h38l2 6a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2z" fill="#aab2bc" stroke="#5a626c"/><path d="M7 29.5h30M6 32h32" stroke="#5a626c" stroke-width="1.3" stroke-dasharray="2.5 1"/></svg>',
+    cond: '<svg class="tl" viewBox="0 0 44 40" aria-hidden="true"><path d="M27 25l11 11" stroke="#5c3416" stroke-width="7" stroke-linecap="round"/><path d="M27.500 24.500l10 10" stroke="#b87a40" stroke-width="3" stroke-linecap="round"/><circle cx="18" cy="16" r="13" fill="#bfe2ee" fill-opacity=".75" stroke="#d6a94a" stroke-width="4"/><circle cx="18" cy="16" r="15" fill="none" stroke="#6b4a12" stroke-width=".9"/><path d="M10 13q3-6 9-6" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M14 21l4-3 2 2 4-4" stroke="#8a3a20" stroke-width="1.7" fill="none"/></svg>',
+    auth: '<svg class="tl" viewBox="0 0 44 40" aria-hidden="true"><path d="M8 24L2 39h34L25 22z" fill="#a47aff" opacity=".6"/><path d="M12 25l-4 13h19l-7-15z" fill="#d9c6ff" opacity=".6"/><g transform="rotate(-24 22 14)"><rect x="6" y="8" width="17" height="14" rx="3" fill="#7a4ae0" stroke="#2a1660"/><rect x="23" y="10" width="18" height="10" rx="3" fill="#3a3f47" stroke="#15181c"/><path d="M27 10v10M31 10v10M35 10v10" stroke="#15181c"/><circle cx="26" cy="8.500" r="2" fill="#ff5a4a"/></g></svg>',
+    org: '<svg class="tl" viewBox="0 0 44 40" aria-hidden="true"><rect x="7" y="4" width="25" height="33" rx="2.500" fill="#f6f0dc" stroke="#8a7650"/><path d="M7 10h25" stroke="#c0392b" stroke-width="1.4"/><path d="M11 3v5M16 3v5M21 3v5M26 3v5" stroke="#5a626c" stroke-width="2" stroke-linecap="round"/><path d="M15 18q0-5 5-5t5 4.500q0 3-4 4.500v3" fill="none" stroke="#25468a" stroke-width="2.800" stroke-linecap="round"/><circle cx="21" cy="30" r="1.900" fill="#25468a"/><path d="M41 12L30 32l-3 4 .8-5L38.500 10.500z" fill="#e8b828" stroke="#7a5a12"/></svg>'
+  };
+</script>
+<script>
 const ICON_PATHS = {
   dash: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
   store: '<path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9a3 3 0 006 0 3 3 0 006 0 3 3 0 006 0"/><path d="M10 20v-5h4v5"/>',
@@ -4078,19 +4088,20 @@ ${auBannerHTML()}${S.tut >= 3 && S.day >= 2 && !S.challenge && !(typeof NET !== 
     ['Wartość rynkowa', '~' + fmt(marketVal(it)), '']
   ];
   const btn = (k, ic, n) => `<button class="chk ${ch[k] ? 'done' : ''} ${S.tut === 0 ? 'pulse' : ''}" data-a="check" data-v="${k}" ${ch[k] || ui.phase !== 'talk' ? 'disabled' : ''}>${icon(ch[k] ? 'check' : ic)}<span>${n}</span></button>`;
+  const orS = sell ? orState(c) : ['', ''], orD = ch.origin && (ch.origin.db != null || ch.origin.log.length >= 3);
+  const tool = (k, n, l, v, cls) => `<button class="chk ${ch[k] ? 'done' : ''} ${S.tut === 0 ? 'pulse' : ''}" data-a="check" data-v="${k}" ${ch[k] || ui.phase !== 'talk' ? 'disabled' : ''}>${window.LTOOL[k]}${ch[k] ? `<em class="${cls}">${v}</em><span>${l}</span>` : `<span>${n}</span>`}</button>`;
   const known = sell ? facts.slice(1).filter(f => f[1] !== '?' && f[1] !== '–' && f[1]) : [];
   return `${sceneHTML()}
-<div class="talk card simple">
+<div class="talk card simple ld2 ${S.tut < 3 ? 'tt' : ''}">
+  <div class="say m${c.mood}">${esc(c.said)}</div>
   ${intentHTML(c.pawn ? 'pawn' : sell ? 'sell' : 'buy')}${teamRowHTML()}
   <div class="who"><div><b>${esc(c.name)}</b><small class="${c.type === 'menel' ? 'menel' : ''}">${sell ? TYPE_N[c.type] : 'Chce kupić'}</small>${custDescHTML(c)}${regChipHTML(c)}</div><div class="patw">${dots(c)}<small>cierpliwość</small></div></div>
-  ${c.pawn ? `<div class="pawninfo">${icon('clock')}<span>Pożyczasz <b>${fmt(c.cur)}</b> na ${c.days} dni. Klient odda <b>${fmt(repayOf(c.cur))}</b> – a jak nie wróci, rzecz zostaje u Ciebie.</span></div>` : ''}
-  <div class="say m${c.mood}">${esc(c.said)}</div>
+  ${c.pawn ? `<div class="pawninfo">${icon('clock')}<span>Za ${c.days} dni odda <b>${fmt(repayOf(c.cur))}</b> albo rzecz jest Twoja.</span></div>` : ''}
   ${tutHint()}
   <div class="item"><h3>${esc(itemName(it))} <span class="rar" style="--rc:${RAR[it.rar].c}">${RAR[it.rar].n}</span></h3></div>
   ${ui.phase === 'talk' ? dealHTML(c) : ''}
-  ${sell ? `<div class="checkbox"><div class="ckh">🔍 <b>Sprawdź przedmiot</b> <small>nie zabiera cierpliwości klienta</small></div>
-  <div class="checks">${btn('web', 'chart', 'Ile to warte?')}${btn('cond', 'search', 'Usterki')}${btn('auth', 'shield', 'Podróbka?')}<button class="chk ${ch.origin && (ch.origin.db != null || ch.origin.log.length >= 3) ? 'done' : ''}" data-a="orOpen" ${ui.phase !== 'talk' ? 'disabled' : ''}>${icon('users')}<span>Kradzione?</span></button></div>
-  ${known.length ? `<div class="facts">${known.map(f => `<div class="${f[2]}"><small>${f[0]}</small><b>${f[1]}</b></div>`).join('')}</div>` : ''}</div>` : `<div class="facts">${facts.map(f => `<div class="${f[2]}"><small>${f[0]}</small><b>${f[1]}</b></div>`).join('')}</div>`}
+  ${sell && ui.phase === 'talk' ? `<div class="checkbox"><div class="ckh"><b>Sprawdź przedmiot</b><small>nie zabiera cierpliwości klienta</small></div>
+  <div class="checks">${tool('web', 'Ile to warte?', 'Wartość', '~' + fmt(priceGuess(c)), '')}${tool('cond', 'Usterki', 'Stan', cd ? (cd.exact ? cd.lo + '%' : cd.lo + '–' + cd.hi + '%') + (cd.flaw ? ' wada!' : cd.gem ? ' perełka!' : '') : '', stan[1])}${tool('auth', 'Podróbka?', 'Ekspertyza', auth[0].replace(' (raczej)', ''), auth[1])}<button class="chk ${orD ? 'done' : ''} ${orS[0] !== '?' && orS[0] !== '–' && orS[0] && !orD ? 'half' : ''}" data-a="orOpen" ${ui.phase !== 'talk' ? 'disabled' : ''}>${window.LTOOL.org}${ch.origin && orS[0] && orS[0] !== '?' && orS[0] !== '–' ? `<em class="${orS[1] || ''}">${orS[0].replace(/ \(baza\)|!/g, '').replace('KRADZIONE', 'Kradzione')}</em><span>Pochodzenie</span>` : '<span>Kradzione?</span>'}</button></div></div>` : ''}
 </div>
 ${actbarHTML(c)}`;
 }
@@ -9201,7 +9212,7 @@ document.addEventListener('pointerdown', e => { const b = e.target.closest && e.
 @keyframes hgHeart { 0% { transform: scale(1.4); opacity: 1; } 25% { transform: scale(1.2) rotate(-12deg); } 100% { transform: translate(10px, 40px) rotate(40deg) scale(.6); opacity: 0; } }
 .hg-coin { width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3c4, #e8b94a 45%, #a8771c); box-shadow: 0 1px 3px rgba(0, 0, 0, .5); animation: hgCoin .7s cubic-bezier(.3, .1, .6, 1) forwards; }
 @keyframes hgCoin { 0% { transform: translate(0, 0) scale(.6); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(1); opacity: 0; } }
-.hg-stamp { font: 800 22px/1 var(--hd); letter-spacing: 1.5px; color: #ff6b57; border: 3px solid #ff6b57; border-radius: 8px; padding: 5px 10px 4px; background: rgba(40, 10, 6, .55); white-space: nowrap; transform: translate(-50%, -50%) rotate(-9deg); animation: hgStamp 1.4s ease-out forwards; }
+.hg-stamp { font: 800 22px/1 var(--hd); letter-spacing: 1.5px; color: #ff6b57; border: 3px solid #ff6b57; border-radius: 8px; padding: 5px 10px 4px; background: #3a0f09; white-space: nowrap; transform: translate(-50%, -50%) rotate(-9deg); animation: hgStamp 1.4s ease-out forwards; }
 @keyframes hgStamp { 0% { transform: translate(-50%, -50%) rotate(-9deg) scale(2.2); opacity: 0; } 14% { transform: translate(-50%, -50%) rotate(-9deg) scale(.92); opacity: 1; } 22% { transform: translate(-50%, -50%) rotate(-9deg) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
 .btn.hg-press { animation: hgBtn .35s ease-out; }
 @keyframes hgBtn { 0% { transform: scale(1); } 35% { transform: scale(.92); } 100% { transform: scale(1); } }
@@ -12684,6 +12695,130 @@ ${A ? `<div class="g2v"><button class="o" data-a="g2v" data-v="0">Oryginał</but
   /* wybór płatności: rysunki zamiast emoji */
   const CASH = '<svg viewBox="0 0 62 42"><g transform="rotate(-7 31 21)"><rect x="6" y="9" width="48" height="26" rx="2.5" fill="#5f9a6a" stroke="#234a2c" stroke-width="1.3"/></g><rect x="7" y="9" width="48" height="26" rx="2.5" fill="#a8cf9c" stroke="#2f5a38" stroke-width="1.3"/><rect x="10" y="12" width="42" height="20" rx="1.5" fill="none" stroke="#2f5a38" stroke-width=".8" opacity=".6"/><circle cx="31" cy="22" r="7" fill="#dbeccd" stroke="#2f5a38"/><text x="31" y="25.5" text-anchor="middle" font-size="9" font-weight="800" fill="#2f5a38" font-family="Arial">100</text></svg>', CARDI = '<svg viewBox="0 0 62 42"><rect x="8" y="5" width="47" height="31" rx="4" fill="#26558f"/><path d="M8 24Q30 12 55 19V32a4 4 0 0 1 -4 4H12a4 4 0 0 1 -4 -4z" fill="#fff" opacity=".13"/><rect x="13" y="14" width="9" height="7" rx="1.5" fill="#e6c670"/><path d="M13 29h20" stroke="#fff" stroke-width="2" stroke-dasharray="4 2"/></svg>';
   const _t = termHTML; termHTML = function () { const t = ui.term, h = _t.apply(this, arguments); if (!t || t.st !== 'pay') return h; return h.replace(/(<button[^>]*data-a="term2Pay" data-v="(cash|card)"[^>]*)>([\s\S]*?)<\/button>/g, (m, a, k, i) => a.replace(/class="/, 'class="payb ') + '>' + (k === 'cash' ? CASH : CARDI) + i.replace(/💵|💳/g, '').replace(/<(span|i|em|big)[^>]*>\s*<\/\1>/g, '') + '</button>'); };
+})();
+</script>
+<style>
+/* ===== LADA v2: ekran z klientem i przyciski ===== */
+:root { --wood: repeating-linear-gradient(91deg, rgba(0, 0, 0, .09) 0 2px, transparent 2px 9px, rgba(255, 220, 170, .03) 9px 11px, transparent 11px 23px), linear-gradient(180deg, #56371f, #3d2614 70%, #33200f); --pap: linear-gradient(180deg, #fbf6e9, #efe6d0); }
+/* wiadomości: jeden pasek */
+.tk { display: block; width: 100%; padding: 0; border: 0; background: #0d0c0a; border-bottom: 1px solid #2c251b; color: #e9dfca; font: 500 12.5px/28px var(--bd); text-align: left; overflow: hidden; white-space: nowrap; }
+.tk .tkr { display: inline-flex; width: max-content; animation: tkr var(--d, 30s) linear infinite; will-change: transform; } @keyframes tkr { to { transform: translateX(-50%); } }
+.tk .tki { display: inline-flex; align-items: center; gap: 7px; padding-right: 34px; } .tk .tki b { padding: 0 7px; border-radius: 4px; font: 700 11px/17px var(--bd); color: #fff; background: #b3362a; } .tk .tki.wx b { background: #2f62ad; } .tk .tki.ss b { background: #2a7a46; }
+.tk.open { white-space: normal; padding: 8px 12px; line-height: 1.4; } .tk.open .tkr { display: grid; width: auto; gap: 8px; animation: none; } .tk.open .tki { padding: 0; align-items: flex-start; } .tk.open .tki b { flex: none; } .tk.open .dup { display: none; }
+@media (prefers-reduced-motion: reduce) { .tk { white-space: normal; padding: 6px 12px; line-height: 1.4; } .tk .tkr { display: grid; width: auto; gap: 6px; animation: none; } .tk .dup { display: none; } }
+/* blat */
+#main > .talk.card, #main > .idle.card, .dside > .talk.card, .dside > .idle.card { background: var(--wood); border: 0; box-shadow: inset 0 1px 0 rgba(255, 220, 170, .22), 0 -8px 18px rgba(0, 0, 0, .4); }
+#main > .talk.card::before, #main > .idle.card::before, .dside > .talk.card::before, .dside > .idle.card::before { display: none; }
+#main > .talk.card::after, #main > .idle.card::after { display: none; }
+/* co robi klient */
+.talk .intent, .dside .talk .intent { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 9px; margin: 0 0 10px; padding: 7px 12px 7px 14px; transform: none; border: 0; border-left: 5px solid var(--ic); border-radius: 4px 9px 9px 4px; background: linear-gradient(90deg, color-mix(in srgb, var(--ic) 34%, #14100b), rgba(20, 16, 11, .72)); animation: none; box-shadow: none; }
+.talk .intent::after { display: none; } .talk .intent > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 9px; } .talk .intent b { font: 800 15.5px/1.25 var(--bd) !important; letter-spacing: 0; color: #fff; text-transform: none; } .talk .intent small { margin: 0; font: 500 12.5px/1.3 var(--bd) !important; color: #e6dbc6; opacity: 1; }
+/* dymek i klient */
+.talk .say { margin: 0 0 9px; padding: 9px 13px; transform: none; border-radius: 13px; background: var(--pap); color: #2a2118; font: 600 15.5px/1.32 var(--bd); box-shadow: 0 4px 10px rgba(0, 0, 0, .4); }
+.talk .who b { font: 800 17px/1.2 var(--bd); } .talk .who small { color: #d6c6aa; } .talk .who .cdesc { font-style: normal; color: #bfae90; }
+.talk .patw small { font: 500 11px var(--bd); letter-spacing: 0; text-transform: none; color: #bfae90; }
+.talk .regchip { transform: none; border: 0; border-radius: 6px; margin-top: 3px; padding: 2px 8px; background: rgba(0, 0, 0, .3); color: #f1cf7c; font: 600 11.5px/1.35 var(--bd); }
+/* kwit z towarem i cenami */
+.ld2 .item { margin: 9px 0 0 !important; padding: 0; border: 0; } .talk.simple.ld2 .item h3 { margin: 0; padding: 9px 14px 8px; border-radius: 9px 9px 0 0; background: var(--pap); color: #2a2118; font: 800 17px/1.25 var(--bd); letter-spacing: 0; text-align: left; border-bottom: 2px dashed rgba(90, 65, 30, .35); }
+.ld2 .item .rar { display: inline-block; margin-left: 5px; padding: 1px 7px; border: 0; border-radius: 999px; transform: none; background: var(--rc); color: #fff; font: 700 11px/17px var(--bd); letter-spacing: 0; text-transform: none; vertical-align: 2px; }
+.talk.ld2 .deal.card { margin: 0 0 10px; padding: 0 0 9px; border: 0; border-radius: 0 0 9px 9px; background: linear-gradient(180deg, #f6efde, #e9dfc6); color: #2a2118; box-shadow: 0 6px 12px rgba(0, 0, 0, .38); }
+.ld2 .deal .dnums { gap: 0; padding: 8px 12px 4px; background: none; } .ld2 .deal .dnums > div:not(.vs) { padding: 0; border: 0; background: none; text-align: center; } .ld2 .deal .dnums .vs { width: 0; height: 42px; padding: 0; overflow: hidden; border-left: 1.5px solid rgba(90, 65, 30, .25); }
+.ld2 .deal .dnums small { font: 600 12px/1.3 var(--bd); color: #75613f; } .ld2 .deal .dnums b { display: inline-block; font: 900 clamp(22px, 7.2vw, 29px)/1.12 var(--bd); letter-spacing: -.6px; color: #21180d; } .ld2 .deal .dnums b:is([data-l="9"], [data-l="10"], [data-l="11"], [data-l="12"]) { font-size: clamp(18px, 5.6vw, 23px); } .ld2 .deal.unk .dnums b.qm { display: block; width: auto; margin: 0 auto; text-align: center; padding: 0; border: 0; background: none; color: #b5a37e; letter-spacing: 2px; }
+.ld2 .deal .dnums .mv { display: block; font: 600 11.5px/1.2 var(--bd); color: #8a7650; font-style: normal; } .ld2 .deal .dnums .mv.good { color: #1f7a45; } .ld2 .dnums b.hg-roll.dn { color: #1f7a45; text-shadow: none; } .ld2 .dnums b.hg-roll.up { color: #9a6a08; text-shadow: none; }
+.ld2 .bf { display: flex; justify-content: center; flex-wrap: wrap; gap: 2px 16px; margin: 0; padding: 2px 12px 5px; font: 500 12.5px var(--bd); color: #75613f; } .ld2 .bf b { color: #2a2118; }
+.ld2 .deal .verdict { display: none; } .ld2 .deal .adv { margin: 4px 10px 6px; padding: 6px 10px; border: 0; border-radius: 7px; background: #f3d98c; color: #3a2a08; font: 500 13px/1.35 var(--bd); text-align: center; } .ld2 .deal .adv b { color: #3a2a08; }
+.ld2 .myrow { margin: 3px 12px 0; padding: 8px 0 0; border-top: 1.5px dashed rgba(90, 65, 30, .3); } .ld2 .myline { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin: 0; } .ld2 .myrow label { display: none; }
+.ld2 .myin2 { height: 42px; min-height: 0; padding: 0 11px; border: 1.5px solid #b9a679; border-radius: 9px; background: #fffdf6; box-shadow: inset 0 2px 3px rgba(90, 65, 30, .15); } .ld2 .myin2:focus-within { border-color: #a8741a; box-shadow: 0 0 0 3px rgba(168, 116, 26, .2); } .ld2 .myin2 input { min-width: 0; font: 700 17px var(--bd); color: #21180d; } .ld2 .myin2 input::placeholder { color: #a08e69; font: 500 14.5px var(--bd); opacity: 1; } .ld2 .myin2 span { font: 700 15px var(--bd); color: #75613f; }
+.ld2 .myline .btn { min-height: 42px; height: 42px; padding: 0 14px; border-radius: 9px; font: 700 14px var(--bd); background: linear-gradient(180deg, #4a4032, #2d261c); color: #fff; box-shadow: 0 3px 0 #17120b; text-shadow: none; } .ld2 .myline .btn:disabled { opacity: .45; }
+.ld2 .mypv { margin: 6px 0 0; padding: 0; background: none; border: 0; font: 500 12.5px/1.35 var(--bd); color: #5a4a2e; text-align: center; } .ld2 .mypv.empty { display: none; } .ld2 .mypv b { color: #2a2118; font: 700 13px var(--bd); } .ld2 .mypv .good { color: #1f7a45; } .ld2 .mypv .bad { color: #b3301f; }
+.ld2 .deal.unk .dnums .mv { display: none; } .ld2 .deal .dnums { align-items: flex-start !important; }
+/* narzędzia na ladzie */
+.ld2 .checkbox { margin: 0; padding: 0; border: 0; } .ld2 .ckh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin: 0 2px 5px; font: 700 13.5px var(--bd); color: #f3e7cd; } .ld2 .ckh small { font: 500 12px var(--bd); color: #bfae90; }
+.ld2 .checks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin: 0; padding: 7px; border-radius: 12px; background: radial-gradient(120% 120% at 50% 0, #2c6b52, #1a4636); box-shadow: inset 0 2px 7px rgba(0, 0, 0, .55), 0 1px 0 rgba(255, 220, 170, .14); }
+.ld2 .chk { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; min-height: 74px; padding: 5px 2px 6px; border: 0; border-radius: 9px; background: rgba(0, 0, 0, .16); color: #f4efdf; opacity: 1; transition: background .15s, transform .12s; } .ld2 .chk svg.tl { width: 44px; height: 40px; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .5)); transition: transform .15s; }
+.ld2 .chk span { font: 700 12px/1.15 var(--bd); } .ld2 .chk:not(:disabled):active { transform: translateY(2px); background: rgba(0, 0, 0, .32); }
+@media (hover: hover) { .ld2 .chk:not(:disabled):hover { background: rgba(255, 255, 255, .1); } .ld2 .chk:not(:disabled):hover svg.tl { transform: translateY(-2px) rotate(-3deg); } }
+.ld2 .chk.done { background: rgba(0, 0, 0, .34); color: #d8e8dc; } .ld2 .chk.done svg.tl { opacity: .5; height: 29px; } .ld2 .chk em { font: 800 12.5px/1.15 var(--bd); letter-spacing: -.2px; font-style: normal; color: #fff; } .ld2 .chk.done span { font: 500 10.5px/1.1 var(--bd); color: #a9c4b4; } .ld2 .chk em.ok { color: #8ff0b6; } .ld2 .chk em.bad { color: #ffab9e; } .ld2 .chk em.gold { color: #ffe08a; }
+.ld2 .chk.done:not(.half)::after { content: ''; position: absolute; right: 5px; top: 6px; width: 5px; height: 9px; border: solid #8ff0b6; border-width: 0 2.5px 2.5px 0; transform: rotate(42deg); }
+/* pasek z przyciskami */
+.actbar { margin: 0; padding: 0 10px 10px; border: 0; border-radius: 0; background: linear-gradient(180deg, #33200f, #22150a); box-shadow: 0 -1px 0 rgba(255, 220, 170, .16), 0 -10px 18px rgba(0, 0, 0, .35); backdrop-filter: none; } .actbar.wait { padding: 18px; }
+.actbar .vline { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 8px; margin: 0 -10px 9px; padding: 6px 12px; border: 0; border-radius: 0; background: #4a4234; text-align: center; } .actbar .vline b { font: 800 14.5px/1.35 var(--bd); letter-spacing: 0; color: #fff; white-space: normal; text-transform: none; } .actbar .vline span { font: 500 13px/1.35 var(--bd); color: #fff; opacity: .92; } .actbar .vline.good { background: #1f7a45; } .actbar .vline.mid { background: #a8741a; } .actbar .vline.bad { background: #a5301f; }
+.actbar .btns.three { display: grid; grid-template-columns: .8fr 1.12fr 1.5fr; gap: 9px; } .actbar .btns.three .btn { min-width: 0; min-height: 60px; padding: 6px 4px 7px; border: 0; border-radius: 13px; display: grid; grid-template-columns: auto; justify-items: center; align-content: center; gap: 1px; text-shadow: none; transition: transform .08s, box-shadow .08s; }
+.actbar .btns.three .btn .ic { width: 21px; height: 21px; } .actbar .btns.three .btn span { font: 800 14.5px/1.15 var(--bd); } .actbar .btns.three .btn small { margin: 0; font: 600 11.5px/1.2 var(--bd); opacity: .85; }
+.actbar .btns.three [data-a=dismiss] { background: linear-gradient(180deg, #6a6257, #474138); color: #fff; box-shadow: 0 4px 0 #26221c, inset 0 1px 0 rgba(255, 255, 255, .25); }
+.actbar .btns.three [data-a=haggle] { background: linear-gradient(180deg, #3b9a63, #23703f); color: #fff; box-shadow: 0 4px 0 #11401f, inset 0 1px 0 rgba(255, 255, 255, .3); }
+.actbar .btns.three [data-a=theirs] { background: linear-gradient(180deg, #ffd873, #e0a52e); color: #2c1d04; box-shadow: 0 4px 0 #8a5d10, inset 0 1px 0 rgba(255, 255, 255, .6); } .actbar .btns.three [data-a=theirs] span { font: 700 13.5px/1.2 var(--bd); display: block; text-align: center; } .actbar .btns.three [data-a=theirs] b { display: block; font: 900 21px/1.12 var(--bd); letter-spacing: -.4px; white-space: nowrap; }
+.actbar .btns.three .btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 transparent, inset 0 2px 5px rgba(0, 0, 0, .3); filter: none; } .actbar .btns.three .btn:disabled { opacity: .45; }
+.actbar .btn.rec { outline: 0; animation: none; } .actbar .btn.rec::before { content: 'Polecane'; top: -9px; left: 50%; padding: 1px 8px; border-radius: 999px; background: #fff; color: #2a2118; font: 700 10.5px/15px var(--bd); animation: none; white-space: nowrap; }
+.actbar .lowm { margin: 8px 0 0; color: #ffb4a6; }
+/* przed wpuszczeniem klienta */
+.idle.card { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; align-content: center; padding: 14px; text-align: left; } .idle.card > * { grid-column: 1 / -1; margin: 0; } .idle.card > h2 { font: 800 24px/1.15 var(--bd); letter-spacing: 0; text-align: center; } .idle.card > p { font: 500 14px/1.45 var(--bd); color: #dccdb0; text-align: center; margin-top: -4px; }
+.idle.card > .howbtn, .idle.card > .dgo { grid-column: span 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 52px; width: auto; padding: 7px 8px; border: 0; border-radius: 11px; background: rgba(0, 0, 0, .28); box-shadow: inset 0 1px 0 rgba(255, 220, 170, .12); color: #f3e7cd; font: 700 14px/1.2 var(--bd); text-align: center; white-space: normal; } .idle.card > .howbtn:not(:has(~ .dgo)) { grid-column: 1 / -1; } .idle.card .howbtn small, .idle.card .dgo small { font: 500 11.5px/1.25 var(--bd); color: #bfae90; }
+.idle.card > .goal { background: rgba(0, 0, 0, .28); border: 0; border-radius: 11px; } .idle.card > .lapentry { background: linear-gradient(180deg, #2a3342, #1b222e); border: 0; border-radius: 11px; box-shadow: 0 3px 0 #0e1218, inset 0 1px 0 rgba(255, 255, 255, .14); }
+.idle.card > [data-a=open], .idle.card > .btn.main.lg { min-height: 60px; border-radius: 14px; background: linear-gradient(180deg, #ffd873, #e0a52e); color: #2c1d04; box-shadow: 0 4px 0 #8a5d10, inset 0 1px 0 rgba(255, 255, 255, .6); font: 800 18px var(--bd); text-shadow: none; } .idle.card > .btn.main.lg:active { transform: translateY(4px); box-shadow: none; }
+/* telefon */
+@media (max-width: 979px) {
+  #main > .talk.card, #main > .idle.card { margin: 0; border-radius: 0; padding: 0 11px 12px; } #main > .idle.card { padding-top: 13px; } #main > .talk.card:not(.ld2) { padding-top: 12px; }
+  .tab-lada > .scene { border: 0; aspect-ratio: 16 / 9; }
+  #main > .ld2 .say { position: relative; z-index: 4; margin: -34px 2px 9px; } #main > .ld2 .say::before, #main > .ld2 .say::after { content: ''; position: absolute; left: 44%; top: -9px; bottom: auto; width: 0; height: 0; border: 9px solid transparent; border-top: 0; border-bottom-color: #fbf6e9; background: none; transform: none; }
+  #main > .ld2 .say::before { display: none; }
+  .tab-lada { display: flex; flex-direction: column; min-height: calc(100vh - 119px - env(safe-area-inset-top, 0px) - var(--safe-b)); } body:not(.desk) #app:has(> .tab-lada), body:not(.desk):has(#main.tab-lada) #app { padding-bottom: calc(64px + var(--safe-b)); } .tab-lada > .talk.card, .tab-lada > .idle.card { flex: 1 0 auto; } .tab-lada > .actbar { margin-top: auto; }
+  #main.tab-lada { padding-bottom: 0; }
+  .tab-lada > .idle.card > .btn.main.lg[data-a=open] { position: sticky; bottom: calc(76px + var(--safe-b)); z-index: 5; }
+}
+@media (max-width: 979px) and (max-height: 700px) { .tab-lada > .scene { aspect-ratio: 16 / 7.6; } .ld2 .ckh small { display: none; } .ld2 .chk { min-height: 66px; } .ld2 .chk svg.tl { height: 33px; } .actbar .btns.three .btn { min-height: 54px; } }
+@media (max-width: 979px) {
+  #main > .talk.ld2 { position: relative; }
+  #main > .ld2 .say { font: 600 14.5px/1.3 var(--bd); padding: 8px 12px; margin-bottom: 8px; }
+  #main > .ld2 .intent { position: absolute; z-index: 7; left: 8px; top: calc(-56.25vw + 8px); margin: 0; padding: 4px 11px; border: 0; border-radius: 999px; background: var(--ic); box-shadow: 0 3px 8px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .4); width: auto; max-width: none; } #main > .ld2 .intent small { display: none; } #main > .ld2 .intent b { font: 800 13.5px/1.35 var(--bd) !important; color: #101010; }
+  #main > .ld2 .who { gap: 8px; align-items: center; } #main > .ld2 .who > div:first-child { min-width: 0; } #main > .ld2 .who > div:first-child > b { display: inline; font-size: 15.5px; } #main > .ld2 .who > div:first-child > small:not(.cdesc) { display: inline; margin-left: 7px; font-size: 12.5px; } #main > .ld2 .who .cdesc { display: block; margin: 1px 0 0; font-size: 12px; line-height: 1.3; } #main > .ld2 .patw { flex: none; } #main > .ld2 .patw small { display: none; } #main > .ld2 .hearts { font-size: 14px; letter-spacing: -1px; }
+  #main > .ld2 .item { margin-top: 7px !important; } #main > .ld2 .item h3 { padding: 7px 12px 6px; font-size: 15.5px; }
+  #main > .ld2 .deal .dnums { padding: 6px 12px 2px; } #main > .ld2 .deal .dnums b { font-size: 24px; } #main > .ld2 .deal .dnums b:is([data-l="9"], [data-l="10"], [data-l="11"], [data-l="12"]) { font-size: clamp(18px, 5.6vw, 22px); } #main > .ld2 .myin2, #main > .ld2 .myline .btn { height: 39px; min-height: 39px; } #main > .ld2 .myrow { padding-top: 7px; } #main > .ld2 .deal.card { margin-bottom: 8px; padding-bottom: 8px; }
+  #main > .ld2 .ckh { display: none; } #main > .ld2 .checks { padding: 6px; } #main > .ld2 .chk { min-height: 70px; } #main > .ld2 .chk svg.tl { height: 37px; } #main > .ld2 .chk.done svg.tl { height: 27px; }
+  #main > .ld2 .pawninfo { margin: 7px 0 0; padding: 7px 10px; font-size: 12.5px; line-height: 1.35; }
+  #main > .talk.ld2 { padding-bottom: 9px; } .actbar { padding-bottom: 9px; } .actbar .vline { margin-bottom: 8px; padding: 4px 12px; }
+}
+@media (max-width: 979px) and (max-height: 700px) { .tab-lada > .scene { aspect-ratio: 16 / 7 !important; } #main > .ld2 .intent { top: calc(-43.75vw + 6px); } #main > .ld2 .who .cdesc { display: none; } #main > .talk.ld2 { display: flex; flex-direction: column; } #main > .ld2 .checkbox { order: 1; margin-top: 7px; } #main > .ld2 .item { order: 2; } #main > .ld2 .deal.card { order: 3; } #main > .ld2 .chk { min-height: 60px; } #main > .ld2 .chk svg.tl { height: 30px; } .actbar .btns.three .btn { min-height: 50px; } }
+@media (max-width: 979px) { #main > .talk.ld2.tt { display: flex; flex-direction: column; } #main > .ld2.tt .checkbox { order: 1; margin-top: 8px; } #main > .ld2.tt .item { order: 2; } #main > .ld2.tt .deal.card { order: 3; } }
+@media (max-width: 979px) and (max-height: 700px) { .idle.card .dgo small, .idle.card .howbtn small { display: none; } .idle.card > .howbtn, .idle.card > .dgo { min-height: 40px; } }
+/* pozostali klienci: ten sam wygląd przycisków */
+.talk:not(.ld2) .who { margin-bottom: 14px; } .talk:not(.ld2) .say { margin-top: 0; }
+.actbar .btns:not(.three) .btn { min-height: 54px; border: 0; border-radius: 13px; text-shadow: none; font: 800 14.5px/1.2 var(--bd); } .actbar .btns:not(.three) { gap: 9px; padding-top: 10px; } .actbar .btns .btn span { font: inherit; }
+.actbar .btns .btn.ghost { background: linear-gradient(180deg, #6a6257, #474138); color: #fff; box-shadow: 0 4px 0 #26221c, inset 0 1px 0 rgba(255, 255, 255, .25); } .actbar .btns .btn.alt { background: linear-gradient(180deg, #3b9a63, #23703f); color: #fff; box-shadow: 0 4px 0 #11401f, inset 0 1px 0 rgba(255, 255, 255, .3); } .actbar .btns .btn.main { background: linear-gradient(180deg, #ffd873, #e0a52e); color: #2c1d04; box-shadow: 0 4px 0 #8a5d10, inset 0 1px 0 rgba(255, 255, 255, .6); }
+.actbar > .btns:first-child { padding-top: 10px; } .actbar .btns [data-a=boxBuy] { display: block; padding: 6px 4px; line-height: 1.2; text-align: center; } .actbar .btns [data-a=boxBuy] b { white-space: nowrap; font-size: 17px; }
+.actbar .btns.three [data-a^=th].btn { font: 800 14px/1.2 var(--bd); }
+.actbar .btns .btn.risky, .actbar .btns .btn.red, .actbar .btns .btn.danger, .actbar .btns .btn.bad { background: linear-gradient(180deg, #d0503e, #97291b); color: #fff; box-shadow: 0 4px 0 #571309, inset 0 1px 0 rgba(255, 255, 255, .3); }
+.actbar .btns:not(.three) .btn span:has(> b) { display: block; text-align: center; } .actbar .btns:not(.three) .btn span b { display: block; white-space: nowrap; }
+.talk .intent { --ic: #d6a94a; } .talk .intent.in-sell { --ic: #6fd08c; } .talk .intent.in-buy { --ic: #6ab4ff; } .talk .intent.in-pawn { --ic: #c89aff; } .talk .intent.in-police, .talk .intent.in-cctv { --ic: #5a8ae0; } .talk .intent.in-thug { --ic: #e0533f; }
+.talk:not(.ld2) .facts > div { background: rgba(0, 0, 0, .28); border: 0; }
+@media (min-width: 700px) and (max-width: 979px) { #main > .ld2 .intent { position: static; } }
+/* komputer */
+@media (min-width: 980px) {
+  .dside .tk { white-space: normal; padding: 9px 12px; line-height: 1.4; border: 0; border-radius: 11px; } .dside .tk .tkr { display: grid; width: auto; gap: 7px; animation: none; } .dside .tk .tki { padding: 0; align-items: flex-start; } .dside .tk .tki b { flex: none; margin-top: 1px; } .dside .tk .dup { display: none; } .dside .tk { flex: none; }
+  .dside .talk.card, .dside .idle.card { border-radius: 14px; padding: 13px; } .dside > .actbar { flex: none; z-index: 20 !important; border-radius: 14px 14px 0 0; overflow: hidden; padding: 0 12px 13px; } .dside .actbar .vline { display: flex; margin: 0 -12px 10px; } .ld2 .deal .dnums b { font-size: 27px; }
+}
+</style>
+<script>
+/* ===== LADA v2 ===== */
+(function () {
+  const EM = /[\u{1F300}-\u{1FAFF}\u2600-\u27BF\u2B00-\u2BFF\uFE0F]\s*/gu;
+  const CAP = s => s.charAt(0) + s.slice(1).toLowerCase();
+  const _in = intentHTML; intentHTML = function () { return _in.apply(this, arguments).replace(/<b>([^<]*)<\/b>/, (m, t) => `<b>${CAP(t)}</b>`); };
+  const _ab = actbarHTML; actbarHTML = function () { return _ab.apply(this, arguments).replace(/(<div class="vline[^>]*><b>)([^<]*)/, (m, a, t) => a + CAP(t.replace(EM, ''))).replace('<span>Nie</span><small>odpraw</small>', '<span>Odpraw</span>').replace('<small>−1 ♥</small>', '<small>za 1 serce</small>').replace(/<span>(KUP|SPRZEDAJ|POŻYCZ)<b>/, (m, t) => `<span>${CAP(t)} za<b>`); };
+  const _dl = dealHTML; dealHTML = function (c) {
+    let h = _dl.apply(this, arguments).replace(/<label for="myIn">[^<]*<\/label>/, '<label for="myIn">Własna cena</label>').replace(/placeholder="np\. /, 'aria-label="Własna cena" placeholder="Twoja cena, np. ').replace('<div class="adv">👉 ', '<div class="adv">');
+    if (S.tut >= 3) h = h.replace(/<div class="adv">[\s\S]*?<\/div>/, '');
+    if (c.kind !== 'sell') h = h.replace(/(<div class="verdict)/, `<p class="bf"><span>Metka <b>${fmt(c.item.tag)}</b></span><span>Wartość rynkowa <b>~${fmt(marketVal(c.item))}</b></span></p>$1`);
+    return h;
+  };
+  ACT.tkOpen = () => { ui.tkO = !ui.tkO; sfx('tick'); render(); };
+  const _l = ladaHTML; ladaHTML = function () {
+    let h = _l.apply(this, arguments); const it = [];
+    h = h.replace(/<div class="evnews( wx| ss)?"><b>([\s\S]*?)<\/b><span>([\s\S]*?)<\/span><\/div>/g, (m, k, b, t) => { it.push(`<span class="tki${k || ''}"><b>${b.replace(EM, '').trim().replace('SEZON', 'Sezon').replace('NEWS', 'Giełda')}</b>${t}</span>`); return ''; });
+    if (it.length) { const s = it.join(''), n = s.replace(/<[^>]*>/g, '').length, d = Math.max(18, Math.round(n * .17)); h = `<button class="tk ${ui.tkO ? 'open' : ''}" data-a="tkOpen" aria-label="Wiadomości"><span class="tkr" style="--d:${d}s;animation-delay:-${((Date.now() / 1000) % d).toFixed(2)}s"><span class="tkr0">${s}</span><span class="dup" aria-hidden="true">${s}</span></span></button>` + h; }
+    h = h.replace(/(\d) zł\.<\/p>/, '$1\u00a0zł.</p>'); return h.replace('❓ Jak grać? (30 sekund)', 'Jak grać?<small>30 sekund</small>').replace('🎯 Wyzwanie dnia – ten sam zestaw klientów dla wszystkich', 'Wyzwanie dnia<small>ci sami klienci dla wszystkich</small>');
+  };
+  try { if (typeof S !== 'undefined' && S) render(); } catch (e) { }
 })();
 </script>
 </body></html>
