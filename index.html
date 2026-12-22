@@ -3201,8 +3201,13 @@ const UNLOCK = [
   ['laptops', 'hifi'], ['cameras', 'watches'], ['instruments', 'vintage'], ['jewelry', 'goldsilver'],
   ['figurines', 'cards'], ['coins', 'porcelain'], ['luxury', 'oddities'], ['antiques', 'paintings']
 ];
-const LVL_XP = [0, 600, 1800, 4000, 8000, 15000, 26000, 42000, 65000, 100000, 150000, 220000];
-const TITLES = ['Budka na rogu', 'Lombard osiedlowy', 'Lombard dzielnicowy', 'Znany lombard', 'Lombard z renomą', 'Salon skupu', 'Dom handlowy', 'Antykwariat', 'Dom aukcyjny', 'Legenda miasta', 'Imperium', 'Imperium+'];
+const LVL_XP = [0, 600, 1800, 4000, 8000, 15000, 26000, 42000, 65000, 100000, 150000, 220000, 300000, 400000, 530000, 700000, 920000, 1200000, 1550000, 2000000, 2600000, 3400000, 4400000, 5700000, 7500000];
+const TITLES = ['Budka na rogu', 'Lombard osiedlowy', 'Lombard dzielnicowy', 'Znany lombard', 'Lombard z renomą', 'Salon skupu', 'Dom handlowy', 'Antykwariat', 'Dom aukcyjny', 'Legenda miasta', 'Imperium', 'Imperium+', 'Sieć w mieście', 'Marka regionu', 'Salon premium', 'Galeria kolekcjonerska', 'Dom aukcyjny premium', 'Lombard ogólnopolski', 'Znak jakości', 'Legenda kraju', 'Skarbiec', 'Instytucja', 'Marka europejska', 'Ikona branży', 'Lombard wszech czasów'];
+/* nagrody za poziomy 13–25: s = miejsca na półkach, v = klienci dziennie, p = % więcej od kupujących */
+const LV_PERK = { 13: { s: 2 }, 14: { v: 1 }, 15: { p: 3 }, 16: { s: 2 }, 17: { v: 1 }, 18: { p: 3 }, 19: { s: 2 }, 20: { v: 1, p: 3 }, 21: { s: 2 }, 22: { p: 3 }, 23: { v: 1 }, 24: { s: 2, p: 3 }, 25: { s: 3, v: 1, p: 5 } };
+function lvBonus(k) { let t = 0; for (const l in LV_PERK) if (S && S.level >= +l) t += LV_PERK[l][k] || 0; return t; }
+function lvPerkTxt(l) { const q = LV_PERK[l]; if (!q) return []; const o = []; if (q.s) o.push('+' + q.s + ' miejsca na półkach'); if (q.v) o.push('+1 klient dziennie'); if (q.p) o.push('kupujący płacą +' + q.p + '%'); o.push('premia ' + fmt(lvCash(l))); return o; }
+function lvCash(l) { return 25000 * (l - 11); }
 function levelOf(xp) { let l = 1; while (l < LVL_XP.length && xp >= LVL_XP[l]) l++; return l; }
 function cats() { const out = []; UNLOCK.slice(0, S.level).forEach(a => a.forEach(id => CAT[id] && out.push(CAT[id]))); return out; }
 function maxRar() { return clamp(Math.floor((S.level + 1) / 2) + (S.up.ads >= 2 ? 1 : 0), 1, 5); }
@@ -3222,7 +3227,7 @@ const UPS = [
   { id: 'ac', n: 'Klimatyzacja i gabloty', d: 'Towar na półkach wolniej traci na wartości.', ic: 'shield', cost: [900, 3200] }
 ];
 const wsRate = () => .55 + .07 * (S.up.van || 0);
-const slots = () => 6 + S.up.shelf * 3;
+const slots = () => 6 + S.up.shelf * 3 + lvBonus('s');
 function visitorsPerDay() { return Math.max(3, 6 + S.up.ads + Math.min(3, Math.floor(S.level / 3)) + ((S.event && S.event.vis) || 0)); }
 const rent = () => nice((60 + S.day * 6 + S.up.shelf * 25) * (typeof diffK === 'function' ? diffK('rent') : 1) * (1 - [0, .2, .35, .5][(S.up && S.up.s_acc) || 0]));
 
@@ -3568,7 +3573,7 @@ function sell(price) {
 function closeReveal() { if (!ui.reveal) return; ui.reveal = null; ui.anim = 'leave'; ui.phase = 'gone'; render(); goNext(900); }
 function gainXP(x) {
   S.xp += Math.round(x); const l = levelOf(S.xp);
-  if (l > S.level) { S.level = l; netLog('level', 'awans lombardu na poziom ' + l + ': ' + TITLES[Math.min(l, TITLES.length) - 1]); const nu = (UNLOCK[l - 1] || []).map(id => CAT[id].n); ui.levelUp = { l, nu }; sfx('level'); }
+  if (l > S.level) { let cash = 0; for (let k = S.level + 1; k <= l; k++) if (LV_PERK[k]) cash += lvCash(k); if (cash) { S.money += cash; } S.level = l; netLog('level', 'awans lombardu na poziom ' + l + ': ' + TITLES[Math.min(l, TITLES.length) - 1]); const nu = (UNLOCK[l - 1] || []).map(id => CAT[id].n); ui.levelUp = { l, nu }; sfx('level'); }
 }
 function quickSell(uid) {
   const it = S.shelf.find(x => x.uid === uid); if (!it) return;
@@ -4244,6 +4249,8 @@ function upHTML() {
   <div class="xpbar"><i style="width:${pct * 100}%"></i></div>
   <div class="xpnum"><span>${next ? (S.xp - prev).toLocaleString('pl-PL') + ' / ' + (next - prev).toLocaleString('pl-PL') + ' XP' : Math.round(S.xp).toLocaleString('pl-PL') + ' XP łącznie'}</span><span>${next ? 'Zarabiaj na sprzedaży, by awansować' : 'Maksymalny poziom'}</span></div>
   ${nu.length ? `<div class="unl"><small>Odblokujesz</small>${nu.map(n => `<span>${icon('lock')}${esc(n)}</span>`).join('')}</div>` : ''}
+  ${LV_PERK[S.level + 1] ? `<div class="unl lvnext"><small>Nagroda za poziom ${S.level + 1}</small>${lvPerkTxt(S.level + 1).map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
+  ${S.level >= 13 ? `<div class="lvhave">Zdobyte bonusy: <b>+${lvBonus('s')} miejsc</b> · <b>+${lvBonus('v')} klientów/dzień</b> · <b>+${lvBonus('p')}% od kupujących</b></div>` : ''}
 </section>
 ${upTabsHTML()}
 ${upT === 'sklep' ? `<h2 class="sec">Wyposażenie</h2>
@@ -4287,7 +4294,7 @@ function overlayHTML() {
 <ul><li>${icon('hand')}<span>Klienci przynoszą rzeczy – <b>targuj się</b> o cenę.</span></li><li>${icon('shield')}<span><b>Sprawdzaj towar</b>: podróbki i kradzione rzeczy to strata.</span></li><li>${icon('tag')}<span>Wystaw na półkę i <b>sprzedaj drożej</b> kolejnym klientom.</span></li><li>${icon('build')}<span>Za zysk <b>rozwijaj lombard</b> i odblokuj cenniejszy towar.</span></li></ul>
 <button class="btn main lg" data-a="introOk">Otwieramy!</button></div></div>`;
   if (ui.questDone) return questDoneHTML();
-  if (ui.levelUp) { const l = ui.levelUp; return `<div class="ov"><div class="card modal lvup"><div class="badge xl"><span>Poziom</span><b>${l.l}</b></div><h2>Awans!</h2><p>${TITLES[Math.min(l.l, TITLES.length) - 1]}</p>${l.nu.length ? `<p class="nu">Nowy towar: <b>${l.nu.join(', ')}</b></p>` : ''}<button class="btn main lg" data-a="closeLv">Świetnie</button></div></div>`; }
+  if (ui.levelUp) { const l = ui.levelUp; return `<div class="ov"><div class="card modal lvup"><div class="badge xl"><span>Poziom</span><b>${l.l}</b></div><h2>Awans!</h2><p>${TITLES[Math.min(l.l, TITLES.length) - 1]}</p>${l.nu.length ? `<p class="nu">Nowy towar: <b>${l.nu.join(', ')}</b></p>` : ''}${lvPerkTxt(l.l).length ? `<div class="lvperk">${lvPerkTxt(l.l).map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}<button class="btn main lg" data-a="closeLv">Świetnie</button></div></div>`; }
   if (ui.reveal) {
     const r = ui.reveal, prof = r.tv - r.price;
     return `<div class="ov"><div class="card modal reveal"><small class="kick">${r.pawn ? 'Ekspertyza zastawu' : 'Ekspertyza po zakupie'}</small>
@@ -11403,6 +11410,26 @@ function shopIco(lv) {
     return out;
   };
   const _la = ACT.lapApp; ACT.lapApp = function (v) { if (v !== 'rev') { ui.rvJust = null; } return _la.apply(this, arguments); };
+})();
+</script>
+
+<style>
+.lvperk { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 4px 0 14px; }
+.lvperk span, .lvnext span { padding: 5px 10px; border-radius: 999px; background: rgba(214, 169, 74, .14); border: 1px solid rgba(214, 169, 74, .35); color: #f1cf7c; font: 600 12.5px var(--bd); }
+.lvnext span svg { display: none; }
+.lvhave { margin-top: 10px; font: 400 12.5px/1.5 var(--bd); color: var(--mut); } .lvhave b { color: var(--tx); font-weight: 600; }
+</style>
+<script>
+/* poziomy 13–25: bonusy */
+(function () {
+  const _v = visitorsPerDay; visitorsPerDay = function () { return _v.apply(this, arguments) + lvBonus('v'); };
+  const _b = makeBuyer; makeBuyer = function () { const c = _b.apply(this, arguments); const p = lvBonus('p'); if (c && c.kind === 'buy' && p && !c.knowsFake) c.max = nice(c.max * (1 + p / 100)); return c; };
+  const _si = shopIco; shopIco = function (lv) {
+    const h = _si.apply(this, arguments); if (lv < 13) return h;
+    const st = lv >= 25 ? 3 : lv >= 19 ? 2 : 1;
+    const stars = Array.from({ length: st }, (_, i) => `<path transform="translate(${32 + (i - (st - 1) / 2) * 9} 4) scale(.33)" d="M0 -10l2.9 6 6.6 .9-4.8 4.6 1.2 6.5L0 4.9l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" fill="#f1cf7c" stroke="#7a5a12" stroke-width="1.2"/>`).join('');
+    return h.replace('</svg>', stars + '</svg>');
+  };
 })();
 </script>
 </body></html>
