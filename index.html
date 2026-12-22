@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="683fd34a8c">
+<meta name="build" content="ff5dd7c439">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -3558,7 +3558,7 @@ function offer() {
     if (o > S.money) { c.said = LINES.nofunds[0]; c.mood = 0; toast('Nie masz tyle gotówki', 'bad'); render(); return; }
     c.pat--;
     if (o >= c.cur) return buy(o);
-    if (o < c.res * .55) { c.pat--; c.mood = -1; c.said = ln('offended', c); sfx('bad'); setTimeout(shake, 30); }
+    if (o < c.res * .55) { c.lowN = (c.lowN || 0) + 1; c.pat--; c.mood = -1; c.said = ln('offended', c); sfx('bad'); setTimeout(shake, 30); }
     else if (o >= c.res && rnd() < .45 + .55 * (o - c.res) / Math.max(1, c.cur - c.res)) return buy(o);
     else { c.cur = nice(Math.max(c.res, c.cur - (c.cur - o) * c.conc)); c.mood = 0; c.said = ln('counter', c) + ' ' + fmt(c.cur) + '.'; sfx('tick'); }
     if (c.offer > c.cur) c.offer = c.cur;
@@ -6558,7 +6558,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '683fd34a8c';
+const BUILD = 'ff5dd7c439';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -10263,28 +10263,42 @@ ${namedH}${ps.length ? `<div class="crm">${ps.slice(0, 40).map(p => { const [k, 
   /* ---------- OPINIE ---------- */
   const R = () => (S.revs = S.revs || []);
   const RT = {
-    5: ['Uczciwa wycena, miła obsługa. Polecam każdemu!', 'Najlepszy lombard w okolicy. Szybko i bez kombinowania.', 'Pan zna się na rzeczy, wszystko wytłumaczył. 10/10', 'Kupiłem prezent dla żony – stan idealny, cena super.', 'Wróciłem po zastaw bez żadnych problemów. Profesjonalnie.'],
-    4: ['Dobra obsługa, cena w porządku. Trochę trzeba było się potargować.', 'Solidnie, choć kolejka była długa.', 'Fajny towar na półkach, ceny rozsądne.', 'Wszystko OK, umowa spisana porządnie.'],
-    3: ['Może być. Cena taka sobie.', 'Obsługa poprawna, ale liczyłem na więcej.', 'Nic specjalnego, ale też nic złego.', 'Długo sprawdzali towar, ale w sumie rozumiem.'],
-    2: ['Zaproponowali grosze za mój sprzęt. Słabo.', 'Za drogo jak na używany towar.', 'Obsługa niezbyt miła, ciągle coś podejrzewali.', 'Targowanie się jak na bazarze, nie polecam.'],
-    1: ['Oszuści! Dali mi połowę tego, co to warte.', 'Sprzedali mi coś, co popsuło się po tygodniu. Omijać szerokim łukiem!', 'Potraktowali mnie jak złodzieja. Nigdy więcej!', 'Najgorszy lombard w mieście. Zero szacunku dla klienta.']
+    buyGood: ['Uczciwa wycena, pieniądze od ręki. Polecam każdemu!', 'Pan zna się na rzeczy, wszystko wytłumaczył. 10/10', 'Dostałem więcej, niż dawali gdzie indziej.', 'Szybko, sprawnie i bez kombinowania.', 'Sprzedałem w dziesięć minut, umowa porządnie spisana.', 'Bałem się lombardu, a tu miła obsługa i konkretna cena.'],
+    buyOk: ['Trochę się potargowaliśmy, ale wyszło w porządku.', 'Cena rozsądna jak na lombard, gotówka od razu.', 'Solidnie. Sprawdzili sprzęt i zapłacili, ile mówili.', 'Dogadaliśmy się pośrodku, jestem zadowolony.'],
+    buyLow: ['Potrzebowałem gotówki na szybko, więc wziąłem, ile dali. Mogło być więcej.', 'Obsługa miła, tylko cena niska.', 'Może być. Następnym razem najpierw sprawdzę ceny w sieci.'],
+    sellGood: ['Kupiłem prezent dla żony, stan idealny, cena super.', 'Świetny towar i uczciwa metka. Wrócę!', 'Taniej niż w internecie i można obejrzeć na miejscu.', 'Wszystko działa, jak obiecał właściciel. Polecam.', 'Trafiłem perełkę na półce. Jestem zachwycony.'],
+    sellOk: ['Fajny wybór na półkach, ceny rozsądne.', 'Rzecz zgodna z opisem, dostałem paragon.', 'Dobra obsługa, cena w porządku.', 'Trochę utargowałem i wziąłem. Jest OK.'],
+    sellHigh: ['Ładne, ale przepłaciłem. Potem widziałem taniej.', 'Towar dobry, za to ceny wysokie.', 'Kupiłem, choć mogło być taniej.'],
+    fake: ['Sprzedali mi podróbkę! Omijać szerokim łukiem.', 'W domu okazało się, że to nie oryginał. Wstyd.', 'Zapłaciłem jak za oryginał, a to zwykła kopia.'],
+    pawn: ['Pożyczka pod zastaw w kwadrans, warunki jasne.', 'Uratowali mnie przed wypłatą, wszystko zgodnie z umową.', 'Spokojnie wytłumaczyli odsetki, bez haczyków.', 'Dostałem gotówkę i kwit, wszystko czytelne.'],
+    redeem: ['Wróciłem po zastaw i czekał w idealnym stanie.', 'Oddałem pożyczkę, odebrałem swoje, zero problemów.', 'Profesjonalnie, rzecz bezpieczna w sejfie.'],
+    accuse: ['Posądzili mnie o podróbkę, a to był oryginał. Niemiło.', 'Mam paragon, a i tak patrzyli na mnie jak na oszusta.'],
+    insult: ['Dwa razy podali śmieszną cenę, więc wyszedłem.', 'Oferta tak niska, że aż się zaśmiałem.'],
+    nodeal: ['Nie dogadaliśmy się co do ceny, ale obsługa grzeczna.', 'Inna wizja ceny, bywa. Może następnym razem.', 'Tym razem bez transakcji, za to miło się rozmawiało.', 'Proponowali mniej, niż chciałem. Mają prawo.']
   };
+  /* ocena wynika z tego, co się naprawdę stało: samo targowanie i niska propozycja to nie powód do jedynki */
+  function reviewOf(c) {
+    const d = c.deal, x = rnd(), q = d && d.mv ? d.price / d.mv : 1, wr = c.checks && c.checks.auth && c.checks.auth.wrong;
+    if (d && d.k === 'bought') return q >= .55 ? [.42, x < .78 ? 5 : 4, 'buyGood'] : q >= .3 ? [.36, x < .8 ? 4 : 5, 'buyOk'] : [.3, x < .75 ? 3 : 4, 'buyLow'];
+    if (d && d.k === 'sold') return c.item && c.item.fake && !c.knowsFake ? [.6, x < .7 ? 1 : 2, 'fake'] : q <= 1.08 ? [.42, x < .78 ? 5 : 4, 'sellGood'] : q <= 1.35 ? [.36, x < .8 ? 4 : 5, 'sellOk'] : [.32, x < .8 ? 3 : 2, 'sellHigh'];
+    if (d) return [.42, x < .7 ? 5 : 4, d.k === 'redeem' ? 'redeem' : 'pawn'];
+    if (c.item && c.item.stolen) return null;
+    if (wr) return [.3, x < .7 ? 2 : 3, 'accuse'];
+    if ((c.lowN || 0) >= 2) return [.12, 2, 'insult'];
+    return (c.mood || 0) < 0 ? [.06, x < .3 ? 4 : 3, 'nodeal'] : null;
+  }
   function recordReview(c) {
     if (!c.seed || !['sell', 'buy', 'redeem'].includes(c.kind)) return;
-    const extreme = Math.abs(c.mood || 0) >= 1 && (c.hag || 0) >= 2;
-    if (rnd() > (extreme ? .55 : .34)) return;
-    let s = (c.mood || 0) > 0 ? 4.3 : (c.mood || 0) < 0 ? 1.9 : 3.1;
-    const d = c.deal;
-    if (d && d.k === 'bought') s += d.price / d.mv >= .6 ? .5 : d.price / d.mv < .35 ? -1.2 : 0;
-    if (d && d.k === 'sold') { s += d.price / d.mv <= 1.05 ? .5 : d.price / d.mv > 1.3 ? -1 : 0; if (c.item && c.item.fake && !c.knowsFake) s -= 2.5; }
-    if (d && (d.k === 'pawn' || d.k === 'redeem')) s += .4;
-    if (c.hist && c.hist.rel >= 2) s += .5; if (c.hist && c.hist.rel <= -2) s -= .6;
-    s += (rnd() - .5) * 1.2 + ((S.up.coffee || 0) * .1);
-    const st = clamp(Math.round(s), 1, 5);
-    R().unshift({ id: S.day + '-' + Math.floor(rnd() * 1e6), d: S.day, n: c.name, seed: c.seed, type: c.type, st, txt: pick(RT[st]) });
+    rvClean(); const o = reviewOf(c); if (!o || rnd() > o[0]) return;
+    let st = o[1]; if (st === 3 && ((S.up.coffee || 0) > 1 || (c.hist && c.hist.rel >= 2)) && rnd() < .5) st = 4;
+    const last = R().slice(0, 12).map(r => r.txt), fr = RT[o[2]].filter(t => !last.includes(t));
+    R().unshift({ id: S.day + '-' + Math.floor(rnd() * 1e6), d: S.day, n: c.name, seed: c.seed, type: c.type, st, txt: pick(fr.length ? fr : RT[o[2]]) });
     if (S.revs.length > 60) S.revs.length = 60;
-    if (st <= 2 && rnd() < .5) setTimeout(() => toast('Nowa opinia w internecie: ' + '★'.repeat(st) + ' – sprawdź w laptopie', 'bad'), 1600);
+    if (st <= 2) setTimeout(() => toast('Nowa opinia w internecie: ' + '★'.repeat(st) + ' – sprawdź w laptopie', 'bad'), 1600);
   }
+  /* stare, niesprawiedliwe jedynki i dwójki za samą cenę: raz zostaje co piąta */
+  function rvClean() { if (S.rvC) return; S.rvC = 1; let k = 0; S.revs = R().filter(r => (r.st2 || r.st) > 2 || r.rp || !/grosze|połowę|Targowanie|Najgorszy|złodzieja|podejrzewali|Za drogo|popsuło/.test(r.txt) || ++k % 5 === 0); }
+  window.__rv = { reviewOf, rvClean };
   window.revAvg = function () { const l = R().slice(0, 25); if (!l.length) return 0; return l.reduce((s, r) => s + (r.st2 || r.st), 0) / l.length; };
   const stars = n => `<span class="stars">${'★'.repeat(Math.round(n))}<i>${'★'.repeat(5 - Math.round(n))}</i></span>`;
   const REPLY = {
@@ -10319,7 +10333,7 @@ ${namedH}${ps.length ? `<div class="crm">${ps.slice(0, 40).map(p => { const [k, 
   };
   ACT.revNext = () => { const n = document.querySelector('.rv.todo:not(.just)'); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
   function revAppHTML() {
-    const all = R(), l = all.slice(0, 30), avg = revAvg(), cnt = [5, 4, 3, 2, 1].map(s => all.filter(r => (r.st2 || r.st) === s).length), mx = Math.max(1, ...cnt);
+    rvClean(); const all = R(), l = all.slice(0, 30), avg = revAvg(), cnt = [5, 4, 3, 2, 1].map(s => all.filter(r => (r.st2 || r.st) === s).length), mx = Math.max(1, ...cnt);
     const f = rvFilt(), todo = l.filter(r => !r.rp).length, posTodo = l.filter(r => !r.rp && (r.st2 || r.st) >= 4).length;
     const shown = l.filter(r => rvMatch(r, f) || r.id === ui.rvJust);
     const eff = all.length < 5 ? `Ocena zacznie wpływać na ruch po ${5 - all.length} ${5 - all.length === 1 ? 'opinii' : 'kolejnych opiniach'}.` : (() => { const v = avg >= 4.5 ? 2 : avg >= 4 ? 1 : avg < 2 ? -2 : avg < 2.6 ? -1 : 0; return v > 0 ? `<span class="g">+${v} ${v === 1 ? 'klient' : 'klientów'} dziennie</span> dzięki dobrej ocenie` : v < 0 ? `<span class="r">${v} ${v === -1 ? 'klient' : 'klientów'} dziennie</span> przez słabą ocenę` : 'Ocena nie zmienia liczby klientów. Od 4,0 przyjdzie ich więcej.'; })();
