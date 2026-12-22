@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="8f86397476">
+<meta name="build" content="196f0a0fb7">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6438,7 +6438,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '8f86397476';
+const BUILD = '196f0a0fb7';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -13012,6 +13012,65 @@ ${A ? `<div class="g2v"><button class="o" data-a="g2v" data-v="0">Oryginał</but
   const _ek = ekipaHTML; ekipaHTML = function () { const h = _ek.apply(this, arguments); const B = `<button class="btn admgo wide" data-a="admOpen">${icon('shield')} Panel admina</button>`; if (isAdm() && /Profil ›/.test(h)) return h.replace(/(Profil ›<\/span><\/div>)/, '$1' + B); return isAdm() ? h.replace('<button class="btn ghost" data-a="netLogout">', `<button class="btn admgo" data-a="admOpen">${icon('shield')} Panel admina</button><button class="btn ghost" data-a="netLogout">`) : h; };
   ACT.admOpen = async () => { try { save(); if (NET.on && NET.pending && NET.pending.length) await netFlush(); } catch (e) { } location.href = 'admin.html'; };
   const _lo = ACT.netLogout; ACT.netLogout = function () { put(null); NET.isAdmin = false; asked = null; return _lo.apply(this, arguments); };
+})();
+</script>
+<style>
+/* ===== Ustawienia v2 ===== */
+.sheet.stx { padding: 18px 16px calc(20px + var(--safe-b)); text-align: left; } .sheet.stx.still { animation: none; } .ov.still { animation: none; }
+.stx .sth { display: flex; align-items: center; min-height: 40px; margin: 0 48px 14px 2px; font: 800 26px/1.1 var(--bd); letter-spacing: -.5px; color: var(--tx); }
+.stx h4 { margin: 20px 2px 8px; font: 700 15px var(--bd); color: var(--mut); }
+.st3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.sta { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; min-height: 104px; padding: 13px; border-radius: 16px; background: #17130e; box-shadow: inset 0 0 0 1px rgba(255, 240, 210, .08); color: var(--mut); text-align: left; transition: background .2s, color .2s; } .sta .ic { width: 25px; height: 25px; } .sta b { display: block; font: 700 15px/1.2 var(--bd); color: inherit; } .sta small { font: 500 13px/1.3 var(--bd); opacity: .8; }
+.sta.on { background: linear-gradient(165deg, #f5d98f, #d6a243); color: #2a1a06; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 6px 14px rgba(0, 0, 0, .28); }
+.stseg { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px; border-radius: 14px; background: #17130e; box-shadow: inset 0 0 0 1px rgba(255, 240, 210, .08); } .stseg i { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 11px; background: #4a3b27; box-shadow: inset 0 1px 0 rgba(255, 230, 180, .2); transform: translateX(calc(var(--k) * 100%)); transition: transform .28s cubic-bezier(.2, .9, .3, 1); } .stseg button { position: relative; min-height: 44px; font: 650 15px var(--bd); color: var(--mut); } .stseg button.on { color: #fff4d8; } .stseg button:disabled { opacity: 1; }
+.stn { margin: 8px 2px 0; font: 500 13.5px/1.45 var(--bd); color: var(--mut); }
+.stl { border-radius: 16px; background: #17130e; box-shadow: inset 0 0 0 1px rgba(255, 240, 210, .08); overflow: hidden; } .stl + .stl { margin-top: 9px; }
+.str { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 58px; padding: 10px 14px; text-align: left; color: var(--tx); } .str + .str { border-top: 1px solid rgba(255, 240, 210, .07); } .str > .ic { width: 22px; height: 22px; color: var(--brass2); } .str > span { flex: 1; min-width: 0; } .str b { display: block; font: 650 15.5px/1.25 var(--bd); } .str small { display: block; margin-top: 2px; font: 500 13px/1.35 var(--bd); color: var(--mut); overflow-wrap: anywhere; } .str .go { width: 18px; height: 18px; color: var(--mut); transform: rotate(90deg); } .str:active { background: rgba(255, 240, 210, .05); }
+.str.bad b, .str.bad > .ic { color: #ff9a86; } .str.bad.sure { background: #5a1f17; } .str.bad.sure :is(b, small, .ic) { color: #ffe1da; }
+.stl.adm { background: #143826; box-shadow: inset 0 0 0 1px #2c7350; } .stl.adm .str > .ic, .stl.adm small { color: #a9e6c3; }
+.stsw { flex: none; position: relative; width: 50px; height: 30px; border-radius: 99px; background: #3b3328; transition: background .2s; } .stsw::after { content: ''; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #efe7d6; transition: transform .25s cubic-bezier(.2, .9, .3, 1); } .stsw.on { background: #d6a243; } .stsw.on::after { transform: translateX(20px); }
+@media (min-width: 980px) { .ov.low:has(.stx) { align-items: center; } .sheet.stx { border-radius: 22px; max-width: 480px; } }
+/* wydarzenia od admina */
+.ann.annfx { flex-wrap: wrap; background: linear-gradient(90deg, #1b4a35, #17382a); border-color: #35805a; } .ann.annfx > .ic { color: #a9f0c4; } .ann .fxs { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .ann .fxs span { padding: 3px 9px; border-radius: 99px; background: rgba(0, 0, 0, .3); font: 650 13px var(--bd); color: #d5f7e1; } .ann .fxs .btn { margin-left: auto; min-height: 38px; }
+</style>
+<script>
+/* ===== Ustawienia v2 i wydarzenia od admina ===== */
+(function () {
+  let shown = false, top = 0;
+  const R = (a, i, t, d, end = icon('up', 'go'), cls = '') => `<${a ? `button data-a="${a}"` : 'div'} class="str ${cls}">${icon(i)}<span><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span>${end}</${a ? 'button' : 'div'}>`;
+  function settingsHTML(adm) {
+    const co = typeof NET !== 'undefined' && NET.on, snd = S.set.snd, D = Object.keys(DIFF), id = diffId(), u = typeof NET !== 'undefined' && NET.user;
+    const T = (a, i, n, on, off) => `<button class="sta ${on ? 'on' : ''}" data-a="${a}" role="switch" aria-checked="${!!on}">${icon(i)}<span><b>${n}</b><small>${off || (on ? 'Włączone' : 'Wyłączone')}</small></span></button>`;
+    const acc = typeof netConfigured === 'function' && netConfigured() ? (u ? R('stProfile', 'user', esc(NET.nick || u.email || 'Moje konto'), CLOUD.err ? esc(CLOUD.err) : co ? 'Grasz w ekipie: ' + esc(NET.shop.name) : CLOUD.last ? 'Zapis na koncie o ' + new Date(CLOUD.last).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }) : 'Zapis na koncie') : R('clOpen', 'save', 'Zapisz postęp na koncie', 'Zagrasz dalej na każdym urządzeniu')) : '';
+    return `<div class="ov low ${shown ? 'still' : ''}" data-a="closeOver"><div class="sheet card stx ${shown ? 'still' : ''}"><button class="x" data-a="closeOver" aria-label="Zamknij">${icon('x')}</button><div class="sth" role="heading" aria-level="2">Ustawienia</div>
+${adm ? `<div class="stl adm">${R('admOpen', 'shield', 'Panel admina', 'Gracze, lombardy i wydarzenia')}</div>` : ''}${acc ? `<div class="stl">${acc}</div>` : ''}
+<h4>Dźwięk</h4><div class="st3">${T('snd', snd ? 'vol' : 'mute', 'Efekty', snd)}${T('voice', 'users', 'Głosy', snd && S.set.voice !== false, snd ? '' : 'Dźwięk wyłączony')}${T('music', 'play', 'Muzyka', snd && S.set.music, snd ? '' : 'Dźwięk wyłączony')}</div>
+<h4>Poziom trudności</h4><div class="stseg" style="--k:${D.indexOf(id)}" role="radiogroup"><i></i>${D.map(k => `<button class="${k === id ? 'on' : ''}" data-a="diffSet" data-v="${k}" role="radio" aria-checked="${k === id}" ${co ? 'disabled' : ''}>${DIFF[k].n}</button>`).join('')}</div><p class="stn">${co ? 'W ekipie zawsze gracie na poziomie Normalnym.' : esc(DIFF[id].d)}</p>
+<h4>Gra</h4><div class="stl">${R('fastToggle', 'ff', 'Szybkie dokumenty', 'Umowy, podpis, pieczątka i płatności robią się same', `<span class="stsw ${fastOn() ? 'on' : ''}" style="flex:none"></span>`)}${R('stHow', 'info', 'Jak grać')}${isStandalone() ? '' : R('instFromSettings', 'plus', 'Dodaj do ekranu głównego', 'Gra otworzy się jak aplikacja')}</div>
+<div class="stl" style="margin-top:9px">${R('reset', 'repeat', ui.confirmReset ? 'Stuknij jeszcze raz, żeby skasować' : 'Zacznij od nowa', ui.confirmReset ? 'Dzień ' + S.day + ', kasa i cały towar przepadną' : co ? 'Niedostępne w ekipie' : 'Kasuje cały postęp gry solo', '', 'bad ' + (ui.confirmReset ? 'sure' : ''))}</div></div></div>`;
+  }
+  const _ov = overlayHTML; overlayHTML = function () { const h = _ov.apply(this, arguments); if (!ui.settings || !h.includes('<h3>Ustawienia</h3>')) return h; const s = settingsHTML(h.includes('admrow')); return s; };
+  const _r = render; render = function () { const e = document.querySelector('.stx'); top = e ? e.scrollTop : 0; const o = _r.apply(this, arguments), n = document.querySelector('.stx'); if (n && n !== e && e) n.scrollTop = top; shown = !!n; return o; };
+  ACT.diffSet = v => { if (!DIFF[v] || (NET && NET.on) || v === diffId()) return; S.diff = v; sfx('tick'); save(); render(); };
+  ACT.stHow = () => { ui.settings = false; ACT.howto(); }; ACT.stProfile = () => { ui.settings = false; ACT.tab('ekipa'); if (!NET.on) ACT.sheetProfile(); };
+  for (const k of ['voice', 'music']) { const f = ACT[k]; ACT[k] = function () { if (!S.set.snd) { S.set.snd = true; if (k === 'voice') S.set.voice = true; else S.set.music = true; musicStart(); save(); render(); return; } return f.apply(this, arguments); }; }
+
+  /* ---- wydarzenia: panel admina dopisuje do ogłoszenia znacznik [[x2,k3,m20,g5000,t…]] ---- */
+  const FX = { x: 0, k: 0, m: 0, g: 0, t: 0, i: '' }, live = () => ANN && (!FX.t || Date.now() < FX.t), solo = () => !S.challenge && !(typeof NET !== 'undefined' && NET.on), cap = (v, a, b) => Math.max(a, Math.min(b, v || 0));
+  function read() {
+    Object.assign(FX, { x: 0, k: 0, m: 0, g: 0, t: 0, i: '' }); if (!ANN) return; if (ANN._raw == null) { ANN._raw = ANN.text; const q = /\s*\[\[([a-z0-9,]*)\]\]\s*$/i.exec(ANN.text); if (q) { ANN.fx = q[1]; ANN.text = ANN.text.slice(0, q.index); } }
+    for (const p of (ANN.fx || '').split(',')) { const k = p[0], v = p.slice(1); if (k === 't') FX.t = parseInt(v, 36) * 60000 || 0; else if (k === 'i') FX.i = v; else if (k in FX) FX[k] = parseInt(v, 10) || 0; } FX.x = cap(FX.x, 0, 3); FX.k = cap(FX.k, 0, 5); FX.m = cap(FX.m, 0, 50); FX.g = cap(FX.g, 0, 1e6);
+  }
+  const key = () => 'g' + (FX.i || (FX.i || (FX.i || hashStr(ANN._raw + ANN.at)))), got = () => { try { return (localStorage.getItem('lombard-gifts') || '').split(',').includes(key()); } catch (e) { return true; } };
+  const left = () => { const m = Math.max(1, Math.round((FX.t - Date.now()) / 60000)); return m < 60 ? m + ' min' : m < 2880 ? Math.round(m / 60) + ' godz.' : Math.round(m / 1440) + ' dni'; };
+  const _la = loadAnnouncement; loadAnnouncement = async function () { const a = ANN; ANN = null; await _la.apply(this, arguments); if (!ANN && a && navigator.onLine === false) ANN = a; read(); if (a || ANN) render(); };
+  const _an = annHTML; annHTML = function () { read(); if (ANN && ANN.fx != null && !live()) return ''; const h = _an.apply(this, arguments); if (!h || !ANN.fx) return h; const c = []; if (FX.x > 1) c.push(FX.x === 2 ? 'Podwójne XP' : 'Potrójne XP'); if (FX.k) c.push('+' + FX.k + ' klientów dziennie'); if (FX.m) c.push('Kupujący płacą +' + FX.m + '%'); if (FX.t) c.push('Jeszcze ' + left()); const gift = FX.g && !got() ? `<button class="btn main sm" data-a="fxGift">Odbierz ${fmt(FX.g)}</button>` : ''; if (!c.length && !gift) return h; return h.replace('<div class="ann"', '<div class="ann annfx"').replace(/<\/div>$/, `<div class="fxs">${c.map(x => `<span>${x}</span>`).join('')}${gift}</div></div>`); };
+  ACT.fxGift = () => { if (!ANN || !live() || !FX.g || got()) return; if (!solo()) { toast('Prezent odbierzesz w grze solo', 'bad'); return; } try { const l = (localStorage.getItem('lombard-gifts') || '').split(',').filter(Boolean).slice(-30); l.push(key()); localStorage.setItem('lombard-gifts', l.join(',')); } catch (e) { return; } S.money += FX.g; sfx('cash'); try { coinBurst(12); } catch (e) { } toast('Prezent: +' + fmt(FX.g), 'gold'); save(); render(); };
+  const _gx = gainXP; gainXP = function (x) { return _gx.call(this, live() && FX.x > 1 && !S.challenge ? x * FX.x : x); };
+  const _vp = visitorsPerDay; visitorsPerDay = function () { return _vp.apply(this, arguments) + (live() && solo() ? FX.k : 0); };
+  const _mb = makeBuyer; makeBuyer = function () { const c = _mb.apply(this, arguments); if (c && c.kind === 'buy' && live() && FX.m && !S.challenge && !c.knowsFake) c.max = nice(c.max * (1 + FX.m / 100)); return c; };
+  setInterval(() => { if (!document.hidden) loadAnnouncement(); }, 8 * 60 * 1000); setTimeout(() => loadAnnouncement(), 1500);
+  window.__fx = FX;
 })();
 </script>
 <script>bootEnd();</script>
