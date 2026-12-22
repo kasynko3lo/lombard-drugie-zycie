@@ -8427,7 +8427,7 @@ ACT.ctrSigClear = () => { const k = ui.ctr; if (!k) return; k.sig = []; k.sigLen
 ACT.ctrSign2 = () => {
   const k = ui.ctr, c = S.cust; if (!k || k.step !== 'form' || (k.sigLen || 0) < .35) return;
   k.step = 'sign'; sfx('stamp'); render();
-  setTimeout(() => { if (ui.ctr !== k) return; k.step = 'pay'; k.give = []; render(); }, 1500);
+  setTimeout(() => { if (ui.ctr !== k) return; if (window.handsOn && handsOn()) { k.wst = 1; render(); return; } k.step = 'pay'; k.give = []; render(); }, 1500);
 };
 ACT.ctrCash = v => { const k = ui.ctr; if (!k || k.step !== 'pay') return; k.give.push(+v); sfx('cash'); render(); };
 ACT.ctrCashUndo = () => { const k = ui.ctr; if (!k) return; k.give.pop(); sfx('tick'); render(); };
@@ -8632,7 +8632,7 @@ function fastKick() {
   const _ov = overlayHTML;
   overlayHTML = function () {
     const h = _ov.apply(this, arguments); if (!ui.settings) return h;
-    return h.replace('<button class="row" data-a="help">', `<button class="row" data-a="fastToggle">${icon('ff')}<span>Szybkie dokumenty</span><b>${fastOn() ? 'Włączone' : 'Wyłączone'}</b></button><p class="hint">Dowód sprawdzasz sam, a umowa, podpis, liczenie gotówki i paragon robią się automatycznie.</p><button class="row" data-a="help">`);
+    return h.replace('<button class="row" data-a="help">', `<button class="row" data-a="fastToggle">${icon('ff')}<span>Szybkie dokumenty</span><b>${fastOn() ? 'Włączone' : 'Wyłączone'}</b></button><p class="hint">Dowód sprawdzasz sam, a umowa, podpis, liczenie gotówki, terminal i paragon robią się automatycznie. Bez pieczątek, tarczy sejfu, pakowania paczek, śrub i rolety.</p><button class="row" data-a="help">`);
   };
 })();
 
@@ -10920,7 +10920,9 @@ ${B.cams ? `<button class="btn main wide" data-a="biCam">📹 Obejrzyj nagranie 
   function webDaily() {
     const w = W();
     w.orders.forEach(o => {
-      if (o.st === 'sent' && S.day > o.sent) {
+      if (o.st === 'sent' && S.day > o.sent && o.wrong) { o.st = 'cancel'; o.wrong = 0; o.it.days = 0; S.shelf.unshift(o.it); S.rep = clamp((S.rep || 0) - 1, 0, 100); toast('Sprzedajemy.pl: zły adres na paczce. ' + itemName(o.it) + ' wraca na półkę, reputacja −1', 'bad'); }
+      else if (o.st === 'sent' && S.day > o.sent) {
+        if (o.brk && !o.brkd) { o.brkd = 1; if (rnd() < o.brk) { const w = nice(o.price * .3); if (o.ins) toast('Sprzedajemy.pl: towar uszkodził się w drodze, ale ubezpieczenie pokryło ' + fmt(w), 'gold'); else { o.price -= w; toast('Sprzedajemy.pl: za mało folii, towar uszkodził się w drodze. Kupujący dostał zwrot ' + fmt(w), 'bad'); } } }
         if (!o.ins && rnd() < .1) { o.st = 'scam'; toast('Sprzedajemy.pl: ' + o.buyer + ' twierdzi, że paczka nie doszła. Bez ubezpieczenia platforma zwróciła mu pieniądze.', 'bad'); }
         else { o.st = 'done'; S.money += o.price; S.dayLog.earned += o.price; const prof = o.price - (o.it.paid || 0); S.stats.sold++; S.stats.profit += prof; S.dayLog.profit += prof; gainXP(Math.max(10, prof * .6)); toast('Sprzedajemy.pl: wypłata ' + fmt(o.price) + ' za ' + itemName(o.it), 'good'); if (typeof qEvent === 'function') qEvent('sell', { prof }); }
       } else if (o.st === 'pack' && S.day - o.day >= 2) { o.st = 'cancel'; S.shelf.unshift(o.it); S.rep = clamp((S.rep || 0) - 2, 0, 100); toast('Sprzedajemy.pl: nie wysłałeś paczki na czas – zamówienie anulowane, reputacja −2', 'bad'); }
@@ -11895,6 +11897,290 @@ ${row('Nr ' + num, 'Kasa 1')}<span class="ft">${esc(foot())}</span>${bars('p' + 
   });
   const stop = () => { if (!dg) return; dg = null; const p = $id('rc3p'); if (p) p.style.transform = ''; };
   document.addEventListener('pointerup', stop); document.addEventListener('pointercancel', stop);
+})();
+</script>
+<style>
+/* ===== RĘCZNA ROBOTA: rozbiórka, paczki, pieczątka, przelew, sejf, metki, roleta, młotek ===== */
+.mx { max-width: 420px; text-align: center !important; user-select: none; -webkit-user-select: none; }
+.mx h2 { margin: 0 0 4px; } .mx .sub { margin: 0 0 12px; font: 400 13.5px/1.45 var(--bd); color: var(--mut); } .mx .sub b { color: var(--tx); }
+.mxst { display: flex; gap: 5px; margin: 0 0 12px; } .mxst i { flex: 1; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .1); } .mxst i.on { background: var(--brass); }
+.mxno { display: block; margin: 10px auto 0; padding: 6px 10px; color: var(--mut); font: 500 13px var(--bd); text-decoration: underline; }
+/* suwak „przesuń, żeby potwierdzić” */
+.sld { position: relative; height: 56px; border-radius: 16px; background: rgba(0, 0, 0, .35); border: 1px solid var(--line2); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.sld .fill { position: absolute; inset: 0 auto 0 0; width: 56px; background: linear-gradient(90deg, #2c8a52, #3cbf6a); opacity: .85; }
+.sld .kn { position: absolute; left: 4px; top: 4px; width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; background: linear-gradient(180deg, #f1cf7c, #c9983c); color: #2a1c06; font: 800 22px var(--bd); box-shadow: 0 3px 8px rgba(0, 0, 0, .45); animation: sldHint 2.4s ease-in-out infinite; }
+.sld.drag .kn { animation: none; } @keyframes sldHint { 0%, 60%, 100% { transform: none; } 75% { transform: translateX(9px); } }
+.sld span { position: absolute; inset: 0; display: grid; place-items: center; padding-left: 50px; font: 600 14.5px var(--bd); color: var(--tx); pointer-events: none; }
+/* rozbiórka */
+.duo { position: relative; height: 236px; margin: 0 0 12px; border-radius: 14px; overflow: hidden; touch-action: none; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .06) 0 1px, transparent 1px 22px), repeating-linear-gradient(90deg, rgba(255, 255, 255, .06) 0 1px, transparent 1px 22px), linear-gradient(160deg, #1f5a52, #143c38); box-shadow: inset 0 0 0 5px rgba(0, 0, 0, .2); }
+.duo > .art { position: absolute; left: 50%; top: 50%; width: 176px; height: 176px; margin: -88px 0 0 -88px; transition: opacity .3s, transform .3s; }
+.scw { position: absolute; width: 52px; height: 52px; margin: -26px 0 0 -26px; padding: 0; border: 0; background: none; border-radius: 50%; touch-action: none; }
+.scw::before { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: conic-gradient(var(--brass) calc(var(--p, 0) * 1turn), rgba(255, 255, 255, .22) 0); -webkit-mask: radial-gradient(circle, transparent 18px, #000 19px); mask: radial-gradient(circle, transparent 18px, #000 19px); }
+.scw svg { position: absolute; inset: 11px; width: 30px; height: 30px; transform: rotate(calc(var(--p, 0) * -1080deg)) scale(calc(1 + var(--p, 0) * .25)); filter: drop-shadow(0 calc(1px + var(--p, 0) * 6px) 3px rgba(0, 0, 0, .5)); }
+.scw.out { pointer-events: none; animation: scwOut .5s cubic-bezier(.4, 0, .8, .6) forwards; } .scw.out::before { opacity: 0; }
+@keyframes scwOut { 40% { transform: translateY(-26px) rotate(-90deg); opacity: 1; } 100% { transform: translateY(150px) rotate(200deg); opacity: 0; } }
+.dupart { position: absolute; left: 0; right: 0; bottom: 10px; margin: auto; width: max-content; max-width: 90%; padding: 6px 14px; border-radius: 10px; background: rgba(0, 0, 0, .55); color: #fff; font: 600 14px var(--bd); }
+.dupop { position: absolute; left: 0; right: 0; top: 40%; text-align: center; font: 900 25px var(--hd); text-shadow: 0 2px 8px rgba(0, 0, 0, .7); animation: dupop .7s ease both; pointer-events: none; }
+@keyframes dupop { 0% { opacity: 0; transform: scale(.5); } 30% { opacity: 1; transform: scale(1.15); } 100% { opacity: 0; transform: translateY(-34px); } }
+.dug { position: relative; height: 26px; margin: 0 0 12px; border-radius: 9px; overflow: hidden; background: linear-gradient(90deg, #8a3328, #a8752a 28%, #2f8f55 43%, #45c67a 50%, #2f8f55 57%, #a8752a 72%, #8a3328); }
+.dug i { position: absolute; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: #fff; box-shadow: 0 0 8px #fff, 0 0 0 1px rgba(0, 0, 0, .4); }
+.dul { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 12px; } .dul span { padding: 4px 10px; border-radius: 9px; background: rgba(255, 255, 255, .06); font: 600 12.5px var(--bd); color: var(--mut); } .dul .g { background: rgba(60, 191, 106, .18); color: #8ff0b6; } .dul .m { background: rgba(214, 169, 74, .18); color: #f1cf7c; } .dul .b { background: rgba(255, 90, 74, .16); color: #ff9d90; }
+/* paczka */
+.pks { position: relative; height: 230px; margin: 0 0 12px; border-radius: 14px; overflow: hidden; background: linear-gradient(180deg, #4a3a2a, #2e2318); touch-action: none; }
+.pkb { position: absolute; left: 50%; top: 24px; width: 230px; height: 180px; margin-left: -115px; border-radius: 6px; background: linear-gradient(160deg, #c99a5c, #9a6c38); box-shadow: 0 14px 24px rgba(0, 0, 0, .45), inset 0 0 0 2px #7a5228; }
+.pkin { position: absolute; inset: 14px; border-radius: 3px; background: #4a3018; box-shadow: inset 0 6px 16px rgba(0, 0, 0, .6); overflow: hidden; }
+.pkin .art { position: absolute; left: 50%; top: 50%; width: 124px; height: 124px; margin: -62px 0 0 -62px; }
+.pkw { position: absolute; inset: -4px; background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .5) 0 1.5px, rgba(200, 228, 245, .13) 2.5px 6px, rgba(255, 255, 255, .03) 7px) 0 0 / 18px 18px; animation: pkw .3s ease both; }
+@keyframes pkw { from { opacity: 0; transform: translateY(-60px) rotate(-6deg); } }
+.pklid { position: absolute; inset: 0; border-radius: 6px; background: linear-gradient(90deg, #b98b52 0 calc(50% - 1px), #6e4a22 calc(50% - 1px) calc(50% + 1px), #b0824a calc(50% + 1px)); box-shadow: inset 0 0 0 2px #7a5228; animation: pklid .35s ease both; } @keyframes pklid { from { transform: scaleX(1.5); opacity: 0; } }
+.pktape { position: absolute; left: 0; top: 50%; height: 30px; margin-top: -15px; width: calc(var(--t, 0) * 100%); background: linear-gradient(180deg, #dcc48e, #c9ae72); opacity: .93; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
+.pkroll { position: absolute; top: 50%; left: calc(var(--t, 0) * 100%); width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: radial-gradient(circle, #6e4a22 0 8px, #efe0b8 9px 13px, #cbb079 14px); box-shadow: 0 4px 10px rgba(0, 0, 0, .5); }
+.pklab { position: absolute; right: 14px; bottom: 14px; padding: 6px 9px; background: #fff; color: #1c1c1e; text-align: left; font: 500 10.5px/1.35 var(--bd); border-radius: 2px; box-shadow: 0 2px 5px rgba(0, 0, 0, .35); animation: stamp .3s cubic-bezier(.2, 1.6, .4, 1) both; } .pklab b { display: block; font-size: 11.5px; }
+.pkord { margin: 0 0 10px; padding: 9px 12px; border-radius: 10px; background: rgba(255, 255, 255, .06); font: 500 13.5px/1.45 var(--bd); text-align: left; } .pkord small { display: block; color: var(--mut); font: 600 11.5px var(--bd); }
+.pkls { display: grid; gap: 8px; } .pkls button { padding: 9px 12px; border-radius: 6px; border: 0; background: #fbfbfb; color: #1c1c1e; text-align: left; font: 500 13.5px/1.4 var(--bd); } .pkls b { display: block; }
+.pkm { position: relative; height: 12px; margin: 0 0 5px; border-radius: 6px; background: rgba(255, 255, 255, .1); overflow: hidden; } .pkm i { position: absolute; inset: 0 auto 0 0; border-radius: 6px; transition: width .25s, background .25s; } .pkml { margin: 0 0 12px; font: 600 12.5px var(--bd); color: var(--mut); }
+@media (max-height: 740px) { .mxpk .pks { height: 168px; } .mxpk .pkb { top: 12px; height: 144px; } .mxpk .sub { margin-bottom: 8px; } }
+/* pieczątka */
+.ctrm.stm .paper { position: relative; cursor: crosshair; touch-action: manipulation; }
+.stimp { position: absolute; width: 128px; margin: -40px 0 0 -64px; padding: 6px 4px; border: 3px double #b0282e; border-radius: 7px; color: #b0282e; text-align: center; font: 800 12px/1.25 var(--bd); mix-blend-mode: multiply; opacity: .86; pointer-events: none; transform: rotate(var(--r)); }
+.stimp small { display: block; font: 600 9.5px/1.3 var(--bd); }
+.sttool { position: absolute; width: 74px; margin: -112px 0 0 -37px; z-index: 5; pointer-events: none; animation: stHit .55s cubic-bezier(.5, 0, .6, 1) both; }
+@keyframes stHit { 0% { transform: translateY(-90px); opacity: 0; } 35% { transform: translateY(-46px); opacity: 1; } 55%, 68% { transform: translateY(36px) scaleY(.94); opacity: 1; } 100% { transform: translateY(-70px); opacity: 0; } }
+.strow { display: flex; align-items: center; justify-content: center; gap: 12px; } .strow svg { width: 40px; } .strow p { margin: 0; font: 600 14px/1.4 var(--bd); color: var(--tx); text-align: left; } .strow small { display: block; font-weight: 400; color: var(--mut); }
+/* sejf */
+.sfx { position: relative; width: 250px; height: 250px; margin: 0 auto 12px; border-radius: 20px; background: linear-gradient(145deg, #636a72, #2d3137); box-shadow: 0 14px 28px rgba(0, 0, 0, .5), inset 0 0 0 3px #1b1e21, inset 0 0 0 10px rgba(255, 255, 255, .05); perspective: 800px; touch-action: none; }
+.sfin { position: absolute; inset: 20px; border-radius: 8px; background: linear-gradient(180deg, #0c0d0f, #1b1e22); box-shadow: inset 0 8px 24px #000; display: grid; place-items: center; } .sfin .art { width: 140px; height: 140px; }
+.sfdr { position: absolute; inset: 16px; border-radius: 12px; background: linear-gradient(145deg, #7a828b, #3c4147); box-shadow: inset 0 0 0 2px #23272b; transform-origin: 0 50%; transition: transform .8s cubic-bezier(.4, 0, .2, 1); backface-visibility: hidden; } .sfx.open .sfdr { transform: rotateY(-108deg); }
+.sfdl { position: absolute; left: 50%; top: 50%; width: 176px; height: 176px; margin: -88px 0 0 -88px; border-radius: 50%; cursor: grab; } .sfdl svg { width: 100%; height: 100%; display: block; }
+.sfpt { position: absolute; left: 50%; top: 12px; width: 0; height: 0; margin-left: -8px; border: 8px solid transparent; border-top: 13px solid #ff5a4a; border-bottom: 0; z-index: 2; }
+.sfcode { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 0 0 12px; font: 600 13px var(--bd); color: var(--mut); } .sfcode b { min-width: 46px; padding: 5px 8px; border-radius: 9px; background: rgba(255, 255, 255, .07); border: 1px solid var(--line2); font: 800 19px var(--hd); color: var(--tx); } .sfcode b.now { border-color: var(--brass); color: var(--brass2); } .sfcode b.ok { background: rgba(60, 191, 106, .2); color: #8ff0b6; }
+.sfin.give .art { animation: sfGive .6s ease-in forwards; } @keyframes sfGive { 30% { transform: scale(1.15); } 100% { transform: translateY(-260px) scale(.5); opacity: 0; } }
+/* metka na przedmiocie */
+.sheet .hero { position: relative; }
+.htag { position: absolute; right: -44px; bottom: 2px; z-index: 2; min-width: 88px; padding: 9px 12px 7px 24px; background: linear-gradient(180deg, #fff6d8, #f0dca0); color: #33240c; text-align: center; clip-path: polygon(13px 0, 100% 0, 100% 100%, 13px 100%, 0 50%); transform: rotate(-7deg); transform-origin: 8px 50%; }
+.htag::before { content: ''; position: absolute; left: 11px; top: 50%; width: 7px; height: 7px; margin-top: -4px; border-radius: 50%; background: #1c1510; } .htag b { display: block; font: 900 17px/1.1 var(--hd); white-space: nowrap; } .htag small { font: 600 9.5px var(--bd); opacity: .75; }
+.htag.sw { animation: htagSw .6s ease; } @keyframes htagSw { 0% { transform: rotate(-26deg) scale(1.2); } 40% { transform: rotate(6deg); } 70% { transform: rotate(-12deg); } 100% { transform: rotate(-7deg); } }
+.tgm { margin: 10px 2px 0; } .tgm .b { position: relative; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #3cbf6a, #d6a94a 48%, #d0473a); } .tgm .b i { position: absolute; top: -4px; width: 5px; height: 16px; margin-left: -2px; border-radius: 3px; background: #fff; box-shadow: 0 0 4px rgba(0, 0, 0, .7); transition: left .12s; } .tgm p { margin: 8px 0 0; font: 600 13px/1.35 var(--bd); color: var(--tx); }
+/* roleta */
+.shx { position: relative; height: 330px; margin: 0 0 12px; border-radius: 12px; overflow: hidden; touch-action: none; background: linear-gradient(180deg, #1c2433, #2d3242 70%, #3b3a40 70%); }
+.shx .sg { position: absolute; left: 14px; right: 14px; top: 12px; height: 40px; border-radius: 6px; background: #14110d; display: grid; place-items: center; font: 900 22px var(--hd); letter-spacing: 4px; color: #ff6a50; text-shadow: 0 0 12px #ff5030; transition: color .4s, text-shadow .4s; z-index: 3; } .shx.shut .sg { color: #4a3632; text-shadow: none; }
+.shx .wn { position: absolute; left: 22px; right: 22px; top: 52px; bottom: 30px; background: linear-gradient(180deg, #ffd98a, #e2a650); overflow: hidden; box-shadow: inset 0 0 0 6px #3a2a1a; }
+.shx .wn .sh { position: absolute; left: 6px; right: 6px; height: 5px; background: #6b4a26; } .shx .wn .it { position: absolute; width: 54px; height: 54px; }
+.shx .op { position: absolute; left: 50%; top: 14px; margin-left: -48px; width: 96px; padding: 4px 0; border-radius: 5px; background: #2f8f55; color: #fff; font: 800 12px var(--bd); text-align: center; z-index: 1; }
+.shrl { position: absolute; left: 16px; right: 16px; top: 52px; height: calc((100% - 82px) * var(--s, 0) + 22px); z-index: 2; background: repeating-linear-gradient(180deg, #9aa1aa 0 2px, #7d858f 3px 9px, #5b626b 11px 12px); background-position: 0 100%; box-shadow: 0 8px 14px rgba(0, 0, 0, .5); }
+.shrl i { position: absolute; left: 0; right: 0; bottom: 0; height: 22px; background: linear-gradient(180deg, #5a616a, #3a3f46); cursor: grab; } .shrl i::after { content: ''; position: absolute; left: 50%; top: 7px; width: 74px; height: 8px; margin-left: -37px; border-radius: 4px; background: var(--brass); }
+.shlk { position: absolute; left: 50%; bottom: 24px; margin-left: -20px; width: 40px; z-index: 4; animation: stamp .35s cubic-bezier(.2, 1.6, .4, 1) both; }
+.summ.zr { animation: zrIn .6s cubic-bezier(.2, .9, .3, 1) both; } @keyframes zrIn { from { transform: translateY(60px); clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 -20px 0); } }
+.summ.zr .rows > div { animation: zrRow .3s ease both; } .summ.zr .rows > div:nth-child(1) { animation-delay: .45s; } .summ.zr .rows > div:nth-child(2) { animation-delay: .7s; } .summ.zr .rows > div:nth-child(3) { animation-delay: .95s; } .summ.zr .rows > div:nth-child(4) { animation-delay: 1.3s; } @keyframes zrRow { from { opacity: 0; transform: translateX(-12px); } }
+/* młotek */
+.gvl { position: relative; height: 74px; margin: 10px 0 0; } .gvl svg { position: absolute; left: 50%; top: 0; width: 150px; height: 74px; margin-left: -75px; overflow: visible; } .gvl .hm { transform-origin: 118px 60px; transform: rotate(18deg); } .gvl.k .hm { animation: gvK .4s ease; } .gvl.s .hm { animation: gvS .5s cubic-bezier(.5, 0, .7, 1); } 
+@keyframes gvK { 40% { transform: rotate(-12deg); } 60% { transform: rotate(-9deg); } } @keyframes gvS { 0% { transform: rotate(50deg); } 55%, 65% { transform: rotate(-13deg); } }
+.labid > div.lead { position: relative; } .labid > div.lead::after { content: '✋'; position: absolute; right: -2px; top: -12px; font-size: 19px; animation: padUp .3s cubic-bezier(.2, 1.6, .4, 1); } @keyframes padUp { from { transform: translateY(18px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sld .kn, .summ.zr, .summ.zr .rows > div { animation: none; } }
+</style>
+<script>
+/* ===== RĘCZNA ROBOTA: osiem mechanik zamiast „kliknij i gotowe” ===== */
+(function () {
+  const hands = () => docsOn() && !fastOn();
+  window.handsOn = hands;
+  const noise = (f, d, v = .02, t = 'square') => { try { tone(f, d, t, v); } catch (e) { } };
+  const ov = (inner, cls = '') => { const f = ui.mxOpen === cls ? ' noanim' : ''; ui.mxOpen = cls; return `<div class="ov mini${f}"><div class="card modal mx ${cls}">${inner}</div></div>`; };
+  const steps = (n, i) => `<div class="mxst">${Array.from({ length: n }, (_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>`;
+  const STAMP = '<svg viewBox="0 0 74 110" aria-hidden="true"><ellipse cx="37" cy="18" rx="17" ry="16" fill="#8a4a24" stroke="#4a2410" stroke-width="2"/><ellipse cx="32" cy="12" rx="6" ry="4" fill="#fff" opacity=".25"/><path d="M29 32h16l4 40H25z" fill="#7a3f1c" stroke="#4a2410" stroke-width="2"/><rect x="8" y="72" width="58" height="22" rx="4" fill="#33373d" stroke="#1b1e21" stroke-width="2"/><rect x="11" y="94" width="52" height="7" fill="#b0282e"/></svg>';
+
+  /* ---------- ogólny suwak potwierdzenia ---------- */
+  const slide = (act, txt) => `<div class="sld" data-sl="${act}" role="button" tabindex="0" aria-label="${txt}"><div class="fill"></div><span>${txt}</span><div class="kn">›</div></div>`;
+  let sd = null;
+  const sdPos = (el, x) => { const m = el.clientWidth - 54; x = clamp(x, 0, m); el.querySelector('.kn').style.left = 4 + x + 'px'; el.querySelector('.fill').style.width = 52 + x + 'px'; return x / m; };
+  document.addEventListener('keydown', e => { const s = e.target.closest && e.target.closest('.sld'); if (s && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ACT[s.dataset.sl](); } });
+
+  /* ---------- 1. ROZBIÓRKA ---------- */
+  const _dsDo = ACT.dsDo, _dsClose = ACT.dsClose, SCP = [[17, 20], [83, 20], [17, 80], [83, 80]];
+  ACT.dsDo = function () { const D = ui.ds; if (!D || !hands()) return _dsDo.apply(this, arguments); ui.du = { sc: [0, 0, 0, 0], i: 0, q: [], t0: performance.now() }; sfx('tick'); render(); };
+  ACT.dsClose = function () { ui.du = null; return _dsClose.apply(this, arguments); };
+  function duHTML() {
+    const U = ui.du, D = ui.ds, it = S.shelf.find(x => x.uid === D.uid); if (!it) { ui.du = null; return ''; }
+    const open = U.sc.every(p => p >= 1), n = D.parts.length, cur = D.parts[U.i];
+    return ov(`${steps(2, open ? 1 : 0)}<h2>${open ? 'Wyjmij części' : 'Odkręć śruby'}</h2><p class="sub">${open ? 'Kliknij, gdy wskaźnik jest <b>na zielonym</b>. Cała część jest warta więcej, uszkodzona mniej.' : '<b>Przytrzymaj</b> każdą śrubę, aż się wykręci.'}</p>
+<div class="duo">${itemArt(it, 'du').replace('class="art"', `class="art" style="${open ? `opacity:${1 - U.i / n * .75};transform:scale(${1 - U.i / n * .3}) rotate(${U.i * 5}deg)` : ''}"`)}
+${open ? (cur ? `<div class="dupart">${esc(cur.n)}</div>` : '') : U.sc.map((p, i) => `<button class="scw ${p >= 1 ? 'out' : ''}" data-sc="${i}" style="left:${SCP[i][0]}%;top:${SCP[i][1]}%;--p:${p}" aria-label="Śruba ${i + 1}"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="13" fill="#b9c0c8" stroke="#5d646c" stroke-width="2"/><circle cx="12" cy="11" r="6" fill="#fff" opacity=".35"/><path d="M15 6v18M6 15h18" stroke="#3a3f46" stroke-width="4" stroke-linecap="round"/></svg></button>`).join('')}
+${U.pop && performance.now() - U.popT < 650 ? `<div class="dupop" style="color:${U.pop[1]}">${U.pop[0]}</div>` : ''}</div>
+${open ? `<div class="dug"><i id="duN"></i></div><div class="dul">${D.parts.map((p, i) => `<span class="${U.q[i] == null ? '' : U.q[i] > 1 ? 'g' : U.q[i] === 1 ? 'm' : 'b'}">${esc(p.n)}${U.q[i] == null ? '' : ' ' + fmt(nice(p.v * U.q[i]))}</span>`).join('')}</div><button class="btn main wide" data-a="duPull" ${cur ? '' : 'disabled'}>Wyjmij${cur ? ': ' + esc(cur.n) : ''}</button>`
+      : '<button class="mxno" data-a="dsClose">Zostaw w całości</button>'}`, 'mxdu');
+  }
+  const duPos = U => .5 - .5 * Math.cos((performance.now() - U.t0) / (820 - U.i * 60));
+  ACT.duPull = () => {
+    const U = ui.du, D = ui.ds; if (!U || !D || U.i >= D.parts.length || performance.now() < (U.lock || 0)) return;
+    const d = Math.abs(duPos(U) - .5), q = d < .075 ? 1.2 : d < .22 ? 1 : .55; U.q[U.i] = q; U.i++; U.lock = performance.now() + 300;
+    U.pop = q > 1 ? ['Idealnie!', '#8ff0b6'] : q === 1 ? ['Dobrze', '#f1cf7c'] : ['Trzask! Uszkodzona', '#ff9d90']; U.popT = performance.now();
+    sfx(q > 1 ? 'check' : q === 1 ? 'tick' : 'fail'); render();
+    if (U.i >= D.parts.length) setTimeout(() => {
+      if (ui.du !== U || ui.ds !== D) return; D.parts.forEach((p, i) => { p.v = nice(p.v * U.q[i]); }); D.v = D.parts.reduce((s, p) => s + p.v, 0); ui.du = null; _dsDo();
+    }, 900);
+  };
+  let sc = null;
+  function scTick(t) {
+    const U = ui.du; if (!sc || !U || U !== sc.U) { sc = null; return; }
+    const dt = clamp(t - sc.t, 0, 300); sc.t = t; U.sc[sc.i] = Math.min(1, U.sc[sc.i] + dt / 620);
+    const el = document.querySelector(`[data-sc="${sc.i}"]`); if (el) el.style.setProperty('--p', U.sc[sc.i]);
+    if (t - sc.s > 85) { sc.s = t; noise(280 + U.sc[sc.i] * 260, .03, .025, 'sawtooth'); }
+    if (U.sc[sc.i] >= 1) { if (el) el.classList.add('out'); sfx('check'); sc = null; if (U.sc.every(p => p >= 1)) setTimeout(() => { if (ui.du === U) { U.t0 = performance.now(); sfx('stamp'); render(); } }, 480); return; }
+    requestAnimationFrame(scTick);
+  }
+  function duLoop() { const U = ui.du, e = $id('duN'); if (!U || !e) { duLoop.on = 0; return; } if (ui.ds && U.i < ui.ds.parts.length) e.style.left = duPos(U) * 100 + '%'; requestAnimationFrame(duLoop); }
+
+  /* ---------- 2. PAKOWANIE PACZEK ---------- */
+  const CT = [['ul. Lipowa', '61-244 Poznań'], ['ul. Polna', '30-218 Kraków'], ['ul. Długa', '80-831 Gdańsk'], ['ul. Kwiatowa', '50-126 Wrocław'], ['ul. Szkolna', '90-413 Łódź'], ['ul. Ogrodowa', '20-075 Lublin']];
+  const need = it => /porcel|glass|paint|antiq|camera|laptop|phone/.test(it.cat) ? 5 : /jewel|coin|card|gold/.test(it.cat) ? 2 : 4;
+  const _ship = ACT.wbShip;
+  ACT.wbShip = function (v) {
+    const id = String(v).split(':')[0], o = ((S.web || {}).orders || []).find(x => String(x.id) === id); if (!o || o.st !== 'pack') return;
+    if (!hands()) return _ship.apply(this, arguments);
+    const r = seeded(hashStr('pk' + o.id + o.buyer)), c = CT[Math.floor(r() * CT.length)], nr = 2 + Math.floor(r() * 80), z = c[1];
+    const ok = [c[0] + ' ' + nr, z], bad1 = [c[0] + ' ' + (nr + 10), z], bad2 = [c[0] + ' ' + nr, z.slice(0, 4) + ((+z[4] + 3) % 10) + z.slice(5)];
+    ui.pk = { v, id, st: 0, w: 0, t: 0, need: need(o.it), ok, labs: [ok, bad1, bad2].sort(() => r() - .5) }; sfx('tick'); render();
+  };
+  ACT.pkClose = () => { ui.pk = null; render(); };
+  ACT.pkWrap = () => { const P = ui.pk; if (!P || P.st || P.w >= 7) return; P.w++; noise(700 + P.w * 60, .05, .02, 'triangle'); render(); };
+  ACT.pkShut = () => { const P = ui.pk; if (!P || P.st) return; if (P.w > P.need + 1) { toast('Za dużo folii, pudełko się nie domyka. Wyjmij trochę.', 'bad'); sfx('fail'); return; } P.st = 1; sfx('stamp'); render(); };
+  ACT.pkLess = () => { const P = ui.pk; if (!P || P.st || !P.w) return; P.w--; sfx('tick'); render(); };
+  ACT.pkLab = i => {
+    const P = ui.pk; if (!P || P.st !== 2) return; P.lab = P.labs[+i]; P.st = 3; sfx('stamp'); render();
+    setTimeout(() => {
+      if (ui.pk !== P) return; const o = S.web.orders.find(x => String(x.id) === P.id); ui.pk = null; if (!o) { render(); return; }
+      o.wrong = P.lab !== P.ok ? 1 : 0; o.brk = P.w >= P.need ? 0 : +(.6 * (1 - P.w / P.need)).toFixed(2); _ship(P.v);
+    }, 850);
+  };
+  function pkHTML() {
+    const P = ui.pk, o = ((S.web || {}).orders || []).find(x => String(x.id) === P.id); if (!o) { ui.pk = null; return ''; }
+    const pr = P.w / P.need, over = P.w > P.need + 1, col = over ? '#ff6a5a' : pr >= 1 ? '#3cbf6a' : pr >= .5 ? '#d6a94a' : '#d0473a';
+    const wraps = Array.from({ length: P.w }, (_, i) => `<div class="pkw" style="background-position:${i * 5}px ${i * 7}px;${i < P.w - 1 ? 'animation:none' : ''}"></div>`).join('');
+    const box = `<div class="pkb"><div class="pkin">${itemArt(o.it, 'pk')}${wraps}</div>${P.st ? `<div class="pklid" ${P.st > 1 || P.t ? 'style="animation:none"' : ''}></div><div class="pktape" id="pkT" style="--t:${P.t}"></div>${P.st === 1 ? `<div class="pkroll" id="pkR" style="--t:${P.t}"></div>` : ''}` : ''}${P.st === 3 ? `<div class="pklab"><b>${esc(o.buyer)}</b>${P.lab[0]}<br>${P.lab[1]}</div>` : ''}</div>`;
+    const T = [['Zabezpiecz przedmiot', 'Dorzucaj folię bąbelkową. Za mało: może się stłuc w drodze. Za dużo: pudełko się nie zamknie.'], ['Zaklej pudełko', '<b>Przeciągnij taśmę</b> w prawo przez całe pudełko.'], ['Naklej dobry adres', 'Tylko jedna etykieta zgadza się z zamówieniem.'], ['Gotowe', 'Kurier zabiera paczkę.']][P.st];
+    return ov(`${steps(3, P.st)}<h2>${T[0]}</h2><p class="sub">${T[1]}</p><div class="pks" id="pkS">${box}</div>
+${P.st === 0 ? `<div class="pkm"><i style="width:${Math.min(1, P.w / (P.need + 2)) * 100}%;background:${col}"></i></div><p class="pkml">${over ? 'Nie domknie się' : pr >= 1 ? 'Dobrze zabezpieczone' : P.w ? 'Jeszcze trochę' : 'Bez ochrony'}</p><div class="ctrbtns"><button class="btn ghost" data-a="pkLess" ${P.w ? '' : 'disabled'}>Wyjmij folię</button><button class="btn alt" data-a="pkWrap">Dorzuć folię</button></div><button class="btn main wide" data-a="pkShut" style="margin-top:8px">Zamknij pudełko</button><button class="mxno" data-a="pkClose">Spakuję później</button>` : ''}
+${P.st === 2 ? `<div class="pkord"><small>Adres z zamówienia</small><b>${esc(o.buyer)}</b><br>${P.ok[0]}, ${P.ok[1]}</div><div class="pkls">${P.labs.map((l, i) => `<button data-a="pkLab" data-v="${i}"><b>${esc(o.buyer)}</b>${l[0]}, ${l[1]}</button>`).join('')}</div>` : ''}`, 'mxpk');
+  }
+
+  /* ---------- 3. PIECZĄTKA i 4. PRZELEW ---------- */
+  const _ch = ctrHTML;
+  ctrHTML = function () {
+    const k = ui.ctr; let h = _ch.apply(this, arguments); if (!k) return h;
+    if (k.step === 'sign' && k.wst) {
+      h = h.replace('card modal ctrm', 'card modal ctrm stm').replace('<div class="paper">', `<div class="paper" data-a="ctrStamp">${k.imp ? `<div class="stimp" style="left:${k.imp[0]}%;top:${k.imp[1]}%;--r:${k.imp[2]}deg">LOMBARD<br>DRUGIE ŻYCIE<small>${dstr(gameDate())}</small></div>` : ''}`);
+      h = h.replace('<p class="mdesc">Klient podpisuje…</p>', k.imp ? '<div class="strow"><p>Umowa ważna. Przechodzimy do wypłaty.</p></div>' : `<div class="strow">${STAMP}<p>Przybij pieczątkę<small>Stuknij w umowę tam, gdzie ma być.</small></p></div>`);
+    }
+    if (k.step === 'pay' && k.price > 2000 && hands()) h = h.replace(/<button[^>]*data-a="ctrTx"[\s\S]*?<\/button>/, slide('ctrTx', 'Przesuń, żeby wysłać ' + fmt(k.price))).replace('Wysyłanie przelewu…', 'Bank potwierdza przelew…');
+    return h;
+  };
+  ACT.ctrStamp = (v, e) => {
+    const k = ui.ctr, p = document.querySelector('.ctrm.stm .paper'); if (!k || !k.wst || k.imp || !p || k.hit) return; k.hit = 1;
+    const r = p.getBoundingClientRect(), x = clamp(e && e.clientX ? (e.clientX - r.left) / r.width * 100 : 70, 22, 78), y = clamp(e && e.clientY ? (e.clientY - r.top) / r.height * 100 : 55, 18, 84);
+    p.insertAdjacentHTML('beforeend', `<div class="sttool" style="left:${x}%;top:${y}%">${STAMP}</div>`);
+    setTimeout(() => { if (ui.ctr !== k) return; k.imp = [x, y, Math.round(rnd() * 16 - 10)]; const q = document.querySelector('.ctrm.stm .paper'); if (q) q.insertAdjacentHTML('afterbegin', `<div class="stimp" style="left:${x}%;top:${y}%;--r:${k.imp[2]}deg">LOMBARD<br>DRUGIE ŻYCIE<small>${dstr(gameDate())}</small></div>`); sfx('stamp'); if (navigator.vibrate) try { navigator.vibrate(25); } catch (e2) { } }, 310);
+    setTimeout(() => { if (ui.ctr !== k) return; k.step = 'pay'; k.wst = 0; k.give = []; render(); }, 1250);
+  };
+
+  /* ---------- 5. SEJF PRZY WYDAWANIU ZASTAWU ---------- */
+  const code = () => S.safeCode || (S.safeCode = [ri(3, 9) * 5, ri(11, 18) * 5]);
+  const DIAL = (() => { let s = ''; for (let i = 0; i < 100; i += 5) { const b = i % 10 === 0; s += `<g transform="rotate(${i * 3.6} 88 88)"><path d="M88 6v${b ? 10 : 6}" stroke="#e8e2d0" stroke-width="${b ? 2 : 1.2}"/>${b ? `<text x="88" y="29" text-anchor="middle" font-size="11" font-weight="700" fill="#e8e2d0" font-family="Arial">${i}</text>` : ''}</g>`; } return `<svg viewBox="0 0 176 176"><circle cx="88" cy="88" r="86" fill="#1d2024" stroke="#c9a24a" stroke-width="3"/>${s}<circle cx="88" cy="88" r="46" fill="#4a5058" stroke="#23272b" stroke-width="3"/><circle cx="80" cy="76" r="26" fill="#fff" opacity=".08"/>${[0, 60, 120, 180, 240, 300].map(a => `<path d="M88 46v14" stroke="#23272b" stroke-width="5" stroke-linecap="round" transform="rotate(${a} 88 88)"/>`).join('')}<circle cx="88" cy="88" r="12" fill="#c9a24a"/></svg>`; })();
+  const _give = ACT.rdGive;
+  ACT.rdGive = function () {
+    const c = S.cust; if (!c || c.done || !hands() || !(S.pawns || []).some(x => x.item.uid === c.pid)) return _give.apply(this, arguments);
+    ui.sfo = { cid: c.pid, a: 0, i: 0 }; code(); sfx('tick'); render();
+  };
+  ACT.sfoClose = () => { ui.sfo = null; render(); };
+  ACT.sfoGive = () => { const F = ui.sfo; if (!F || !F.open || F.g) return; F.g = 1; const e = document.querySelector('.sfin'); if (e) e.classList.add('give'); sfx('check'); setTimeout(() => { if (ui.sfo !== F) return; ui.sfo = null; _give(); }, 560); };
+  function sfoHTML() {
+    const F = ui.sfo, p = (S.pawns || []).find(x => x.item.uid === F.cid); if (!p || !S.cust || S.cust.done) { ui.sfo = null; return ''; }
+    const cd = code();
+    return ov(`<h2>${F.open ? 'Oddaj zastaw' : 'Otwórz sejf'}</h2><p class="sub">${F.open ? esc(itemName(p.item)) + ' wraca do właściciela.' : 'Kręć tarczą, aż <b>czerwona strzałka</b> wskaże liczbę z kodu, i puść.'}</p>
+<div class="sfcode">Kod: ${cd.map((n, i) => `<b class="${F.i > i ? 'ok' : F.i === i ? 'now' : ''}">${n}</b>`).join('')}</div>
+<div class="sfx ${F.open ? 'open' : ''}" id="sfX"><div class="sfin">${itemArt(p.item, 'sfo')}</div><div class="sfdr"><div class="sfpt"></div><div class="sfdl" id="sfD" style="transform:rotate(${F.a}deg)">${DIAL}</div></div></div>
+${F.open ? '<button class="btn main wide" data-a="sfoGive">Podaj klientowi</button>' : '<button class="mxno" data-a="sfoClose">Wróć do dokumentów</button>'}`, 'mxsf');
+  }
+  const dialV = a => (((-a / 3.6) % 100) + 100) % 100;
+  function dialEnd() {
+    const F = ui.sfo; if (!F || F.open) return; const t = code()[F.i]; let d = Math.abs(dialV(F.a) - t); d = Math.min(d, 100 - d);
+    if (d > 2.6) return; F.a -= (t - dialV(F.a)) * 3.6; F.i++; sfx('stamp');
+    if (F.i >= 2) { setTimeout(() => { if (ui.sfo === F) { const x = $id('sfX'); if (x) x.classList.add('open'); sfx('door'); } }, 250); setTimeout(() => { if (ui.sfo === F) { F.open = 1; render(); } }, 1050); const c = document.querySelectorAll('.sfcode b'); c.forEach(b => { b.className = 'ok'; }); return; }
+    render();
+  }
+
+  /* ---------- 6. METKI ---------- */
+  const tgTxt = r => r <= .9 ? 'Zejdzie od razu, ale oddajesz część zysku' : r <= 1.1 ? 'Dobra cena, chętnych nie zabraknie' : r <= 1.35 ? 'Kupujący będą się targować' : r <= 1.7 ? 'Mało kto się skusi' : 'Za drogo, będzie leżeć na półce';
+  const _sh = sheetHTML;
+  sheetHTML = function (it) {
+    const h = _sh.apply(this, arguments), r = it.tag / Math.max(1, marketVal(it));
+    return h.replace(/(<div class="hero[^>]*>[\s\S]*?<\/svg>)(<\/div>)/, (m, a, b) => a + `<div class="htag ${ui.tagSw ? 'sw' : ''}" id="htag"><b>${fmt(it.tag)}</b><small>Drugie Życie</small></div>` + b)
+      .replace(/(aria-label="Cena na metce">)(<\/div>)/, (m, a, b) => a + `<div class="tgm" data-mv="${Math.max(1, marketVal(it))}"><div class="b"><i id="tgN" style="left:${clamp((r - .5) / 1.5, 0, 1) * 100}%"></i></div><p id="tgT">${tgTxt(r)}</p></div>` + b);
+  };
+  document.addEventListener('input', e => { if (!e.target.dataset || e.target.dataset.in !== 'tag') return; const it = S.shelf.find(x => x.uid === e.target.dataset.v), m = document.querySelector('.tgm'); if (!it || !m) return; const r = it.tag / +m.dataset.mv, n = $id('tgN'), t = $id('tgT'), g = document.querySelector('#htag b'); if (n) n.style.left = clamp((r - .5) / 1.5, 0, 1) * 100 + '%'; if (t) t.textContent = tgTxt(r); if (g) g.textContent = fmt(it.tag); });
+  const _ts = ACT.tagSet; ACT.tagSet = function () { ui.tagSw = 1; const r = _ts.apply(this, arguments); ui.tagSw = 0; noise(180, .06, .05); setTimeout(() => noise(900, .04, .03), 70); return r; };
+
+  /* ---------- 7. ZAMYKANIE LOMBARDU ---------- */
+  const _ed = endDay;
+  endDay = function () { const had = ui.summary, r = _ed.apply(this, arguments); if (hands() && ui.summary && !had) { ui.shut = { s: 0, d: S.day }; render(); } return r; };
+  ACT.shSkip = () => { ui.shut = null; ui.zr = 1; render(); setTimeout(() => { ui.zr = 0; }, 1800); };
+  function shutDone() { const H = ui.shut; if (!H || H.ok) return; H.ok = 1; H.s = 1; sfx('stamp'); noise(70, .3, .1); render(); setTimeout(() => { if (ui.shut === H) { sfx('check'); ACT.shSkip(); } }, 1000); }
+  function shHTML() {
+    const H = ui.shut, its = S.shelf.slice(0, 6);
+    return ov(`<h2>Koniec dnia ${H.d}</h2><p class="sub">${H.ok ? 'Zamknięte. Drukuję raport dnia.' : '<b>Pociągnij roletę w dół</b>, żeby zamknąć lombard.'}</p>
+<div class="shx ${H.ok ? 'shut' : ''}" id="shX"><div class="sg">LOMBARD</div><div class="wn"><div class="op">OTWARTE</div><div class="sh" style="top:54%"></div><div class="sh" style="top:94%"></div>${its.map((it, i) => `<div class="it" style="left:${8 + (i % 3) * 31}%;top:calc(${i < 3 ? 54 : 94}% - 54px)">${itemArt(it, 'sh' + i)}</div>`).join('')}</div>
+<div class="shrl" id="shR" style="--s:${H.s}"><i></i></div>${H.ok ? '<svg class="shlk" viewBox="0 0 40 46"><path d="M10 20v-7a10 10 0 0 1 20 0v7" fill="none" stroke="#c9d0d8" stroke-width="5"/><rect x="4" y="19" width="32" height="25" rx="5" fill="#d6a94a" stroke="#6b4a12" stroke-width="2"/><circle cx="20" cy="30" r="3.5" fill="#3a2808"/><path d="M20 31v7" stroke="#3a2808" stroke-width="3"/></svg>' : ''}</div>
+${H.ok ? '' : '<button class="mxno" data-a="shSkip">Pomiń i pokaż raport</button>'}`, 'mxsh');
+  }
+
+  /* ---------- 8. MŁOTEK NA LICYTACJI ---------- */
+  const GAV = c => `<div class="gvl ${c}"><svg viewBox="0 0 150 74" aria-hidden="true"><ellipse cx="46" cy="66" rx="36" ry="7" fill="#4a2410"/><ellipse cx="46" cy="62" rx="36" ry="7" fill="#9a5a2c" stroke="#4a2410" stroke-width="1.5"/><g class="hm"><rect x="52" y="34" width="86" height="8" rx="4" fill="#b87a40" stroke="#5c3416" stroke-width="1.5"/><rect x="30" y="17" width="30" height="42" rx="5" fill="#8a4a24" stroke="#4a2410" stroke-width="2"/><path d="M30 26h30M30 50h30" stroke="#d6a94a" stroke-width="3"/></g></svg></div>`;
+
+  /* ---------- wpięcie ---------- */
+  const _ov = overlayHTML;
+  overlayHTML = function () {
+    if (ui.shut && !ui.summary) ui.shut = null;
+    if (ui.du && !ui.ds) ui.du = null;
+    let h = ui.shut ? shHTML() : ui.du ? duHTML() : ui.pk ? pkHTML() : ui.sfo ? sfoHTML() : '';
+    if (h) return h; ui.mxOpen = '';
+    h = _ov.apply(this, arguments);
+    if (ui.zr && ui.summary && h) h = h.replace('modal summ', 'modal summ zr');
+    if (ui.la && ui.la.st === 'run' && h) { const l = ui.la.lots[ui.la.i]; if (l) h = h.replace('<div class="lacd">', () => GAV(l.done && l.res === 'sold' ? 's' : l.cd > 0 && !l.done ? 'k' : '') + '<div class="lacd">'); }
+    return h;
+  };
+  const _r = render; render = function () { const x = _r.apply(this, arguments); if (ui.du && $id('duN') && !duLoop.on) { duLoop.on = 1; requestAnimationFrame(duLoop); } return x; };
+
+  /* ---------- gesty ---------- */
+  let g = null; const near = (e, s) => e.target.closest && e.target.closest(s);
+  const ang = (el, e) => { const r = el.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180 / Math.PI; };
+  document.addEventListener('pointerdown', e => {
+    let el;
+    if ((el = near(e, '.sld'))) { sd = { el, x: e.clientX, p: 0 }; el.classList.add('drag'); return; }
+    if (ui.du && (el = near(e, '[data-sc]')) && ui.du.sc[+el.dataset.sc] < 1) { e.preventDefault(); const t = performance.now(); sc = { U: ui.du, i: +el.dataset.sc, t, s: t }; requestAnimationFrame(scTick); return; }
+    if (ui.pk && ui.pk.st === 1 && near(e, '#pkS')) { g = { k: 'tape' }; return; }
+    if (ui.sfo && !ui.sfo.open && ui.sfo.i < 2 && (el = $id('sfD')) && near(e, '#sfX')) { g = { k: 'dial', a: ang(el, e), n: Math.round(dialV(ui.sfo.a)) }; return; }
+    if (ui.shut && !ui.shut.ok && near(e, '#shX')) { g = { k: 'shut', y: e.clientY, s: ui.shut.s, n: 0, top: ui.shut.s }; }
+  });
+  document.addEventListener('pointermove', e => {
+    if (sd) { sd.p = sdPos(sd.el, e.clientX - sd.x); return; } if (!g) return;
+    if (g.k === 'tape' && ui.pk) {
+      const b = document.querySelector('.pkb'); if (!b) return; const r = b.getBoundingClientRect(), t = clamp((e.clientX - r.left) / r.width, 0, 1), P = ui.pk;
+      if (t > P.t && t - P.t < .35) { if (Math.floor(t * 12) > Math.floor(P.t * 12)) noise(1700, .05, .02, 'sawtooth'); P.t = t; ['pkT', 'pkR'].forEach(q => { const x = $id(q); if (x) x.style.setProperty('--t', t); }); }
+      if (P.t >= .97) { P.t = 1; P.st = 2; g = null; sfx('check'); render(); }
+    } else if (g.k === 'dial' && ui.sfo) {
+      const el = $id('sfD'); if (!el) return; const a = ang(el, e); let d = a - g.a; if (d > 180) d -= 360; if (d < -180) d += 360; g.a = a; ui.sfo.a += d; el.style.transform = `rotate(${ui.sfo.a}deg)`;
+      const n = Math.round(dialV(ui.sfo.a)); if (n !== g.n) { g.n = n; noise(n === code()[ui.sfo.i] ? 1400 : 420, .02, .025); }
+    } else if (g.k === 'shut' && ui.shut) {
+      const x = $id('shX'); if (!x) return; const H = ui.shut; H.s = clamp(g.s + (e.clientY - g.y) / (x.clientHeight - 104), 0, 1); const r = $id('shR'); if (r) r.style.setProperty('--s', H.s);
+      const n = Math.floor(H.s * 22); if (n !== g.n) { g.n = n; noise(130 + n * 6, .04, .04, 'sawtooth'); }
+      if (H.s >= .97) { g = null; shutDone(); }
+    }
+  });
+  const up = e => {
+    if (sd) { const s = sd; sd = null; s.el.classList.remove('drag'); if (s.p > .9 && e.type === 'pointerup') ACT[s.el.dataset.sl](); else if (s.el.isConnected) sdPos(s.el, 0); }
+    sc = null; if (!g) return; const k = g.k; g = null;
+    if (k === 'dial') dialEnd();
+    if (k === 'shut' && ui.shut && ui.shut.s > .7) shutDone();
+  };
+  document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
 })();
 </script>
 </body></html>
