@@ -8565,9 +8565,6 @@ ACT.tillGo = v => {
   const _f = ACT.ctrFill; ACT.ctrFill = () => { _f(); const p = document.querySelector('.paper'); if (p) p.classList.add('typing'); setTimeout(() => { const q = document.querySelector('.paper'); if (q) q.classList.remove('typing'); }, 1400); };
 })();
 
-// dźwięk drukarki: krótkie „tyknięcia” podczas wydruku
-(function () { const _p = ACT.term2Print; ACT.term2Print = () => { const t = ui.term; _p(); if (ui.term === t && t && t.st === 'hand') { let n = 0; const T = setInterval(() => { if (++n > 9 || ui.term !== t) return clearInterval(T); sfx('tick'); }, 180); } }; })();
-
 /* ===== Usprawnienia: auto-wypełnianie, zapamiętany podpis, „Odlicz za mnie”, auto-wręczanie, tryb szybki ===== */
 const fastOn = () => !!(S.set && S.set.fast);
 const fastChip = () => `<button class="fastchip ${fastOn() ? 'on' : ''}" data-a="fastToggle" title="Tryb szybki">⚡ ${fastOn() ? 'Szybko' : 'Normalnie'}</button>`;
@@ -8598,7 +8595,7 @@ function greedy(n) { const out = []; DEN.forEach(d => { while (n >= d) { out.pus
   sell = function () { const r = _sell.apply(this, arguments); setTimeout(fastKick, 300); return r; };
   // auto-wręczenie paragonu po wydruku
   const _pr = ACT.term2Print;
-  ACT.term2Print = () => { const t = ui.term; _pr(); if (ui.term === t && t && t.st === 'hand') setTimeout(() => { if (ui.term === t && t.st === 'hand') ACT.term2Hand(); }, fastOn() ? 1200 : 2600); };
+  ACT.term2Print = () => { _pr(); };
 })();
 ACT.ctrMySig = () => { const k = ui.ctr; if (!k || !S.sig) return; k.sig = clone(S.sig); k.sigLen = 1; sfx('stamp'); render(); };
 ACT.tillAuto = v => {
@@ -8622,7 +8619,10 @@ function fastKick() {
   if (t && t.st === 'pay') { setTimeout(() => { if (ui.term === t && t.st === 'pay') { ACT.term2Pay(t.need); setTimeout(fastKick, 400); } }, 500); return; }
   if (t && t.st === 'cash') { setTimeout(() => ACT.tillAuto('term'), 300); setTimeout(fastKick, 1500); return; }
   if (t && t.st === 'print') { setTimeout(() => { if (ui.term === t && t.st === 'print') ACT.term2Print(); }, 300); return; }
-  if (t && t.st === 'card') setTimeout(fastKick, 900);
+  if (t && t.st === 'card') {
+    if (t.cs === 'amt') { t.ent = String(t.price); ACT.posOk(); } else if (t.cs === 'blik') { t.ent = t.blik; ACT.posOk(); }
+    clearTimeout(fastKick.T); fastKick.T = setTimeout(fastKick, 900);
+  }
 }
 (function () {
   // po zmianie kroku w trybie szybkim – kontynuuj
@@ -11761,6 +11761,140 @@ ${cards}${end}</div></div>`;
     else if (e.key === 'Escape') { e.preventDefault(); ACT.posKey('C'); }
     else if (e.key === 'Enter') { e.preventDefault(); ACT.posOk(); }
   });
+})();
+</script>
+<style>
+/* ===== Drukarka paragonów v2 ===== */
+.rc3 { position: relative; width: min(100%, 310px); margin: 14px auto 12px; }
+.rc3stage { position: relative; z-index: 3; width: 216px; margin: 0 auto; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.rc3.busy .rc3stage { transition: height .07s linear; }
+.rc3.ready .rc3stage { cursor: grab; }
+.rc3p { position: relative; width: 216px; padding: 16px 13px 20px; color: #2b2a2c; background: linear-gradient(90deg, #e9e7e2 0, #fbfaf7 7%, #fdfcfa 50%, #faf9f6 93%, #e4e2dd 100%); font: 500 10.5px/1.42 'Courier New', var(--mono); text-align: center; }
+.rc3p::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(135deg, var(--cut, #23262b) 25%, transparent 26%) 0 0 / 6px 4px, linear-gradient(225deg, var(--cut, #23262b) 25%, transparent 26%) 0 0 / 6px 4px; }
+.rc3p.low { background: linear-gradient(90deg, rgba(226, 74, 90, .5) 0 6px, transparent 7px calc(100% - 7px), rgba(226, 74, 90, .5) calc(100% - 6px)), #fbfaf7; }
+.rc3p.pale { color: #9a989c; }
+.rc3p .nm { display: block; font: 800 14px/1.25 'Courier New', monospace; }
+.rc3p .ti { display: block; margin: 7px 0 5px; padding: 3px 0; border-top: 1px dashed currentColor; border-bottom: 1px dashed currentColor; font-weight: 800; font-size: 12px; }
+.rc3p .r { display: flex; justify-content: space-between; gap: 8px; text-align: left; }
+.rc3p .r > :last-child { flex: none; white-space: nowrap; text-align: right; }
+.rc3p .it { display: block; text-align: left; font-weight: 700; overflow-wrap: anywhere; }
+.rc3p .hr { display: block; margin: 5px 0; border-top: 1px dashed currentColor; opacity: .6; }
+.rc3p .sum { margin: 2px 0; font: 800 16px/1.35 'Courier New', monospace; }
+.rc3p .ft { display: block; margin: 7px 0 2px; font-weight: 700; }
+.rc3p svg { display: block; width: 156px; height: 28px; margin: 7px auto 1px; }
+.rc3p .fis { display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; }
+.rc3p .fis i { padding: 0 4px; border: 1.5px solid currentColor; border-radius: 50%; font: 800 9px/13px var(--bd); font-style: normal; }
+.rc3stage::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: linear-gradient(transparent, rgba(0, 0, 0, .4)); pointer-events: none; }
+.rc3b { position: relative; z-index: 2; margin-top: -11px; padding: 25px 14px 12px; border-radius: 12px 12px 16px 16px; background: linear-gradient(180deg, #4b5058 0, #3a3e45 14px, #2a2d32 60%, #1d1f23); box-shadow: 0 12px 22px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .22); }
+.rc3b .rcslit { position: absolute; left: 50%; top: 4px; width: 240px; height: 9px; margin-left: -120px; border-radius: 4px; background: linear-gradient(180deg, #050506, #17181b); box-shadow: 0 1px 0 rgba(255, 255, 255, .16); }
+.rc3b .rcslit::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 4px; background: linear-gradient(45deg, #b9c0c8 50%, transparent 51%) 0 0 / 5px 4px, linear-gradient(-45deg, #8d959e 50%, transparent 51%) 0 0 / 5px 4px; }
+.rc3b .rw { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.rc3b .led { display: flex; align-items: center; gap: 6px; font: 600 11.5px var(--bd); color: #cfd5dc; white-space: nowrap; }
+.rc3b .led i { width: 8px; height: 8px; border-radius: 50%; background: #35d06a; box-shadow: 0 0 7px #35d06a; }
+.rc3.busy .led i { background: #ffc13a; box-shadow: 0 0 7px #ffc13a; animation: blink .25s steps(1) infinite; }
+.rc3.jam .led i, .rc3.nosup .led i { background: #ff4b3e; box-shadow: 0 0 8px #ff4b3e; animation: blink .6s steps(1) infinite; }
+.rc3b .sup { display: flex; gap: 10px; }
+.rc3b .sup span { font: 600 11px var(--bd); color: #a9b1ba; } .rc3b .sup b { color: #eef1f4; } .rc3b .sup .lo b { color: #ff8a7a; }
+.rc3.busy .rc3b { animation: rc3hum .12s linear infinite; }
+@keyframes rc3hum { 50% { transform: translateY(.7px); } }
+.rc3.kick .rc3b { animation: shakeX .3s ease; }
+.rc3.jam .rc3p { transform-origin: 50% 100%; transform: scaleX(.93) skewX(-2.5deg); }
+.rc3 ~ .btn:disabled { opacity: .5 !important; }
+@media (max-height: 760px) { .st-hand .tscr, .st-hand .rc3tip { display: none; } .st-hand .rc3 { margin-top: 4px; } }
+.rc3foot { display: block; width: 100%; margin: 0 0 10px; padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .05); color: #dfe4ea; font: 500 12.5px/1.35 var(--bd); text-align: left; }
+.rc3foot small { display: block; font: 600 11px var(--bd); color: #98a1ab; }
+.rc3tip { margin: 0 0 10px; text-align: center; font: 500 13px/1.4 var(--bd); color: #b7c0ca; }
+.rc3fly { position: fixed; z-index: 9999; margin: 0; pointer-events: none; filter: drop-shadow(0 12px 16px rgba(0, 0, 0, .5)); }
+.rc3fly .rc3p { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), 95% 100%, 90% calc(100% - 5px), 85% 100%, 80% calc(100% - 5px), 75% 100%, 70% calc(100% - 5px), 65% 100%, 60% calc(100% - 5px), 55% 100%, 50% calc(100% - 5px), 45% 100%, 40% calc(100% - 5px), 35% 100%, 30% calc(100% - 5px), 25% 100%, 20% calc(100% - 5px), 15% 100%, 10% calc(100% - 5px), 5% 100%, 0 calc(100% - 5px)); }
+@media (prefers-reduced-motion: reduce) { .rc3.busy .rc3b, .rc3.kick .rc3b { animation: none; } }
+</style>
+<script>
+/* ===== Drukarka paragonów v2: papier wychodzi ze szczeliny, urywanie, zacięcia, stopka ===== */
+(function () {
+  const STUB = 15, pz = n => n.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const FOOT = ['Dziękujemy, zapraszamy ponownie!', 'Masz coś do sprzedania? Wpadnij!', 'Skup złota i elektroniki od ręki', 'Zadowolony? Zostaw nam opinię!', 'Nie wyrzucaj. Daj drugie życie!'];
+  const foot = () => FOOT[((S.set && S.set.rcf) || 0) % FOOT.length];
+  ACT.rcFoot = () => { S.set = S.set || {}; S.set.rcf = (((S.set.rcf) || 0) + 1) % FOOT.length; sfx('tick'); save(); render(); };
+  function bars(seed) { const r = seeded(hashStr(seed)); let x = 0, d = ''; while (x < 154) { const w = 1 + Math.floor(r() * 3); d += `M${x} 0h${w}v28h-${w}z`; x += w + 1 + Math.floor(r() * 3); } return `<svg viewBox="0 0 156 28" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`; }
+  function paper(t, b) {
+    const nr = b.rc + (t.st === 'hand' ? 0 : 1), vat = Math.round(t.price * 2300 / 123) / 100, num = String(nr).padStart(6, '0');
+    const row = (a, c, k) => `<span class="r ${k || ''}"><span>${a}</span><span>${c}</span></span>`;
+    const card = t.method === 'card', paid = card ? (t.paid || t.price) : (t.given || t.price);
+    const left = b.sup.paper + (t.st === 'hand' ? 1 : 0), ink = b.sup.ink + (t.st === 'hand' ? 1 : 0);
+    return `<div class="rc3p ${left <= 5 ? 'low' : ''} ${ink <= 5 ? 'pale' : ''}" id="rc3p"><span class="nm">LOMBARD<br>DRUGIE ŻYCIE</span>ul. Osiedlowa 7<br>NIP 525-000-11-22
+${row(dstr(gameDate()), t.clk || clock())}<span class="ti">PARAGON FISKALNY</span>
+<span class="it">${esc(t.name)}</span>${row('1 szt. × ' + pz(t.price), pz(t.price) + ' A')}
+<span class="hr"></span>${row('Sprzedaż opod. A', pz(t.price))}${row('PTU A 23%', pz(vat))}
+${row('SUMA PLN', pz(t.price), 'sum')}<span class="hr"></span>
+${row(card ? (t.blik ? 'BLIK' : 'Karta płatnicza') : 'Gotówka', pz(paid))}${!card && paid > t.price ? row('Reszta', pz(paid - t.price)) : ''}
+${row('Nr ' + num, 'Kasa 1')}<span class="ft">${esc(foot())}</span>${bars('p' + num + t.name)}<span class="fis"><i>PL</i>DZL 2601${num}</span></div>`;
+  }
+  const busy = t => t.st === 'hand' && (t.pp || 0) < 1;
+  const _th = termHTML;
+  termHTML = function () {
+    const t = ui.term; let h = _th.apply(this, arguments);
+    if (!t || ui.bn || (t.st !== 'print' && t.st !== 'hand')) return h;
+    const b = bInit(), no = b.sup.paper <= 0 || b.sup.ink <= 0, ns = t.st === 'print' && no, bz = busy(t);
+    const st = t.jamOn ? 'jam' : ns ? 'nosup' : bz ? 'busy' : t.st === 'hand' ? 'ready' : '';
+    const led = t.jamOn ? 'Zacięty papier' : ns ? (b.sup.paper <= 0 ? 'Brak papieru' : 'Brak tuszu') : bz ? 'Drukuję' : 'Gotowa';
+    const hgt = t.st === 'hand' ? (bz ? (t.ph || STUB) + 'px' : 'auto') : STUB + 'px';
+    const pr = `<div class="rc3 ${st}" id="rc3"><div class="rc3stage" id="rc3s" style="height:${ns && b.sup.paper <= 0 ? '0' : hgt}">${paper(t, b)}</div>
+<div class="rc3b"><div class="rcslit"></div><div class="rw"><span class="led"><i></i>${led}</span><span class="sup"><span class="${b.sup.paper <= 5 ? 'lo' : ''}">Papier <b>${b.sup.paper}</b></span><span class="${b.sup.ink <= 5 ? 'lo' : ''}">Tusz <b>${b.sup.ink}</b></span></span></div></div></div>`;
+    h = h.replace(/(?:<div class="printer">[\s\S]*?<\/div>)?<div class="rcpt2[\s\S]*?<div class="barcode"><\/div><\/div>/, () => pr);
+    if (t.st === 'print') return h.replace(/(<button[^>]*data-a="term2Print")/, (m) => (no ? '' : `<button class="rc3foot" data-a="rcFoot"><small>Tekst na dole paragonu (stuknij, żeby zmienić)</small>${esc(foot())}</button>`) + m);
+    if (t.jamOn || bz) h = h.replace('PARAGON WYDRUKOWANY', t.jamOn ? 'ZACIĘCIE PAPIERU' : 'DRUKOWANIE…');
+    const btn = t.jamOn ? `<p class="rc3tip">Papier się zaciął. Pociągnij go kilka razy.</p><button class="btn main wide" data-a="rcPull">Pociągnij papier (${t.pull || 0}/3)</button>`
+      : bz ? '<button class="btn main wide" disabled>Drukowanie…</button>' : '<p class="rc3tip">Pociągnij paragon w górę, żeby go urwać</p><button class="btn main wide" data-a="rcTear">Urwij i daj klientowi</button>';
+    return h.replace(/<button[^>]*data-a="term2Hand"[\s\S]*?<\/button>/, () => btn);
+  };
+  function run(t) {
+    const p = $id('rc3p'); if (!p) return; const H = p.offsetHeight, step = 13, fast = fastOn(), jamAt = t.jam ? H * .55 : 1e9;
+    t.ph = t.ph || STUB;
+    const tick = () => {
+      if (ui.term !== t || t.st !== 'hand' || t.jamOn) return;
+      t.ph = Math.min(H, t.ph + step);
+      if (t.ph >= jamAt) { t.jam = 0; t.jamOn = 1; t.pull = 0; sfx('fail'); render(); return; }
+      const s = $id('rc3s'); if (s) s.style.height = t.ph + 'px';
+      try { tone(1500 + (Math.round(t.ph) % 3) * 160, .035, 'square', .012); } catch (e) { }
+      if (t.ph >= H) { t.pp = 1; setTimeout(() => { if (ui.term !== t) return; sfx('check'); render(); setTimeout(() => { if (ui.term === t) ACT.rcTear(); }, fast ? 450 : 9000); }, 120); return; }
+      setTimeout(tick, fast ? 28 : 75);
+    };
+    setTimeout(tick, 160);
+  }
+  const _pr = ACT.term2Print;
+  ACT.term2Print = function () {
+    const t = ui.term; if (!t || t.st !== 'print') return;
+    t.pp = 0; t.ph = STUB; t.clk = clock(); t.jamOn = 0; t.jam = !fastOn() && (S.stats.receipts || 0) > 4 && rnd() < .05 ? 1 : 0;
+    const r = _pr.apply(this, arguments);
+    if (ui.term === t && t.st === 'hand') run(t);
+    return r;
+  };
+  ACT.rcPull = () => {
+    const t = ui.term; if (!t || !t.jamOn) return; t.pull = (t.pull || 0) + 1;
+    if (t.pull >= 3) { t.jamOn = 0; sfx('check'); render(); run(t); return; }
+    sfx('tick'); render(); const e = $id('rc3'); if (e) e.classList.add('kick');
+  };
+  ACT.rcTear = () => {
+    const t = ui.term; if (!t || t.st !== 'hand' || busy(t) || t.jamOn || t.torn) return; t.torn = 1;
+    const p = $id('rc3p'), end = () => { if (ui.term === t) ACT.term2Hand(); };
+    try { tone(2600, .1, 'sawtooth', .03, 0, 900); tone(1500, .12, 'sawtooth', .025, .05, 500); } catch (e) { }
+    if (!p || !p.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { end(); return; }
+    const r = p.getBoundingClientRect(), f = document.createElement('div'); f.className = 'rc3fly'; f.style.left = r.left + 'px'; f.style.top = r.top + 'px';
+    const c = p.cloneNode(true); c.removeAttribute('id'); c.style.transform = ''; f.appendChild(c); document.body.appendChild(f);
+    const s = $id('rc3s'); if (s) { s.style.height = s.offsetHeight + 'px'; s.style.visibility = 'hidden'; }
+    const a = f.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-16px) rotate(-4deg)', opacity: 1, offset: .35, easing: 'ease-in' }, { transform: `translate(40px, ${-r.top - r.height * .7}px) rotate(9deg) scale(.6)`, opacity: .2 }], { duration: 620, easing: 'ease-out', fill: 'forwards' });
+    setTimeout(() => { f.remove(); end(); }, 620);
+  };
+  // przeciągnięcie paragonu w górę = urwanie
+  let dg = null;
+  document.addEventListener('pointerdown', e => { const s = e.target.closest && e.target.closest('#rc3s'), t = ui.term; if (!s || !t || t.st !== 'hand' || busy(t) || t.jamOn) return; dg = { y: e.clientY, x: e.clientX, id: e.pointerId }; });
+  document.addEventListener('pointermove', e => {
+    if (!dg || dg.id !== e.pointerId) return; const p = $id('rc3p'); if (!p) { dg = null; return; }
+    const dy = clamp(dg.y - e.clientY, 0, 40); p.style.transform = `translateY(${-dy * .25}px) rotate(${-dy * .05}deg)`;
+    if (dy >= 40) { dg = null; ACT.rcTear(); }
+  });
+  const stop = () => { if (!dg) return; dg = null; const p = $id('rc3p'); if (p) p.style.transform = ''; };
+  document.addEventListener('pointerup', stop); document.addEventListener('pointercancel', stop);
 })();
 </script>
 </body></html>
