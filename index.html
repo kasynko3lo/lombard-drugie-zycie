@@ -11676,6 +11676,7 @@ ${cards}${end}</div></div>`;
   const keys = () => `<div class="p2keys">${'123456789'.split('').map(k => `<button data-a="posKey" data-v="${k}">${k}</button>`).join('')}<button class="c" data-a="posKey" data-v="C">C</button><button data-a="posKey" data-v="0">0</button><button class="bs" data-a="posKey" data-v="B" aria-label="Usuń cyfrę">⌫</button><button class="ok" data-a="posOk">OK ✓</button></div>`;
   const spaced = s => s.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   function posHTML(t) {
+    if (window.ptHTML) return ptHTML(t, t.fx);
     const brand = `<div class="brand"><span>PAY·TERM</span><i></i></div>`;
     let scr = '', foot = '', extra = '';
     if (t.cs === 'amt') { scr = `<div class="p2scr"><small>SPRZEDAŻ · WPISZ KWOTĘ</small><div class="amt blink">${spaced(t.ent || '') || '0'}<em>PLN</em></div></div>`; foot = keys(); }
@@ -11696,7 +11697,7 @@ ${cards}${end}</div></div>`;
     const tip = t.cs === 'amt' ? `<p class="p2tip">Wpisz <b>${fmt(t.price)}</b> i zatwierdź. Za dużo – klient się zdenerwuje. Za mało – stracisz różnicę.</p>` : t.cs === 'blik' ? `<p class="p2tip">Przepisz 6 cyfr kodu, który podał klient.</p>` : '';
     const no = t.cs === 'no' ? `<div class="p2row"><button class="btn ghost" data-a="posRetry" ${t.tries >= 2 ? 'disabled' : ''}>${t.blik ? '🔁 Nowy kod' : '💳 Inna karta'}</button><button class="btn main" data-a="term2Pay" data-v="cash2">💵 Gotówka</button></div>` : '';
     t.fx = fx;
-    const h = `<div class="ov mini${t._open ? ' noanim' : ''}"><div class="term t2 st-card">${lcd}${say}${posHTML(t)}${tip}${no}</div></div>`;
+    const h = `<div class="ov mini${t._open ? ' noanim' : ''}"><div class="term t2 st-card">${(window.ptPhone && ptPhone(t)) || say}${posHTML(t)}${no || tip || '<p class="p2tip">&nbsp;<br>&nbsp;</p>'}</div></div>`;
     t.fx = ''; t._open = 1; t._last = 'card' + t.cs; return h;
   };
   ACT.posKey = v => {
@@ -11708,7 +11709,7 @@ ${cards}${end}</div></div>`;
     render();
   };
   function posFlow(t) {
-    t.cs = 'tap'; render();
+    t.cs = 'tap'; render(); setTimeout(() => { if (T() === t && t.cs === 'tap') { try { tone(1900, .12, 'sine', .07); } catch (e) { } } }, 760);
     setTimeout(() => {
       if (T() !== t || t.cs !== 'tap') return;
       if (rnd() < (t.tries ? .22 : .08)) { t.cs = 'no'; t.noMsg = 'ODMOWA – BRAK ŚRODKÓW'; t.say = t.tries ? 'No nie… Ta też nie przechodzi.' : 'Oj, odrzucona? Mam jeszcze drugą kartę.'; t.fx = 'shake'; sfx('fail'); render(); return; }
@@ -11830,7 +11831,7 @@ ${row(dstr(gameDate()), t.clk || clock())}<span class="ti">PARAGON FISKALNY</spa
 <span class="it">${esc(t.name)}</span>${row('1 szt. × ' + pz(t.price), pz(t.price) + ' A')}
 <span class="hr"></span>${row('Sprzedaż opod. A', pz(t.price))}${row('PTU A 23%', pz(vat))}
 ${row('SUMA PLN', pz(t.price), 'sum')}<span class="hr"></span>
-${row(card ? (t.blik ? 'BLIK' : 'Karta płatnicza') : 'Gotówka', pz(paid))}${!card && paid > t.price ? row('Reszta', pz(paid - t.price)) : ''}
+${row(card ? (t.blik ? 'BLIK' : 'Karta **** ' + ptCard(t).no) : 'Gotówka', pz(paid))}${card ? row('Kod autoryzacji', ptCard(t).auth) + '<span class="okk">TRANSAKCJA ZAAKCEPTOWANA</span>' : ''}${!card && paid > t.price ? row('Reszta', pz(paid - t.price)) : ''}
 ${row('Nr ' + num, 'Kasa 1')}<span class="ft">${esc(foot())}</span>${bars('p' + num + t.name)}<span class="fis"><i>PL</i>DZL 2601${num}</span></div>`;
   }
   const busy = t => t.st === 'hand' && (t.pp || 0) < 1;
@@ -11843,7 +11844,7 @@ ${row('Nr ' + num, 'Kasa 1')}<span class="ft">${esc(foot())}</span>${bars('p' + 
     const led = t.jamOn ? 'Zacięty papier' : ns ? (b.sup.paper <= 0 ? 'Brak papieru' : 'Brak tuszu') : bz ? 'Drukuję' : 'Gotowa';
     const hgt = t.st === 'hand' ? (bz ? (t.ph || STUB) + 'px' : 'auto') : STUB + 'px';
     const pr = `<div class="rc3 ${st}" id="rc3"><div class="rc3stage" id="rc3s" style="height:${ns && b.sup.paper <= 0 ? '0' : hgt}">${paper(t, b)}</div>
-<div class="rc3b"><div class="rcslit"></div><div class="rw"><span class="led"><i></i>${led}</span><span class="sup"><span class="${b.sup.paper <= 5 ? 'lo' : ''}">Papier <b>${b.sup.paper}</b></span><span class="${b.sup.ink <= 5 ? 'lo' : ''}">Tusz <b>${b.sup.ink}</b></span></span></div></div></div>`;
+${ptPrint(t, b, led)}</div>`;
     h = h.replace(/(?:<div class="printer">[\s\S]*?<\/div>)?<div class="rcpt2[\s\S]*?<div class="barcode"><\/div><\/div>/, () => pr);
     if (t.st === 'print') return h.replace(/(<button[^>]*data-a="term2Print")/, (m) => (no ? '' : `<button class="rc3foot" data-a="rcFoot"><small>Tekst na dole paragonu (stuknij, żeby zmienić)</small>${esc(foot())}</button>`) + m);
     if (t.jamOn || bz) h = h.replace('PARAGON WYDRUKOWANY', t.jamOn ? 'ZACIĘCIE PAPIERU' : 'DRUKOWANIE…');
@@ -12569,6 +12570,120 @@ ${A ? `<div class="g2v"><button class="o" data-a="g2v" data-v="0">Oryginał</but
   const _wh = wsHTML; wsHTML = function () { if (WS && !WS.done && /^g2/.test(WS.kind)) return G && alive() ? g2HTML() : '<div class="ov"></div>'; return _wh.apply(this, arguments); };
   const _r = render; render = function () { const x = _r.apply(this, arguments); if (G && !alive()) { G = null; cancelAnimationFrame(raf); } else if (G) bind(); return x; };
   window.g2state = () => G; window.g2start = start; window.g2finish = finish;
+})();
+</script>
+<style>
+/* ===== Terminal i kasa v3: prawdziwe urządzenia na ladzie ===== */
+.term.t2 { background: repeating-linear-gradient(91deg, rgba(0, 0, 0, .10) 0 2px, transparent 2px 9px, rgba(255, 220, 170, .035) 9px 11px, transparent 11px 23px), radial-gradient(120% 70% at 50% 0, #6a4629, #452c18 60%, #2f1d0f); border: 1px solid #1d1209; box-shadow: 0 22px 44px rgba(0, 0, 0, .65), inset 0 1px 0 rgba(255, 220, 170, .22); }
+.term.t2 .tsay { background: #f6f1e4; color: #2a2118; border-radius: 14px 14px 14px 4px; font: 500 13.5px/1.4 var(--bd); margin: 0 2px 4px; box-shadow: 0 3px 8px rgba(0, 0, 0, .3); } .term.t2 .tsay b { color: #8a5a10; }
+.term.t2 .tscr { background: linear-gradient(180deg, #0c1512, #07100d); color: #7dffc8; border: 5px solid #23262a; border-radius: 9px; box-shadow: inset 0 0 14px rgba(0, 0, 0, .9), 0 2px 0 rgba(255, 255, 255, .12); text-shadow: 0 0 7px rgba(90, 255, 190, .55); }
+.term.t2 .tscr .tl.tmsg { color: #7dffc8 !important; }
+.term.t2 .p2tip { min-height: 34px; } .term.t2 .p2row { min-height: 42px; margin-top: 8px; } .term.t2 .p2tip, .term.t2 .rc3tip { color: #e2d2ba; }
+.term.t2 .rc3foot { background: rgba(0, 0, 0, .28); border-color: rgba(255, 220, 170, .16); } .term.t2 .rc3foot small { color: #c9b492; }
+.st-print > .tscr, .st-hand > .tscr { display: none !important; }
+/* obudowa terminala */
+.ptw { position: relative; margin: 10px auto 6px; width: 254px; }
+.pt { position: relative; width: 254px; padding: 40px 15px 16px; border-radius: 30px 30px 40px 40px / 26px 26px 46px 46px; background: radial-gradient(90% 26% at 50% 0, rgba(255, 255, 255, .13), transparent 70%), linear-gradient(90deg, #17191c 0, #3a3e44 5%, #2b2e33 14%, #26292d 86%, #35393f 95%, #121416 100%); box-shadow: 0 26px 30px -8px rgba(0, 0, 0, .75), 0 5px 0 #0c0d0f, inset 0 1.5px 1px rgba(255, 255, 255, .28), inset 0 -8px 14px rgba(0, 0, 0, .5); }
+.pt::before { content: ''; position: absolute; left: 11px; right: 11px; top: 7px; height: 27px; border-radius: 17px 17px 5px 5px; background: repeating-linear-gradient(180deg, transparent 0 5px, rgba(0, 0, 0, .3) 5px 6px), linear-gradient(180deg, #3d4147, #25282c); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 1px 0 rgba(0, 0, 0, .7); }
+.ptg { position: relative; padding: 15px 8px 8px; border-radius: 11px; background: linear-gradient(160deg, #0a0b0d, #000); box-shadow: inset 0 0 0 1px #000, 0 1px 0 rgba(255, 255, 255, .13), inset 0 1px 2px rgba(255, 255, 255, .1); }
+.ptg::after { content: ''; position: absolute; inset: 0; border-radius: 11px; background: linear-gradient(118deg, rgba(255, 255, 255, .13) 0 24%, rgba(255, 255, 255, .02) 24.5% 100%); pointer-events: none; }
+.ptl { position: absolute; left: 0; right: 0; top: 5px; display: flex; justify-content: center; gap: 17px; } .ptl i { width: 13px; height: 4px; border-radius: 2px; background: #1c2320; }
+.ptl i.g { background: #38ff7a; box-shadow: 0 0 9px #38ff7a; } .ptl i.r { background: #ff4433; box-shadow: 0 0 9px #ff4433; } .ptl i.b { background: #4aa8ff; box-shadow: 0 0 8px #4aa8ff; }
+.ptl.seq i { animation: ptLed 1.2s linear both; } .ptl.seq i:nth-child(1) { animation-delay: .42s; } .ptl.seq i:nth-child(2) { animation-delay: .52s; } .ptl.seq i:nth-child(3) { animation-delay: .62s; } .ptl.seq i:nth-child(4) { animation-delay: .72s; } @keyframes ptLed { 0% { background: #1c2320; } 4%, 100% { background: #38ff7a; box-shadow: 0 0 9px #38ff7a; } }
+.pts { position: relative; height: 122px; border-radius: 4px; overflow: hidden; background: linear-gradient(180deg, #f7f9fb, #e4e9ee); color: #16202c; font-family: var(--bd); text-align: left; display: flex; flex-direction: column; }
+.pts .sb { display: flex; justify-content: space-between; align-items: center; height: 17px; padding: 0 7px; background: #14324f; color: #dfeaf5; font: 600 9.5px var(--bd); flex: none; } .pts .sb span:last-child { display: flex; align-items: center; gap: 5px; }
+.pts .bt { width: 15px; height: 7px; border: 1px solid #dfeaf5; border-radius: 2px; padding: 1px; } .pts .bt::after { content: ''; display: block; height: 100%; width: 74%; background: #7fe08a; }
+.pts .bd { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 5px 9px; text-align: center; min-height: 0; }
+.pts small { font: 500 11px/1.3 var(--bd); color: #5a6a7a; } .pts .am { font: 800 31px/1.1 var(--bd); letter-spacing: -.5px; font-variant-numeric: tabular-nums; color: #0f1c2a; white-space: nowrap; } .pts .am em { font: 700 13px var(--bd); color: #5a6a7a; margin-left: 5px; } .pts .am.e { color: #a8b4c0; } .pts .am u { display: inline-block; width: 2px; height: 25px; margin-left: 2px; vertical-align: -3px; background: #1a73c8; animation: p2b 1s steps(1) infinite; }
+.pts .hd { font: 700 14px/1.25 var(--bd); } .pts .du { display: flex; justify-content: space-between; align-self: stretch; font: 600 11px var(--bd); color: #5a6a7a; padding-bottom: 5px; border-bottom: 1px solid #cfd7df; margin-bottom: 5px; gap: 8px; } .pts .du span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pts .du b { color: #16202c; white-space: nowrap; }
+.pts .cd { display: flex; gap: 4px; margin-top: 6px; } .pts .cd i { width: 24px; height: 31px; border-radius: 4px; border: 1.5px solid #b4c0cc; background: #fff; display: grid; place-items: center; font: 800 18px var(--bd); font-style: normal; color: #0f1c2a; } .pts .cd i:nth-child(3) { margin-right: 6px; } .pts .cd i.on { border-color: #1a73c8; box-shadow: 0 0 0 2px rgba(26, 115, 200, .2); } .pts .cd.pn i { margin-right: 0; border-radius: 50%; width: 19px; height: 19px; } .pts .cd.pn i.f { background: #16202c; border-color: #16202c; }
+.pts.ok { background: linear-gradient(180deg, #27a35a, #178043); color: #fff; } .pts.no { background: linear-gradient(180deg, #d5432f, #a82a1c); color: #fff; } .pts.ok .sb, .pts.no .sb { background: rgba(0, 0, 0, .22); } .pts.ok small, .pts.no small { color: rgba(255, 255, 255, .85); }
+.pts svg.ck { width: 44px; height: 44px; margin-bottom: 3px; } .pts svg.ck path { stroke-dasharray: 60; animation: ptck .45s .08s ease both; } @keyframes ptck { from { stroke-dashoffset: 60; } to { stroke-dashoffset: 0; } }
+.pts .nfc { width: 44px; height: 40px; } .pts .nfc path { animation: ptn 1.1s ease-in-out infinite; } .pts .nfc path:nth-child(2) { animation-delay: .12s; } .pts .nfc path:nth-child(3) { animation-delay: .24s; } .pts .nfc path:nth-child(4) { animation-delay: .36s; } @keyframes ptn { 0%, 100% { opacity: .2; } 45% { opacity: 1; } }
+.pts .spin { width: 24px; height: 24px; margin-bottom: 6px; border-radius: 50%; border: 3px solid #c4ced8; border-top-color: #1a73c8; animation: ptsp .8s linear infinite; } @keyframes ptsp { to { transform: rotate(1turn); } }
+.ptb { display: flex; justify-content: space-between; align-items: center; padding: 7px 3px 6px; font: 800 10px var(--bd); letter-spacing: .5px; color: #7c848d; } .ptb svg { width: 15px; height: 15px; }
+.ptk { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 8px; }
+.ptk button { position: relative; height: 35px; padding: 0; border: 0; border-radius: 9px / 12px; background: radial-gradient(80% 60% at 50% 20%, #5b6168, #41464d 70%, #363a40); color: #f4f6f8; font: 700 17px/1 var(--bd); box-shadow: 0 3px 0 #0e1012, 0 4px 5px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 -2px 3px rgba(0, 0, 0, .25); touch-action: manipulation; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.ptk button small { font: 600 7.5px var(--bd); color: #b4bbc3; letter-spacing: .3px; } .ptk button:active { transform: translateY(3px); box-shadow: 0 0 0 #0e1012, inset 0 2px 4px rgba(0, 0, 0, .5); } .ptk button.dead { pointer-events: none; } .ptk .kx { background: radial-gradient(80% 60% at 50% 20%, #e8584a, #bb2c20 75%); } .ptk .ky { background: radial-gradient(80% 60% at 50% 20%, #f3cc52, #cf9c17 75%); color: #3a2a04; } .ptk .kg { background: radial-gradient(80% 60% at 50% 20%, #4cc877, #1f8a48 75%); }
+.ptk .dn { transform: translateY(3px); box-shadow: 0 0 0 #0e1012, inset 0 2px 5px rgba(0, 0, 0, .6); }
+.ptw.shake { animation: shakeX .4s ease; }
+/* ręka klienta, karta, telefon */
+.phc, .php { overflow: visible; } .phc { position: absolute; z-index: 5; width: 208px; left: 50%; margin-left: -96px; top: -118px; pointer-events: none; filter: drop-shadow(0 16px 12px rgba(0, 0, 0, .5)); animation: phc 1.2s cubic-bezier(.3, .7, .3, 1) both; } @keyframes phc { 0% { transform: translate(60px, -210px) rotate(14deg); } 36% { transform: translate(4px, 4px) rotate(-2deg); } 44%, 80% { transform: translate(4px, 10px) rotate(-2deg); } 100% { transform: translate(8px, -6px) rotate(0); } }
+.php { position: absolute; z-index: 5; width: 158px; left: 88px; top: 258px; pointer-events: none; filter: drop-shadow(0 12px 9px rgba(0, 0, 0, .5)); animation: php .3s ease; } @keyframes php { 0%, 100% { translate: 0 0; } 45% { translate: -3px 9px; } }
+.term.t2.st-card > .tsay { min-height: 40px; } .phb { display: flex; align-items: center; gap: 12px; margin: 0 2px 2px; padding: 9px 12px 9px 10px; border-radius: 20px 20px 8px 8px; background: #0b0c0e; border: 3px solid #3a3d42; border-bottom: 0; box-shadow: 0 8px 14px rgba(0, 0, 0, .45), inset 0 0 0 1px #000; color: #fff; text-align: left; } .phb small { display: block; font: 500 11.5px/1.3 var(--bd); color: #a8b0ba; } .phb b.c { font: 800 27px/1.15 var(--bd); letter-spacing: 1.5px; font-variant-numeric: tabular-nums; } .phb .tm { height: 4px; border-radius: 2px; margin-top: 5px; background: #2a2e34; overflow: hidden; } .phb .tm i { display: block; height: 100%; background: #4aa8ff; animation: phtm 60s linear both; } @keyframes phtm { from { width: 100%; } to { width: 0; } } .phb > div:first-child { flex: 1; min-width: 0; } .phb .cf { flex: none; border: 0; color: #fff; padding: 10px 13px; border-radius: 999px; background: #2a7de0; font: 700 13px var(--bd); animation: phcf 1.6s ease both; } @keyframes phcf { 0%, 55% { transform: none; background: #2a7de0; } 66% { transform: scale(.9); background: #1a5aa8; } 76%, 100% { transform: none; background: #1f9d55; } }
+/* druk: papier z góry urządzenia */
+.rc3 { width: min(100%, 290px); margin-top: 6px; } .rc3b.dev { padding: 0; background: none; box-shadow: none; border-radius: 0; margin-top: -15px; } .rc3b.dev .rcslit { top: 9px; z-index: 2; width: 226px; margin-left: -113px; height: 8px; border-radius: 3px; box-shadow: 0 1px 0 rgba(255, 255, 255, .2), inset 0 2px 3px #000; }
+.rc3b.dev .crop { height: 190px; overflow: hidden; margin: 0 -14px -4px; padding: 0 14px; -webkit-mask: linear-gradient(#000 82%, transparent); mask: linear-gradient(#000 82%, transparent); } .rc3b.dev .pt { margin: 0 auto; }
+.ks { position: relative; width: 100%; padding: 32px 18px 40px; border-radius: 20px 20px 10px 10px / 16px 16px 10px 10px; background: radial-gradient(90% 40% at 50% 0, rgba(255, 255, 255, .5), transparent 70%), linear-gradient(180deg, #d8d3c6, #b7b1a2 55%, #98917f); box-shadow: 0 20px 24px rgba(0, 0, 0, .55), inset 0 1.5px 0 #fff, inset 0 -3px 6px rgba(0, 0, 0, .25), inset 3px 0 5px rgba(255, 255, 255, .25), inset -3px 0 5px rgba(0, 0, 0, .15); }
+.ks::before { content: ''; position: absolute; left: 14px; right: 14px; top: 4px; height: 21px; border-radius: 12px 12px 4px 4px; background: linear-gradient(180deg, #57534a, #34312b); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 1px 0 rgba(255, 255, 255, .5); }
+.ksd { padding: 8px 11px; border-radius: 6px; background: linear-gradient(180deg, #0c1512, #060d0a); border: 4px solid #2a2824; color: #7dffc8; font: 700 13px/1.45 'Courier New', var(--mono); text-shadow: 0 0 7px rgba(90, 255, 190, .6); box-shadow: inset 0 0 12px #000; text-align: left; } .ksd div { display: flex; justify-content: space-between; gap: 8px; } .ksd b { white-space: nowrap; } .ksd span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ksk { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 11px; } .ksk i { height: 19px; border-radius: 4px; background: linear-gradient(180deg, #f4f1e8, #cfc9ba); box-shadow: 0 2px 0 #7d7666, inset 0 1px 0 #fff; } .ksk i:nth-child(7n) { background: linear-gradient(180deg, #e8705c, #b83a28); } .ksk i:nth-child(7n+6) { background: linear-gradient(180deg, #7db4e4, #3d78b0); } .ksf { display: flex; justify-content: space-between; margin-top: 7px; font: 700 10.5px var(--bd); color: #5a5444; } .ksf .lo, .pts .lo { color: #c02a1a; font-weight: 800; }
+.rc3b .ks .led, .rc3b .pts .led { display: inline-flex; font: inherit; color: inherit; gap: 5px; } .rc3b .led i { width: 7px; height: 7px; }
+.rc3.nosup { margin-top: 26px; }
+/* papier termiczny */
+.rc3p { background: linear-gradient(180deg, transparent calc(100% - 46px), rgba(60, 50, 40, .20)), linear-gradient(90deg, #d9d7d2 0, #f3f2ee 5%, #fdfdfb 22%, #fbfaf7 60%, #f1f0ec 94%, #d2d0cb 100%); color: #333136; box-shadow: 0 2px 10px rgba(0, 0, 0, .25); } .rc3p::before { --cut: #54371f; }
+.rc3p .r, .rc3p .it, .rc3p .sum { text-shadow: 0 0 .6px rgba(40, 38, 44, .55); } .rc3p .okk { display: block; margin: 4px 0 1px; font-weight: 800; }
+.payb svg { display: block; width: 62px; height: 42px; margin: 0 auto 8px; }
+@media (max-height: 760px) { .ptk button { height: 30px; } .ptk { gap: 5px 8px; } .pts { height: 106px; } .pt { padding-top: 38px; padding-bottom: 12px; } .php { top: 236px; } .rc3b.dev .crop { height: 172px; } .st-hand .rc3b.dev .crop { height: 92px; } .st-hand .ks { padding-bottom: 6px; } .st-hand .ksk, .st-hand .ksf { display: none; } }
+@media (prefers-reduced-motion: reduce) { .phc, .php, .pts svg.ck path { animation: none; } }
+</style>
+<script>
+/* ===== Terminal i kasa v3 ===== */
+(function () {
+  const SKIN = [['#f1c7a4', '#d59c74'], ['#e8b48c', '#c4875c'], ['#c98d62', '#9c6238'], ['#f5d3b6', '#dba985']], CARD = [['#1d3f7a', '#3f8ad0'], ['#14493c', '#36a37a'], ['#3a3d46', '#8b93a0'], ['#8a2f20', '#e08a3a'], ['#4a2670', '#b05ac0']];
+  const seed = t => t.sd || (t.sd = hashStr(t.name + S.day + (S.cust ? S.cust.seed || '' : '') + S.stats.sold) % 997 + 1);
+  const pln = n => n.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const sp = s => s.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  window.ptCard = t => { const n = seed(t); return { no: String(1000 + (n * 7919) % 9000), auth: String(100000 + (n * 104729) % 900000) }; };
+  const waves = (c, w = 3) => [5, 10, 15, 20].map((r, i) => `<path d="M${6 + r * .72} ${20 - r * .72}a${r} ${r} 0 0 1 0 ${r * 1.44}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`).join('');
+  function cardHand(t) {
+    const n = seed(t), [a, b] = SKIN[n % 4], [c, d] = CARD[n % 5], sl = ['#3a4a5e', '#5a3a34', '#2f4a3a', '#54506a'][n % 4], no = ptCard(t).no;
+    return `<svg class="phc" viewBox="0 0 220 214" aria-hidden="true"><defs><linearGradient id="hcC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient><linearGradient id="hcS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${b}"/><stop offset=".3" stop-color="${a}"/><stop offset=".75" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><linearGradient id="hcG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e3a8"/><stop offset=".5" stop-color="#c79a3e"/><stop offset="1" stop-color="#ecd28a"/></linearGradient></defs>
+<path d="M66 -620H160L166 34Q114 48 62 34Z" fill="${sl}"/><path d="M62 26q52 14 104 0l1 13q-53 14 -106 0z" fill="#000" opacity=".25"/><path d="M70 34Q60 66 56 92Q54 118 70 126H160Q174 116 170 90Q164 62 156 34Q113 45 70 34Z" fill="url(#hcS)"/>
+<g><rect x="22" y="92" width="178" height="112" rx="10" fill="url(#hcC)"/><path d="M22 160Q90 118 200 146V194a10 10 0 0 1 -10 10H32a10 10 0 0 1 -10 -10z" fill="#fff" opacity=".10"/><rect x="22.7" y="92.7" width="176.6" height="110.6" rx="9.5" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.4"/>
+<rect x="40" y="130" width="28" height="21" rx="4" fill="url(#hcG)"/><path d="M40 137h9M40 144h9M59 137h9M59 144h9M49 130v21M59 130v21" stroke="#7a5a1a" stroke-width=".9" fill="none"/><g transform="translate(74 129) scale(.62)">${waves('#fff', 3)}</g>
+<text x="40" y="172" font-size="13" textLength="142" lengthAdjust="spacingAndGlyphs" fill="#fff" font-family="'Courier New', monospace" font-weight="700">•••• •••• •••• ${no}</text><text x="40" y="190" font-size="8.5" fill="#fff" opacity=".85" font-family="Arial">debetowa</text><text x="186" y="191" text-anchor="end" font-size="12" font-weight="800" fill="#fff" font-family="Arial">BankOsiedle</text></g>
+<path d="M98 52Q92 88 100 116Q106 134 120 133Q135 131 137 112Q139 84 132 50Z" fill="url(#hcS)"/><path d="M106 113q13 -9 26 -1q0 17 -12 18q-12 -1 -14 -17z" fill="#fbe6d8" stroke="${b}" stroke-width="1"/><path d="M102 88q16 6 32 -1M102 95q16 5 32 -1" stroke="${b}" stroke-width="1.3" fill="none" opacity=".7"/><path d="M98 52Q92 88 100 116" stroke="${b}" stroke-width="1.6" fill="none" opacity=".8"/></svg>`;
+  }
+  function pinHand(t) {
+    const [a, b] = SKIN[seed(t) % 4], sl = ['#3a4a5e', '#5a3a34', '#2f4a3a', '#54506a'][seed(t) % 4], p = [[0, 0], [-30, 22], [6, 34], [-46, -4], [-16, 12]][(t.pin || 0) % 5];
+    return `<svg class="php" viewBox="0 0 170 190" style="transform:translate(${p[0]}px,${p[1]}px)" aria-hidden="true"><defs><linearGradient id="hpS" x1="0" y1="0" x2="1" y2=".4"><stop offset="0" stop-color="${a}"/><stop offset=".6" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
+<path d="M118 158L152 118L560 470L470 640Z" fill="${sl}"/><path d="M36 14Q48 4 59 16L96 70Q116 62 134 74Q156 88 158 116Q158 150 128 162Q92 170 72 146Q58 128 62 104L30 34Q28 20 36 14Z" fill="url(#hpS)"/><path d="M62 104Q74 92 92 96Q108 100 104 116Q96 124 80 120" fill="${a}" stroke="${b}" stroke-width="1.8"/><path d="M66 120Q80 112 96 118Q108 126 100 138Q90 144 76 138" fill="${a}" stroke="${b}" stroke-width="1.8"/><path d="M74 140Q88 134 100 140Q108 148 98 156" fill="${a}" stroke="${b}" stroke-width="1.8"/><path d="M96 70Q88 82 92 96" stroke="${b}" stroke-width="1.8" fill="none"/>
+<path d="M36 17q9 -7 17 3l3 8q-9 8 -18 1z" fill="#fbe6d8" stroke="${b}" stroke-width="1"/><path d="M50 56q8 0 14 -7M54 63q8 0 14 -7" stroke="${b}" stroke-width="1.3" fill="none" opacity=".7"/></svg>`;
+  }
+  const sbar = () => `<div class="sb"><span>${clock()}</span><span>Online <i class="bt"></i></span></div>`;
+  const CK = '<svg class="ck" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="none" stroke="#fff" stroke-width="3" opacity=".45"/><path d="M12 23l7 7 14 -15" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>', XX = '<svg class="ck" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="none" stroke="#fff" stroke-width="3" opacity=".45"/><path d="M14 14l16 16M30 14l-16 16" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/></svg>';
+  function screen(t) {
+    const due = `<div class="du"><span>${esc(t.name)}</span><b>${pln(t.price)} zł</b></div>`;
+    if (t.cs === 'amt') return `<div class="pts">${sbar()}<div class="bd">${due}<small>Podaj kwotę</small><div class="am ${t.ent ? '' : 'e'}">${sp(t.ent || '') || '0'},00<u></u><em>PLN</em></div></div></div>`;
+    if (t.cs === 'blik') { const d = t.ent || ''; return `<div class="pts">${sbar()}<div class="bd"><small>BLIK, ${pln(t.paid)} zł</small><div class="hd">Wpisz kod klienta</div><div class="cd">${[0, 1, 2, 3, 4, 5].map(i => `<i class="${i === d.length ? 'on' : ''}">${d[i] || ''}</i>`).join('')}</div></div></div>`; }
+    if (t.cs === 'tap') return `<div class="pts">${sbar()}<div class="bd"><div class="am" style="font-size:24px">${pln(t.paid)}<em>PLN</em></div><svg class="nfc" viewBox="0 0 44 40">${waves('#1a73c8', 3.6)}</svg><small>Zbliż, włóż lub przeciągnij kartę</small></div></div>`;
+    if (t.cs === 'pin') return `<div class="pts">${sbar()}<div class="bd"><div class="am" style="font-size:22px">${pln(t.paid)}<em>PLN</em></div><div class="hd" style="margin-top:5px">Wprowadź PIN</div><div class="cd pn">${[0, 1, 2, 3].map(i => `<i class="${i < (t.pin || 0) ? 'f' : ''}"></i>`).join('')}</div></div></div>`;
+    if (t.cs === 'wait') return `<div class="pts">${sbar()}<div class="bd"><div class="spin"></div><div class="hd">Czekam na potwierdzenie</div><small>Klient zatwierdza w telefonie</small></div></div>`;
+    if (t.cs === 'no') return `<div class="pts no">${sbar()}<div class="bd">${XX}<div class="hd">${/WYGAS/.test(t.noMsg || '') ? 'Kod wygasł' : 'Odmowa'}</div><small>${/WYGAS/.test(t.noMsg || '') ? 'Klient nie potwierdził' : 'Brak środków na koncie'}</small></div></div>`;
+    return `<div class="pts ok">${sbar()}<div class="bd">${CK}<div class="hd">Zaakceptowano</div><small>${pln(t.paid || t.price)} zł</small></div></div>`;
+  }
+  const body = (t, scr, led, keys) => `<div class="pt"><div class="ptg"><div class="ptl ${led === 'seq' ? 'seq' : ''}">${[0, 1, 2, 3].map(i => `<i class="${led === 'g' || led === 'r' ? led : led === 'b' && !i ? 'b' : ''}"></i>`).join('')}</div>${scr}</div><div class="ptb"><span>PayTerm S90</span><svg viewBox="0 0 30 40">${waves('#7c848d', 3.4)}</svg></div>${keys}</div>`;
+  const LT = ['', 'ABC', 'DEF', 'GHI', 'JKL', 'MNO', 'PQRS', 'TUV', 'WXYZ'];
+  function keys(t) {
+    const on = t.cs === 'amt' || t.cs === 'blik', k = (v, h, c = '') => `<button class="${c} ${on && v ? '' : 'dead'}" ${on && v ? (v === 'OK' ? 'data-a="posOk"' : `data-a="posKey" data-v="${v}"`) : 'tabindex="-1"'}>${h}</button>`;
+    return `<div class="ptk">${'123456789'.split('').map((n, i) => k(n, n + (LT[i] ? `<small>${LT[i]}</small>` : ''))).join('')}${k('', '✱')}${k('0', '0')}${k('', '#')}${k('C', '<svg width="15" height="15" viewBox="0 0 15 15" role="img" aria-label="Wyczyść"><path d="M2 2l11 11M13 2L2 13" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg>', 'kx')}${k('B', '<svg width="17" height="13" viewBox="0 0 17 13" role="img" aria-label="Usuń cyfrę"><path d="M7 1L1.5 6.5L7 12M2 6.5h14" fill="none" stroke="#3a2a04" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>', 'ky')}${k('OK', '<svg width="17" height="17" viewBox="0 0 17 17" role="img" aria-label="Zatwierdź"><circle cx="8.5" cy="8.5" r="6.3" fill="none" stroke="#fff" stroke-width="2.8"/></svg>', 'kg')}</div>`;
+  }
+  /* cały terminal w trakcie płatności */
+  window.ptHTML = function (t, fx) {
+    const led = t.cs === 'tap' ? 'seq' : t.cs === 'ok' ? 'g' : t.cs === 'no' ? 'r' : 'b';
+    return `<div class="ptw ${fx === 'shake' ? 'shake' : ''}">${body(t, screen(t), led, keys(t))}${t.cs === 'tap' && !t.blik ? cardHand(t) : ''}${t.cs === 'pin' ? pinHand(t) : ''}</div>`;
+  };
+  window.ptPhone = t => t.cs === 'blik' ? `<div class="phb"><div><small>Telefon klienta: kod BLIK</small><b class="c">${t.blik.slice(0, 3)} ${t.blik.slice(3)}</b><div class="tm"><i style="animation-delay:-${((Date.now() - (t.bT = t.bC === t.blik ? t.bT : (t.bC = t.blik, Date.now()))) / 1000).toFixed(1)}s"></i></div></div></div>` : t.cs === 'wait' ? `<div class="phb"><div><small>Telefon klienta: BankOsiedle</small><b>Zapłacić ${fmt(t.paid)}?</b></div><span class="cf">Potwierdź</span></div>` : '';
+  /* urządzenie drukujące: terminal przy karcie, kasa przy gotówce */
+  window.ptPrint = function (t, b, led) {
+    const sup = `<span>Papier <b class="${b.sup.paper <= 5 ? 'lo' : ''}">${b.sup.paper}</b></span><span>Tusz <b class="${b.sup.ink <= 5 ? 'lo' : ''}">${b.sup.ink}</b></span>`, bad = /Brak|Zacięty/.test(led);
+    if (t.method === 'card') return `<div class="rc3b dev"><div class="rcslit"></div><div class="crop">${body(t, `<div class="pts">${sbar()}<div class="bd"><div class="hd"><span class="led"><i></i>${led === 'Gotowa' ? (t.st === 'hand' ? 'Paragon gotowy' : 'Płatność przyjęta') : led}</span></div><div class="am" style="font-size:23px;margin:3px 0 5px">${pln(t.price)}<em>PLN</em></div><small style="display:flex;gap:14px">${sup}</small></div></div>`, bad ? 'r' : 'g', keys({ cs: 'x' }))}</div></div>`;
+    return `<div class="rc3b dev"><div class="rcslit"></div><div class="ks"><div class="ksd"><div><span>${esc(t.name)}</span></div><div><span>SUMA</span><b>${pln(t.price)}</b></div></div><div class="ksk">${'<i></i>'.repeat(14)}</div><div class="ksf"><span class="led"><i></i>${led}</span>${sup}</div></div></div>`;
+  };
+  /* wybór płatności: rysunki zamiast emoji */
+  const CASH = '<svg viewBox="0 0 62 42"><g transform="rotate(-7 31 21)"><rect x="6" y="9" width="48" height="26" rx="2.5" fill="#5f9a6a" stroke="#234a2c" stroke-width="1.3"/></g><rect x="7" y="9" width="48" height="26" rx="2.5" fill="#a8cf9c" stroke="#2f5a38" stroke-width="1.3"/><rect x="10" y="12" width="42" height="20" rx="1.5" fill="none" stroke="#2f5a38" stroke-width=".8" opacity=".6"/><circle cx="31" cy="22" r="7" fill="#dbeccd" stroke="#2f5a38"/><text x="31" y="25.5" text-anchor="middle" font-size="9" font-weight="800" fill="#2f5a38" font-family="Arial">100</text></svg>', CARDI = '<svg viewBox="0 0 62 42"><rect x="8" y="5" width="47" height="31" rx="4" fill="#26558f"/><path d="M8 24Q30 12 55 19V32a4 4 0 0 1 -4 4H12a4 4 0 0 1 -4 -4z" fill="#fff" opacity=".13"/><rect x="13" y="14" width="9" height="7" rx="1.5" fill="#e6c670"/><path d="M13 29h20" stroke="#fff" stroke-width="2" stroke-dasharray="4 2"/></svg>';
+  const _t = termHTML; termHTML = function () { const t = ui.term, h = _t.apply(this, arguments); if (!t || t.st !== 'pay') return h; return h.replace(/(<button[^>]*data-a="term2Pay" data-v="(cash|card)"[^>]*)>([\s\S]*?)<\/button>/g, (m, a, k, i) => a.replace(/class="/, 'class="payb ') + '>' + (k === 'cash' ? CASH : CARDI) + i.replace(/💵|💳/g, '').replace(/<(span|i|em|big)[^>]*>\s*<\/\1>/g, '') + '</button>'); };
 })();
 </script>
 </body></html>
