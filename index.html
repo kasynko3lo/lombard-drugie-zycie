@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="5ecf791025">
+<meta name="build" content="8f86397476">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6438,7 +6438,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '5ecf791025';
+const BUILD = '8f86397476';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -12990,6 +12990,28 @@ ${A ? `<div class="g2v"><button class="o" data-a="g2v" data-v="0">Oryginał</but
   const up = e => { const k = ui.ctr; if (!drag || e.pointerId !== drag.id) return; drag = null; if (!k || !k.pz || k.pz.end) return; const P = k.pz; if (e.type === 'pointerup' && P.p > .12) { const B = box(); if (B) hit(k, B); } else { P.p = 0; if (P.ink > .15) say(P, '', 'Przeciągnij na kółko w umowie i przytrzymaj'); } };
   document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
   const _r = render; render = function () { const o = _r.apply(this, arguments); if (!raf && ui.ctr && ui.ctr.wst) { last = 0; raf = requestAnimationFrame(loop); } return o; };
+})();
+</script>
+<style>
+.admrow { color: #a9f0c4; } .admrow b { color: inherit; } .btn.admgo { background: #1c4732; color: #d5f7e1; border: 1px solid #35805a; }
+</style>
+<script>
+/* ===== Wejście do panelu admina: widzi je tylko konto z rangą admina (rangę i tak sprawdza baza przy każdym działaniu w panelu) ===== */
+(function () {
+  const K = 'lombard-admin', get = () => { try { return localStorage.getItem(K); } catch (e) { return null; } }, put = v => { try { v ? localStorage.setItem(K, v) : localStorage.removeItem(K); } catch (e) { } };
+  const token = () => { try { return !!localStorage.getItem('sb-' + new URL(SB_URL).hostname.split('.')[0] + '-auth-token'); } catch (e) { return false; } };
+  let asked = null;
+  async function ask() {
+    const u = NET.user; if (!u || !NET.sb || asked === u.id) return; asked = u.id;
+    try { const r = await NET.sb.rpc('is_admin'); if (!NET.user || NET.user.id !== u.id) return; if (r.error) { asked = null; setTimeout(() => { if (NET.user) ask(); }, 60000); return; } const was = NET.isAdmin; NET.isAdmin = r.data === true; put(NET.isAdmin ? u.id : null); if (was !== NET.isAdmin) render(); } catch (e) { asked = null; }
+  }
+  /* konto zapamiętane z poprzedniej wizyty też widzi przycisk, zanim gra połączy się z serwerem */
+  const isAdm = () => NET.user ? NET.isAdmin || get() === NET.user.id : !NET.ready && !!get() && token();
+  const _r = render; render = function () { if (NET.user && asked !== NET.user.id) { if (asked) NET.isAdmin = false; ask(); } return _r.apply(this, arguments); };
+  const _ov = overlayHTML; overlayHTML = function () { const h = _ov.apply(this, arguments); return ui.settings && isAdm() ? h.replace('<h3>Ustawienia</h3>', `<h3>Ustawienia</h3><button class="row admrow" data-a="admOpen">${icon('shield')}<span>Panel admina</span><b>Otwórz</b></button>`) : h; };
+  const _ek = ekipaHTML; ekipaHTML = function () { const h = _ek.apply(this, arguments); const B = `<button class="btn admgo wide" data-a="admOpen">${icon('shield')} Panel admina</button>`; if (isAdm() && /Profil ›/.test(h)) return h.replace(/(Profil ›<\/span><\/div>)/, '$1' + B); return isAdm() ? h.replace('<button class="btn ghost" data-a="netLogout">', `<button class="btn admgo" data-a="admOpen">${icon('shield')} Panel admina</button><button class="btn ghost" data-a="netLogout">`) : h; };
+  ACT.admOpen = async () => { try { save(); if (NET.on && NET.pending && NET.pending.length) await netFlush(); } catch (e) { } location.href = 'admin.html'; };
+  const _lo = ACT.netLogout; ACT.netLogout = function () { put(null); NET.isAdmin = false; asked = null; return _lo.apply(this, arguments); };
 })();
 </script>
 <script>bootEnd();</script>
