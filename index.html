@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="44d7e060e8">
+<meta name="build" content="7def11a2c5">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -13,7 +13,7 @@
 <meta name="description" content="Lombard Drugie Życie – symulator lombardu. Kupuj tanio, wykrywaj podróbki, sprzedawaj z zyskiem. Graj solo albo z ekipą znajomych.">
 <title>Lombard Drugie Życie</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Caveat:wght@500;700&family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Caveat:wght@500;700&family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root {
   --bg: #14120f; --bg2: #1c1915; --card: #221e19; --card2: #2b261f; --line: rgba(255, 240, 210, .09); --line2: rgba(255, 240, 210, .16);
@@ -1759,6 +1759,20 @@ button.hc.on { border-color: #e0533f; background: rgba(224, 83, 63, .25); }
 </filter></defs></svg>
 <div id="app"><header id="hud"></header><div id="annbar"></div><main id="main"></main></div>
 <nav id="nav" aria-label="Nawigacja"></nav><div id="over"></div><div id="toast" aria-live="polite"></div>
+<script>
+/* ratunek: gdyby gra nie wstała, zamiast czarnego ekranu jest przycisk */
+setTimeout(function () {
+  document.body.classList.add('ready'); var h = document.getElementById('hud'), m = document.getElementById('main');
+  if (h && h.innerHTML.trim() && m && m.innerHTML.trim()) return;
+  var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99999;display:grid;place-content:center;gap:14px;padding:30px;text-align:center;background:#14120f;color:#efe7d6;font:16px/1.45 system-ui';
+  d.innerHTML = '<b style="font-size:21px">Gra się nie uruchomiła</b><span>Twoje postępy są bezpieczne. Stuknij przycisk – klient przy ladzie wyjdzie, a gra ruszy od nowa.</span><button style="min-height:52px;border-radius:13px;background:#e0a52e;color:#2c1d04;font-weight:800">Napraw i uruchom</button>';
+  d.querySelector('button').onclick = function () {
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (!/^lombard-v2/.test(k) || /backup/.test(k)) continue; try { var o = JSON.parse(localStorage.getItem(k)); if (o && o.day && o.cust) { o.cust = null; localStorage.setItem(k, JSON.stringify(o)); } } catch (e) { } } } catch (e) { }
+    location.replace(location.pathname + '?v=' + Date.now());
+  };
+  document.body.appendChild(d);
+}, 7000);
+</script>
 <script>
 /* ikony narzędzi: potrzebne już przy pierwszym rysowaniu */
   /* rysowane narzędzia */
@@ -4434,9 +4448,19 @@ function boot() {
   if (!S) { S = fresh(); rollMarket(); ui.intro = true; save(); }
   if (!S.seen) S.seen = {}; if (!S.catDone) S.catDone = {}; if (!S.goal) newGoal();
   if (S.summ) { ui.summary = S.summ; ui.phase = 'closed'; S.cust = null; }
-  else if (S.cust && S.cust.done) { S.cust = null; ui.phase = 'open'; if (S.visit >= visitorsPerDay()) { endDay(); return; } }
+  else if (S.cust && S.cust.done) { S.cust = null; ui.phase = 'open'; } // koniec dnia sprawdza bootEnd(), gdy załaduje się reszta gry
   else if (S.cust) ui.phase = 'talk';
-  render();
+  try { render(); } catch (e) { console.warn('start: czekam na resztę gry', e); }
+}
+/* drugi krok startu: na samym końcu pliku, kiedy znani są już wszyscy klienci i zasady dnia */
+function bootEnd() {
+  try { if (!S.cust && !S.summ && !ui.summary && ui.phase === 'open' && S.visit > 0 && S.visit >= visitorsPerDay()) endDay(); } catch (e) { console.warn(e); }
+  try { render(); } catch (e) {
+    console.error('zapis z klientem, którego nie da się pokazać', e);
+    S.cust = null; ui.phase = S.summ ? 'closed' : 'open'; ui.reveal = ui.term = ui.mini = ui.box = null;
+    try { render(); save(); } catch (e2) { console.error(e2); }
+  }
+  document.body.classList.add('ready');
 }
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'myIn') { e.preventDefault(); ACT.mySend(); } });
 
@@ -6414,7 +6438,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '44d7e060e8';
+const BUILD = '7def11a2c5';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -8721,9 +8745,9 @@ render = function () {
 };
 DESK_MQ.addEventListener ? DESK_MQ.addEventListener('change', () => render()) : DESK_MQ.addListener(() => render());
 
-boot();
-setTimeout(() => document.body.classList.add('ready'), 50);
-netBoot();
+try { boot(); } catch (e) { console.error(e); }
+setTimeout(() => document.body.classList.add('ready'), 1500);
+setTimeout(() => { try { netBoot(); } catch (e) { console.error(e); } }, 0);
 
 /* ---------- Wykup zastawu: klient musi pokazać umowę i dowód ---------- */
 function pawnDocs(p) {
@@ -12850,4 +12874,5 @@ ${A ? `<div class="g2v"><button class="o" data-a="g2v" data-v="0">Oryginał</but
   try { if (typeof S !== 'undefined' && S) render(); } catch (e) { }
 })();
 </script>
+<script>bootEnd();</script>
 </body></html>
