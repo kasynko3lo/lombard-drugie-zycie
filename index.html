@@ -6884,7 +6884,8 @@ function makeBox() {
   const _nv = nextVisitor;
   nextVisitor = function () {
     const ok = !S.challenge && !(typeof NET !== 'undefined' && NET.on) && S.tut >= 3 && S.day >= 2 && S.visit < visitorsPerDay() && S.shelf.length < slots() && !(S.pday && S.day > S.pday);
-    if (!ok || rnd() > .09) return _nv.apply(this, arguments);
+    if (!ok || rnd() > .035 || (S.boxDay && S.day - S.boxDay < 3)) return _nv.apply(this, arguments);
+    S.boxDay = S.day;
     clearTimeout(nextT); S.cust = null; S.visit++; S.vc = (S.vc || 0) + 1;
     S.cust = makeBox(); ui.phase = 'talk'; ui.anim = 'enter'; ui.custom = false; ui.my = false;
     sfx('door'); setTimeout(() => toast('📦 Tajemnicze pudło przy ladzie!', 'gold'), 700);
@@ -9493,7 +9494,7 @@ document.addEventListener('pointerdown', e => { const b = e.target.closest && e.
       S.visit = kv;
       if (c) return clone(c);
       const hasBox = (S.door || []).some(e => e.c && e.c.kind === 'box');
-      if (!hasBox && S.day >= 2 && S.shelf.length < slots() && rnd() < .08) { try { return clone(makeBox()); } catch (e) { } }
+      if (!hasBox && S.day >= 2 && S.shelf.length < slots() && !(S.boxDay && S.day - S.boxDay < 3) && rnd() < .03) { try { S.boxDay = S.day; return clone(makeBox()); } catch (e) { } }
     }
     return _dg.apply(this, arguments);
   };
@@ -11430,6 +11431,336 @@ function shopIco(lv) {
     const stars = Array.from({ length: st }, (_, i) => `<path transform="translate(${32 + (i - (st - 1) / 2) * 9} 4) scale(.33)" d="M0 -10l2.9 6 6.6 .9-4.8 4.6 1.2 6.5L0 4.9l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" fill="#f1cf7c" stroke="#7a5a12" stroke-width="1.2"/>`).join('');
     return h.replace('</svg>', stars + '</svg>');
   };
+})();
+</script>
+
+<style>
+/* ===== Pudło w ciemno v2: cięcie taśmy, klapy, karty do odkrycia ===== */
+.bx2 { position: relative; max-width: 540px; text-align: center; overflow: hidden; padding: 16px 16px 18px; }
+.bx2 h2 { margin: 0 0 10px; }
+.bx2top { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bx2top > div { padding: 8px 10px; border-radius: 12px; background: rgba(0, 0, 0, .28); border: 1px solid var(--line2); text-align: left; }
+.bx2top small { display: block; font: 600 11.5px var(--bd); color: var(--mut); }
+.bx2top b { display: block; font: 800 21px/1.15 var(--hd); font-variant-numeric: tabular-nums; }
+.bx2top .fnd b { color: var(--brass2); }
+.bx2top .fnd.win b { color: #7fe0b0; }
+.bx2bar { position: relative; height: 8px; margin: 10px 2px 2px; border-radius: 4px; background: rgba(255, 255, 255, .08); }
+.bx2bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: linear-gradient(90deg, #c98a3a, #f1cf7c); transition: width .6s cubic-bezier(.2, .8, .3, 1); }
+.bx2bar i.win { background: linear-gradient(90deg, #3aa86a, #7fe0b0); }
+.bx2bar .be { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: #fff; opacity: .7; }
+.bx2barl { display: flex; justify-content: space-between; font: 400 11px var(--bd); color: var(--mut); margin: 0 2px; }
+.bx2stage { position: relative; min-height: 120px; margin: 6px 0 0; }
+
+.bx2glow { position: absolute; left: 50%; top: 58%; width: 320px; height: 320px; margin: -160px 0 0 -160px; border-radius: 50%; background: radial-gradient(circle, var(--g) 0, transparent 62%); opacity: 0; pointer-events: none; }
+.st2 .bx2glow, .done .bx2glow { opacity: .55; top: 70%; animation: bxGlow 1.1s ease-out both; }
+.bx2rays { position: absolute; left: 50%; top: 70%; width: 360px; height: 360px; margin: -180px 0 0 -180px; pointer-events: none; opacity: 0; background: repeating-conic-gradient(from 0deg, var(--g) 0 6deg, transparent 6deg 22deg); -webkit-mask: radial-gradient(circle, #000 0, transparent 60%); mask: radial-gradient(circle, #000 0, transparent 60%); }
+.st2 .bx2rays.hot, .done .bx2rays.hot { opacity: .35; animation: bxRays 14s linear infinite; }
+@keyframes bxGlow { 0% { opacity: 0; transform: scale(.3); } 40% { opacity: .95; } 100% { opacity: .55; transform: scale(1); } }
+@keyframes bxRays { to { transform: rotate(360deg); } }
+.bx2box { position: relative; display: block; width: 186px; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; transition: width .45s cubic-bezier(.3, .8, .3, 1); background: none; border: 0; padding: 0; }
+.st1 .bx2box { cursor: pointer; }
+.st2 .bx2box, .done .bx2box { width: 128px; cursor: default; }
+.bx2box svg { width: 100%; height: auto; display: block; overflow: visible; }
+.bx2box .fl { transform-box: fill-box; transition: transform .55s cubic-bezier(.3, 1.4, .5, 1); }
+.bx2box .fl.l { transform-origin: 0% 100%; } .bx2box .fl.r { transform-origin: 100% 100%; }
+.st2 .bx2box .fl.l, .done .bx2box .fl.l { transform: rotate(-118deg); }
+.st2 .bx2box .fl.r, .done .bx2box .fl.r { transform: rotate(118deg); }
+.bx2box .cutln { stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--cut, 0) * 100); }
+.bx2box .cutter { transform: translate(0, calc(var(--cut, 0) * 58px)); transition: none; }
+.st1 .bx2box .cutter, .st2 .bx2box .cutter, .done .bx2box .cutter { display: none; }
+.st1 .bx2box .tl { transform: translate(-3px, 1px) rotate(-4deg); } .st1 .bx2box .tr { transform: translate(3px, 1px) rotate(4deg); }
+.bx2box .tl, .bx2box .tr { transform-box: fill-box; transform-origin: 50% 0; transition: transform .25s; }
+.st1 .bx2box { animation: bxWig 1.6s ease-in-out infinite; }
+@keyframes bxWig { 0%, 70%, 100% { transform: none; } 76% { transform: rotate(-3deg); } 84% { transform: rotate(3deg); } 92% { transform: rotate(-1.5deg); } }
+.bx2box.pop { animation: bxPop .4s ease; }
+@keyframes bxPop { 0% { transform: scale(1); } 30% { transform: scale(1.08, .92); } 60% { transform: scale(.96, 1.05); } 100% { transform: scale(1); } }
+.bx2hint { position: relative; margin: 2px 0 4px; font: 700 21px 'Caveat', cursive; color: var(--brass2); animation: pulseT 1.2s ease-in-out infinite; pointer-events: none; }
+.st2 .bx2hint, .done .bx2hint { display: none; }
+.bx2cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; margin: 2px 0 10px; perspective: 900px; }
+.bxc { position: relative; height: 158px; border: 0; padding: 0; background: none; cursor: pointer; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.3, 1.3, .5, 1); }
+.bxc.in { animation: bxcIn .55s cubic-bezier(.2, 1.4, .4, 1) both; animation-delay: calc(var(--i) * .12s + .35s); }
+@keyframes bxcIn { from { opacity: 0; transform: translateY(-70px) scale(.4) rotate(calc(var(--i) * 7deg - 10deg)); } }
+.bxc.f { transform: rotateY(180deg); cursor: default; }
+.bxc > div { position: absolute; inset: 0; border-radius: 12px; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+.bxc .bk { display: grid; place-items: center; background: repeating-linear-gradient(45deg, rgba(255, 255, 255, .035) 0 6px, transparent 6px 12px), linear-gradient(160deg, #6b4a26, #3d2912); border: 1px solid #8a6434; box-shadow: inset 0 0 0 4px rgba(0, 0, 0, .18); }
+.bxc .bk b { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; border: 2px dashed rgba(241, 207, 124, .55); font: 700 30px 'Caveat', cursive; color: #f1cf7c; }
+.bxc .bk small { position: absolute; bottom: 9px; left: 0; right: 0; font: 600 10.5px var(--bd); color: rgba(241, 207, 124, .7); }
+.bxc.sh .bk { box-shadow: inset 0 0 0 4px rgba(0, 0, 0, .18), 0 0 16px rgba(241, 207, 124, .45); }
+.bxc.sh .bk::after { content: ''; position: absolute; inset: -40%; background: linear-gradient(115deg, transparent 40%, rgba(255, 240, 200, .35) 50%, transparent 60%); animation: bxShine 2.2s ease-in-out infinite; }
+@keyframes bxShine { from { transform: translateX(-60%); } to { transform: translateX(60%); } }
+.bxc:not(.f):hover .bk { filter: brightness(1.12); }
+.bxc .fr { transform: rotateY(180deg); display: flex; flex-direction: column; align-items: center; padding: 6px 6px 8px; background: var(--grain), #241d16; border: 2px solid var(--rc); box-shadow: inset 0 0 22px color-mix(in srgb, var(--rc) 35%, transparent); }
+.bxc .fr .art { width: 74px; height: 74px; }
+.bxc .fr b { font: 600 11.5px/1.2 var(--bd); margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.bxc .fr em { font: 700 10.5px var(--bd); font-style: normal; color: var(--rc); margin-top: auto; }
+.bxc .fr span { font: 800 15px var(--hd); color: var(--brass2); }
+.bxc.f.hi { animation: bxHi .7s ease; }
+@keyframes bxHi { 40% { transform: rotateY(180deg) scale(1.1); } }
+.bx2all { display: block; margin: -2px auto 10px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line2); background: rgba(255, 255, 255, .05); color: var(--tx); font: 600 13px var(--bd); }
+.bx2end { animation: bxEnd .4s ease both; }
+@keyframes bxEnd { from { opacity: 0; transform: translateY(10px); } }
+.bx2ver { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0 0 8px; }
+.bx2ver .stp { padding: 4px 14px; border: 3px double currentColor; border-radius: 6px; font: 900 24px var(--hd); letter-spacing: 2px; transform: rotate(-6deg); animation: stamp .35s cubic-bezier(.2, 1.6, .4, 1) both; }
+.bx2ver .stp.gold { color: #f1cf7c; } .bx2ver .stp.good { color: #7fe0b0; } .bx2ver .stp.bad { color: #ff8a7a; }
+.bx2ver p { margin: 0; text-align: left; font: 400 13px/1.4 var(--bd); color: var(--mut); } .bx2ver p b { display: block; font: 800 19px var(--hd); color: var(--tx); }
+.bx2 .note { margin: 0 0 10px; }
+.ov.noanim .bxc.in { animation: none; }
+@media (max-width: 420px) { .bx2cards { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); } .bxc { height: 148px; } .bxc .fr .art { width: 64px; height: 64px; } }
+@media (prefers-reduced-motion: reduce) { .bxc, .bx2box .fl { transition: none; } .bxc.in, .bx2rays.hot, .st1 .bx2box { animation: none !important; } }
+
+/* ===== Terminal płatniczy v2: wpisywanie kwoty, BLIK, PIN ===== */
+.pos2 { position: relative; width: 236px; margin: 12px auto 4px; padding: 12px 12px 14px; border-radius: 18px 18px 26px 26px; background: linear-gradient(180deg, #34383f, #17191c); box-shadow: 0 14px 26px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .14); }
+.pos2::before { content: ''; position: absolute; top: -9px; left: 50%; width: 120px; height: 10px; margin-left: -60px; border-radius: 6px 6px 0 0; background: #222428; }
+.pos2 .brand { display: flex; justify-content: space-between; align-items: center; margin: -2px 2px 6px; font: 700 9.5px var(--bd); letter-spacing: .08em; color: #8a929c; }
+.pos2 .brand i { width: 16px; height: 11px; border-radius: 2px; border: 1.5px solid #8a929c; position: relative; }
+.pos2 .brand i::after { content: ''; position: absolute; left: 3px; top: 2px; width: 6px; height: 4px; border-radius: 1px; background: #8a929c; }
+.p2scr { min-height: 86px; padding: 8px 10px; border-radius: 8px; background: linear-gradient(180deg, #0d2238, #07131f); box-shadow: inset 0 2px 8px rgba(0, 0, 0, .6); color: #8fd8ff; text-align: left; font-family: var(--mono); display: flex; flex-direction: column; justify-content: space-between; }
+.p2scr small { font-size: 10px; color: #5f9ac0; letter-spacing: .06em; }
+.p2scr .amt { font: 700 28px/1.1 var(--mono); text-align: right; color: #e6f6ff; font-variant-numeric: tabular-nums; }
+.p2scr .amt em { font-size: 14px; font-style: normal; color: #8fd8ff; margin-left: 4px; }
+.p2scr .amt.blink::after { content: '▏'; animation: p2b 1s steps(1) infinite; color: #8fd8ff; }
+@keyframes p2b { 50% { opacity: 0; } }
+.p2scr .blk { display: flex; gap: 4px; justify-content: flex-end; }
+.p2scr .blk i { width: 22px; height: 30px; border-radius: 4px; background: rgba(143, 216, 255, .12); border-bottom: 2px solid #8fd8ff; display: grid; place-items: center; font: 700 18px var(--mono); font-style: normal; color: #fff; }
+.p2scr .big { font: 800 34px/1 var(--bd); text-align: center; margin: 4px 0; }
+.p2scr.ok { background: linear-gradient(180deg, #0b2e1a, #06190e); color: #5aff9a; } .p2scr.ok small { color: #4ac07a; }
+.p2scr.no { background: linear-gradient(180deg, #3a0f12, #1e0708); color: #ff6a5a; } .p2scr.no small { color: #c05a50; }
+.p2scr .msg { font: 600 12px/1.3 var(--bd); text-align: center; }
+.p2scr .wave { display: flex; justify-content: center; gap: 4px; margin: 6px 0; }
+.p2scr .wave i { width: 6px; height: 22px; border: 3px solid #8fd8ff; border-left: 0; border-top-color: transparent; border-bottom-color: transparent; border-radius: 0 50% 50% 0; animation: p2w 1.2s ease-in-out infinite; }
+.p2scr .wave i:nth-child(2) { height: 30px; animation-delay: .15s; } .p2scr .wave i:nth-child(3) { height: 38px; animation-delay: .3s; }
+@keyframes p2w { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+.p2keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+.p2keys button { height: 38px; border-radius: 8px; border: 0; background: linear-gradient(180deg, #4a4f57, #33373d); box-shadow: 0 2px 0 #1a1c20, inset 0 1px 0 rgba(255, 255, 255, .12); color: #eef1f4; font: 700 17px var(--bd); touch-action: manipulation; }
+.p2keys button:active { transform: translateY(2px); box-shadow: 0 0 0 #1a1c20; }
+.p2keys button:disabled { opacity: .45; }
+.p2keys .c { background: linear-gradient(180deg, #d9b23a, #a8851c); color: #2a2006; font-size: 13px; }
+.p2keys .bs { font-size: 15px; }
+.p2keys .ok { grid-column: 1 / -1; height: 40px; background: linear-gradient(180deg, #3cbf6a, #23864a); box-shadow: 0 2px 0 #10401f, inset 0 1px 0 rgba(255, 255, 255, .25); font-size: 15px; }
+.pos2.shake { animation: shakeX .4s ease; }
+.pos2.ok { animation: okPulse .5s ease; }
+.pos2 .cardfly { top: -26px; }
+.pos2 .phone { position: absolute; left: 50%; top: -30px; width: 46px; height: 82px; margin-left: -23px; border-radius: 9px; background: #111; border: 3px solid #2a2d33; box-shadow: 0 8px 16px rgba(0, 0, 0, .5); animation: cardFly 1.1s ease forwards; }
+.pos2 .phone::after { content: 'BLIK'; position: absolute; inset: 6px 3px; border-radius: 4px; background: linear-gradient(160deg, #1a1a1a, #333); color: #fff; font: 900 9px/60px var(--bd); text-align: center; }
+.p2tip { margin: 8px 4px 0; font: 400 12px/1.4 var(--bd); color: #aab3bd; text-align: center; }
+.p2tip b { color: var(--brass2); }
+.p2row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+</style>
+<script>
+/* ===== Pudło w ciemno v2 + terminal płatniczy v2 ===== */
+(function () {
+  /* ---------- PUDŁO ---------- */
+  const RC = i => (RAR[i] || RAR[0]).c;
+  function bx2SVG(p) {
+    return `<svg viewBox="0 0 200 190" aria-hidden="true"><defs><linearGradient id="${p}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c99a5c"/><stop offset="1" stop-color="#9a6c38"/></linearGradient>
+<linearGradient id="${p}t" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8c08a"/><stop offset=".5" stop-color="#e8d4a0"/><stop offset="1" stop-color="#c9b07a"/></linearGradient></defs>
+<ellipse cx="100" cy="180" rx="86" ry="8" fill="#000" opacity=".35"/>
+<path d="M36 64h128l-6-10H42z" fill="#2a1a0c"/>
+<g class="fl l"><path d="M30 76 L44 52 H100 V76 Z" fill="#b98b52" stroke="#5c3d1c" stroke-width="1.5"/><path d="M44 52 H100 v4 H42z" fill="#fff" opacity=".12"/><rect class="tl" x="88" y="52" width="12" height="24" fill="url(#${p}t)"/></g>
+<g class="fl r"><path d="M170 76 L156 52 H100 V76 Z" fill="#a87a45" stroke="#5c3d1c" stroke-width="1.5"/><rect class="tr" x="100" y="52" width="12" height="24" fill="url(#${p}t)"/></g>
+<path d="M30 76h140v98H30z" fill="url(#${p}f)" stroke="#5c3d1c" stroke-width="2"/>
+<path d="M150 76h20v98h-20z" fill="#000" opacity=".12"/><path d="M30 76h140v7H30z" fill="#000" opacity=".16"/>
+<rect x="88" y="76" width="24" height="34" fill="url(#${p}t)" opacity=".95"/><path d="M88 110l6-4 6 4 6-4 6 4" fill="none" stroke="#b99f68" stroke-width="1"/>
+<path d="M40 118q20-6 40 0M118 150q16 4 34-2" stroke="#6e4a22" stroke-width="1" fill="none" opacity=".5"/>
+<text x="56" y="146" font-family="Caveat, cursive" font-size="30" fill="#3a2410" transform="rotate(-8 56 146)">???</text>
+<text x="102" y="164" font-family="Caveat, cursive" font-size="11" fill="#3a2410" opacity=".8" transform="rotate(4 122 164)">NIE RUSZAĆ</text>
+<path class="cutln" pathLength="100" d="M100 52V110" stroke="#3a2410" stroke-width="1.6" fill="none"/>
+<g class="cutter"><g transform="translate(100 52)"><path d="M-3 -4 L3 -4 L4 6 L0 12 L-4 6Z" fill="#dfe4ea" stroke="#6a7480" stroke-width=".8"/><rect x="-6" y="-26" width="12" height="23" rx="3" fill="#e8b828" stroke="#7a5a12" stroke-width="1"/><path d="M-2 -22h4M-2 -17h4M-2 -12h4" stroke="#7a5a12" stroke-width="1"/></g></g>
+</svg>`;
+  }
+  const bxTot = b => b.c.box.reduce((a, it) => a + marketVal(it), 0);
+  const bxFound = b => b.c.box.reduce((a, it, i) => a + (b.flip[i] ? marketVal(it) : 0), 0);
+  function bxBest(b) { return b.c.box.reduce((m, it) => Math.max(m, it.rar || 0), 0); }
+  boxOpenHTML = function () {
+    const b = ui.box; b.flip = b.flip || []; const c = b.c, n = c.box.length, done = b.flip.filter(Boolean).length >= n && b.st >= 2;
+    const na = b.drawn ? ' noanim' : ''; b.drawn = 1;
+    const found = bxFound(b), scale = Math.max(1, c.cur * 2), pf = Math.min(1, found / scale), win = found >= c.cur;
+    const best = bxBest(b), gc = RC(best);
+    const cls = done ? 'done' : 'st' + b.st;
+    const hint = b.st === 0 ? 'Przeciągnij nożykiem w dół po taśmie' : b.st === 1 ? 'Stuknij, żeby otworzyć klapy' : '';
+    const cards = b.st >= 2 ? `<div class="bx2cards">${c.box.map((it, i) => { const f = b.flip[i]; return `<button class="bxc ${f ? 'f' : ''} ${b.cardsIn ? '' : 'in'} ${(it.rar || 0) >= 3 ? 'sh' : ''}" style="--i:${i};--rc:${RC(it.rar || 0)}" data-a="bxFlip" data-v="${i}" ${f ? 'tabindex="-1"' : ''} aria-label="${f ? esc(itemName(it)) : 'Odkryj przedmiot ' + (i + 1)}">
+<div class="bk"><b>?</b><small>${(it.rar || 0) >= 3 ? 'coś błyszczy…' : 'odkryj'}</small></div>
+<div class="fr">${itemArt(it, 'bxc' + i)}<b>${esc(itemName(it))}</b><em>${esc((RAR[it.rar || 0] || RAR[0]).n)}</em><span>~${fmt(marketVal(it))}</span></div></button>`; }).join('')}</div>` : '';
+    if (b.st >= 2) b.cardsIn = 1;
+    const prof = found - c.cur, st = prof >= c.cur * .6 ? ['JACKPOT', 'gold'] : prof >= 0 ? ['ZYSK', 'good'] : ['STRATA', 'bad'];
+    const left = slots() - S.shelf.length;
+    const end = done ? `<div class="bx2end"><div class="bx2ver"><span class="stp ${st[1]}">${st[0]}</span><p>${prof >= 0 ? 'Zarobisz około' : 'Stracisz około'}<b>${prof >= 0 ? '+' : '−'}${fmt(Math.abs(prof))}</b></p></div>
+<p class="note">${n > left ? `Na półkach zmieści się ${Math.max(0, left)} z ${n}. Resztę od razu weźmie hurtownik za pół ceny.` : 'Wszystko trafi na Twoje półki z metkami.'}</p>
+<button class="btn main lg wide" data-a="boxTake">Na półki</button></div>` : b.st >= 2 ? `<button class="bx2all" data-a="bxFlipAll">Odkryj wszystkie</button>` : '';
+    return `<div class="ov${na}"><div class="card modal boxov bx2 ${cls}" style="--g:${gc}">
+<h2>${b.st < 2 ? 'Pudło w ciemno' : done ? 'Co było w pudle' : 'Odkrywaj po kolei'}</h2>
+<div class="bx2top"><div><small>Zapłaciłeś</small><b>${fmt(c.cur)}</b></div><div class="fnd ${win ? 'win' : ''}"><small>Znalezione (${b.flip.filter(Boolean).length}/${n})</small><b id="bxFound">${fmt(found)}</b></div></div>
+<div class="bx2bar"><i id="bxBar" class="${win ? 'win' : ''}" style="width:${pf * 100}%"></i><span class="be" style="left:50%"></span></div>
+<div class="bx2barl"><span>0</span><span>zwrot ceny</span><span>×2</span></div>
+<div class="bx2stage"><div class="bx2glow"></div><div class="bx2rays ${best >= 3 ? 'hot' : ''}"></div>
+<div class="bx2box" id="bxBox" role="button" tabindex="0" aria-label="${esc(hint || 'Otwarte pudło')}" ${b.st === 1 ? 'data-a="boxTap"' : ''} style="--cut:${b.st >= 1 ? 1 : 0}">${bx2SVG('bq')}</div>
+${hint ? `<p class="bx2hint">${hint}</p>` : ''}</div>
+${cards}${end}</div></div>`;
+  };
+  function bxCut() {
+    const b = ui.box; if (!b || b.st !== 0) return; b.st = 1;
+    try { tone(900, .18, 'sawtooth', .03, 0, 300); tone(400, .12, 'triangle', .05, .1); } catch (e) { sfx('tick'); }
+    render();
+  }
+  function bxAutoCut(el) {
+    const b = ui.box; if (!b || b.st !== 0 || b.auto) return; b.auto = 1;
+    const t0 = performance.now(); const step = t => { const p = Math.min(1, (t - t0) / 450); el.style.setProperty('--cut', p); if (p < 1) requestAnimationFrame(step); else bxCut(); };
+    requestAnimationFrame(step);
+  }
+  function bxBind() {
+    const el = document.getElementById('bxBox'), b = ui.box; if (!el || el._b || !b) return; el._b = 1;
+    if (b.st !== 0) return;
+    let y0 = null, moved = 0, best = 0;
+    el.addEventListener('pointerdown', e => { if (b.st !== 0) return; e.preventDefault(); el.setPointerCapture(e.pointerId); y0 = e.clientY; moved = 0; });
+    el.addEventListener('pointermove', e => {
+      if (y0 == null || b.st !== 0) return; const dy = e.clientY - y0; moved = Math.max(moved, Math.abs(dy));
+      const p = clamp(dy / (el.getBoundingClientRect().height * .38), 0, 1); if (p > best) { if (Math.floor(p * 5) > Math.floor(best * 5)) try { tone(1400 + p * 600, .03, 'square', .015); } catch (e2) { } best = p; el.style.setProperty('--cut', best); }
+      if (best >= 1) { y0 = null; bxCut(); }
+    });
+    const up = () => { if (y0 == null) return; y0 = null; if (moved < 8) bxAutoCut(el); else if (best >= .6) bxAutoCut(el); };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', () => { y0 = null; });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bxAutoCut(el); } });
+  }
+  const _r = render; render = function () { const x = _r.apply(this, arguments); if (ui.box) bxBind(); return x; };
+  ACT.boxTap = () => {
+    const b = ui.box; if (!b || b.st !== 1) return;
+    const el = document.getElementById('bxBox'); if (el) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+    sfx('stamp'); b.flip = b.flip || [];
+    setTimeout(() => { if (ui.box !== b) return; b.st = 2; if (bxBest(b) >= 3) sfx('level'); else sfx('check'); render(); }, 260);
+  };
+  function bxCount(el, from, to) {
+    if (!el) return; const t0 = performance.now(), d = 600;
+    const step = t => { const p = Math.min(1, (t - t0) / d), v = from + (to - from) * (1 - Math.pow(1 - p, 3)); el.textContent = fmt(Math.round(v)); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  ACT.bxFlip = v => {
+    const b = ui.box, i = +v; if (!b || b.st < 2 || b.flip[i]) return;
+    const before = bxFound(b); b.flip[i] = 1; const after = bxFound(b), it = b.c.box[i], r = it.rar || 0;
+    const card = document.querySelector(`.bxc[data-v="${i}"]`);
+    if (card) { card.classList.add('f'); if (r >= 3) setTimeout(() => card.classList.add('hi'), 300); }
+    if (r >= 4) { sfx('level'); setTimeout(() => coinBurst(12), 250); } else if (r >= 2) sfx('check'); else sfx('tick');
+    const fe = document.getElementById('bxFound'); bxCount(fe, before, after);
+    const n = b.c.box.length, cnt = b.flip.filter(Boolean).length, win = after >= b.c.cur;
+    const lab = fe && fe.previousElementSibling; if (lab) lab.textContent = `Znalezione (${cnt}/${n})`;
+    if (fe && fe.parentElement) fe.parentElement.classList.toggle('win', win);
+    const bar = document.getElementById('bxBar'); if (bar) { bar.style.width = Math.min(1, after / Math.max(1, b.c.cur * 2)) * 100 + '%'; bar.classList.toggle('win', win); }
+    if (win && before < b.c.cur) setTimeout(() => sfx('cash'), 350);
+    if (cnt >= n) setTimeout(() => { if (ui.box !== b) return; const tot = bxTot(b); if (tot >= b.c.cur * 1.6) coinBurst(16); render(); }, 750);
+  };
+  ACT.bxFlipAll = () => {
+    const b = ui.box; if (!b || b.st < 2) return; const idx = b.c.box.map((_, i) => i).filter(i => !b.flip[i]);
+    idx.forEach((i, k) => setTimeout(() => { if (ui.box === b) ACT.bxFlip(i); }, k * 320));
+    const btn = document.querySelector('.bx2all'); if (btn) btn.disabled = true;
+  };
+  window.boxReveal = function () { };
+
+  /* ---------- TERMINAL ---------- */
+  const T = () => ui.term;
+  const blikCode = () => String(ri(100000, 999999));
+  const _pay = ACT.term2Pay;
+  ACT.term2Pay = function (v) {
+    const t = T();
+    if (t && v === 'card' && t.st === 'pay' && t.need === 'card') {
+      t.err = ''; t.method = 'card'; t.st = 'card'; t.ent = ''; t.tries = 0;
+      t.blik = rnd() < .28 ? blikCode() : null; t.cs = 'amt';
+      t.say = t.blik ? 'A mogę BLIKiem? Zaraz podam kod.' : pick(['Proszę, karta gotowa.', 'Zbliżeniowo, jak Pan wpisze kwotę.', 'Dobra, niech Pan nabija.']);
+      sfx('tick'); render(); return;
+    }
+    if (t && v === 'cash2') { t.cs = null; }
+    return _pay.apply(this, arguments);
+  };
+  const keys = () => `<div class="p2keys">${'123456789'.split('').map(k => `<button data-a="posKey" data-v="${k}">${k}</button>`).join('')}<button class="c" data-a="posKey" data-v="C">C</button><button data-a="posKey" data-v="0">0</button><button class="bs" data-a="posKey" data-v="B" aria-label="Usuń cyfrę">⌫</button><button class="ok" data-a="posOk">OK ✓</button></div>`;
+  const spaced = s => s.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  function posHTML(t) {
+    const brand = `<div class="brand"><span>PAY·TERM</span><i></i></div>`;
+    let scr = '', foot = '', extra = '';
+    if (t.cs === 'amt') { scr = `<div class="p2scr"><small>SPRZEDAŻ · WPISZ KWOTĘ</small><div class="amt blink">${spaced(t.ent || '') || '0'}<em>PLN</em></div></div>`; foot = keys(); }
+    else if (t.cs === 'blik') { const d = (t.ent || '').split(''); scr = `<div class="p2scr"><small>BLIK · WPISZ KOD (${fmt(t.paid)})</small><div class="blk">${[0, 1, 2, 3, 4, 5].map(i => `<i>${d[i] || ''}</i>`).join('')}</div></div>`; foot = keys(); }
+    else if (t.cs === 'tap') { scr = `<div class="p2scr"><small>DO ZAPŁATY ${fmt(t.paid)}</small><div class="wave"><i></i><i></i><i></i></div><div class="msg">${t.blik ? 'Oczekiwanie na kod…' : 'Zbliż kartę'}</div></div>`; extra = t.blik ? '' : '<div class="cardfly"></div>'; }
+    else if (t.cs === 'pin') scr = `<div class="p2scr"><small>DO ZAPŁATY ${fmt(t.paid)}</small><div class="msg">Klient wpisuje PIN</div><div class="blk" style="justify-content:center">${[0, 1, 2, 3].map(i => `<i>${i < (t.pin || 0) ? '•' : ''}</i>`).join('')}</div></div>`;
+    else if (t.cs === 'wait') { scr = `<div class="p2scr"><small>BLIK · ${fmt(t.paid)}</small><div class="wave"><i></i><i></i><i></i></div><div class="msg">Klient potwierdza w aplikacji…</div></div>`; extra = '<div class="phone"></div>'; }
+    else if (t.cs === 'ok') scr = `<div class="p2scr ok"><small>TRANSAKCJA ZAAKCEPTOWANA</small><div class="big">✓</div><div class="msg">${fmt(t.paid)}</div></div>`;
+    else if (t.cs === 'no') scr = `<div class="p2scr no"><small>${t.blik ? 'BLIK' : 'KARTA'}</small><div class="big">✕</div><div class="msg">${esc(t.noMsg || 'ODMOWA – BRAK ŚRODKÓW')}</div></div>`;
+    return `<div class="pos2 ${t.fx || ''}">${brand}${scr}${foot}${extra}</div>`;
+  }
+  const _th = termHTML;
+  termHTML = function () {
+    const t = T(); if (!t || t.st !== 'card' || !t.cs || !['amt', 'blik', 'tap', 'pin', 'wait', 'ok', 'no'].includes(t.cs)) return _th.apply(this, arguments);
+    const b = bInit(), fx = t.fx; t.fx = '';
+    const lcd = `<div class="tscr"><small>KASA FISKALNA · PAR ${b.rc + 1}/${S.day}</small><div class="tl"><span>${esc(t.name)}</span><b>${fmt(t.price)}</b></div><div class="tl tmsg">${t.cs === 'amt' ? 'NABIJ KWOTĘ NA TERMINALU' : t.cs === 'blik' ? 'WPISZ KOD BLIK OD KLIENTA' : t.cs === 'ok' ? 'PŁATNOŚĆ PRZYJĘTA' : t.cs === 'no' ? 'PŁATNOŚĆ ODRZUCONA' : 'TRWA PŁATNOŚĆ…'}</div></div>`;
+    const say = t.say ? `<div class="tsay">💬 <b>Klient:</b> „${esc(t.say)}”</div>` : '';
+    const tip = t.cs === 'amt' ? `<p class="p2tip">Wpisz <b>${fmt(t.price)}</b> i zatwierdź. Za dużo – klient się zdenerwuje. Za mało – stracisz różnicę.</p>` : t.cs === 'blik' ? `<p class="p2tip">Przepisz 6 cyfr kodu, który podał klient.</p>` : '';
+    const no = t.cs === 'no' ? `<div class="p2row"><button class="btn ghost" data-a="posRetry" ${t.tries >= 2 ? 'disabled' : ''}>${t.blik ? '🔁 Nowy kod' : '💳 Inna karta'}</button><button class="btn main" data-a="term2Pay" data-v="cash2">💵 Gotówka</button></div>` : '';
+    t.fx = fx;
+    const h = `<div class="ov mini${t._open ? ' noanim' : ''}"><div class="term t2 st-card">${lcd}${say}${posHTML(t)}${tip}${no}</div></div>`;
+    t.fx = ''; t._open = 1; t._last = 'card' + t.cs; return h;
+  };
+  ACT.posKey = v => {
+    const t = T(); if (!t || t.st !== 'card' || !['amt', 'blik'].includes(t.cs)) return;
+    const max = t.cs === 'blik' ? 6 : 7;
+    if (v === 'C') t.ent = ''; else if (v === 'B') t.ent = (t.ent || '').slice(0, -1);
+    else if ((t.ent || '').length < max && !(v === '0' && !t.ent && t.cs === 'amt')) t.ent = (t.ent || '') + v;
+    try { tone(880, .04, 'square', .03); } catch (e) { sfx('tick'); }
+    render();
+  };
+  function posFlow(t) {
+    t.cs = 'tap'; render();
+    setTimeout(() => {
+      if (T() !== t || t.cs !== 'tap') return;
+      if (rnd() < (t.tries ? .22 : .08)) { t.cs = 'no'; t.noMsg = 'ODMOWA – BRAK ŚRODKÓW'; t.say = t.tries ? 'No nie… Ta też nie przechodzi.' : 'Oj, odrzucona? Mam jeszcze drugą kartę.'; t.fx = 'shake'; sfx('fail'); render(); return; }
+      if (t.paid > 100) {
+        t.cs = 'pin'; t.pin = 0; t.say = 'Chwila, PIN…'; render();
+        const P = setInterval(() => {
+          if (T() !== t || t.cs !== 'pin') return clearInterval(P);
+          t.pin++; try { tone(880, .04, 'square', .03); } catch (e) { } render();
+          if (t.pin >= 4) { clearInterval(P); setTimeout(() => posOkDone(t), 450); }
+        }, 330);
+      } else posOkDone(t);
+    }, 1200);
+  }
+  function posOkDone(t) {
+    if (T() !== t) return;
+    t.cs = 'ok'; t.fx = 'ok'; sfx('cash');
+    const diff = t.price - t.paid;
+    if (diff > 0) { S.money -= diff; S.dayLog.earned -= diff; S.dayLog.profit -= diff; S.stats.profit -= diff; t.say = 'Dziękuję! (Klient szybko chowa kartę…)'; setTimeout(() => toast('Nabiłeś o ' + fmt(diff) + ' za mało – klient nic nie powiedział', 'bad'), 400); }
+    else t.say = pick(['Dziękuję, wszystko przeszło.', 'Super, dzięki!', 'Gotowe, dziękuję.']);
+    render();
+    setTimeout(() => { if (T() === t) { t.st = 'print'; t.cs = null; render(); } }, 1000);
+  }
+  ACT.posOk = () => {
+    const t = T(); if (!t || t.st !== 'card') return;
+    if (t.cs === 'amt') {
+      const a = +(t.ent || 0);
+      if (!a) { t.fx = 'shake'; sfx('fail'); render(); return; }
+      if (a > t.price) { t.say = pick(['Hola! Tu jest więcej niż na paragonie!', 'Chwileczkę, ja mam zapłacić ' + fmt(t.price) + ', a nie ' + fmt(a) + '!']); t.ent = ''; t.fx = 'shake'; S.rep = clamp((S.rep || 0) - 1, 0, 100); sfx('fail'); toast('Klient zauważył zawyżoną kwotę. Reputacja −1', 'bad'); render(); return; }
+      t.paid = a; t.ent = '';
+      if (t.blik) { t.cs = 'blik'; t.say = 'Kod BLIK: ' + t.blik.slice(0, 3) + ' ' + t.blik.slice(3); sfx('tick'); render(); return; }
+      t.say = 'Przykładam kartę…'; sfx('tick'); posFlow(t); return;
+    }
+    if (t.cs === 'blik') {
+      if ((t.ent || '').length < 6) { t.fx = 'shake'; sfx('fail'); render(); return; }
+      if (t.ent !== t.blik) {
+        t.tries++; t.ent = ''; t.fx = 'shake'; sfx('fail');
+        if (t.tries >= 2) { t.blik = blikCode(); t.tries = 0; t.say = 'Kod wygasł, mam nowy: ' + t.blik.slice(0, 3) + ' ' + t.blik.slice(3); }
+        else t.say = 'Chyba źle Pan wpisał. Jeszcze raz: ' + t.blik.slice(0, 3) + ' ' + t.blik.slice(3);
+        render(); return;
+      }
+      t.cs = 'wait'; t.say = 'Już, potwierdzam w telefonie…'; sfx('tick'); render();
+      setTimeout(() => { if (T() !== t || t.cs !== 'wait') return; if (rnd() < .06) { t.cs = 'no'; t.noMsg = 'KOD WYGASŁ'; t.say = 'Ojej, nie zdążyłem potwierdzić…'; t.fx = 'shake'; sfx('fail'); render(); } else posOkDone(t); }, 1600);
+    }
+  };
+  ACT.posRetry = () => {
+    const t = T(); if (!t || t.cs !== 'no' || t.tries >= 2) return; t.tries++;
+    if (t.blik) { t.blik = blikCode(); t.cs = 'blik'; t.ent = ''; t.say = 'Nowy kod: ' + t.blik.slice(0, 3) + ' ' + t.blik.slice(3); render(); return; }
+    t.say = 'Spróbujmy tą.'; posFlow(t);
+  };
+  document.addEventListener('keydown', e => {
+    const t = T(); if (!t || t.st !== 'card' || !['amt', 'blik'].includes(t.cs) || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^[0-9]$/.test(e.key)) { e.preventDefault(); ACT.posKey(e.key); }
+    else if (e.key === 'Backspace') { e.preventDefault(); ACT.posKey('B'); }
+    else if (e.key === 'Escape') { e.preventDefault(); ACT.posKey('C'); }
+    else if (e.key === 'Enter') { e.preventDefault(); ACT.posOk(); }
+  });
 })();
 </script>
 </body></html>
