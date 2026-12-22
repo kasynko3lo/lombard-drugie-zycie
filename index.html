@@ -218,9 +218,9 @@ input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 
 .kick { color: var(--brass2); font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
 .hero { position: relative; width: 62%; max-width: 230px; margin: 10px auto 0; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle at 50% 45%, #3e3529, #1b1711 70%); }
 .hero .art { width: 80%; height: 80%; }
-.stamp { position: absolute; left: 50%; top: 55%; padding: 4px 12px; border: 3px solid currentColor; border-radius: 8px; font: 800 26px var(--hd); letter-spacing: 2px; transform: translate(-50%, -50%) rotate(-12deg); animation: stamp .45s .25s cubic-bezier(.3, 1.6, .5, 1) both; background: rgba(20, 16, 12, .55); white-space: nowrap; }
+.stamp { position: absolute; left: 50%; top: 55%; padding: 4px 12px; border: 3px solid currentColor; border-radius: 8px; font: 800 26px var(--hd); letter-spacing: 2px; transform: translate(-50%, -50%) rotate(-12deg); animation: stampRes .45s .25s cubic-bezier(.3, 1.6, .5, 1) both; background: rgba(20, 16, 12, .55); white-space: nowrap; }
 .stamp.gold { color: var(--brass2); } .stamp.good { color: #8fe0a6; } .stamp.ok { color: #cfe2ee; } .stamp.bad { color: #ff6b55; }
-@keyframes stamp { from { transform: translate(-50%, -50%) rotate(-12deg) scale(2.4); opacity: 0; } }
+@keyframes stampRes { from { transform: translate(-50%, -50%) rotate(-12deg) scale(2.4); opacity: 0; } }
 .note { font-size: 13.5px; display: flex; gap: 6px; align-items: center; justify-content: center; }
 .note.gold { color: var(--brass2) !important; } .note.bad { color: #ff8f7c !important; }
 .note .ic { width: 16px; height: 16px; }
@@ -724,7 +724,7 @@ body { background: var(--grain), radial-gradient(130% 70% at 50% -10%, #33291d 0
 .intent .ie { display: none; }
 .intent b { font: 800 24px/1 var(--hd); letter-spacing: 2.5px; }
 .intent small { font: 600 18px/1.1 var(--hand); color: var(--ic); opacity: .9; margin-top: 3px; }
-@keyframes stamp { from { transform: scale(1.5) rotate(-6deg); opacity: 0; } 70% { transform: scale(.97) rotate(-1deg); } to { transform: rotate(-1.2deg); opacity: 1; } }
+@keyframes stamp { from { transform: scale(1.5) rotate(-6deg); opacity: 0; } 70% { transform: scale(.97) rotate(-1deg); } to { opacity: 1; } }
 /* rzadkość – mała pieczątka */
 .rar { border-radius: 3px; border-width: 1.5px; background: transparent; transform: rotate(-2deg); display: inline-block; }
 /* metka – papierowa, cena odręcznie */
@@ -1495,8 +1495,8 @@ button.hc.on { border-color: #e0533f; background: rgba(224, 83, 63, .25); }
 /* faktura: pieczątka ZAPŁACONO */
 .ivr { position: relative; transition: opacity .3s; }
 .ivr.justpaid { opacity: 1 !important; animation: paidFlash .9s ease; }
-.ivr.justpaid::after { content: 'ZAPŁACONO'; position: absolute; right: 70px; top: 50%; padding: 2px 8px; border: 3px solid #1aa070; border-radius: 6px; color: #1aa070; font: 900 15px Inter, sans-serif; letter-spacing: 1px; transform: translateY(-50%) rotate(-12deg); animation: stamp .45s cubic-bezier(.3, 1.6, .5, 1) both; background: rgba(255, 255, 255, .7); }
-@keyframes stamp { from { opacity: 0; transform: translateY(-50%) rotate(-12deg) scale(2.4); } to { opacity: 1; transform: translateY(-50%) rotate(-12deg) scale(1); } }
+.ivr.justpaid::after { content: 'ZAPŁACONO'; position: absolute; right: 70px; top: 50%; padding: 2px 8px; border: 3px solid #1aa070; border-radius: 6px; color: #1aa070; font: 900 15px Inter, sans-serif; letter-spacing: 1px; transform: translateY(-50%) rotate(-12deg); animation: stampInv .45s cubic-bezier(.3, 1.6, .5, 1) both; background: rgba(255, 255, 255, .7); }
+@keyframes stampInv { from { opacity: 0; transform: translateY(-50%) rotate(-12deg) scale(2.4); } to { opacity: 1; transform: translateY(-50%) rotate(-12deg) scale(1); } }
 @keyframes paidFlash { 0% { background: #e8fff2; } 100% { background: #fff; } }
 /* drukarka: lekko pulsująca dioda */
 .prnimg { animation: prnIdle 3s ease-in-out infinite; } @keyframes prnIdle { 50% { transform: translateY(-3px); } }
@@ -3586,6 +3586,7 @@ function quickSell(uid) {
 function setTag(uid, v) { const it = S.shelf.find(x => x.uid === uid); if (!it) return; it.tag = Math.max(1, nice(v)); save(); }
 
 /* ---------- koniec dnia ---------- */
+function dayCost(v) { S.dayLog.profit -= v; S.dayLog.cost = (S.dayLog.cost || 0) + v; }
 function endDay() {
   const coop = typeof NET !== 'undefined' && NET.on;
   let r = 0;
@@ -4307,10 +4308,11 @@ ${r.pawn ? `<p class="note">${icon('lock')} Pożyczka pod zastaw. Wykup do dnia 
     const s = ui.summary;
     return `<div class="ov"><div class="card modal summ receipt"><small class="kick">${s.coop ? 'Twoja zmiana · dzień ' + s.day : 'Paragon dnia ' + s.day}</small>
 <div class="stars">${[0, 1, 2].map(i => `<span class="${i < s.stars ? 'on' : ''}">${icon('star')}</span>`).join('')}</div>
-<div class="rows"><div><span>Zakupy (${s.buy})</span><b>−${fmt(s.spent)}</b></div><div><span>Sprzedaż (${s.sell})</span><b>+${fmt(s.earned)}</b></div>${s.coop ? `<div><span>Czynsz (wspólny)</span><b>przy otwarciu dnia</b></div>` : `<div><span>Czynsz i rachunki</span><b>−${fmt(s.rent)}</b></div>`}
+<div class="rows"><h4>Kasa</h4><div><span>Wydane na towar (${s.buy})</span><b>−${fmt(s.spent)}</b></div><div><span>Wpływy ze sprzedaży (${s.sell})</span><b>+${fmt(s.earned)}</b></div>
+<h4>Zysk</h4><div><span>Zarobek na towarze</span><b>${s.net + (s.rent || 0) + (s.cost || 0) >= 0 ? '+' : '−'}${fmt(Math.abs(s.net + (s.rent || 0) + (s.cost || 0)))}</b></div>${s.coop ? `<div><span>Czynsz (wspólny)</span><b>przy otwarciu dnia</b></div>` : `<div><span>Czynsz</span><b>−${fmt(s.rent)}</b></div>`}${s.cost ? `<div><span>Rachunki, kary i biuro</span><b>−${fmt(s.cost)}</b></div>` : ''}
 <div class="tot ${s.net >= 0 ? 'good' : 'bad'}"><span>Wynik dnia</span><b>${s.net >= 0 ? '+' : '−'}${fmt(Math.abs(s.net))}</b></div></div>
-${S.goal ? `<p class="note">Cel dnia: <b>${S.goal.done ? 'wykonany ✓' : 'niewykonany'}</b></p>` : ''}
-<p class="note">W kasie: <b>${fmt(S.money)}</b> · na półkach: ${S.shelf.length} szt.</p>
+<p class="sumx">Zarobek to cena sprzedaży minus to, ile sam zapłaciłeś za te rzeczy. Towar, który jeszcze leży, nie obniża wyniku.</p>
+<div class="sumg"><div><small>W kasie</small><b>${fmt(S.money)}</b></div><div><small>Na półkach</small><b>${S.shelf.length} szt.</b></div>${S.goal ? `<div class="${S.goal.done ? 'ok' : ''}"><small>Cel dnia</small><b>${S.goal.done ? 'Wykonany' : 'Nie tym razem'}</b></div>` : ''}</div>
 ${S.money < 300 ? `<p class="note bad">Mało gotówki. Sprzedaj coś hurtownikowi albo weź pożyczkę w zakładce Rozwój.</p>` : ''}
 ${summaryBtn(s)}</div></div>`;
   }
@@ -5674,7 +5676,7 @@ function regChipHTML(c) {
 
 /* ===== Nowe wydarzenia losowe ===== */
 const EV2 = [
-  { id: 'skarbowka', w: 3, ok: () => S.money > 600, run: () => { const f = nice(Math.min(S.money * .07, 250 + S.day * 25)); S.money -= f; S.dayLog.profit -= f; return { ic: 'shield', t: 'Kontrola skarbówki', d: 'Urzędnik znalazł brak w papierach. Kara: ' + fmt(f) + '.', bad: true }; } },
+  { id: 'skarbowka', w: 3, ok: () => S.money > 600, run: () => { const f = nice(Math.min(S.money * .07, 250 + S.day * 25)); S.money -= f; dayCost(f); return { ic: 'shield', t: 'Kontrola skarbówki', d: 'Urzędnik znalazł brak w papierach. Kara: ' + fmt(f) + '.', bad: true }; } },
   { id: 'zalanie', w: 3, ok: () => S.shelf.length > 0, run: () => { const it = pick(S.shelf); it.cond = Math.max(5, it.cond - 22); return { ic: 'info', t: 'Zalanie magazynu', d: 'Sąsiad z góry zalał zaplecze. Ucierpiał: ' + itemName(it) + ' (stan ' + it.cond + '%). Może warsztat coś poradzi?', bad: true }; } },
   { id: 'influ', w: 2, ok: () => S.day >= 3, run: () => { CATS.forEach(c => { S.market[c.id] = +clamp((S.market[c.id] || 1) * 1.12, .75, 1.45).toFixed(3); }); return { ic: 'mega', t: 'Influencer w lombardzie!', d: 'Znany youtuber nagrał u Ciebie film. Dziś więcej klientów i lepsze ceny.', vis: 2 }; } },
   { id: 'prad', w: 2, ok: () => true, run: () => ({ ic: 'info', t: 'Awaria prądu', d: 'Pół dnia bez prądu – dziś przyjdzie mniej klientów.', bad: true, vis: -2 }) },
@@ -7899,7 +7901,7 @@ function inspCardHTML(c) {
 function inspFinish(html, txt, kind) { const c = S.cust; c.stage = 'res'; c.resHTML = html; c.said = txt; clearInterval(INSP_T); toast(txt, kind); sfx(kind === 'bad' ? 'bad' : 'level'); save(); render(); }
 ACT.inspPay = () => {
   const c = S.cust; if (!c || c.kind !== 'insp' || c.stage !== 'start') return;
-  const f = nice(taxMax() * .45); S.money -= f; S.dayLog.profit -= f;
+  const f = nice(taxMax() * .45); S.money -= f; dayCost(f);
   if (S.bank) S.bank.nr = 0;
   inspFinish(`<div class="ires bad"><b>−${fmt(f)}</b><span>Zapłacony ryczałt</span></div>`, 'Dziękuję, wszystko załatwione. Do widzenia.', '');
 };
@@ -7926,7 +7928,7 @@ ACT.inspDocsDone = () => {
     S.rep = clamp(S.rep + 3, 0, 100); gainXP(60);
     inspFinish(`<div class="ires good"><b>Bez zastrzeżeń</b><span>Znalazłeś wszystkie błędy (${found}/${bad}) · +3 reputacji · +60 XP</span></div>`, 'Wzorowa dokumentacja. Gratuluję, do widzenia!', 'good');
   } else {
-    S.money -= f; S.dayLog.profit -= f;
+    S.money -= f; dayCost(f);
     inspFinish(`<div class="ires bad"><b>Kara: ${fmt(f)}</b><span>Znalezione błędy: ${found}/${bad}${wrong ? ' · źle oznaczone dobre paragony: ' + wrong : ''}</span></div>`, found ? 'Część błędów pan poprawił, ale nie wszystkie. Wystawiam mandat.' : 'Niestety, w papierach są nieprawidłowości. Wystawiam mandat.', 'bad');
   }
 };
@@ -7942,7 +7944,7 @@ ACT.inspPolice = (v, e) => {
   kept.forEach(it => { if (rnd() < .65) { lost.push(it); fine += fine1; rep -= 8; lines.push(`🚨 ${esc(itemName(it))} – znalezione! Mandat ${fmt(fine1)}`); } else lines.push(`😮‍💨 ${esc(itemName(it))} – policja nie zauważyła`); });
   if (S.badDocs) { const f2 = S.badDocs * nice(100 + S.day * 5); fine += f2; rep -= 3; lines.push(`📄 Umowy z wadliwym dowodem (nieletni, nieważny lub cudzy dokument): ${S.badDocs} · mandat ${fmt(f2)}`); S.badDocs = 0; }
   S.shelf = S.shelf.filter(it => !lost.includes(it));
-  S.money -= fine; S.dayLog.profit -= fine; S.rep = clamp(S.rep + rep, 0, 100);
+  S.money -= fine; dayCost(fine); S.rep = clamp(S.rep + rep, 0, 100);
   const clean = !S.shelf.some(i => i.stolen) && !fine;
   if (clean && !given.some(i => i.stolen) && !kept.length) { S.rep = clamp(S.rep + 2, 0, 100); gainXP(40); lines.push('Wszystko czyste · +2 reputacji · +40 XP'); }
   const txt = fine ? 'Mamy pana. Towar zabezpieczamy, mandat do zapłaty.' : lost.length ? 'Dziękujemy za współpracę. Towar zabieramy.' : 'Wszystko w porządku. Miłego dnia!';
@@ -8154,7 +8156,7 @@ ACT.lapPay = v => {
   if (!canBank()) return;
   const b = bInit(), i = b.inv.find(x => x.id === v); if (!i || i.paid) return;
   if (S.money < i.amt) { toast('Za mało środków na koncie', 'bad'); return; }
-  S.money -= i.amt; i.paid = true; S.dayLog.profit -= i.amt; blog('Przelew: ' + i.who, -i.amt); lapFx({ paid: i.id }, 1400);
+  S.money -= i.amt; i.paid = true; dayCost(i.amt); blog('Przelew: ' + i.who, -i.amt); lapFx({ paid: i.id }, 1400);
   if (i.kind === 'power') b.off.power = false;
   if (i.kind === 'net') b.off.net = false;
   if (i.kind === 'tax') { b.taxLate = b.inv.some(x => x.kind === 'tax' && !x.paid && x.late); if (!i.late) { S.rep = clamp(S.rep + 1, 0, 100); } }
@@ -8162,13 +8164,13 @@ ACT.lapPay = v => {
 };
 ACT.lapBuy = v => {
   const b = bInit(), pr = { paper: 39, ink: 49, both: 149 }[v]; if (!pr || S.money < pr) return;
-  S.money -= pr; S.dayLog.profit -= pr; blog('Hurtownia Biuro-Max', -pr);
+  S.money -= pr; dayCost(pr); blog('Hurtownia Biuro-Max', -pr);
   if (v === 'paper') b.sup.paper += 100; if (v === 'ink') b.sup.ink += 100; if (v === 'both') { b.sup.paper += 200; b.sup.ink += 200; }
   sfx('cash'); toast('Zamówienie dostarczone 📦', 'good'); save(); render();
 };
 ACT.lapFix = () => {
   if (!canBank()) return; const b = bInit(), f = b.nr * 15; if (!b.nr || S.money < f) return;
-  S.money -= f; S.dayLog.profit -= f; blog('Korekta: sprzedaż bez paragonu', -f); b.nr = 0;
+  S.money -= f; dayCost(f); blog('Korekta: sprzedaż bez paragonu', -f); b.nr = 0;
   sfx('cash'); toast('Korekta złożona – papiery w porządku', 'good'); save(); render();
 };
 ACT.lapRepay = () => { if (!canBank()) return; const m0 = S.money; repay(); if (S.money < m0) blog('Spłata kredytu', -(m0 - S.money)); render(); };
@@ -9802,7 +9804,7 @@ ${!usb ? `<button class="btn ghost wide" data-a="lapApp" data-v="shop">Kup pendr
   const _lb = ACT.lapBuy;
   ACT.lapBuy = v => {
     if (v !== 'usb') return _lb(v);
-    if (S.money < 29) return; S.money -= 29; S.dayLog.profit -= 29; if (typeof blog === 'function') blog('Hurtownia Biuro-Max', -29);
+    if (S.money < 29) return; S.money -= 29; dayCost(29); if (typeof blog === 'function') blog('Hurtownia Biuro-Max', -29);
     S.usb = (S.usb || 0) + 1; sfx('cash'); toast('Pendrive dostarczony 💾', 'good'); save(); render();
   };
 
@@ -12183,4 +12185,20 @@ ${H.ok ? '' : '<button class="mxno" data-a="shSkip">Pomiń i pokaż raport</butt
   document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
 })();
 </script>
+<style>
+/* ===== Raport dnia: równe gwiazdki, kwoty, które się sumują ===== */
+.note { display: block; text-align: center; } .note:has(> .ic) { display: flex; }
+.summ .kick { display: block; text-align: center; }
+.summ .stars { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px 0 14px; font-size: 0; line-height: 0; }
+.summ .stars span { display: block; width: 36px; height: 36px; } .summ .stars span .ic { display: block; width: 36px; height: 36px; margin: 0; transform: none; }
+.summ .stars span.on .ic { animation: starPop .45s cubic-bezier(.2, 1.6, .4, 1) both; } .summ .stars span:nth-child(2).on .ic { animation-delay: .15s; } .summ .stars span:nth-child(3).on .ic { animation-delay: .3s; }
+@keyframes starPop { from { transform: scale(0) rotate(-40deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.summ .rows h4 { margin: 10px 0 2px; font: 700 12px var(--mono); color: #7a5a1a; text-align: left; } .summ .rows h4:first-child { margin-top: 8px; }
+.summ .rows > div { gap: 10px; } .summ .rows > div b { white-space: nowrap; } .summ .rows > div span { text-align: left; }
+.summ .sumx { margin: 8px 0 12px; font: 400 12px/1.45 var(--bd); color: #6a5a46; text-align: center; }
+.sumg { display: flex; gap: 6px; margin: 0 0 16px; } .sumg > div { flex: 1 1 auto; min-width: 0; padding: 7px 6px; border-radius: 8px; background: rgba(120, 85, 25, .1); text-align: center; }
+.sumg small { display: block; font: 500 11px var(--bd); color: #6a5a46; } .sumg b { display: block; font: 700 13.5px/1.35 var(--bd); color: #2a1f12; white-space: nowrap; } .sumg .ok b { color: #1f7a45; }
+.summ.zr .rows > :nth-child(n) { animation: zrRow .3s ease both; animation-delay: .4s; } .summ.zr .rows > :nth-child(n+4) { animation-delay: .8s; } .summ.zr .rows > .tot { animation-delay: 1.2s; }
+@media (prefers-reduced-motion: reduce) { .summ .stars span.on .ic, .summ.zr .rows > :nth-child(n) { animation: none; } }
+</style>
 </body></html>
