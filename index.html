@@ -9680,6 +9680,7 @@ document.addEventListener('pointerdown', e => { const b = e.target.closest && e.
 <path d="M-8.5 ${by - bh + 2}q0-3 3-3h11q3 0 3 3v${bh - 2}h-17z" fill="${col}"/><path d="M-8.5 ${by - 6}h17v4h-17z" fill="#000" opacity=".12"/>${arms}${bag ? `<rect x="8" y="${by - 10}" width="7" height="9" rx="1.5" fill="#3a2a1a"/>` : ''}
 <rect x="-2" y="${by - bh - 2}" width="4" height="3" fill="${skin}"/>${head}</g>`;
   }
+  window.cvPerson = person;
   const bike = (x, y, sc = 1, tilt = 0, col = '#1e6fd8') => `<g transform="translate(${x} ${y}) rotate(${tilt}) scale(${sc})"><ellipse cx="0" cy="1" rx="30" ry="4" fill="#000" opacity=".25"/>
 <g fill="none" stroke-linecap="round"><ellipse cx="-17" cy="-11" rx="11" ry="10.5" stroke="#161616" stroke-width="2.6"/><ellipse cx="17" cy="-11" rx="11" ry="10.5" stroke="#161616" stroke-width="2.6"/>
 <path d="M-17 -11 L-6 -27 L12 -27 L4 -11 Z M-6 -27 L-9 -33 M12 -27 L17 -11 M12 -27 L10 -35 h7" stroke="${col}" stroke-width="2.6" stroke-linejoin="round"/><path d="M-13 -34h8" stroke="#222" stroke-width="3"/>
@@ -9896,4 +9897,777 @@ ${c.done ? `<div class="actbar wait"><span>${c.mood > 0 ? 'Policjant dziękuje' 
     return _dg.apply(this, arguments);
   };
 })();
-</script></body></html>
+</script>
+<style>
+/* ===== GIEŁDA, OPINIE, KARTOTEKA KLIENTÓW ===== */
+.ldock { max-width: calc(100% - 16px); overflow-x: auto; scrollbar-width: none; }
+.ldock::-webkit-scrollbar { display: none; }
+.lapp2 { margin: -14px; padding: 14px; min-height: 100%; background: #0f141a; color: #e6ebf0; display: flex; flex-direction: column; gap: 12px; }
+.lapp2 h3 { margin: 0; font: 700 17px/1.2 var(--bd); color: #fff; }
+.lapp2 .sub { margin: 2px 0 0; font: 400 12.5px/1.4 var(--bd); color: #8f9caa; }
+.lapp2 .pill2 { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; font: 700 12px var(--bd); }
+.up2 { color: #3fd68a; } .dn2 { color: #ff6b5e; } .fl2 { color: #9aa6b2; }
+.pill2.up2 { background: rgba(63, 214, 138, .12); } .pill2.dn2 { background: rgba(255, 107, 94, .12); } .pill2.fl2 { background: rgba(255, 255, 255, .06); }
+/* giełda */
+.mkhead { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; padding: 12px 14px; border-radius: 12px; background: linear-gradient(160deg, #18212b, #121920); border: 1px solid rgba(255, 255, 255, .07); }
+.mkhead b { font: 700 28px/1 var(--hd); color: #fff; }
+.mkhead small { display: block; font: 500 12px var(--bd); color: #8f9caa; margin-bottom: 4px; }
+.mklist { display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .07); }
+.mkrow { display: grid; grid-template-columns: minmax(0, 1fr) 84px 72px; gap: 10px; align-items: center; padding: 10px 12px; background: #131a21; border: 0; border-top: 1px solid rgba(255, 255, 255, .05); text-align: left; color: inherit; }
+.mkrow:first-child { border-top: 0; }
+.mkrow b { display: block; font: 600 14px/1.2 var(--bd); color: #fff; } .mkrow small { font: 400 11.5px var(--bd); color: #8f9caa; }
+.mkrow svg { width: 84px; height: 30px; }
+.mkrow .v { text-align: right; } .mkrow .v b { font: 700 16px var(--hd); } .mkrow .v small { font-weight: 700; }
+.mkchart { width: 100%; height: 170px; display: block; border-radius: 12px; background: #131a21; border: 1px solid rgba(255, 255, 255, .07); }
+.mknews { display: flex; flex-direction: column; gap: 8px; }
+.mknews div { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 10px; padding: 10px 12px; border-radius: 10px; background: #131a21; border: 1px solid rgba(255, 255, 255, .06); }
+.mknews div > span { font: 700 11px/1.2 var(--bd); color: #8f9caa; }
+.mknews p { margin: 0; font: 500 13px/1.4 var(--bd); color: #dfe6ec; } .mknews p em { font-style: normal; font-weight: 700; }
+.mkback { align-self: flex-start; padding: 6px 12px; border-radius: 8px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .12); color: #fff; font: 600 13px var(--bd); }
+.mkmine { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mkmine div { padding: 10px; border-radius: 10px; background: #131a21; border: 1px solid rgba(255, 255, 255, .06); }
+.mkmine small { display: block; font: 500 11.5px var(--bd); color: #8f9caa; } .mkmine b { font: 700 16px var(--hd); color: #fff; }
+.evnews { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 9px 12px; border-radius: 12px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1); font: 500 13px/1.35 var(--bd); color: var(--tx); }
+.evnews b { flex: none; font: 800 11px var(--bd); letter-spacing: .5px; padding: 3px 6px; border-radius: 5px; background: #c0392b; color: #fff; }
+/* opinie */
+.rvtop { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; padding: 14px; border-radius: 12px; background: #fff; color: #202124; }
+.rvtop .big b { display: block; font: 400 44px/1 var(--bd); color: #202124; }
+.rvtop .big small { display: block; font: 400 12px var(--bd); color: #5f6368; margin-top: 4px; }
+.stars { color: #fbbc04; letter-spacing: 1px; font-size: 14px; white-space: nowrap; } .stars i { color: #dadce0; font-style: normal; }
+.rvbars div { display: grid; grid-template-columns: 10px minmax(0, 1fr); gap: 8px; align-items: center; font: 500 11px var(--bd); color: #5f6368; margin: 2px 0; }
+.rvbars span { height: 8px; border-radius: 4px; background: #e8eaed; overflow: hidden; } .rvbars span i { display: block; height: 100%; background: #fbbc04; border-radius: 4px; }
+.rvlist { display: flex; flex-direction: column; gap: 10px; }
+.rv { padding: 12px; border-radius: 12px; background: #fff; color: #202124; }
+.rv .h { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; align-items: center; }
+.rv .av { width: 34px; height: 34px; border-radius: 50%; overflow: hidden; background: #e8eaed; } .rv .av svg { width: 100%; height: 100%; }
+.rv .h b { display: block; font: 600 13.5px var(--bd); } .rv .h small { font: 400 11.5px var(--bd); color: #5f6368; }
+.rv p { margin: 8px 0 0; font: 400 13.5px/1.45 var(--bd); color: #3c4043; }
+.rv .rp { margin: 8px 0 0 12px; padding: 8px 10px; border-left: 3px solid #dadce0; background: #f8f9fa; border-radius: 0 8px 8px 0; font: 400 12.5px/1.4 var(--bd); color: #3c4043; }
+.rv .rp b { display: block; font: 600 11.5px var(--bd); color: #202124; margin-bottom: 2px; }
+.rv .rbtns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.rv .rbtns button { padding: 7px 10px; border-radius: 999px; border: 1px solid #dadce0; background: #fff; color: #1a73e8; font: 600 12px var(--bd); }
+.rv .upd { display: inline-block; margin-left: 6px; font: 600 11px var(--bd); color: #188038; }
+.rvchip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; background: rgba(251, 188, 4, .14); color: #fbd36a; font: 700 12px var(--bd); }
+/* kartoteka */
+.crm { display: flex; flex-direction: column; gap: 8px; }
+.crm .p { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: #131a21; border: 1px solid rgba(255, 255, 255, .06); }
+.crm .av { width: 44px; height: 44px; border-radius: 10px; overflow: hidden; background: #1e2730; } .crm .av svg { width: 100%; height: 100%; }
+.crm b { display: block; font: 600 14px var(--bd); color: #fff; } .crm small { display: block; font: 400 12px/1.35 var(--bd); color: #8f9caa; }
+.crm .rel { display: flex; height: 6px; width: 100%; margin-top: 6px; border-radius: 3px; overflow: hidden; background: rgba(255, 255, 255, .08); }
+.crm .rel i { display: block; height: 100%; } .crm .rel .g { background: #3fd68a; } .crm .rel .r { background: #ff6b5e; }
+.crm .tagx { font: 700 11px var(--bd); padding: 3px 7px; border-radius: 6px; white-space: nowrap; }
+.tagx.loyal { background: rgba(63, 214, 138, .15); color: #3fd68a; } .tagx.grudge { background: rgba(255, 107, 94, .15); color: #ff8a7e; } .tagx.thief { background: #5a1a16; color: #ffb4a8; } .tagx.new { background: rgba(255, 255, 255, .07); color: #b9c4cf; }
+.regline { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 0; }
+.regline span { font: 700 11.5px var(--bd); padding: 3px 8px; border-radius: 999px; background: rgba(255, 255, 255, .08); color: var(--tx); }
+.regline span.g { background: rgba(95, 179, 122, .18); color: #9fe0b2; } .regline span.r { background: rgba(224, 83, 63, .2); color: #ffb0a2; } .regline span.t { background: #6a1d16; color: #ffd0c8; }
+.regline em { font: 400 12px/1.35 var(--bd); font-style: normal; color: var(--mut); width: 100%; }
+</style>
+<script>
+/* ===== GIEŁDA, OPINIE, KARTOTEKA KLIENTÓW ===== */
+(function () {
+  const hm2 = d => 'dz. ' + d;
+  /* ---------- GIEŁDA ---------- */
+  const NEWS = {
+    elektronika: { up: ['Braki chipów w Azji: używane {n} wyraźnie drożeją', 'Słaba premiera nowego modelu – klienci wolą używane {n}', 'Influencerzy kręcą „retro setup” – {n} znów w modzie'], dn: ['Wielka wyprzedaż w marketach: {n} tanieją', 'Premiera nowej generacji – starsze {n} tracą na wartości', 'Zalew tanich {n} z importu'] },
+    bizuteria: { up: ['Złoto bije rekord na giełdzie w Londynie – {n} w górę', 'Sezon ślubów: {n} schodzą na pniu', 'Moda na zegarki z PRL – kolekcjonerzy płacą więcej za {n}'], dn: ['Banki centralne sprzedają złoto – {n} tanieją', 'Afera z podróbkami: klienci boją się kupować {n}', 'Po świętach nikt nie kupuje {n}'] },
+    antyki: { up: ['Program o antykach w TV – rośnie popyt na {n}', 'Duże muzeum skupuje {n} do nowej wystawy', 'Zagraniczni kolekcjonerzy szukają polskich {n}'], dn: ['Wielka wyprzedaż spadków – rynek zalany przez {n}', 'Skandal z fałszerstwem – {n} pod lupą, ceny spadają', 'Domy aukcyjne obniżają estymacje na {n}'] },
+    kolekcje: { up: ['Film o kolekcjonerach podbija kina – {n} w cenie', 'Rocznica emisji: {n} rosną na portalach aukcyjnych', 'Nowa giełda kolekcjonerska w mieście – popyt na {n}'], dn: ['Znany kolekcjoner wyprzedaje zbiory – {n} tanieją', 'Dodruk limitowanej serii – {n} tracą', 'Portale aukcyjne zalane przez {n}'] },
+    ogolne: { up: ['Wiosna za pasem – {n} idą jak ciepłe bułeczki', 'Ceny nowych {n} poszły w górę – rośnie popyt na używane', 'Boom remontowy na osiedlach – {n} w cenie'], dn: ['Market budowlany obniża ceny – używane {n} tanieją', 'Koniec sezonu – nikt nie szuka {n}', 'Wyprzedaż w sieciówkach – {n} za grosze'] }
+  };
+  function mkNews(day) {
+    const r = seeded(hashStr('mknews:' + day)); if (day < 2 || r() > .34) return null;
+    const c = CATS[Math.floor(r() * CATS.length)], up = r() < .5, mag = .12 + r() * .2;
+    const g = NEWS[c.g] || NEWS.ogolne, list = up ? g.up : g.dn, t = list[Math.floor(r() * list.length)].replace('{n}', c.n.toLowerCase());
+    return { day, cat: c.id, mul: up ? 1 + mag : 1 / (1 + mag), up, t };
+  }
+  const MKC = {};
+  function mkIdx(cat, day) {
+    const C = MKC[cat] || (MKC[cat] = [1, 1]);
+    for (let d = C.length; d <= day; d++) {
+      const r = seeded(hashStr('mk:' + cat + ':' + d));
+      let v = 1 + (C[d - 1] - 1) * .86 + (r() + r() + r() - 1.5) * .07;
+      const n = mkNews(d); if (n && n.cat === cat) v *= n.mul;
+      C[d] = clamp(v, .62, 1.5);
+    }
+    return C[Math.max(1, day)] || 1;
+  }
+  window.mkIdx = mkIdx;
+  const _dem = demand;
+  demand = function (cat) { return _dem.apply(this, arguments) * mkIdx(cat, S.day || 1); };
+  const pct = v => Math.round(v * 100);
+  const chg = (a, b) => { const d = Math.round((a / b - 1) * 100); return d > 0 ? ['up2', '▲ ' + d + '%'] : d < 0 ? ['dn2', '▼ ' + Math.abs(d) + '%'] : ['fl2', '0%']; };
+  function spark(cat, n, w = 84, h = 30) {
+    const pts = []; for (let i = n - 1; i >= 0; i--) pts.push(mkIdx(cat, Math.max(1, S.day - i)));
+    const lo = Math.min(...pts, .9), hi = Math.max(...pts, 1.1), y = v => h - 3 - (v - lo) / (hi - lo) * (h - 6);
+    const d = pts.map((v, i) => (i ? 'L' : 'M') + (i / (n - 1) * w).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ');
+    const col = pts[pts.length - 1] >= pts[0] ? '#3fd68a' : '#ff6b5e';
+    return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path d="M0 ${y(1).toFixed(1)}H${w}" stroke="rgba(255,255,255,.12)" stroke-dasharray="3 3"/><path d="${d}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+  }
+  function bigChart(cat) {
+    const n = Math.min(30, Math.max(2, S.day)), W = 320, H = 170, pad = 26, pts = [];
+    for (let i = n - 1; i >= 0; i--) pts.push([S.day - i, mkIdx(cat, Math.max(1, S.day - i))]);
+    const lo = Math.min(.8, ...pts.map(p => p[1])) - .03, hi = Math.max(1.2, ...pts.map(p => p[1])) + .03;
+    const x = i => pad + i / (n - 1) * (W - pad - 8), y = v => 10 + (hi - v) / (hi - lo) * (H - 34);
+    const line = pts.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join(' ');
+    const col = pts[n - 1][1] >= pts[0][1] ? '#3fd68a' : '#ff6b5e';
+    const grid = [lo + .03, 1, hi - .03].map(v => `<path d="M${pad} ${y(v).toFixed(1)}H${W - 8}" stroke="rgba(255,255,255,${v === 1 ? .2 : .07})" ${v === 1 ? 'stroke-dasharray="4 4"' : ''}/><text x="${pad - 4}" y="${(y(v) + 3).toFixed(1)}" fill="#8f9caa" font-size="9" text-anchor="end">${pct(v)}</text>`).join('');
+    const news = pts.map((p, i) => { const nw = mkNews(p[0]); return nw && nw.cat === cat ? `<circle cx="${x(i).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="4" fill="${nw.up ? '#3fd68a' : '#ff6b5e'}" stroke="#131a21" stroke-width="2"/>` : ''; }).join('');
+    return `<svg class="mkchart" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="mkG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".28"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>${grid}
+<path d="${line} L${x(n - 1).toFixed(1)} ${H - 24} L${x(0).toFixed(1)} ${H - 24}Z" fill="url(#mkG)"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round"/>${news}
+<text x="${pad}" y="${H - 8}" fill="#8f9caa" font-size="9">dzień ${pts[0][0]}</text><text x="${W - 8}" y="${H - 8}" fill="#8f9caa" font-size="9" text-anchor="end">dziś (dzień ${S.day})</text></svg>`;
+  }
+  function mkAppHTML() {
+    const cs = cats(), sel = ui.mkCat && cs.find(c => c.id === ui.mkCat);
+    if (sel) {
+      const v = mkIdx(sel.id, S.day), [cl, tx] = chg(v, mkIdx(sel.id, Math.max(1, S.day - 1))), [cl7, tx7] = chg(v, mkIdx(sel.id, Math.max(1, S.day - 7)));
+      const mine = S.shelf.filter(it => it.cat === sel.id), val = mine.reduce((s, it) => s + marketVal(it), 0), paid = mine.reduce((s, it) => s + it.paid, 0);
+      const news = []; for (let d = S.day; d >= Math.max(2, S.day - 30) && news.length < 6; d--) { const n = mkNews(d); if (n && n.cat === sel.id) news.push(n); }
+      return `<div class="lapp2"><button class="mkback" data-a="mkCat" data-v="">‹ Wszystkie kategorie</button>
+<div class="mkhead"><div><small>${esc(sel.n)} · indeks cen</small><b>${pct(v)}</b></div><div style="text-align:right"><span class="pill2 ${cl}">${tx} dziś</span><br><span class="pill2 ${cl7}" style="margin-top:4px">${tx7} w tydzień</span></div></div>
+${bigChart(sel.id)}
+<div class="mkmine"><div><small>Na półkach</small><b>${mine.length} szt.</b></div><div><small>Wartość dziś</small><b>${fmt(Math.round(val))}</b></div><div><small>Wynik</small><b class="${val - paid >= 0 ? 'up2' : 'dn2'}">${val - paid >= 0 ? '+' : '−'}${fmt(Math.round(Math.abs(val - paid)))}</b></div></div>
+<h3>Wiadomości</h3><div class="mknews">${news.length ? news.map(n => `<div><span>dz. ${n.day}</span><p><em class="${n.up ? 'up2' : 'dn2'}">${n.up ? '▲' : '▼'}</em> ${esc(n.t)}</p></div>`).join('') : '<div><span>—</span><p>Brak ważnych wiadomości z ostatniego miesiąca.</p></div>'}</div>
+<p class="sub">100 to normalna cena. Kupuj, kiedy indeks jest nisko, a wystawiaj drożej, kiedy rośnie. Ceny klientów i hurtowni idą za indeksem.</p></div>`;
+    }
+    const all = cs.map(c => mkIdx(c.id, S.day)), avg = all.reduce((a, b) => a + b, 0) / all.length;
+    const avgY = cs.map(c => mkIdx(c.id, Math.max(1, S.day - 1))).reduce((a, b) => a + b, 0) / cs.length, [cl, tx] = chg(avg, avgY);
+    const today = mkNews(S.day);
+    return `<div class="lapp2"><div class="mkhead"><div><small>Indeks lombardowy · dzień ${S.day}</small><b>${pct(avg)}</b></div><span class="pill2 ${cl}">${tx}</span></div>
+${today ? `<div class="mknews"><div><span>DZIŚ</span><p><em class="${today.up ? 'up2' : 'dn2'}">${today.up ? '▲' : '▼'}</em> ${esc(today.t)}</p></div></div>` : ''}
+<div class="mklist">${cs.map(c => { const v = mkIdx(c.id, S.day), [k, t] = chg(v, mkIdx(c.id, Math.max(1, S.day - 1))), n = S.shelf.filter(i => i.cat === c.id).length;
+      return `<button class="mkrow" data-a="mkCat" data-v="${c.id}"><span><b>${esc(c.n)}</b><small>${n ? n + ' szt. na półkach' : 'brak na półkach'}</small></span>${spark(c.id, Math.min(14, Math.max(2, S.day)))}<span class="v"><b>${pct(v)}</b><small class="${k}">${t}</small></span></button>`; }).join('')}</div>
+<p class="sub">Indeks pokazuje, ile dziś płaci rynek w porównaniu z normalną ceną (100). Stuknij kategorię, żeby zobaczyć wykres i wiadomości.</p></div>`;
+  }
+  ACT.mkCat = v => { ui.mkCat = v || null; sfx('tick'); render(); };
+
+  /* ---------- KARTOTEKA (stali klienci) ---------- */
+  const P = () => (S.ppl = S.ppl || {});
+  const relOf = p => (p.h || 0) - (p.a || 0);
+  const tagOf = p => p.thief ? ['thief', 'Kartoteka: paser'] : relOf(p) >= 2 ? ['loyal', 'Lojalny'] : relOf(p) <= -2 ? ['grudge', 'Ma żal'] : ['new', (p.v || 0) > 1 ? 'Stały klient' : 'Nowy'];
+  function pickRegular(kind) {
+    if (S.tut < 3 || S.day < 3) return null;
+    const ps = Object.values(P()).filter(p => (p.v || 0) >= 1 && S.day - (p.last || 0) >= 2 && (kind !== 'sell' || p.type !== 'collector' || true));
+    if (!ps.length || rnd() > Math.min(.24, .06 + ps.length * .012)) return null;
+    return wpick(ps.map(p => [p, 1 + (p.v || 0) * .5 + Math.abs(relOf(p))]));
+  }
+  function applyRel(c, p) {
+    const rel = relOf(p);
+    c.hist = { v: (p.v || 0) + 1, rel, thief: !!p.thief, note: (p.log || [])[0] || '' };
+    if (c.kind === 'sell') {
+      if (rel >= 2) { c.ask = nice(c.ask * .95); c.cur = c.ask; c.res = nice(Math.min(c.ask * .97, c.res * .92)); c.pat++; c.patMax++; c.said = pick(['Dzień dobry, to znowu ja! U Pana zawsze uczciwie, więc przyszedłem prosto tutaj.', 'Witam ponownie! Polecam Pana wszystkim znajomym.', 'Znowu się widzimy! Dla stałego klienta może coś ekstra?']) + ' ' + c.said; }
+      else if (rel <= -2) { c.res = nice(Math.min(c.ask * .99, c.res * 1.08)); c.pat = Math.max(2, c.pat - 1); c.said = pick(['Znowu tutaj… Ostatnio mnie Pan nieźle wykiwał, więc tym razem bez numerów.', 'Pamiętam, jak mnie Pan potraktował. Tylko uczciwie dziś, dobrze?']) + ' ' + c.said; }
+      if (p.thief && c.item && rnd() < .55) c.item.stolen = true;
+    } else if (c.kind === 'buy') {
+      if (rel >= 2) { c.max = nice(c.max * 1.06); c.pat++; c.patMax++; c.said = pick(['Dzień dobry! Zawsze tu wracam, bo macie dobry towar.', 'To znowu ja! Co dziś Pan dla mnie ma?']) + ' ' + c.said; }
+      else if (rel <= -2) { c.max = nice(c.max * .94); c.pat = Math.max(2, c.pat - 1); c.said = 'Ostatnio przepłaciłem u Pana. Dziś się nie dam. ' + c.said; }
+    }
+    if (p.thief) c.said = (c.kind === 'sell' ? 'Eee… dzień dobry. ' : '') + c.said;
+  }
+  const _ms = makeSeller;
+  makeSeller = function (force = {}) {
+    if (!force.seed && !force.model && !force.treasure) {
+      const p = pickRegular('sell');
+      if (p) { const c = _ms.call(this, Object.assign({}, force, { type: p.type, seed: p.seed })); c.name = p.n; applyRel(c, p); return c; }
+    }
+    return _ms.apply(this, arguments);
+  };
+  const _mb = makeBuyer;
+  makeBuyer = function (forceItem) {
+    const c = _mb.apply(this, arguments); if (!c || forceItem) return c;
+    if (c.reg) return c; const p = pickRegular('buy'); if (p && !p.thief) { c.seed = p.seed; c.name = p.n; c.type = p.type === 'cheater' ? 'regular' : p.type; applyRel(c, p); }
+    return c;
+  };
+  // zapis wyniku obsługi
+  const tag = (c, k, price) => { c.deal = { k, price, mv: c.item ? Math.max(1, marketVal(c.item)) : 1, it: c.item ? c.item.model : '' }; };
+  const _buy = buy; buy = function (price) { const c = S.cust; const r = _buy.apply(this, arguments); if (c && c.done) tag(c, 'bought', price); return r; };
+  const _sell = sell; sell = function (price) { const c = S.cust; const r = _sell.apply(this, arguments); if (c && c.done) tag(c, 'sold', price); return r; };
+  const _pt = pawnTake; pawnTake = function (c, price) { const r = _pt.apply(this, arguments); if (c && c.done) tag(c, 'pawn', price); return r; };
+  const _pr = pawnRedeem; pawnRedeem = function () { const c = S.cust; const r = _pr.apply(this, arguments); if (c && c.done) tag(c, 'redeem', 0); return r; };
+  function recordPerson(c) {
+    if (!c.seed || c.reg || !['sell', 'buy', 'redeem'].includes(c.kind)) return;
+    const ps = P(), k = String(c.seed), p = ps[k] || (ps[k] = { n: c.name, seed: c.seed, type: c.type, v: 0, h: 0, a: 0, log: [] });
+    p.v++; p.last = S.day; p.n = c.name;
+    const d = c.deal, it = c.item ? c.item.model : 'przedmiot';
+    let line = '';
+    if (d && d.k === 'bought') { const r = d.price / d.mv; line = `kupiłeś od niego ${it} za ${fmt(d.price)}`; if (r < .4 && c.hag >= 2) p.a++; else if (r >= .55) p.h++; }
+    else if (d && d.k === 'sold') { const r = d.price / d.mv; line = `sprzedałeś mu ${it} za ${fmt(d.price)}`; if (r > 1.25) p.a++; else p.h++; if (c.item && c.item.fake && !c.knowsFake) { p.a += 2; line += ' (podróbka!)'; } }
+    else if (d && d.k === 'pawn') { line = `zastawił u Ciebie ${it} (${fmt(d.price)})`; p.h++; }
+    else if (d && d.k === 'redeem') { line = `wykupił zastaw: ${it}`; p.h++; }
+    else if (c.kind === 'sell' && c.item && c.item.stolen && /policj/i.test(c.said || '')) { line = `przyłapany na próbie sprzedaży kradzionego: ${it}`; p.thief = true; p.a++; }
+    else { line = c.kind === 'buy' ? `oglądał ${it}, ale nie kupił` : `nie dogadaliście się w sprawie: ${it}`; if ((c.mood || 0) < 0) p.a++; }
+    p.log = [('dzień ' + S.day + ': ' + line)].concat(p.log || []).slice(0, 6);
+    const keys = Object.keys(ps); if (keys.length > 60) { keys.sort((a, b) => (ps[a].last || 0) - (ps[b].last || 0)).slice(0, keys.length - 60).forEach(x => delete ps[x]); }
+  }
+  const _cd = custDescHTML;
+  custDescHTML = function (c) {
+    const h = _cd.apply(this, arguments); if (!c || !c.hist) return h;
+    const r = c.hist, cls = r.thief ? 't' : r.rel >= 2 ? 'g' : r.rel <= -2 ? 'r' : '';
+    const lab = r.thief ? 'W kartotece: przyłapany na paserstwie' : r.rel >= 2 ? 'Lojalny klient' : r.rel <= -2 ? 'Ma do Ciebie żal' : 'Stały klient';
+    return h + `<div class="regline"><span class="${cls}">${lab} · ${r.v}. wizyta</span>${r.note ? `<em>Ostatnio (${esc(r.note.replace(/^dzień (\d+): /, 'dz. $1: '))})</em>` : ''}</div>`;
+  };
+  function crmAppHTML() {
+    const ps = Object.values(P()).sort((a, b) => (b.v - a.v) || (b.last - a.last));
+    const named = (typeof REGS !== 'undefined' ? REGS : []).filter(r => S.reg && S.reg[r.id] && S.reg[r.id].visits);
+    const namedH = named.length ? `<h3>Bywalcy</h3><div class="crm">${named.map(r => { const st = S.reg[r.id], t = st.trust;
+      return `<div class="p"><div class="av">${avatar(r.seed, r.type, 0)}</div><div><b>${esc(r.n)}</b><small>${esc(r.role)} · ${st.visits} ${st.visits === 1 ? 'wizyta' : st.visits < 5 ? 'wizyty' : 'wizyt'}</small><div class="rel"><i class="g" style="width:${t}%"></i><i class="r" style="width:${100 - t}%"></i></div></div><span class="tagx ${t >= 75 ? 'loyal' : t <= 30 ? 'grudge' : 'new'}">${t >= 75 ? 'Ufa Ci' : t <= 30 ? 'Nie ufa' : 'Neutralnie'}</span></div>`; }).join('')}</div><h3>Pozostali klienci</h3>` : '';
+    return `<div class="lapp2"><div><h3>Kartoteka klientów</h3><p class="sub">Ludzie pamiętają, jak ich potraktowałeś. Lojalni dają lepsze ceny i więcej cierpliwości, urażeni targują się twardo.</p></div>
+${namedH}${ps.length ? `<div class="crm">${ps.slice(0, 40).map(p => { const [k, l] = tagOf(p), tot = Math.max(1, (p.h || 0) + (p.a || 0));
+      return `<div class="p"><div class="av">${avatar(p.seed, p.type, 0)}</div><div><b>${esc(p.n)}</b><small>${p.v} ${p.v === 1 ? 'wizyta' : p.v < 5 ? 'wizyty' : 'wizyt'} · ostatnio dzień ${p.last}</small><small>${esc((p.log || [])[0] || '').replace(/^dzień \d+: /, '')}</small><div class="rel"><i class="g" style="width:${(p.h || 0) / tot * 100}%"></i><i class="r" style="width:${(p.a || 0) / tot * 100}%"></i></div></div><span class="tagx ${k}">${l}</span></div>`; }).join('')}</div>` : `<p class="sub">Kartoteka jest pusta. Każdy obsłużony klient trafia tutaj.</p>`}</div>`;
+  }
+
+  /* ---------- OPINIE ---------- */
+  const R = () => (S.revs = S.revs || []);
+  const RT = {
+    5: ['Uczciwa wycena, miła obsługa. Polecam każdemu!', 'Najlepszy lombard w okolicy. Szybko i bez kombinowania.', 'Pan zna się na rzeczy, wszystko wytłumaczył. 10/10', 'Kupiłem prezent dla żony – stan idealny, cena super.', 'Wróciłem po zastaw bez żadnych problemów. Profesjonalnie.'],
+    4: ['Dobra obsługa, cena w porządku. Trochę trzeba było się potargować.', 'Solidnie, choć kolejka była długa.', 'Fajny towar na półkach, ceny rozsądne.', 'Wszystko OK, umowa spisana porządnie.'],
+    3: ['Może być. Cena taka sobie.', 'Obsługa poprawna, ale liczyłem na więcej.', 'Nic specjalnego, ale też nic złego.', 'Długo sprawdzali towar, ale w sumie rozumiem.'],
+    2: ['Zaproponowali grosze za mój sprzęt. Słabo.', 'Za drogo jak na używany towar.', 'Obsługa niezbyt miła, ciągle coś podejrzewali.', 'Targowanie się jak na bazarze, nie polecam.'],
+    1: ['Oszuści! Dali mi połowę tego, co to warte.', 'Sprzedali mi coś, co popsuło się po tygodniu. Omijać szerokim łukiem!', 'Potraktowali mnie jak złodzieja. Nigdy więcej!', 'Najgorszy lombard w mieście. Zero szacunku dla klienta.']
+  };
+  function recordReview(c) {
+    if (!c.seed || !['sell', 'buy', 'redeem'].includes(c.kind)) return;
+    const extreme = Math.abs(c.mood || 0) >= 1 && (c.hag || 0) >= 2;
+    if (rnd() > (extreme ? .55 : .34)) return;
+    let s = (c.mood || 0) > 0 ? 4.3 : (c.mood || 0) < 0 ? 1.9 : 3.1;
+    const d = c.deal;
+    if (d && d.k === 'bought') s += d.price / d.mv >= .6 ? .5 : d.price / d.mv < .35 ? -1.2 : 0;
+    if (d && d.k === 'sold') { s += d.price / d.mv <= 1.05 ? .5 : d.price / d.mv > 1.3 ? -1 : 0; if (c.item && c.item.fake && !c.knowsFake) s -= 2.5; }
+    if (d && (d.k === 'pawn' || d.k === 'redeem')) s += .4;
+    if (c.hist && c.hist.rel >= 2) s += .5; if (c.hist && c.hist.rel <= -2) s -= .6;
+    s += (rnd() - .5) * 1.2 + ((S.up.coffee || 0) * .1);
+    const st = clamp(Math.round(s), 1, 5);
+    R().unshift({ id: S.day + '-' + Math.floor(rnd() * 1e6), d: S.day, n: c.name, seed: c.seed, type: c.type, st, txt: pick(RT[st]) });
+    if (S.revs.length > 60) S.revs.length = 60;
+    if (st <= 2 && rnd() < .5) setTimeout(() => toast('Nowa opinia w internecie: ' + '★'.repeat(st) + ' – sprawdź w laptopie', 'bad'), 1600);
+  }
+  window.revAvg = function () { const l = R().slice(0, 25); if (!l.length) return 0; return l.reduce((s, r) => s + (r.st2 || r.st), 0) / l.length; };
+  const stars = n => `<span class="stars">${'★'.repeat(Math.round(n))}<i>${'★'.repeat(5 - Math.round(n))}</i></span>`;
+  const REPLY = {
+    sorry: ['Przeprosiny i zaproszenie', 'Bardzo nam przykro. Zapraszamy ponownie – przygotujemy dla Pana/Pani lepszą ofertę.'],
+    fact: ['Rzeczowe wyjaśnienie', 'Wycena opiera się na cenach rynkowych i stanie przedmiotu. Chętnie wyjaśnimy szczegóły na miejscu.'],
+    rude: ['Ostra riposta', 'Jak się nie podoba, to proszę iść do konkurencji. Nikt tu nikogo na siłę nie trzyma.'],
+    thx: ['Podziękuj', 'Dziękujemy za miłe słowa i zapraszamy ponownie!']
+  };
+  ACT.revReply = v => {
+    const [id, k] = String(v).split(':'), r = R().find(x => x.id === id); if (!r || r.rp) return;
+    r.rp = k; r.rpt = REPLY[k][1];
+    if (k === 'thx') { S.rep = clamp((S.rep || 0) + 1, 0, 100); toast('Odpowiedź opublikowana. Reputacja +1', 'good'); }
+    else if (k === 'sorry') { if (rnd() < .5) { r.st2 = Math.min(5, r.st + 1 + (rnd() < .4 ? 1 : 0)); toast('Klient docenił przeprosiny i podniósł ocenę!', 'good'); } else toast('Odpowiedź opublikowana', 'good'); S.rep = clamp((S.rep || 0) + 1, 0, 100); }
+    else if (k === 'fact') { if (rnd() < .3) { r.st2 = Math.min(5, r.st + 1); toast('Klient przyjął wyjaśnienie i zmienił ocenę', 'good'); } else toast('Odpowiedź opublikowana', 'good'); }
+    else if (k === 'rude') {
+      if (rnd() < .45) { S.viral = S.day + 1; S.rep = clamp((S.rep || 0) - 3, 0, 100); toast('Riposta poszła w internet viralem! Jutro więcej ciekawskich, ale reputacja −3', 'gold'); }
+      else { S.rep = clamp((S.rep || 0) - 4, 0, 100); for (let i = 0; i < 2; i++) { const sd = ri(1, 1e9); R().unshift({ id: S.day + '-t' + i + sd, d: S.day, n: newName(sd), seed: sd, type: 'demanding', st: 1, txt: pick(['Widziałem, jak właściciel odpisuje klientom. Brak kultury!', 'Po tej odpowiedzi nie mam ochoty tu przychodzić.', 'Chamstwo w odpowiedziach na opinie. Omijać!']) }); } toast('Internet się oburzył: 2 nowe opinie 1★, reputacja −4', 'bad'); }
+    }
+    sfx('tick'); save(); render();
+  };
+  function revAppHTML() {
+    const l = R(), avg = revAvg(), cnt = [5, 4, 3, 2, 1].map(s => l.filter(r => (r.st2 || r.st) === s).length), mx = Math.max(1, ...cnt);
+    return `<div class="lapp2" style="background:#f1f3f4;color:#202124"><div><h3 style="color:#202124">Lombard „Drugie Życie” – opinie</h3><p class="sub" style="color:#5f6368">Średnia z ostatnich 25 opinii wpływa na liczbę klientów. Na opinie możesz odpowiadać.</p></div>
+<div class="rvtop"><div class="big"><b>${l.length ? avg.toFixed(1).replace('.', ',') : '–'}</b>${stars(avg || 0)}<small>${l.length} ${l.length === 1 ? 'opinia' : l.length % 10 >= 2 && l.length % 10 <= 4 && (l.length % 100 < 10 || l.length % 100 > 20) ? 'opinie' : 'opinii'}</small></div>
+<div class="rvbars">${[5, 4, 3, 2, 1].map((s, i) => `<div><b>${s}</b><span><i style="width:${cnt[i] / mx * 100}%"></i></span></div>`).join('')}</div></div>
+<div class="rvlist">${l.length ? l.slice(0, 30).map(r => `<div class="rv"><div class="h"><div class="av">${avatar(r.seed, r.type || 'regular', 0)}</div><div><b>${esc(r.n)}</b><small>${stars(r.st2 || r.st)} · dzień ${r.d}${r.st2 ? `<span class="upd">zmieniono z ${r.st}★</span>` : ''}</small></div></div><p>${esc(r.txt)}</p>
+${r.rp ? `<div class="rp"><b>Odpowiedź właściciela</b>${esc(r.rpt)}</div>` : `<div class="rbtns">${((r.st2 || r.st) >= 4 ? ['thx'] : ['sorry', 'fact', 'rude']).map(k => `<button data-a="revReply" data-v="${r.id}:${k}">${REPLY[k][0]}</button>`).join('')}</div>`}</div>`).join('') : '<div class="rv"><p>Na razie brak opinii. Pojawią się po obsłużeniu pierwszych klientów.</p></div>'}</div></div>`;
+  }
+  const _vpd = visitorsPerDay;
+  visitorsPerDay = function () {
+    let v = _vpd.apply(this, arguments); const l = R();
+    if (l.length >= 5) { const a = revAvg(); v += a >= 4.5 ? 2 : a >= 4 ? 1 : a < 2 ? -2 : a < 2.6 ? -1 : 0; }
+    if (S.viral === S.day) v += 2;
+    return Math.max(3, v);
+  };
+
+  /* ---------- przetworzenie klienta po wyjściu ---------- */
+  const _nv = nextVisitor;
+  nextVisitor = function () {
+    const c = S.cust;
+    if (c && c.done && !c._rec) { c._rec = 1; try { recordPerson(c); recordReview(c); } catch (e) { } }
+    return _nv.apply(this, arguments);
+  };
+  // pasek wiadomości dnia na ladzie
+  const _sc = sceneHTML;
+  sceneHTML = function () {
+    const h = _sc.apply(this, arguments), n = mkNews(S.day);
+    if (!n || S.tut < 3 || ui.newsSeen === S.day || !cats().some(c => c.id === n.cat)) return h;
+    return `<div class="evnews"><b>NEWS</b><span>${esc(n.t)}</span></div>` + h;
+  };
+
+  /* ---------- aplikacje w laptopie ---------- */
+  LAPPS.push(
+    ['mkt', 'Giełda', ['#0c3b2a', '#17895a'], '<path d="M3 19h18" stroke="#fff" stroke-width="1.6"/><path d="M4 15l4-4 3 3 5-6 4 3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="11" r="1.6" fill="#7dffb4"/>'],
+    ['rev', 'Opinie', ['#c98a00', '#ffcc3a'], '<path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8 6.8 19.5l1-5.8-4.2-4.1 5.8-.8z" fill="#fff"/>'],
+    ['crm', 'Klienci', ['#3a2a7a', '#7a5ad8'], '<circle cx="9" cy="9" r="3.4" fill="#fff"/><path d="M3 19c.6-3.6 3-5.4 6-5.4s5.4 1.8 6 5.4z" fill="#fff"/><circle cx="17" cy="8" r="2.6" fill="#fff" opacity=".7"/><path d="M15.5 13.2c2.6 0 4.6 1.6 5.2 4.6h-4" fill="#fff" opacity=".7"/>']
+  );
+  const NAMES = { mkt: 'Giełda', rev: 'Opinie', crm: 'Klienci' };
+  const _lw = lapWin;
+  lapWin = function (app) {
+    if (!NAMES[app]) return _lw.apply(this, arguments);
+    const A = LAPPS.find(a => a[0] === app), body = app === 'mkt' ? mkAppHTML() : app === 'rev' ? revAppHTML() : crmAppHTML();
+    return `<div class="lwin ${(ui.lapFx || {}).win === app ? 'open' : ''}"><div class="lwin-h"><span class="dots"><button data-a="lapApp" data-v="home" aria-label="Zamknij okno"></button><i></i><i></i></span><b>${lapIco(A, 'sm')}${NAMES[app]}</b><button class="lback" data-a="lapApp" data-v="home">Pulpit</button></div><div class="lwin-b">${body}</div></div>`;
+  };
+  window.__featA = { mkIdx, mkNews, recordPerson, recordReview };
+})();
+</script>
+
+<style>
+/* ===== LICYTACJA W LOMBARDZIE i MAGAZYN CZĘŚCI ===== */
+.lacard { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 12px; align-items: center; margin: 16px 0 0; padding: 14px; }
+.lacard .ic { width: 54px; height: 54px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(160deg, #6a2a1a, #3a1610); font-size: 26px; }
+.lacard b { display: block; font: 700 16px/1.2 var(--bd); } .lacard small { display: block; font: 400 13px/1.4 var(--bd); color: var(--mut); margin: 2px 0 8px; }
+.laov .modal { max-width: 460px; padding: 18px 16px; }
+.laov h2 { margin: 0 0 4px; } .laov .hint { margin: 0 0 12px; }
+.lapick { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; max-height: 44vh; overflow-y: auto; padding: 2px; }
+.lapick button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 6px; border-radius: 12px; background: rgba(255, 255, 255, .05); border: 2px solid rgba(255, 255, 255, .08); color: var(--tx); text-align: center; }
+.lapick button.on { border-color: var(--brass); background: rgba(214, 169, 74, .12); }
+.lapick button.on::after { content: '✓'; position: absolute; right: 6px; top: 4px; font: 800 13px var(--bd); color: var(--brass); }
+.lapick .art { width: 54px; height: 54px; } .lapick b { font: 600 11.5px/1.2 var(--bd); overflow-wrap: anywhere; } .lapick small { font: 600 11px var(--bd); color: var(--mut); }
+.laseg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin: 12px 0; padding: 4px; border-radius: 12px; background: rgba(0, 0, 0, .3); }
+.laseg button { padding: 9px 4px; border-radius: 9px; font: 600 13px var(--bd); color: var(--mut); }
+.laseg button.on { background: rgba(255, 255, 255, .12); color: var(--tx); }
+.lastage { position: relative; display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 14px; align-items: center; padding: 14px; border-radius: 14px; background: radial-gradient(120% 120% at 30% 0%, #3a2a1c, #1c1510); border: 1px solid rgba(214, 169, 74, .3); }
+.lastage .art { width: 110px; height: 110px; }
+.lastage small { display: block; font: 600 12px var(--bd); color: var(--mut); }
+.lastage h4 { margin: 2px 0 8px; font: 700 16px/1.2 var(--bd); color: var(--tx); }
+.lastage .pr { font: 800 34px/1 var(--hd); color: var(--brass2); transition: transform .15s; }
+.lastage .pr.bump { animation: laBump .35s ease-out; } @keyframes laBump { 40% { transform: scale(1.18); color: #fff; } }
+.lastage .lead { display: flex; align-items: center; gap: 6px; margin-top: 6px; font: 600 13px var(--bd); color: var(--tx); }
+.lastage .lead i { width: 26px; height: 26px; border-radius: 50%; overflow: hidden; background: #2a2a2a; } .lastage .lead i svg { width: 100%; height: 100%; }
+.lacd { display: flex; gap: 6px; margin: 12px 0 0; }
+.lacd span { flex: 1; padding: 6px 0; border-radius: 8px; text-align: center; font: 800 13px var(--bd); letter-spacing: .5px; background: rgba(255, 255, 255, .05); color: var(--mut); }
+.lacd span.on { background: #c0392b; color: #fff; }
+.lacd span.sold { background: #2f8a50; color: #fff; }
+.labid { display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 4px; scrollbar-width: none; }
+.labid div { flex: none; width: 74px; text-align: center; transition: opacity .3s; }
+.labid div.out { opacity: .35; filter: grayscale(1); }
+.labid div.lead i { box-shadow: 0 0 0 3px var(--brass); }
+.labid i { display: block; width: 48px; height: 48px; margin: 0 auto 4px; border-radius: 50%; overflow: hidden; background: #2a2a2a; } .labid i svg { width: 100%; height: 100%; }
+.labid small { display: block; font: 600 10.5px/1.2 var(--bd); color: var(--mut); overflow-wrap: anywhere; }
+.lalog { margin: 8px 0 0; padding: 0; list-style: none; font: 500 13px/1.5 var(--bd); color: var(--mut); min-height: 78px; }
+.lalog li:first-child { color: var(--tx); font-weight: 600; }
+.lalog li b { color: var(--brass2); }
+.labtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.lasum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+.lasum div { padding: 10px; border-radius: 12px; background: rgba(255, 255, 255, .05); text-align: center; } .lasum small { display: block; font: 500 12px var(--bd); color: var(--mut); } .lasum b { font: 700 18px var(--hd); }
+.lares { display: flex; flex-direction: column; gap: 6px; max-height: 34vh; overflow-y: auto; }
+.lares div { display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, .04); font: 500 13px var(--bd); }
+.lares div b.good { color: #8fe0a6; } .lares div b.bad { color: #ff9a8a; } .lares div b.mut { color: var(--mut); }
+/* części */
+.ptcard { margin: 16px 0 0; padding: 14px; }
+.ptcard h3 { margin: 0 0 2px; font: 700 16px var(--bd); } .ptcard p { margin: 0 0 10px; font: 400 13px/1.4 var(--bd); color: var(--mut); }
+.ptrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid rgba(255, 255, 255, .07); }
+.ptrow b { font: 600 14px var(--bd); } .ptrow small { display: block; font: 400 12px var(--bd); color: var(--mut); }
+.dsov .modal { max-width: 400px; }
+.dsparts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+.dsparts div { padding: 10px; border-radius: 12px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .08); animation: dsIn .45s both; }
+.dsparts div:nth-child(2) { animation-delay: .08s; } .dsparts div:nth-child(3) { animation-delay: .16s; } .dsparts div:nth-child(4) { animation-delay: .24s; } .dsparts div:nth-child(5) { animation-delay: .32s; }
+@keyframes dsIn { from { opacity: 0; transform: translateY(10px) scale(.94); } }
+.dsparts b { display: block; font: 600 13px var(--bd); } .dsparts small { font: 600 12px var(--bd); color: #8fe0a6; }
+.dscmp { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.dscmp div { padding: 10px; border-radius: 12px; background: rgba(0, 0, 0, .25); text-align: center; } .dscmp small { display: block; font: 500 12px var(--bd); color: var(--mut); } .dscmp b { font: 700 18px var(--hd); }
+@media (prefers-reduced-motion: reduce) { .dsparts div, .lastage .pr.bump { animation: none; } }
+</style>
+<script>
+/* ===== LICYTACJA W LOMBARDZIE i MAGAZYN CZĘŚCI ===== */
+(function () {
+  /* ---------- LICYTACJA ---------- */
+  const AU_GAP = 5;
+  const auFee = () => nice(250 + (S.level || 1) * 60);
+  const auReady = () => S.tut >= 3 && S.shelf.length >= 3 && (S.day - (S.laDay || -99)) >= AU_GAP;
+  const LA_NAMES = [['Pan w kapeluszu', 'collector'], ['Pani Grażyna', 'regular'], ['Handlarz Rysiek', 'trader'], ['Kolekcjoner z Krakowa', 'collector'], ['Młody biznesmen', 'demanding'], ['Pani z antykwariatu', 'collector'], ['Student Bartek', 'urgent'], ['Pan Zdzisław', 'regular'], ['Kobieta w futrze', 'demanding'], ['Mechanik Józek', 'trader']];
+  function auOpen() {
+    if (!auReady()) return;
+    const pre = S.shelf.slice().sort((a, b) => (b.days || 0) - (a.days || 0)).slice(0, 4).map(it => it.uid);
+    ui.la = { st: 'pick', sel: pre, pct: .6 }; sfx('tick'); render();
+  }
+  function auStart() {
+    const L = ui.la; if (!L || !L.sel.length) return;
+    const fee = auFee(); if (S.money < fee) { toast('Brakuje na ogłoszenia o licytacji', 'bad'); return; }
+    S.money -= fee; S.dayLog.spent += fee; S.laDay = S.day;
+    const avg = typeof revAvg === 'function' && (S.revs || []).length >= 5 ? revAvg() : 3.5;
+    const nB = clamp(3 + Math.floor((S.rep || 50) / 30) + (avg >= 4 ? 1 : 0), 3, 6), r = seeded(hashStr('la' + S.day + S.uid));
+    const names = LA_NAMES.slice().sort(() => r() - .5).slice(0, nB);
+    L.bidders = names.map(([n, type], i) => ({ n, type, seed: 7000 + Math.floor(r() * 9e5), m: .55 + r() * .8 + (type === 'collector' ? .12 : 0) + ((S.rep || 50) - 50) / 400 + (avg - 3.5) * .04 }));
+    L.lots = L.sel.map(uid => S.shelf.find(x => x.uid === uid)).filter(Boolean).map(it => ({ uid: it.uid, it: clone(it), mv: marketVal(it), paid: it.paid, res: null }));
+    L.i = 0; L.st = 'run'; L.sum = { sold: 0, rev: 0, prof: 0 };
+    sfx('level'); lotStart(); render();
+  }
+  function lotStart() {
+    const L = ui.la, lot = L.lots[L.i]; if (!lot) return auEnd();
+    lot.price = nice(Math.max(5, lot.mv * L.pct)); lot.lead = null; lot.cd = 0; lot.log = ['Lot ' + (L.i + 1) + ': cena wywoławcza ' + fmt(lot.price)];
+    // każdy licytujący ma własny limit na ten przedmiot
+    lot.lim = L.bidders.map(b => (lot.it.fake && rnd() < .5 ? .5 : 1) * lot.mv * b.m * (.85 + rnd() * .3));
+    lot.out = L.bidders.map((b, i) => lot.lim[i] < lot.price);
+    clearInterval(L.T); L.T = setInterval(tick, 950);
+  }
+  const step = p => nice(Math.max(5, p * .06));
+  function tick() {
+    const L = ui.la; if (!L || L.st !== 'run') return clearInterval(L && L.T);
+    const lot = L.lots[L.i]; const nx = lot.price + step(lot.price);
+    const can = L.bidders.map((b, i) => i).filter(i => lot.lead !== i && lot.lim[i] >= nx);
+    L.bidders.forEach((b, i) => { if (lot.lim[i] < nx && lot.lead !== i) lot.out[i] = true; });
+    if (can.length && rnd() < .85) {
+      const i = can[Math.floor(rnd() * can.length)]; lot.price = nx; lot.lead = i; lot.cd = 0;
+      lot.log.unshift(L.bidders[i].n + ' podbija: <b>' + fmt(nx) + '</b>'); lot.log.length = Math.min(lot.log.length, 4); lot.bump = Date.now(); sfx('tick');
+    } else {
+      lot.cd++;
+      if (lot.cd <= 2) lot.log.unshift(['Po raz pierwszy…', 'Po raz drugi…'][lot.cd - 1]);
+      if (lot.cd >= 3) return lotEnd();
+    }
+    lot.log.length = Math.min(lot.log.length, 4);
+    render();
+  }
+  function lotEnd() {
+    const L = ui.la, lot = L.lots[L.i]; clearInterval(L.T);
+    if (lot.lead === 'shill') { lot.res = 'kept'; lot.log.unshift('Nikt nie przebił Twojego słupa – przedmiot wraca na półkę'); sfx('fail'); }
+    else if (lot.lead == null) { lot.res = 'none'; lot.log.unshift('Brak chętnych – przedmiot wraca na półkę'); sfx('fail'); }
+    else {
+      const it = S.shelf.find(x => x.uid === lot.uid);
+      if (it) {
+        S.shelf = S.shelf.filter(x => x.uid !== lot.uid); S.money += lot.price; const prof = lot.price - it.paid;
+        S.stats.sold++; S.stats.profit += prof; S.dayLog.earned += lot.price; S.dayLog.profit += prof; S.dayLog.sell++; gainXP(Math.max(15, prof * .6));
+        S.stats.laSold = (S.stats.laSold || 0) + 1; L.sum.sold++; L.sum.rev += lot.price; L.sum.prof += prof; lot.res = 'sold'; lot.prof = prof;
+        if (typeof qEvent === 'function') qEvent('sell', { prof });
+        lot.log.unshift('SPRZEDANE! ' + L.bidders[lot.lead].n + ' za <b>' + fmt(lot.price) + '</b>'); sfx('cash'); setTimeout(() => typeof coinBurst === 'function' && coinBurst(6), 60);
+        if (typeof netLog === 'function') netLog('sell', 'licytacja: ' + itemName(it) + ' za ' + fmt(lot.price));
+      } else lot.res = 'none';
+    }
+    lot.done = true; save(); render();
+    setTimeout(() => { if (!ui.la || ui.la.st !== 'run') return; L.i++; if (L.i >= L.lots.length) auEnd(); else { lotStart(); render(); } }, 1800);
+  }
+  function auEnd() { const L = ui.la; clearInterval(L.T); L.st = 'end'; save(); render(); }
+  function auShill() {
+    const L = ui.la; if (!L || L.st !== 'run') return; const lot = L.lots[L.i]; if (lot.done) return;
+    if (rnd() < .18) {
+      S.rep = clamp((S.rep || 0) - 4, 0, 100); L.bidders.forEach(b => b.m *= .9); lot.lim = lot.lim.map(v => v * .9);
+      lot.log.unshift('Ktoś rozpoznał Twojego słupa! Sala szemrze… (reputacja −4)'); toast('Słup zdemaskowany! Reputacja −4, licytujący ostrożniejsi', 'bad'); sfx('fail');
+    } else {
+      lot.price += step(lot.price); lot.lead = 'shill'; lot.cd = 0; lot.log.unshift('Twój słup podbija: <b>' + fmt(lot.price) + '</b>'); lot.bump = Date.now(); sfx('tick');
+    }
+    lot.log.length = Math.min(lot.log.length, 4); render();
+  }
+  function auHammer() { const L = ui.la; if (!L || L.st !== 'run') return; const lot = L.lots[L.i]; if (lot.done || lot.lead == null || lot.lead === 'shill') return; lotEnd(); }
+  function laHTML() {
+    const L = ui.la;
+    if (L.st === 'pick') {
+      const fee = auFee();
+      return `<div class="ov laov"><div class="card modal"><button class="x" data-a="laClose" aria-label="Zamknij">${icon('x')}</button><h2>Licytacja w lombardzie</h2>
+<p class="hint">Wybierz do 6 przedmiotów z półek. Licytujący przyjdą na salę, a Ty prowadzisz aukcję. Możesz podbijać ceny przez „słupa”, ale ktoś może go rozpoznać.</p>
+<div class="lapick">${S.shelf.map(it => `<button class="${L.sel.includes(it.uid) ? 'on' : ''}" data-a="laSel" data-v="${it.uid}"><span class="art">${itemArt(it, 'la' + it.uid)}</span><b>${esc(itemName(it))}</b><small>~${fmt(marketVal(it))}</small></button>`).join('')}</div>
+<div class="laseg">${[[.4, 'Wywoławcza 40%'], [.6, '60%'], [.8, '80%']].map(([v, l]) => `<button class="${L.pct === v ? 'on' : ''}" data-a="laPct" data-v="${v}">${l}</button>`).join('')}</div>
+<p class="hint">Niska cena wywoławcza przyciąga więcej licytujących, wysoka chroni przed sprzedażą za bezcen.</p>
+<button class="btn main wide" data-a="laStart" ${L.sel.length && S.money >= fee ? '' : 'disabled'}>Ogłoś licytację · ${L.sel.length} ${L.sel.length === 1 ? 'przedmiot' : L.sel.length < 5 ? 'przedmioty' : 'przedmiotów'} · ogłoszenia ${fmt(fee)}</button></div></div>`;
+    }
+    if (L.st === 'end') {
+      return `<div class="ov laov"><div class="card modal"><h2>Licytacja zakończona</h2>
+<div class="lasum"><div><small>Sprzedane</small><b>${L.sum.sold}/${L.lots.length}</b></div><div><small>Przychód</small><b>${fmt(L.sum.rev)}</b></div><div><small>Zysk</small><b class="${L.sum.prof >= 0 ? 'good' : 'bad'}">${L.sum.prof >= 0 ? '+' : '−'}${fmt(Math.abs(L.sum.prof))}</b></div></div>
+<div class="lares">${L.lots.map(l => `<div><span>${esc(itemName(l.it))}</span>${l.res === 'sold' ? `<b class="${l.prof >= 0 ? 'good' : 'bad'}">${fmt(l.price)}</b>` : `<b class="mut">wraca na półkę</b>`}</div>`).join('')}</div>
+<button class="btn main wide" data-a="laClose" style="margin-top:14px">Zamknij salę</button></div></div>`;
+    }
+    const lot = L.lots[L.i], ld = lot.lead, bump = lot.bump && Date.now() - lot.bump < 400;
+    return `<div class="ov laov"><div class="card modal"><h2>Lot ${L.i + 1} z ${L.lots.length}</h2>
+<div class="lastage"><span class="art">${itemArt(lot.it, 'las' + lot.uid)}</span><div><small>Wartość rynkowa ~${fmt(lot.mv)} · kupione za ${fmt(lot.paid)}</small><h4>${esc(itemName(lot.it))}</h4>
+<div class="pr ${bump ? 'bump' : ''}">${fmt(lot.price)}</div><div class="lead">${ld == null ? 'Czekamy na pierwszą ofertę…' : ld === 'shill' ? 'Prowadzi: Twój słup 🕶️' : `<i>${avatar(L.bidders[ld].seed, L.bidders[ld].type, 1)}</i>Prowadzi: ${esc(L.bidders[ld].n)}`}</div></div></div>
+<div class="lacd">${['Raz', 'Dwa', 'Sprzedane'].map((t, i) => `<span class="${lot.done && lot.res === 'sold' && i === 2 ? 'sold' : lot.cd > i ? 'on' : ''}">${t}</span>`).join('')}</div>
+<div class="labid">${L.bidders.map((b, i) => `<div class="${lot.out[i] && ld !== i ? 'out' : ''} ${ld === i ? 'lead' : ''}"><i>${avatar(b.seed, b.type, ld === i ? 1 : 0)}</i><small>${esc(b.n)}</small></div>`).join('')}</div>
+<ul class="lalog">${lot.log.map(l => `<li>${l}</li>`).join('')}</ul>
+<div class="labtns"><button class="btn alt" data-a="laShill" ${lot.done ? 'disabled' : ''}>🕶️ Podbij przez słupa</button><button class="btn main" data-a="laHammer" ${lot.done || ld == null || ld === 'shill' ? 'disabled' : ''}>🔨 Przyklep teraz</button></div></div></div>`;
+  }
+  Object.assign(ACT, {
+    laOpen: () => auOpen(),
+    laSel: v => { const L = ui.la; if (!L) return; const i = L.sel.indexOf(v); if (i >= 0) L.sel.splice(i, 1); else if (L.sel.length < 6) L.sel.push(v); else toast('Najwyżej 6 przedmiotów na jedną licytację', 'bad'); sfx('tick'); render(); },
+    laPct: v => { ui.la.pct = +v; sfx('tick'); render(); },
+    laStart: () => auStart(),
+    laShill: () => auShill(),
+    laHammer: () => auHammer(),
+    laClose: () => { if (ui.la && ui.la.T) clearInterval(ui.la.T); if (ui.la && ui.la.st === 'run') return; ui.la = null; render(); }
+  });
+  function laCardHTML() {
+    if (S.tut < 3) return '';
+    const left = AU_GAP - (S.day - (S.laDay || -99));
+    return `<div class="card lacard"><span class="ic">🔨</span><div><b>Licytacja w lombardzie</b><small>${left > 0 ? `Następna licytacja możliwa za ${left} ${left === 1 ? 'dzień' : 'dni'}.` : S.shelf.length < 3 ? 'Potrzebujesz co najmniej 3 przedmiotów na półkach.' : 'Wystaw zalegający towar i przepadłe zastawy. Licytujący sami podbijają ceny.'}</small><button class="btn ${auReady() ? 'main' : 'ghost'} sm" data-a="laOpen" ${auReady() ? '' : 'disabled'}>Zorganizuj licytację</button></div></div>`;
+  }
+
+  /* ---------- CZĘŚCI ---------- */
+  const PARTS = {
+    phones: ['Wyświetlacz', 'Bateria', 'Płyta główna', 'Aparat', 'Obudowa'], consoles: ['Napęd', 'Zasilacz', 'Płyta główna', 'Pady', 'Obudowa'],
+    laptops: ['Matryca', 'Dysk SSD', 'Pamięć RAM', 'Klawiatura', 'Zasilacz'], cameras: ['Obiektyw', 'Matryca', 'Migawka', 'Akumulator'],
+    hifi: ['Głośniki', 'Wzmacniacz', 'Zasilacz', 'Gałki i przełączniki'], watches: ['Mechanizm', 'Koperta', 'Szkiełko', 'Bransoleta'],
+    bikes: ['Przerzutki', 'Koła', 'Hamulce', 'Rama', 'Siodełko'], tools: ['Silnik', 'Akumulator', 'Ładowarka', 'Uchwyt']
+  };
+  const partsOk = it => PARTS[it.cat] && !it.fake;
+  const partsVal = it => nice(Math.max(10, it.base * it.var * (it.cond < 40 ? .42 : .3) * demand(it.cat)));
+  const PS = () => (S.parts = S.parts || {});
+  function dsOpen(uid) {
+    const it = S.shelf.find(x => x.uid === uid); if (!it || !partsOk(it)) return;
+    const v = partsVal(it), names = PARTS[it.cat], r = seeded(hashStr(it.uid + 'ds')), k = 3 + Math.floor(r() * (names.length - 2));
+    const w = names.slice(0, k).map(() => .5 + r()), tw = w.reduce((a, b) => a + b, 0);
+    ui.ds = { uid, v, parts: names.slice(0, k).map((n, i) => ({ n, v: nice(v * w[i] / tw) })) }; ui.sheet = null; sfx('tick'); render();
+  }
+  function dsDo() {
+    const D = ui.ds; if (!D) return; const it = S.shelf.find(x => x.uid === D.uid); if (!it) { ui.ds = null; render(); return; }
+    S.shelf = S.shelf.filter(x => x.uid !== it.uid);
+    const P2 = PS(), e = P2[it.cat] || (P2[it.cat] = { n: 0, v: 0 }); e.n += D.parts.length; e.v += D.v;
+    S.stats.dismantled = (S.stats.dismantled || 0) + 1; gainXP(20);
+    toast('Rozebrano: ' + D.parts.length + ' części do magazynu (' + fmt(D.v) + ')', 'good'); sfx('check');
+    if (typeof netLog === 'function') netLog('info', 'rozebrał(a) na części: ' + itemName(it));
+    ui.ds = null; save(); render();
+  }
+  function dsHTML() {
+    const D = ui.ds, it = S.shelf.find(x => x.uid === D.uid); if (!it) return '';
+    const mv = marketVal(it);
+    return `<div class="ov dsov"><div class="card modal"><button class="x" data-a="dsClose" aria-label="Zamknij">${icon('x')}</button><h2>Rozbiórka na części</h2>
+<p class="hint">${esc(itemName(it))} · stan ${it.cond}%. Części trafią do magazynu: możesz je sprzedać serwisowi albo użyć w warsztacie, żeby naprawy wychodziły lepiej.</p>
+<div class="dsparts">${D.parts.map(p => `<div><b>${p.n}</b><small>~${fmt(p.v)}</small></div>`).join('')}</div>
+<div class="dscmp"><div><small>Cały przedmiot na rynku</small><b>~${fmt(mv)}</b></div><div><small>Części razem</small><b class="${D.v > mv ? 'good' : ''}">~${fmt(D.v)}</b></div></div>
+<div class="btns" style="margin-top:14px"><button class="btn ghost" data-a="dsClose">Zostaw w całości</button><button class="btn main" data-a="dsDo">🔧 Rozbierz</button></div></div></div>`;
+  }
+  function partsCardHTML() {
+    const P2 = PS(), ks = Object.keys(P2).filter(k => P2[k].n > 0);
+    if (!ks.length) return '';
+    return `<div class="card ptcard"><h3>Magazyn części</h3><p>Warsztat sam bierze części do naprawy tej samej kategorii (lepszy efekt). Nadwyżkę odkupi serwis.</p>
+${ks.map(k => { const e = P2[k], pr = nice(e.v * demand(k) * .9); return `<div class="ptrow"><span><b>${esc(CAT[k] ? CAT[k].n : k)}</b><small>${e.n} ${e.n === 1 ? 'część' : e.n < 5 ? 'części' : 'części'} · serwis płaci ${fmt(pr)}</small></span><button class="btn alt sm" data-a="ptSell" data-v="${k}">Sprzedaj</button></div>`; }).join('')}</div>`;
+  }
+  Object.assign(ACT, {
+    dsOpen: v => dsOpen(v), dsDo: () => dsDo(), dsClose: () => { ui.ds = null; render(); },
+    ptSell: k => { const e = PS()[k]; if (!e || !e.n) return; const pr = nice(e.v * demand(k) * .9); S.money += pr; S.dayLog.earned += pr; S.dayLog.profit += pr; delete S.parts[k]; sfx('cash'); toast('Serwis odkupił części: +' + fmt(pr), 'good'); save(); render(); }
+  });
+  // przycisk w karcie przedmiotu
+  const _sh = sheetHTML;
+  sheetHTML = function (it) {
+    const h = _sh.apply(this, arguments); if (!partsOk(it)) return h;
+    const b = `<button class="btn ghost wide" data-a="dsOpen" data-v="${it.uid}">🔩 Rozbierz na części · ok. ${fmt(partsVal(it))}</button>`;
+    return h.replace(/(<button class="btn ghost wide" data-a="quick")/, b + '$1');
+  };
+  // warsztat używa części
+  const _we = wsEnd;
+  wsEnd = function () {
+    const W = WS, it = W && S.shelf.find(x => x.uid === W.uid), e = it && PS()[it.cat], before = it && it.cond;
+    const r = _we.apply(this, arguments);
+    if (it && e && e.n > 0 && W && W.done && (W.q || 0) >= .2) {
+      const per = e.v / e.n; e.n--; e.v = Math.max(0, e.v - per); if (!e.n) delete S.parts[it.cat];
+      it.cond = Math.min(99, it.cond + 12); W.after = marketVal(it); W.part = true;
+      toast('Użyto części zamiennej z magazynu: stan +12%', 'good'); save(); render();
+    }
+    return r;
+  };
+  // półki: licytacja i magazyn
+  const _pk = polkiHTML;
+  polkiHTML = function () { const h = _pk.apply(this, arguments); const add = laCardHTML() + partsCardHTML(); return h.replace(/(<p class="hint">Stuknij przedmiot)/, add + '$1'); };
+  // nakładki
+  const _ov = overlayHTML;
+  overlayHTML = function () { if (ui.la) return laHTML(); if (ui.ds) return dsHTML(); return _ov.apply(this, arguments); };
+})();
+</script>
+
+<style>
+/* ===== WŁAMANIE, KREDYTY, OPROCENTOWANIE ZASTAWÓW ===== */
+.biov .modal { max-width: 440px; }
+.bilost { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; }
+.bilost div { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 12px; background: rgba(224, 83, 63, .08); border: 1px solid rgba(224, 83, 63, .25); }
+.bilost .art { width: 40px; height: 40px; } .bilost b { font: 600 13.5px var(--bd); } .bilost em { font: 700 13px var(--hd); font-style: normal; color: #ff9a8a; }
+.bicam { position: relative; border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 9; background: #000; margin: 10px 0; }
+.bicam svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: saturate(.75) contrast(1.15) brightness(.9); }
+.bicam::before { content: ''; position: absolute; inset: 0; z-index: 2; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .2) 0 1px, transparent 1px 3px); pointer-events: none; }
+.bicam span { position: absolute; z-index: 3; left: 8px; top: 6px; font: 700 11px/1.3 'Courier New', monospace; color: #fff; text-shadow: 0 1px 2px #000; }
+.bicam span.r { left: auto; right: 8px; color: #ff5a4a; }
+.biline { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 10px 0; padding: 10px 6px 6px; border-radius: 12px;
+  background: repeating-linear-gradient(180deg, #d9d6cc 0 17px, #8a877e 17px 18px); }
+.biline button { position: relative; display: flex; flex-direction: column; align-items: center; padding: 0 0 6px; border-radius: 8px; background: transparent; border: 2px solid transparent; }
+.biline button.on { border-color: #c0392b; background: rgba(192, 57, 43, .12); }
+.biline svg { width: 100%; height: 130px; }
+.biline b { font: 800 14px var(--hd); color: #1a1a1a; background: #f2f0e8; border-radius: 4px; padding: 1px 8px; }
+.bires { padding: 12px; border-radius: 12px; margin: 10px 0; font: 500 14px/1.45 var(--bd); }
+.bires.good { background: rgba(95, 179, 122, .14); border: 1px solid rgba(95, 179, 122, .4); }
+.bires.bad { background: rgba(224, 83, 63, .12); border: 1px solid rgba(224, 83, 63, .4); }
+/* kredyty */
+.lnsec { margin: 14px 0 6px; }
+.lnsec h4 { margin: 0 0 8px; }
+.lnoff { display: grid; gap: 8px; }
+.lnoff > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 12px; border-radius: 12px; background: #fff; border: 1px solid #e3e6ea; color: #1d2329; }
+.lnoff b { display: block; font: 700 16px var(--bd); } .lnoff small { display: block; font: 400 12px/1.4 var(--bd); color: #5f6b76; }
+.lnoff button { padding: 9px 12px; border-radius: 10px; border: 0; background: #0f7a55; color: #fff; font: 700 13px var(--bd); }
+.lnoff button[disabled] { opacity: .45; }
+.lnact { padding: 12px; border-radius: 12px; background: #fff7e6; border: 1px solid #f2d08a; color: #3a2a06; margin-bottom: 8px; }
+.lnact.late { background: #fdecea; border-color: #f2a39a; color: #5a1410; }
+.lnact b { font: 700 15px var(--bd); } .lnact small { display: block; font: 400 12.5px/1.4 var(--bd); margin: 2px 0 8px; }
+.lnact .bar { height: 6px; border-radius: 3px; background: rgba(0, 0, 0, .1); overflow: hidden; margin-bottom: 8px; } .lnact .bar i { display: block; height: 100%; background: #0f7a55; }
+.lnact button { padding: 7px 12px; border-radius: 9px; border: 1px solid rgba(0, 0, 0, .15); background: #fff; font: 700 12.5px var(--bd); color: inherit; }
+/* oprocentowanie */
+.prcard { margin: 12px 0 0; padding: 14px; }
+.prcard b { font: 700 15px var(--bd); } .prcard p { margin: 4px 0 10px; font: 400 13px/1.4 var(--bd); color: var(--mut); }
+.prseg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: rgba(0, 0, 0, .3); }
+.prseg button { padding: 9px 2px; border-radius: 9px; font: 700 13px var(--bd); color: var(--mut); }
+.prseg button.on { background: rgba(255, 255, 255, .12); color: var(--tx); }
+.prfx { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.prfx div { padding: 8px; border-radius: 10px; background: rgba(255, 255, 255, .04); text-align: center; } .prfx small { display: block; font: 500 11.5px var(--bd); color: var(--mut); } .prfx em { font: 700 14px var(--hd); font-style: normal; }
+</style>
+<script>
+/* ===== WŁAMANIE, KREDYTY, OPROCENTOWANIE ZASTAWÓW ===== */
+(function () {
+  const coop = () => typeof coopOn === 'function' && coopOn();
+  /* ---------- OPROCENTOWANIE ZASTAWÓW ---------- */
+  const RATES = [.1, .15, .2, .25, .3];
+  const rate = () => S.pawnRate || .2;
+  const syncRate = () => { PAWN.rate = rate(); };
+  syncRate();
+  const _rc = redeemChance;
+  redeemChance = function (p) { const base = _rc.apply(this, arguments), r = p.rate || rate(); return clamp(base * clamp(1 - (r - .2) * 1.8, .55, 1.2), .05, .97); };
+  const _mps = makePawnSeller;
+  makePawnSeller = function () {
+    syncRate(); const c = _mps.apply(this, arguments);
+    if (c && c.pawn && rnd() < Math.max(0, rate() - .15) * 2.2) { c.pawn = false; c.ask = nice(c.ask / .7); c.cur = c.ask; c.res = nice(Math.min(c.ask * .97, c.res / .65)); c.offer = nice(c.ask * .6); c.said = 'Słyszałem, jakie macie odsetki na pożyczki… To ja wolę po prostu sprzedać. ' + c.said.replace(/Potrzebuję[^.]*\./, ''); }
+    return c;
+  };
+  const _pt = pawnTake;
+  pawnTake = function (c, price) { syncRate(); const r = _pt.apply(this, arguments); const p = (S.pawns || []).find(x => x.item.uid === c.item.uid); if (p) p.rate = rate(); return r; };
+  ACT.prSet = v => { S.pawnRate = +v; syncRate(); sfx('tick'); save(); render(); };
+  function rateCardHTML() {
+    if (S.tut < 3 || S.day < 2) return '';
+    const r = rate(), redeem = clamp(1 - (r - .2) * 1.8, .55, 1.2), refuse = Math.max(0, r - .15) * 2.2;
+    return `<div class="card prcard"><b>Oprocentowanie pożyczek pod zastaw: ${Math.round(r * 100)}%</b><p>Wyższe odsetki to większy zarobek na każdym wykupie, ale mniej osób chce brać pożyczki i rzadziej wracają po swoje rzeczy.</p>
+<div class="prseg">${RATES.map(x => `<button class="${Math.abs(x - r) < .001 ? 'on' : ''}" data-a="prSet" data-v="${x}">${Math.round(x * 100)}%</button>`).join('')}</div>
+<div class="prfx"><div><small>Zarobek na wykupie</small><em>+${Math.round(r * 100)}%</em></div><div><small>Szansa wykupu</small><em class="${redeem >= 1 ? 'good' : 'bad'}">${redeem >= 1 ? '+' : '−'}${Math.abs(Math.round((redeem - 1) * 100))}%</em></div><div><small>Klienci rezygnują</small><em class="${refuse > .2 ? 'bad' : ''}">${Math.round(refuse * 100)}%</em></div></div></div>`;
+  }
+
+  /* ---------- KREDYTY ---------- */
+  const L = () => (S.loans = S.loans || []);
+  function offers() {
+    const lv = Math.max(1, S.level || 1);
+    return [[nice(2500 * lv), 10, .12, 'Kredyt obrotowy'], [nice(9000 * lv), 20, .18, 'Kredyt na rozwój'], [nice(30000 * lv), 30, .26, 'Kredyt inwestycyjny']];
+  }
+  ACT.lnTake = v => {
+    if (coop()) return; const o = offers()[+v]; if (!o) return;
+    if (L().length >= 2) { toast('Bank nie da więcej niż 2 kredyty naraz', 'bad'); return; }
+    const total = nice(o[0] * (1 + o[2])), inst = Math.ceil(total / o[1]);
+    L().push({ id: 'K' + S.day + '-' + L().length, n: o[3], amt: o[0], total, inst, left: o[1], paid: 0, late: 0, start: S.day });
+    S.money += o[0]; if (typeof blog === 'function') blog('Uruchomienie: ' + o[3], o[0]);
+    sfx('cash'); toast(o[3] + ': +' + fmt(o[0]) + ' na koncie', 'gold'); save(); render();
+  };
+  ACT.lnPayoff = id => {
+    const k = L().find(x => x.id === id); if (!k) return; const rest = nice((k.total - k.paid) * .97);
+    if (S.money < rest) { toast('Brakuje ' + fmt(rest - S.money) + ' do spłaty', 'bad'); return; }
+    S.money -= rest; if (typeof blog === 'function') blog('Wcześniejsza spłata: ' + k.n, -rest);
+    S.loans = L().filter(x => x !== k); S.rep = clamp((S.rep || 0) + 1, 0, 100); sfx('cash'); toast('Kredyt spłacony przed terminem (3% taniej)', 'good'); save(); render();
+  };
+  function loansDaily() {
+    const ev = [];
+    L().forEach(k => {
+      const due = Math.min(k.inst, k.total - k.paid);
+      if (S.money >= due) { S.money -= due; k.paid += due; k.left--; k.late = 0; if (typeof blog === 'function') blog('Rata: ' + k.n, -due); }
+      else { k.late++; k.missed = (k.missed || 0) + due; ev.push(k); }
+    });
+    // windykacja po 2 nieopłaconych ratach z rzędu
+    L().filter(k => k.late >= 2).forEach(k => {
+      const owed = k.missed || k.inst * 2; let got = 0; const taken = [];
+      const items = S.shelf.slice().sort((a, b) => marketVal(b) - marketVal(a));
+      for (const it of items) { if (got >= owed) break; S.shelf = S.shelf.filter(x => x.uid !== it.uid); const v = nice(marketVal(it) * .6); got += v; taken.push(itemName(it) + ' (' + fmt(v) + ')'); }
+      k.paid += Math.min(got, owed); k.late = 0; k.missed = 0; S.rep = clamp((S.rep || 0) - 5, 0, 100);
+      ui.eventCard = { ic: 'shield', bad: true, t: 'Windykacja', d: `Komornik z banku przyszedł po zaległe raty kredytu „${k.n}” (${fmt(owed)}). ${taken.length ? 'Zabrał z półek i wycenił po 60%: ' + taken.join(', ') + '.' : 'Półki były puste, więc dług rośnie.'} Reputacja −5.` };
+    });
+    S.loans = L().filter(k => k.paid < k.total - 1);
+    if (ev.length && !ui.eventCard) toast('Brak środków na ratę kredytu! Druga zaległość to windykacja.', 'bad');
+  }
+  function loansHTML() {
+    if (coop()) return `<div class="lnsec"><h4>Kredyty</h4><p class="hint">W grze z ekipą kredyty bierze się głosowaniem w zakładce Rozwój.</p></div>`;
+    const act = L().map(k => `<div class="lnact ${k.late ? 'late' : ''}"><b>${k.n}: ${fmt(k.total - k.paid)} do spłaty</b><small>Rata ${fmt(k.inst)} pobierana co rano · zostało ${k.left} ${k.left === 1 ? 'rata' : k.left < 5 ? 'raty' : 'rat'}${k.late ? ' · ZALEGŁOŚĆ – kolejna to windykacja!' : ''}</small><div class="bar"><i style="width:${k.paid / k.total * 100}%"></i></div><button data-a="lnPayoff" data-v="${k.id}">Spłać całość teraz (−3%): ${fmt(nice((k.total - k.paid) * .97))}</button></div>`).join('');
+    return `<div class="lnsec"><h4>Kredyty dla firm</h4>${act}<div class="lnoff">${offers().map((o, i) => { const tot = nice(o[0] * (1 + o[2])); return `<div><span><b>${fmt(o[0])}</b><small>${o[3]} · ${o[1]} rat po ${fmt(Math.ceil(tot / o[1]))} · razem ${fmt(tot)} (koszt ${Math.round(o[2] * 100)}%)</small></span><button data-a="lnTake" data-v="${i}" ${L().length >= 2 ? 'disabled' : ''}>Weź</button></div>`; }).join('')}</div>
+<p class="hint">Raty schodzą automatycznie każdego ranka. Dwie nieopłacone raty z rzędu oznaczają wizytę windykatora, który zabiera towar z półek.</p></div>`;
+  }
+  const _lw = lapWin;
+  lapWin = function (app) { const h = _lw.apply(this, arguments); return app === 'bank' ? h.replace('<h4>Ostatnie operacje</h4>', loansHTML() + '<h4>Ostatnie operacje</h4>') : h; };
+
+  /* ---------- WŁAMANIE ---------- */
+  const JACK = ['#2a2a2e', '#3a5a8a', '#6a2a2a', '#4a5a3a', '#8a7a5a', '#5a4a7a'], PANT = ['#1e2a44', '#2a2a2a', '#4a4030', '#5a5a5a'], HAIR = ['#2a1e16', '#a9772f', '#cfc8bd', '#151515'];
+  const camsOn2 = () => (S.up.guard || 0) >= 2 ? 4 : (S.up.guard || 0) >= 1 ? 2 : 0;
+  function genSuspect(r, base) {
+    const s = base ? Object.assign({}, base) : { col: JACK[Math.floor(r() * JACK.length)], pants: PANT[Math.floor(r() * PANT.length)], hair: HAIR[Math.floor(r() * HAIR.length)], hood: r() < .5, bag: r() < .5, sc: .92 + r() * .16 };
+    return s;
+  }
+  function burglary() {
+    if (coop() || S.tut < 3 || S.day < 6 || S.challenge) return;
+    if (S.day - (S.biDay || 0) < 7 || rnd() > .09) return;
+    S.biDay = S.day;
+    const g = S.up.guard || 0, r = seeded(hashStr('bi' + S.day + S.uid));
+    const culprit = genSuspect(r);
+    const sus = [culprit];
+    while (sus.length < 4) {
+      const s = genSuspect(r, culprit), k = Math.floor(r() * 4);
+      if (k === 0) s.col = JACK.filter(c => c !== culprit.col)[Math.floor(r() * 5)];
+      else if (k === 1) s.hood = !culprit.hood;
+      else if (k === 2) s.bag = !culprit.bag;
+      else s.pants = PANT.filter(c => c !== culprit.pants)[Math.floor(r() * 3)];
+      if (r() < .5) s.hair = HAIR[Math.floor(r() * HAIR.length)];
+      s.sc = .92 + r() * .16;
+      if (!sus.some(x => x.col === s.col && x.hood === s.hood && x.bag === s.bag && x.pants === s.pants)) sus.push(s);
+    }
+    sus.sort(() => r() - .5);
+    const B = { day: S.day, foiled: g >= 2, cams: camsOn2(), sus, ci: sus.indexOf(culprit), items: [], cash: 0, st: 'news' };
+    if (!B.foiled) {
+      const pool = S.shelf.slice().sort((a, b) => marketVal(b) - marketVal(a)).slice(0, 6);
+      const n = Math.min(pool.length, 1 + Math.floor(r() * 3));
+      for (let i = 0; i < n; i++) { const it = pool.splice(Math.floor(r() * pool.length), 1)[0]; B.items.push(clone(it)); S.shelf = S.shelf.filter(x => x.uid !== it.uid); }
+      if (!(S.up.safe > 0)) { B.cash = nice(Math.min(S.money * .08, 2500 * (S.level || 1))); S.money -= B.cash; }
+    }
+    S.burg = B; S.stats.burgl = (S.stats.burgl || 0) + 1;
+  }
+  const _ad = advanceDay;
+  advanceDay = function () {
+    const r = _ad.apply(this, arguments);
+    try { if (!coop()) loansDaily(); burglary(); } catch (e) { }
+    return r;
+  };
+  function biCam(B) {
+    const s = B.sus[B.ci];
+    const bg = `<rect width="320" height="180" fill="#2a2724"/><rect y="132" width="320" height="48" fill="#1e1c1a"/>
+<g>${[0, 1].map(i => `<g transform="translate(${16 + i * 96} 20)"><rect width="86" height="114" fill="none" stroke="#5a5e62" stroke-width="3"/><path d="M0 38h86M0 76h86" stroke="#5a5e62" stroke-width="3"/>${[0, 1, 2].map(rr => `<rect x="8" y="${8 + rr * 38}" width="30" height="24" fill="#6a5a40"/><rect x="46" y="${10 + rr * 38}" width="26" height="22" fill="#5a4a34"/>`).join('')}</g>`).join('')}</g>
+<rect x="292" y="20" width="24" height="112" fill="#3a3024"/><path d="M292 20 L270 30 L270 140 L292 132 Z" fill="#c8c0a0" opacity=".25"/>
+<radialGradient id="biL"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".45"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/></radialGradient><ellipse cx="200" cy="110" rx="110" ry="70" fill="url(#biL)"/>`;
+    return `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice">${bg}${cvPerson({ x: 205, y: 160, sc: 1.25 * s.sc, col: s.col, pants: s.pants, hair: s.hair, hood: s.hood, bag: s.bag, skin: '#d9b8a0', d: -1 })}</svg>`;
+  }
+  function lineupFig(s) {
+    return `<svg viewBox="0 0 60 130"><g transform="translate(30 126) scale(${(1.95 * s.sc).toFixed(3)})">${cvPerson({ x: 0, y: 0, sc: 1, col: s.col, pants: s.pants, hair: s.hair, hood: s.hood, bag: s.bag, skin: '#d9b8a0', pose: 2 })}</g></svg>`;
+  }
+  function biHTML() {
+    const B = S.burg;
+    if (B.st === 'news') {
+      const val = B.items.reduce((s, it) => s + marketVal(it), 0);
+      return `<div class="ov biov"><div class="card modal"><h2>${B.foiled ? 'Próba włamania!' : 'Włamanie w nocy!'}</h2>
+${B.foiled ? `<p class="hint">W nocy ktoś próbował się włamać na zaplecze, ale alarm i ochrona go spłoszyli. Nic nie zginęło.</p>` : `<p class="hint">Ktoś wyważył drzwi od zaplecza. Policja już spisuje straty.</p>
+<div class="bilost">${B.items.map(it => `<div><span class="art">${itemArt(it, 'bi' + it.uid)}</span><b>${esc(itemName(it))}</b><em>~${fmt(marketVal(it))}</em></div>`).join('')}${B.cash ? `<div><span class="art" style="display:grid;place-items:center;font-size:22px">💵</span><b>Gotówka z kasy</b><em>${fmt(B.cash)}</em></div>` : ''}</div>
+<p class="hint">Straty razem: <b>${fmt(Math.round(val + B.cash))}</b>.${S.up.safe > 0 ? ' Sejf ochronił gotówkę.' : ' Sejf ochroniłby gotówkę.'}</p>`}
+${B.cams ? `<button class="btn main wide" data-a="biCam">📹 Obejrzyj nagranie z zaplecza</button>` : `<p class="hint">Bez monitoringu policja nie ma żadnego tropu. Kup „Ochronę i monitoring” w Rozwoju – na poziomie 2 alarm odstrasza złodziei.</p>`}
+<button class="btn ghost wide" data-a="biClose" style="margin-top:8px">${B.cams ? 'Zostaw to policji' : 'Zamknij'}</button></div></div>`;
+    }
+    if (B.st === 'cam' || B.st === 'line') {
+      return `<div class="ov biov"><div class="card modal"><h2>Okazanie podejrzanych</h2>
+<div class="bicam">${biCam(B)}<span>KAMERA 4 · ZAPLECZE<br>dzień ${B.day} · 02:${String(10 + (B.day * 7) % 49).padStart(2, '0')}:14</span><span class="r">● REC</span></div>
+<p class="hint">Policja zatrzymała 4 osoby z okolicy. Porównaj kurtkę, spodnie, kaptur i torbę z nagraniem i wskaż sprawcę.</p>
+<div class="biline">${B.sus.map((s, i) => `<button class="${B.pick === i ? 'on' : ''}" data-a="biPick" data-v="${i}">${lineupFig(s)}<b>${i + 1}</b></button>`).join('')}</div>
+<button class="btn main wide" data-a="biAccuse" ${B.pick == null ? 'disabled' : ''}>Wskaż numer ${B.pick == null ? '…' : B.pick + 1}</button></div></div>`;
+    }
+    const ok = B.st === 'ok', val = B.items.reduce((s, it) => s + marketVal(it), 0);
+    return `<div class="ov biov"><div class="card modal"><h2>${ok ? 'Sprawca zatrzymany!' : 'To nie on…'}</h2>
+<div class="bires ${ok ? 'good' : 'bad'}">${ok ? `Policja znalazła u niego ${B.items.length ? 'skradziony towar' : 'łom i rękawiczki'}${B.items.length ? ' – wszystko wraca na Twoje półki' : ''}${B.cash ? ' razem z gotówką' : ''}. ${B.foiled ? 'Nagroda za pomoc: ' + fmt(500) + '.' : ''} Reputacja +3.` : `Wskazałeś niewinną osobę. Prawdziwy sprawca to numer ${B.ci + 1}, ale zdążył uciec. ${B.items.length ? 'Towar wart ' + fmt(Math.round(val)) + ' przepadł.' : ''} Reputacja −2.`}</div>
+<button class="btn main wide" data-a="biClose">Zamknij</button></div></div>`;
+  }
+  Object.assign(ACT, {
+    biCam: () => { S.burg.st = 'line'; sfx('tick'); render(); },
+    biPick: v => { S.burg.pick = +v; sfx('tick'); render(); },
+    biAccuse: () => {
+      const B = S.burg; if (B.pick == null) return;
+      if (B.pick === B.ci) {
+        B.st = 'ok'; B.items.forEach(it => { if (S.shelf.length < slots() + 3) S.shelf.unshift(it); }); S.money += B.cash + (B.foiled ? 500 : 0); S.rep = clamp((S.rep || 0) + 3, 0, 100); gainXP(150); S.stats.biSolved = (S.stats.biSolved || 0) + 1; sfx('level');
+        if (typeof netLog === 'function') netLog('goal', 'pomógł(a) policji złapać włamywacza');
+      } else { B.st = 'bad'; S.rep = clamp((S.rep || 0) - 2, 0, 100); sfx('fail'); }
+      save(); render();
+    },
+    biClose: () => { S.burg = null; save(); render(); }
+  });
+  const _ov = overlayHTML;
+  overlayHTML = function () { if (S.burg && !ui.summary && !ui.eventCard && !ui.lap) return biHTML(); return _ov.apply(this, arguments); };
+  // półki: oprocentowanie pod zastawami
+  const _pk = polkiHTML;
+  polkiHTML = function () { const h = _pk.apply(this, arguments); return h.replace(/(<div class="card lacard">|<p class="hint">Stuknij przedmiot)/, rateCardHTML() + '$1'); };
+  window.__featC = { burglary, loansDaily };
+})();
+</script>
+</body></html>
