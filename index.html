@@ -8665,14 +8665,20 @@ const fmtK = v => v >= 1e6 ? (v / 1e6).toFixed(1).replace('.0', '').replace('.',
 function deskStripHTML() {
   const L = S.dayLog || {}, vp = visitorsPerDay(), v = Math.min(vp, Math.max(0, S.visit));
   const next = LVL_XP[S.level] || S.xp, prev = LVL_XP[S.level - 1] || 0, pct = clamp((S.xp - prev) / Math.max(1, next - prev), 0, 1);
-  const n = slots(), cells = [];
-  for (let i = 0; i < n; i++) { const it = S.shelf[i]; cells.push(it ? `<button class="dslot r${it.rar}" data-a="sheet" data-v="${it.uid}" title="${esc(it.name)}"><span class="dpic">${itemArt(it, 'd' + i)}</span><em>${n > 10 || (it.tag || it.paid) >= 10000 ? fmtK(it.tag || it.paid) : fmt(it.tag || it.paid)}</em></button>` : `<div class="dslot empty"><span>wolne</span></div>`); }
+  let n = slots(); const cells = [];
+  // na pasku mieści się najwyżej 8 miejsc – reszta jako zbiorczy kafelek (pełna lista w zakładce Półki)
+  const CAP = Math.min(n, 8), many = S.shelf.length > CAP, showN = many ? CAP - 1 : Math.min(S.shelf.length, CAP);
+  const tagTxt = it => (it.tag || it.paid) >= 10000 ? fmtK(it.tag || it.paid) : fmt(it.tag || it.paid);
+  for (let i = 0; i < showN; i++) { const it = S.shelf[i]; cells.push(`<button class="dslot r${it.rar}" data-a="sheet" data-v="${it.uid}" title="${esc(itemName(it))}"><span class="dpic">${itemArt(it, 'd' + i)}</span><em>${tagTxt(it)}</em></button>`); }
+  if (many) cells.push(`<button class="dslot dmore" data-a="tab" data-v="polki"><span><b>+${S.shelf.length - showN}</b>zobacz wszystkie</span></button>`);
+  else { const free = n - S.shelf.length, slotsLeft = CAP - showN; for (let i = 0; i < slotsLeft; i++) { const last = i === slotsLeft - 1 && free > slotsLeft; cells.push(`<div class="dslot empty" title="${last ? (free - slotsLeft + 1) + ' wolnych miejsc' : 'wolne miejsce'}"><span>${last ? '+' + (free - slotsLeft + 1) : 'wolne'}</span></div>`); } }
+  n = CAP;
   const prof = Math.round(L.profit || 0);
   return `<div class="dstrip">
 <div class="dbox dday"><small>Dzień ${S.day} · ${clock()}</small><b>Klient ${Math.max(0, v)}/${vp}</b><div class="dbar2"><i style="width:${Math.round(v / Math.max(1, vp) * 100)}%"></i></div>
 <div class="dnums"><span><em>${L.buy || 0}</em>kupione</span><span><em>${L.sell || 0}</em>sprzedane</span><span class="${prof < 0 ? 'neg' : 'pos'}"><em>${prof < 0 ? '−' : '+'}${fmt(Math.abs(prof))}</em>zysk dziś</span></div></div>
 <div class="dbox dlv"><small>Poziom ${S.level} · Reputacja ${Math.round(S.rep)}</small><b>${Math.round(S.xp).toLocaleString('pl-PL')} XP</b><div class="dbar2 xp"><i style="width:${Math.round(pct * 100)}%"></i></div><div class="dnums"><span><em>${S.stats.sold || 0}</em>sprzedanych łącznie</span><span><em>${fmt(Math.round(S.stats.profit || 0))}</em>zysk łącznie</span></div></div>
-<div class="dbox dshelf"><small>Na półkach · ${S.shelf.length}/${n}<button class="dsafe" data-a="safeOpen">🔒 Sejf (${(S.pawns || []).length})</button></small><div class="dwood"><div class="dslots${n > 10 ? ' many' : ''}" style="--n:${n}">${cells.join('')}</div></div></div>
+<div class="dbox dshelf"><small>Na półkach · ${S.shelf.length}/${slots()}<button class="dsafe" data-a="safeOpen">🔒 Sejf (${(S.pawns || []).length})</button></small><div class="dwood"><div class="dslots" style="--n:${n}">${cells.join('')}</div></div></div>
 </div>`;
 }
 const _renderDesk = render;
@@ -9072,7 +9078,7 @@ function staffNewsHTML() {
       // sprzedawca
       const ls = stLv('seller');
       if (ls) {
-        const ok = S.shelf.filter(it => !it.fake || rnd() < .5).filter(it => it.tag <= marketVal(it) * 1.3).sort((a, b) => b.days - a.days).slice(0, ls);
+        const ok = S.shelf.filter(it => !it.keep && (it.days || 0) >= 2).filter(it => !it.fake || rnd() < .5).filter(it => it.tag <= marketVal(it) * 1.3).sort((a, b) => b.days - a.days).slice(0, ls);
         ok.forEach(it => { S.shelf = S.shelf.filter(x => x !== it); const pr = it.tag, prof = pr - it.paid; S.money += pr; tot += pr; S.stats.sold = (S.stats.sold || 0) + 1; S.stats.profit = (S.stats.profit || 0) + prof; lines.push('Sprzedawca sprzedał: ' + itemName(it) + ' za ' + fmt(pr) + ' (' + (prof >= 0 ? 'zysk ' : 'strata ') + fmt(Math.abs(prof)) + ')'); });
         if (!ok.length && S.shelf.length) lines.push('Sprzedawca nic nie sprzedał – metki są za wysokie.');
       }
@@ -9655,6 +9661,7 @@ document.addEventListener('pointerdown', e => { const b = e.target.closest && e.
     const n = { ent: 70, ctr: 34, win: 28, back: 7 }[cam], from = cam === 'ent' ? 6 * 60 : 9 * 60, to = cam === 'ent' ? 21 * 60 : 18 * 60;
     for (let i = 0; i < n; i++) { const m = from + Math.floor(r() * (to - from)); ev[m] = { col: COLS[Math.floor(r() * COLS.length)], x: 30 + Math.floor(r() * 260), d: r() < .5 ? 1 : -1, h: .85 + r() * .3 }; }
     const k = S.cust && S.cust.kind === 'cctv' ? S.cust.req : (S.cctvReq || null);
+    if (k && k.story && cam === k.cam && abs === k.day) { for (let m = k.t0 - 2; m <= k.t0 + 4; m++) delete ev[m]; for (let m = k.t0; m <= k.t0 + 3; m++) ev[m] = { story: m - k.t0 }; return ev; }
     if (k && cam === k.cam && abs === k.day) {
       for (let m = k.t0 - 3; m <= k.t0 + 3; m++) delete ev[m];
       ev[k.t0 - 80] = { col: '#2f5fb0', x: 205, d: 1, h: 1, owner: 1 };
@@ -9738,6 +9745,7 @@ ${[0, 1, 2, 3, 4].map(i => `<g transform="translate(${36 + i * 60} 146)"><rect x
 <rect x="292" y="20" width="24" height="112" fill="#5a4a38"/><circle cx="296" cy="80" r="2" fill="#c9a24a"/><circle cx="268" cy="10" r="5" fill="#f2e6b0" opacity=".85"/>`;
       if (e) fg += P(60 + e.x % 200, 150, 1.1, e, { bag: 1 });
     }
+    if (e && e.story != null && window.cvStory) fg += window.cvStory(cam, e.story);
     const tint = lt === 'night' ? `<rect width="320" height="180" fill="#0a1a10" opacity=".55"/>` : lt === 'dusk' ? `<rect width="320" height="180" fill="#1a1830" opacity=".28"/>` : '';
     return `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" class="${lt}">${bg}${fg}${tint}</svg>`;
   }
@@ -9823,6 +9831,7 @@ ${!usb ? `<button class="btn ghost wide" data-a="lapApp" data-v="shop">Kup pendr
   }
   function noteHTML2(c) {
     const r = c.req;
+    if (r.note) return `<div class="camnote"><h4>NOTATKA SŁUŻBOWA</h4>${r.note.replace('{DAY}', dstr2(r.day))}</div>`;
     return `<div class="camnote"><h4>NOTATKA SŁUŻBOWA</h4>Kamera: <b>wejście (chodnik przed lombardem)</b><br>Dzień: <b>${dstr2(r.day)}</b><br>Godziny: <b>między ${hm(r.w0)} a ${hm(r.w1)}</b><br>Szukamy: <b>osoby w czerwonej kurtce, która odjeżdża niebieskim rowerem</b><br>Wymagania: <b>klip z momentem kradzieży, najwyżej 15 minut</b></div>`;
   }
   function copCardHTML(c) {
@@ -9844,7 +9853,8 @@ ${c.done ? `<div class="actbar wait"><span>${c.mood > 0 ? 'Policjant dziękuje' 
     const c = S.cust; if (!c) return; c.said = txt; c.mood = mood; c.done = true; c.acc = false; ui.phase = 'gone'; ui.anim = 'leave';
     if (rep) S.rep = clamp((S.rep || 0) + rep, 0, 100);
     S.cctvClip = null; S.cctvReq = null; save(); render(); goNext(1600);
-  }
+  }  window.cvLeave = copLeave;
+
   Object.assign(ACT, {
     copYes: () => { const c = S.cust; if (!c || c.kind !== 'cctv' || c.acc) return; c.acc = true; c.until = Date.now() + 6 * 60000; c.tries = 0; S.cctvClip = null; S.cctvReq = clone(c.req);
       ui.cam = { cam: 'ent', abs: S.day, m: 12 * 60, in: null, out: null, exp: 0 };
@@ -9853,12 +9863,15 @@ ${c.done ? `<div class="actbar wait"><span>${c.mood > 0 ? 'Policjant dziękuje' 
     copGive: () => {
       const c = S.cust, k = S.cctvClip; if (!c || c.kind !== 'cctv' || !c.acc || !k) return; const r = c.req;
       let why = '';
-      if (k.cam !== r.cam) why = 'To nagranie z innej kamery. Mnie interesuje chodnik przed wejściem.';
+      if (r.story) { if (k.cam !== r.cam) why = 'To nie ta kamera. Potrzebuję ujęcia znad lady.'; else if (k.abs !== r.day) why = 'Data się nie zgadza.'; else if (k.out < r.t0 || k.in > r.t0 + 1) why = 'Na tym fragmencie go nie ma. Szukajcie dokładniej.'; else if (k.out - k.in > 15) why = 'Za długie nagranie, proszę wyciąć sam moment wizyty.'; if (!why) { ui.cctvStoryOk = r.story; } }
+      else if (k.cam !== r.cam) why = 'To nagranie z innej kamery. Mnie interesuje chodnik przed wejściem.';
+
       else if (k.abs !== r.day) why = 'Data się nie zgadza. To nie ten dzień.';
       else if (k.out < r.t0) why = 'Na tym nagraniu rower jeszcze spokojnie stoi. Kradzież była później.';
       else if (k.in > r.t0) why = 'Tu roweru już nie ma. Złodziej był wcześniej.';
       else if (k.out < r.t0 + 1) why = 'Widać, jak ktoś pochyla się nad rowerem, ale urywa się przed odjazdem. Potrzebuję całego momentu.';
       else if (k.out - k.in > 15) why = 'Pół godziny nagrania? Proszę wyciąć sam moment kradzieży, najwyżej 15 minut.';
+      if (!why && r.story && window.cvStoryDone) { window.cvStoryDone(c, r); return; }
       if (!why) {
         S.money += 1500; S.dayLog.earned += 1500; S.rep = clamp((S.rep || 0) + 5, 0, 100); gainXP(350); S.stats.cctv = (S.stats.cctv || 0) + 1;
         if (typeof netLog === 'function') netLog('goal', 'pomógł(a) policji nagraniem z monitoringu (+' + fmt(1500) + ')');
@@ -10668,6 +10681,525 @@ ${B.cams ? `<button class="btn main wide" data-a="biCam">📹 Obejrzyj nagranie 
   const _pk = polkiHTML;
   polkiHTML = function () { const h = _pk.apply(this, arguments); return h.replace(/(<div class="card lacard">|<p class="hint">Stuknij przedmiot)/, rateCardHTML() + '$1'); };
   window.__featC = { burglary, loansDaily };
+})();
+</script>
+
+<style>
+/* pasek półki na komputerze: max 8 miejsc, równe kolumny */
+@media (min-width: 980px) {
+  .dslots { grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)) !important; gap: 6px !important; }
+  .dslot .dpic { height: 78%; }
+  .dslot.empty span { white-space: nowrap; }
+  .dslot em { white-space: nowrap; }
+  .dslot.dmore span { width: 88%; height: 72%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 10px; background: rgba(0, 0, 0, .28); border: 1px solid rgba(239, 224, 189, .3); color: #efe0bd; font: 600 12px/1.15 var(--bd); text-align: center; }
+  .dslot.dmore b { font: 800 22px/1 var(--hd); color: #f1cf7c; }
+  .dslot.dmore:hover span { background: rgba(0, 0, 0, .4); }
+}
+</style>
+<style>
+/* ===== SKLEP INTERNETOWY, KONKURENCJA, KALENDARZ, POGODA, HARACZ, REMANENT, CERTYFIKATY ===== */
+.wbapp { margin: -14px; padding: 0 0 14px; min-height: 100%; background: #f4f5f7; color: #1d2329; }
+.wbtop { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; background: #ff6a00; color: #fff; }
+.wbtop b { font: 800 18px var(--bd); letter-spacing: -.3px; } .wbtop small { font: 500 12px var(--bd); opacity: .9; }
+.wbtabs { display: flex; gap: 4px; padding: 8px 10px; background: #fff; border-bottom: 1px solid #e3e6ea; overflow-x: auto; }
+.wbtabs button { flex: none; padding: 8px 12px; border-radius: 999px; font: 600 13px var(--bd); color: #4a5560; background: #f0f2f4; border: 0; }
+.wbtabs button.on { background: #1d2329; color: #fff; } .wbtabs button em { font-style: normal; margin-left: 4px; padding: 0 6px; border-radius: 999px; background: #ff6a00; color: #fff; font-size: 11px; }
+.wbbody { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.wbit { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px; border-radius: 12px; background: #fff; border: 1px solid #e3e6ea; }
+.wbit .art { width: 56px; height: 56px; } .wbit b { display: block; font: 600 14px/1.25 var(--bd); } .wbit small { display: block; font: 400 12px/1.35 var(--bd); color: #6a7480; }
+.wbit .pr { font: 800 16px var(--bd); color: #1d2329; text-align: right; } .wbit .pr small { font-weight: 500; }
+.wbit button, .wbbtn { padding: 8px 12px; border-radius: 10px; border: 0; background: #ff6a00; color: #fff; font: 700 12.5px var(--bd); white-space: nowrap; }
+.wbit button.w2, .wbbtn.w2 { background: #eef0f2; color: #1d2329; }
+.wbit button[disabled] { opacity: .45; }
+.wbacts { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+.wbit .wbprice { grid-column: 1 / -1; justify-content: flex-start; }
+.wbit:has(.wbprice) { grid-template-columns: 56px minmax(0, 1fr); }
+@media (max-width: 520px) { .wbit:has(.wbacts button + button) { grid-template-columns: 56px minmax(0, 1fr); } .wbit .wbacts:has(button + button) { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; flex-wrap: wrap; } }
+.wbmsg { padding: 10px 12px; border-radius: 12px; background: #fff; border: 1px solid #e3e6ea; }
+.wbmsg b { font: 600 13.5px var(--bd); } .wbmsg p { margin: 4px 0 8px; font: 400 13.5px/1.4 var(--bd); color: #3a444e; }
+.wbmsg .row { display: flex; gap: 6px; flex-wrap: wrap; }
+.wbempty { padding: 24px 12px; text-align: center; font: 400 13.5px/1.45 var(--bd); color: #6a7480; }
+.wbprice { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+/* kalendarz i pogoda */
+.gcal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.gcal span { font: 700 10.5px var(--bd); color: #8f9caa; text-align: center; padding: 2px 0; }
+.gcal div { position: relative; min-height: 46px; padding: 4px; border-radius: 8px; background: #131a21; border: 1px solid rgba(255, 255, 255, .05); font: 600 12px var(--bd); color: #c9d2dc; }
+.gcal div.out { opacity: .3; } .gcal div.today { border-color: #5a9aff; box-shadow: inset 0 0 0 1px #5a9aff; }
+.gcal div i { display: block; margin-top: 2px; font-style: normal; font-size: 14px; line-height: 1; }
+.gcal div em { position: absolute; left: 3px; right: 3px; bottom: 3px; height: 3px; border-radius: 2px; }
+.calev { display: flex; flex-direction: column; gap: 8px; }
+.calev div { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; padding: 10px 12px; border-radius: 10px; background: #131a21; border: 1px solid rgba(255, 255, 255, .06); }
+.calev div > span { font-size: 22px; line-height: 1; } .calev b { display: block; font: 600 14px var(--bd); color: #fff; } .calev small { display: block; font: 400 12.5px/1.4 var(--bd); color: #9aa7b4; }
+.calev div.now { border-color: rgba(63, 214, 138, .5); background: rgba(63, 214, 138, .07); }
+.wxrow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.wxrow div { padding: 10px 4px; border-radius: 10px; background: #131a21; border: 1px solid rgba(255, 255, 255, .06); text-align: center; }
+.wxrow div.today { border-color: #5a9aff; } .wxrow i { display: block; font-size: 24px; font-style: normal; } .wxrow b { display: block; font: 700 15px var(--hd); color: #fff; } .wxrow small { display: block; font: 500 11px var(--bd); color: #8f9caa; }
+.evnews.wx b { background: #2f6fd8; } .evnews.ss b { background: #2f8a50; }
+/* pogoda na scenie */
+.wxfx { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+.wxfx.rain { background: linear-gradient(180deg, rgba(40, 50, 70, .28), rgba(40, 50, 70, .1)); }
+.wxfx.rain::before, .wxfx.storm::before { content: ''; position: absolute; inset: -50% -20%; background-image: repeating-linear-gradient(105deg, transparent 0 22px, rgba(190, 210, 235, .32) 22px 23px, transparent 23px 47px); animation: wxRain .45s linear infinite; }
+.wxfx.storm { background: linear-gradient(180deg, rgba(20, 24, 40, .45), rgba(20, 24, 40, .2)); animation: wxFlash 7s infinite; }
+@keyframes wxRain { to { transform: translate(-24px, 60px); } }
+@keyframes wxFlash { 0%, 88%, 92%, 100% { filter: none; } 89%, 91% { background: rgba(255, 255, 255, .35); } }
+.wxfx.snow::before { content: ''; position: absolute; inset: -50% 0 0; background-image: radial-gradient(circle, #fff 0 1.6px, transparent 2px), radial-gradient(circle, rgba(255, 255, 255, .8) 0 1.2px, transparent 1.6px); background-size: 46px 46px, 31px 31px; background-position: 0 0, 15px 20px; animation: wxSnow 6s linear infinite; opacity: .85; }
+@keyframes wxSnow { to { transform: translateY(50%); } }
+.wxfx.heat { background: radial-gradient(80% 60% at 85% 0%, rgba(255, 200, 90, .35), transparent 60%); }
+.wxfx.sun { background: radial-gradient(70% 50% at 90% 0%, rgba(255, 230, 150, .22), transparent 60%); }
+.wxfx.fog { background: linear-gradient(180deg, rgba(200, 205, 210, .32), rgba(200, 205, 210, .12)); }
+@media (prefers-reduced-motion: reduce) { .wxfx::before, .wxfx.storm { animation: none; } }
+/* imperium: konkurencja i haracz */
+.rvl { margin: 16px 0 0; padding: 14px; }
+.rvl h3 { margin: 0 0 4px; font: 700 17px var(--bd); } .rvl p { margin: 0 0 10px; font: 400 13.5px/1.45 var(--bd); color: var(--mut); }
+.rvbar { height: 10px; border-radius: 5px; background: rgba(255, 255, 255, .08); overflow: hidden; margin: 6px 0 4px; } .rvbar i { display: block; height: 100%; background: linear-gradient(90deg, #e0533f, #ff8a6a); }
+.rvl .acts { display: grid; gap: 8px; margin-top: 10px; }
+.rvl .acts button { display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; }
+.rvl .acts button small { display: block; font: 400 12px/1.35 var(--bd); opacity: .8; }
+.rvl .facts2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.rvl .facts2 div { padding: 10px; border-radius: 10px; background: rgba(255, 255, 255, .05); } .rvl .facts2 small { display: block; font: 500 12px var(--bd); color: var(--mut); } .rvl .facts2 b { font: 700 16px var(--hd); }
+/* remanent */
+.rmov .modal { max-width: 460px; }
+.rmshots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 10px 0; }
+.rmshots button { position: relative; padding: 0; border-radius: 8px; overflow: hidden; border: 2px solid transparent; background: #000; aspect-ratio: 4 / 3; }
+.rmshots button.on { border-color: #e0533f; }
+.rmshots svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: saturate(.6) contrast(1.1); }
+.rmshots span { position: absolute; left: 4px; top: 3px; font: 700 9px 'Courier New', monospace; color: #fff; text-shadow: 0 1px 2px #000; }
+.rmshots b { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px; font: 700 11px var(--bd); color: #fff; background: rgba(0, 0, 0, .6); }
+.rmzoom { position: relative; border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 9; background: #000; }
+.rmzoom svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: saturate(.6) contrast(1.1); }
+.rmzoom::before { content: ''; position: absolute; inset: 0; z-index: 2; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .2) 0 1px, transparent 1px 3px); }
+/* certyfikat */
+.certb { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 6px; background: linear-gradient(160deg, #f6e7b0, #d6a94a); color: #3a2606; font: 800 10.5px var(--bd); letter-spacing: .3px; }
+.tile .certb { position: absolute; left: 8px; top: 8px; z-index: 2; }
+.certcard { margin: 12px 0 0; padding: 12px 14px; }
+.certcard b { font: 700 14px var(--bd); } .certcard small { display: block; font: 400 12.5px/1.4 var(--bd); color: var(--mut); }
+.thugface { width: 86px; height: 86px; border-radius: 16px; overflow: hidden; background: #222; flex: none; } .thugface svg { width: 100%; height: 100%; }
+</style>
+<script>
+/* ===== SKLEP INTERNETOWY, KONKURENCJA, KALENDARZ, POGODA, HARACZ, REMANENT, CERTYFIKATY ===== */
+(function () {
+  const coop = () => typeof coopOn === 'function' && coopOn();
+  const MN = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
+  const MN1 = ['Styczeń', 'Luty', 'Marzec', 'Kwiecień', 'Maj', 'Czerwiec', 'Lipiec', 'Sierpień', 'Wrzesień', 'Październik', 'Listopad', 'Grudzień'];
+  const lapWrap = (id, name, html) => { const A = LAPPS.find(a => a[0] === id); return `<div class="lwin ${(ui.lapFx || {}).win === id ? 'open' : ''}"><div class="lwin-h"><span class="dots"><button data-a="lapApp" data-v="home" aria-label="Zamknij okno"></button><i></i><i></i></span><b>${lapIco(A, 'sm')}${name}</b><button class="lback" data-a="lapApp" data-v="home">Pulpit</button></div><div class="lwin-b">${html}</div></div>`; };
+
+  /* =========================================================
+     1. KALENDARZ I SEZONY
+     ========================================================= */
+  // [od (miesiąc, dzień), do, ikona, nazwa, opis, popyt {kat: mnożnik}, klienci, typ]
+  const SEASONS = [
+    [[1, 1], [1, 20], '🧾', 'Po świętach', 'Ludzie bez kasy po prezentach: więcej zastawów i pilnych sprzedających, kupujących mało.', { consoles: .85, jewelry: .9 }, -1, 'pawn'],
+    [[2, 7], [2, 14], '💝', 'Walentynki', 'Biżuteria i perfumy schodzą jak szalone.', { jewelry: 1.25, luxury: 1.2, goldsilver: 1.1 }, 1],
+    [[3, 20], [4, 20], '🚲', 'Wiosenne porządki', 'Rowery i narzędzia wracają do łask, ludzie wynoszą graty ze strychów.', { bikes: 1.2, tools: 1.15, sport: 1.1 }, 0, 'attic'],
+    [[5, 1], [5, 31], '🕊️', 'Komunie i matury', 'Prezenty komunijne: złoto, zegarki, konsole i telefony w cenie.', { goldsilver: 1.2, watches: 1.15, consoles: 1.15, phones: 1.1 }, 1],
+    [[6, 25], [8, 20], '🏖️', 'Wakacje', 'Rowery, sprzęt sportowy i aparaty idą na wakacje. Mniej ludzi w mieście.', { bikes: 1.2, sport: 1.2, cameras: 1.15 }, -1],
+    [[8, 21], [9, 20], '🎒', 'Powrót do szkoły', 'Rodzice szukają laptopów i telefonów dla dzieci.', { laptops: 1.25, phones: 1.15 }, 1],
+    [[11, 20], [11, 30], '🛍️', 'Black Friday', 'Markety tną ceny nowego sprzętu: używana elektronika tanieje.', { phones: .82, laptops: .82, consoles: .85, hifi: .85 }, -1],
+    [[12, 1], [12, 23], '🎄', 'Gorączka świąteczna', 'Wszyscy szukają prezentów: więcej kupujących, konsole i biżuteria drożeją.', { consoles: 1.25, jewelry: 1.15, toys: 1.25, watches: 1.1 }, 2, 'buyers'],
+    [[12, 27], [12, 31], '🎆', 'Sylwester', 'Ludzie potrzebują gotówki na imprezę: dużo pilnych sprzedających.', {}, 0, 'urgent']
+  ];
+  const inR = (d, a, b) => { const k = (d.getMonth() + 1) * 100 + d.getDate(), ka = a[0] * 100 + a[1], kb = b[0] * 100 + b[1]; return k >= ka && k <= kb; };
+  const seasonOf = (off = 0) => { const d = gameDate(off); return SEASONS.find(s => inR(d, s[0], s[1])) || null; };
+  window.seasonOf = seasonOf;
+
+  /* =========================================================
+     2. POGODA
+     ========================================================= */
+  const WX = { sun: ['☀️', 'Słonecznie', 1, 'Ładna pogoda: więcej ludzi na mieście.'], cloud: ['⛅', 'Pochmurno', 0, 'Zwykły dzień.'], rain: ['🌧️', 'Deszcz', -1, 'Mniej klientów, ale ci, którzy przyjdą, bardziej potrzebują gotówki.'], storm: ['⛈️', 'Burza', -2, 'Mało kto wychodzi z domu.'], snow: ['🌨️', 'Śnieg', -1, 'Ślisko i mało ludzi, za to narzędzia i sprzęt zimowy w cenie.'], heat: ['🥵', 'Upał', 0, 'Rowery i sprzęt sportowy idą jak woda.'], fog: ['🌫️', 'Mgła', 0, 'Szaro i cicho.'] };
+  function wxOf(off = 0) {
+    const d = gameDate(off), m = d.getMonth() + 1, r = seeded(hashStr('wx' + (S.day + off)));
+    const v = r(), temp0 = [-1, 1, 6, 12, 17, 21, 24, 23, 18, 12, 6, 1][m - 1], t = Math.round(temp0 + (r() - .5) * 9);
+    let k = 'cloud';
+    if (m <= 2 || m === 12) k = v < .3 ? 'snow' : v < .45 ? 'fog' : v < .65 ? 'cloud' : v < .8 ? 'rain' : 'sun';
+    else if (m >= 6 && m <= 8) k = v < .25 ? 'heat' : v < .6 ? 'sun' : v < .75 ? 'cloud' : v < .9 ? 'rain' : 'storm';
+    else k = v < .35 ? 'sun' : v < .6 ? 'cloud' : v < .82 ? 'rain' : v < .9 ? 'fog' : 'storm';
+    if (k === 'heat') return { k, t: Math.max(t, 30) };
+    if (k === 'snow') return { k, t: Math.min(t, 0) };
+    return { k, t };
+  }
+  window.wxOf = wxOf;
+  const WX_DEM = { heat: { bikes: 1.15, sport: 1.15 }, snow: { tools: 1.1, sport: .9, bikes: .85 }, rain: { bikes: .92 } };
+
+  // wpływ sezonu i pogody na ceny oraz ruch
+  const _dem = demand;
+  demand = function (cat) { const s = seasonOf(), w = wxOf(); return _dem.apply(this, arguments) * ((s && s[5][cat]) || 1) * ((WX_DEM[w.k] || {})[cat] || 1); };
+  const _vpd = visitorsPerDay;
+  visitorsPerDay = function () { const s = seasonOf(), w = wxOf(); let v = _vpd.apply(this, arguments) + ((s && s[6]) || 0) + WX[w.k][2]; if (S.rival && !S.rival.gone) v -= S.rival.str >= 60 ? 2 : S.rival.str >= 25 ? 1 : 0; if ((S.rivalWon || 0) && S.rival && S.rival.gone) v += 1; if (S.thug && S.thug.broken === S.day) v -= 2; return Math.max(3, v); };
+  const _ms = makeSeller;
+  makeSeller = function (force = {}) {
+    const s = seasonOf(), w = wxOf();
+    if (!force.type && !force.seed && !force.model && S.tut >= 3) {
+      if ((w.k === 'rain' || w.k === 'storm' || (s && s[7] === 'urgent')) && rnd() < .25) force = Object.assign({}, force, { type: 'urgent' });
+      else if (s && s[7] === 'attic' && rnd() < .15) force = Object.assign({}, force, { type: 'ignorant' });
+    }
+    return _ms.call(this, force);
+  };
+
+  /* =========================================================
+     3. SKLEP INTERNETOWY „Sprzedajemy.pl”
+     ========================================================= */
+  const W = () => (S.web = S.web || { list: [], orders: [], msgs: [], seq: 1 });
+  const onlineBoost = cat => ({ cards: 1.15, coins: 1.15, figurines: 1.12, vintage: 1.1, antiques: 1.08, paintings: 1.05, cameras: 1.05, instruments: 1.05 }[cat] || 1);
+  const BUYERS = ['kolekcjoner_88', 'Marek z Poznania', 'ania.k', 'tomek1990', 'retro_maniak', 'Pan Zbyszek', 'gadzeciarz', 'kasia_w', 'okazje24', 'Szymon B.'];
+  const SHIP = 15, INS = 10;
+  function webTick() {
+    if (S.tut < 3) return; const w = W();
+    w.list = w.list.filter(l => S.shelf.some(x => x.uid === l.uid));
+    w.list.forEach(l => {
+      const it = S.shelf.find(x => x.uid === l.uid); if (!it) return;
+      const mv = marketVal(it) * onlineBoost(it.cat), ratio = l.price / Math.max(1, mv);
+      l.views = (l.views || 0) + Math.floor(rnd() * 9 + 2);
+      const pBuy = clamp(.07 * Math.pow(1 / Math.max(.4, ratio), 3), .004, .35);
+      if (rnd() < pBuy) return webSell(l, it, l.price, pick(BUYERS));
+      if (rnd() < .1 && !w.msgs.some(m => m.uid === l.uid && !m.done)) {
+        const r = rnd(), b = pick(BUYERS);
+        if (r < .55) w.msgs.unshift({ id: w.seq++, uid: l.uid, b, k: 'offer', v: nice(l.price * (.78 + rnd() * .14)), t: pick(['Dzień dobry, czy zejdzie Pan do {v}? Mogę kupić od razu.', 'Biorę za {v} z wysyłką, pasuje?', 'Najniższa cena? Dam {v}.']) });
+        else if (r < .85) w.msgs.unshift({ id: w.seq++, uid: l.uid, b, k: 'q', t: pick(['Czy przedmiot jest sprawny? Są jakieś rysy?', 'Ma Pan oryginalne pudełko i paragon?', 'Jaki jest dokładny stan? Proszę o więcej zdjęć.']) });
+        else w.msgs.unshift({ id: w.seq++, uid: l.uid, b, k: 'scam', t: 'Kupię! Zapłacę przez „Bezpieczną wysyłkę”, proszę kliknąć w link i podać dane karty: bezpieczna-wysylka-pl.top' });
+        if (w.msgs.length > 30) w.msgs.length = 30;
+      }
+    });
+  }
+  function webSell(l, it, price, buyer) {
+    const w = W(); S.shelf = S.shelf.filter(x => x.uid !== it.uid); w.list = w.list.filter(x => x.uid !== it.uid);
+    w.orders.unshift({ id: w.seq++, it: clone(it), price, buyer, st: 'pack', day: S.day });
+    S.stats.webSold = (S.stats.webSold || 0) + 1;
+    toast('🛒 Sprzedajemy.pl: ' + buyer + ' kupił(a) ' + itemName(it) + ' za ' + fmt(price) + '. Spakuj i wyślij!', 'gold'); sfx('cash');
+  }
+  Object.assign(ACT, {
+    wbTab: v => { ui.wbTab = v; sfx('tick'); render(); },
+    wbList: v => { const [uid, f] = String(v).split(':'), it = S.shelf.find(x => x.uid === uid); if (!it) return; const p = nice(marketVal(it) * onlineBoost(it.cat) * +f); W().list.push({ uid, price: p, day: S.day, views: 0 }); toast('Wystawiono: ' + itemName(it) + ' za ' + fmt(p), 'good'); sfx('tick'); save(); render(); },
+    wbEnd: uid => { W().list = W().list.filter(x => x.uid !== uid); save(); render(); },
+    wbShip: v => {
+      const [id, ins] = String(v).split(':'), o = W().orders.find(x => String(x.id) === id); if (!o || o.st !== 'pack') return;
+      const cost = SHIP + (ins === '1' ? INS : 0); S.money -= cost; o.ins = ins === '1'; o.st = 'sent'; o.sent = S.day;
+      toast('Paczka nadana (' + fmt(cost) + '). Pieniądze wpłyną, gdy kupujący ją odbierze.', 'good'); sfx('check'); save(); render();
+    },
+    wbMsg: v => {
+      const [id, a] = String(v).split(':'), w = W(), m = w.msgs.find(x => String(x.id) === id); if (!m || m.done) return; m.done = a;
+      const l = w.list.find(x => x.uid === m.uid), it = S.shelf.find(x => x.uid === m.uid);
+      if (m.k === 'offer' && a === 'yes' && l && it) webSell(l, it, m.v, m.b);
+      else if (m.k === 'q' && a === 'yes' && l && it) { if (rnd() < .45) webSell(l, it, l.price, m.b); else toast(m.b + ': Dzięki za odpowiedź, zastanowię się.', 'good'); }
+      else if (m.k === 'scam') { if (a === 'yes') { const loss = nice(Math.min(S.money * .1, 3000)); S.money -= loss; toast('To był phishing! Z konta zniknęło ' + fmt(loss) + '. Nigdy nie klikaj w takie linki.', 'bad'); sfx('fail'); } else { toast('Dobrze! To była próba oszustwa. Zgłoszono konto.', 'good'); S.rep = clamp((S.rep || 0) + 1, 0, 100); } }
+      sfx('tick'); save(); render();
+    }
+  });
+  function webDaily() {
+    const w = W();
+    w.orders.forEach(o => {
+      if (o.st === 'sent' && S.day > o.sent) {
+        if (!o.ins && rnd() < .1) { o.st = 'scam'; toast('Sprzedajemy.pl: ' + o.buyer + ' twierdzi, że paczka nie doszła. Bez ubezpieczenia platforma zwróciła mu pieniądze.', 'bad'); }
+        else { o.st = 'done'; S.money += o.price; S.dayLog.earned += o.price; const prof = o.price - (o.it.paid || 0); S.stats.sold++; S.stats.profit += prof; S.dayLog.profit += prof; gainXP(Math.max(10, prof * .6)); toast('Sprzedajemy.pl: wypłata ' + fmt(o.price) + ' za ' + itemName(o.it), 'good'); if (typeof qEvent === 'function') qEvent('sell', { prof }); }
+      } else if (o.st === 'pack' && S.day - o.day >= 2) { o.st = 'cancel'; S.shelf.unshift(o.it); S.rep = clamp((S.rep || 0) - 2, 0, 100); toast('Sprzedajemy.pl: nie wysłałeś paczki na czas – zamówienie anulowane, reputacja −2', 'bad'); }
+    });
+    w.orders = w.orders.filter(o => !(['done', 'scam', 'cancel'].includes(o.st) && S.day - (o.sent || o.day) > 3));
+  }
+  function webAppHTML() {
+    const w = W(), tab = ui.wbTab || 'list', listed = new Set(w.list.map(l => l.uid));
+    const newMsgs = w.msgs.filter(m => !m.done).length, toPack = w.orders.filter(o => o.st === 'pack').length;
+    let body = '';
+    if (tab === 'list') {
+      const mine = w.list.map(l => { const it = S.shelf.find(x => x.uid === l.uid); if (!it) return ''; const mv = marketVal(it) * onlineBoost(it.cat);
+        return `<div class="wbit"><span class="art">${itemArt(it, 'wb' + it.uid)}</span><span><b>${esc(itemName(it))}</b><small>${l.views || 0} wyświetleń · od dnia ${l.day} · rynek online ~${fmt(Math.round(mv))}</small></span><span class="wbacts"><span class="pr">${fmt(l.price)}</span><button class="w2" data-a="wbEnd" data-v="${l.uid}">Zakończ</button></span></div>`; }).join('');
+      const can = S.shelf.filter(it => !listed.has(it.uid));
+      body = `${mine || '<div class="wbempty">Nie masz jeszcze ogłoszeń. Wystaw coś poniżej – online dotrzesz do kolekcjonerów z całej Polski.</div>'}
+<h4 style="margin:8px 2px 0;font:700 14px var(--bd)">Wystaw z półki</h4>
+${can.length ? can.map(it => { const mv = marketVal(it) * onlineBoost(it.cat); return `<div class="wbit"><span class="art">${itemArt(it, 'wc' + it.uid)}</span><span><b>${esc(itemName(it))}</b><small>Kupione za ${fmt(it.paid)} · online ~${fmt(Math.round(mv))}${onlineBoost(it.cat) > 1 ? ' · kolekcjonerzy płacą więcej' : ''}</small></span><span class="wbprice">${[[1, 'Rynek'], [1.15, '+15%'], [1.3, '+30%']].map(([f, n]) => `<button ${f > 1 ? 'class="w2"' : ''} data-a="wbList" data-v="${it.uid}:${f}">${n} ${fmt(nice(mv * f))}</button>`).join('')}</span></div>`; }).join('') : '<div class="wbempty">Wszystko z półek jest już wystawione.</div>'}`;
+    } else if (tab === 'orders') {
+      body = w.orders.length ? w.orders.map(o => `<div class="wbit"><span class="art">${itemArt(o.it, 'wo' + o.id)}</span><span><b>${esc(itemName(o.it))}</b><small>Kupujący: ${esc(o.buyer)} · ${fmt(o.price)}</small><small>${o.st === 'pack' ? 'Czeka na wysyłkę (masz 2 dni)' : o.st === 'sent' ? 'W drodze' + (o.ins ? ' · ubezpieczona' : '') : o.st === 'done' ? 'Odebrana – pieniądze na koncie' : o.st === 'scam' ? 'Kupujący wyłudził zwrot' : 'Anulowane'}</small></span>
+${o.st === 'pack' ? `<span class="wbacts"><button data-a="wbShip" data-v="${o.id}:1">Wyślij z ubezp. (${fmt(SHIP + INS)})</button><button class="w2" data-a="wbShip" data-v="${o.id}:0">Bez ubezp. (${fmt(SHIP)})</button></span>` : `<span class="pr">${fmt(o.price)}</span>`}</div>`).join('') : '<div class="wbempty">Brak zamówień.</div>';
+    } else {
+      body = w.msgs.length ? w.msgs.slice(0, 15).map(m => { const it = S.shelf.find(x => x.uid === m.uid) || (W().orders.find(o => o.it.uid === m.uid) || {}).it;
+        return `<div class="wbmsg"><b>${esc(m.b)}</b> · <small>${esc(it ? itemName(it) : 'ogłoszenie zakończone')}</small><p>${esc(m.t.replace('{v}', fmt(m.v || 0)))}</p>${m.done ? `<small>${m.done === 'yes' ? (m.k === 'scam' ? 'Kliknięto w link' : 'Odpowiedziano') : 'Odrzucono'}</small>` : `<div class="row">${m.k === 'offer' ? `<button class="wbbtn" data-a="wbMsg" data-v="${m.id}:yes">Przyjmij ${fmt(m.v)}</button><button class="wbbtn w2" data-a="wbMsg" data-v="${m.id}:no">Odrzuć</button>` : m.k === 'q' ? `<button class="wbbtn" data-a="wbMsg" data-v="${m.id}:yes">Odpowiedz rzetelnie</button><button class="wbbtn w2" data-a="wbMsg" data-v="${m.id}:no">Zignoruj</button>` : `<button class="wbbtn w2" data-a="wbMsg" data-v="${m.id}:yes">Kliknij w link</button><button class="wbbtn" data-a="wbMsg" data-v="${m.id}:no">Zgłoś oszustwo</button>`}</div>`}</div>`; }).join('') : '<div class="wbempty">Brak wiadomości.</div>';
+    }
+    return `<div class="wbapp"><div class="wbtop"><span><b>sprzedajemy.pl</b><br><small>Konto firmowe: Lombard „Drugie Życie”</small></span><small>${w.list.length} ogłoszeń</small></div>
+<div class="wbtabs"><button class="${tab === 'list' ? 'on' : ''}" data-a="wbTab" data-v="list">Ogłoszenia</button><button class="${tab === 'orders' ? 'on' : ''}" data-a="wbTab" data-v="orders">Zamówienia${toPack ? `<em>${toPack}</em>` : ''}</button><button class="${tab === 'msg' ? 'on' : ''}" data-a="wbTab" data-v="msg">Wiadomości${newMsgs ? `<em>${newMsgs}</em>` : ''}</button></div>
+<div class="wbbody">${body}</div></div>`;
+  }
+
+  /* =========================================================
+     4. KONKURENCJA „Złoty Róg”
+     ========================================================= */
+  const RV = () => S.rival;
+  function rivalDaily() {
+    if (coop() || S.tut < 3) return;
+    if (!S.rival && S.day >= 9 && S.stats.sold >= 8) {
+      S.rival = { str: 30, open: S.day, war: 0 };
+      ui.eventCard = { ic: 'shield', bad: true, t: 'Konkurencja po drugiej stronie ulicy!', d: 'Otworzył się lombard „Złoty Róg”. Będą podbierać Ci klientów. Zajrzyj do Rozwoju → Imperium, żeby z nimi powalczyć.' };
+      return;
+    }
+    const r = RV(); if (!r || r.gone) return;
+    if (r.war > 0) { r.war--; r.str = Math.max(0, r.str - 9); }
+    else r.str = Math.min(100, r.str + 2 + (S.day % 3 === 0 ? 1 : 0));
+    if (r.str <= 0 && !r.gone) { r.str = 0; r.broke = true; }
+  }
+  const warCost = () => nice(800 + (S.level || 1) * 250);
+  const poachCost = () => nice(2500 + (S.level || 1) * 700);
+  const buyoutCost = () => nice(Math.max(15000, (S.level || 1) * 9000 * (.4 + (RV() ? RV().str : 50) / 100)));
+  Object.assign(ACT, {
+    rvWar: () => { const r = RV(), c = warCost() * 3; if (!r || r.war || S.money < c) return; S.money -= c; r.war = 3; toast('Wojna cenowa przez 3 dni: promocje i ulotki uderzą w Złoty Róg', 'gold'); sfx('cash'); save(); render(); },
+    rvPoach: () => { const r = RV(), c = poachCost(); if (!r || r.poached || S.money < c) return; S.money -= c; r.poached = true; r.str = Math.max(0, r.str - 22); S.rep = clamp((S.rep || 0) + 1, 0, 100); toast('Ich najlepszy rzeczoznawca przechodzi do Ciebie. Złoty Róg słabnie!', 'gold'); sfx('level'); save(); render(); },
+    rvBuy: () => { const r = RV(), c = buyoutCost(); if (!r || r.str > 35 || S.money < c) return; S.money -= c; r.gone = true; S.rivalWon = S.day; S.rep = clamp((S.rep || 0) + 6, 0, 100); gainXP(600); ui.eventCard = { ic: 'star', t: 'Przejąłeś Złoty Róg!', d: 'Konkurencja zniknęła z ulicy, a jej stali klienci przychodzą teraz do Ciebie: +1 klient dziennie na stałe, +6 reputacji.' }; sfx('level'); save(); render(); }
+  });
+  function rivalHTML() {
+    const r = RV(); if (!r) return '';
+    if (r.gone) return `<div class="card rvl"><h3>🏆 Złoty Róg przejęty</h3><p>Od dnia ${S.rivalWon} ulica należy do Ciebie. Dawni klienci konkurencji: +1 klient dziennie.</p></div>`;
+    const lost = r.str >= 60 ? 2 : r.str >= 25 ? 1 : 0;
+    return `<div class="card rvl"><h3>⚔️ Konkurencja: lombard „Złoty Róg”</h3><p>Otwarty w dniu ${r.open} po drugiej stronie ulicy. Im jest silniejszy, tym więcej klientów Ci podbiera.</p>
+<div class="facts2"><div><small>Siła konkurencji</small><b>${Math.round(r.str)}/100</b><div class="rvbar"><i style="width:${r.str}%"></i></div></div><div><small>Tracisz dziennie</small><b>${lost ? lost + (lost === 1 ? ' klienta' : ' klientów') : 'nic'}</b></div></div>
+<div class="acts">
+<button class="btn ${r.war ? 'ghost' : 'alt'}" data-a="rvWar" ${r.war || S.money < warCost() * 3 ? 'disabled' : ''}><span>Wojna cenowa (3 dni)<small>${r.war ? 'Trwa jeszcze ' + r.war + ' ' + (r.war === 1 ? 'dzień' : 'dni') : 'Siła konkurencji spada o 9 dziennie zamiast rosnąć'}</small></span><b>${fmt(warCost() * 3)}</b></button>
+<button class="btn alt" data-a="rvPoach" ${r.poached || S.money < poachCost() ? 'disabled' : ''}><span>Podkup ich rzeczoznawcę<small>${r.poached ? 'Już pracuje u Ciebie' : 'Jednorazowo −22 siły konkurencji'}</small></span><b>${fmt(poachCost())}</b></button>
+<button class="btn ${r.str <= 35 ? 'main' : 'ghost'}" data-a="rvBuy" ${r.str > 35 || S.money < buyoutCost() ? 'disabled' : ''}><span>Przejmij Złoty Róg<small>${r.str > 35 ? 'Możliwe, gdy siła spadnie do 35 lub mniej' : 'Koniec konkurencji, +1 klient dziennie na stałe'}</small></span><b>${fmt(buyoutCost())}</b></button></div></div>`;
+  }
+
+  /* =========================================================
+     5. „OPIEKUN DZIELNICY” – haracz (fabuła z policją)
+     ========================================================= */
+  const TH = () => S.thug;
+  const thugFee = () => nice(350 + (S.level || 1) * 120);
+  const nowMin = () => { const c = clock().split(':'); return +c[0] * 60 + +c[1]; };
+  const _nv = nextVisitor;
+  nextVisitor = function () {
+    try {
+      if (!coop() && S.tut >= 3 && S.day >= 11 && !S.thug && S.visit >= 1 && S.visit < visitorsPerDay() - 1 && rnd() < .2) {
+        clearTimeout(nextT); const prev = S.cust; if (prev && prev.done && !prev._rec) { prev._rec = 1; }
+        S.cust = null; S.visit++; S.vc = (S.vc || 0) + 1;
+        S.thug = { st: 'offer', vis: { day: S.day, min: Math.min(17 * 60, Math.max(9 * 60 + 10, nowMin())) } };
+        S.cust = { kind: 'thug', name: 'Pan Romek', seed: 3311, type: 'cheater', mood: 0, pat: 3, patMax: 3, said: `Dzień dobry, szefie. Fajny interes. Szkoda by było, jakby coś się stało z tą szybą, co? Za ${fmt(thugFee())} tygodniowo moi chłopcy będą pilnować, żeby było spokojnie.` };
+        ui.phase = 'talk'; ui.anim = 'enter'; sfx('door'); save(); render(); return;
+      }
+    } catch (e) { }
+    return _nv.apply(this, arguments);
+  };
+  function thugCardHTML(c) {
+    const cams = (S.up.guard || 0) >= 1;
+    return `<div class="talk card qtalk">${intentHTML('thug')}<div class="who"><div><b>${esc(c.name)}</b><small>„opiekun dzielnicy”</small></div></div>
+<div class="say m-1">${esc(c.said)}</div></div>
+${c.done ? `<div class="actbar wait"><span>${esc(c.after || 'Romek wychodzi')}</span></div>` : `<div class="actbar"><div class="btns three"><button class="btn ghost" data-a="thNo">Odmów</button><button class="btn alt" data-a="thCops" ${cams ? '' : 'disabled'}>${cams ? 'Zgłoś na policję' : 'Policja (brak kamer)'}</button><button class="btn main risky" data-a="thPay">Płać ${fmt(thugFee())}/tydz.</button></div></div>`}`;
+  }
+  INTENT.thug = ['🕶️', 'PROPOZYCJA „OCHRONY”', 'Ktoś chce haraczu. Wybór należy do Ciebie.'];
+  const _lada = ladaHTML;
+  ladaHTML = function () { const c = S.cust; if (c && c.kind === 'thug') return sceneHTML() + thugCardHTML(c); return _lada.apply(this, arguments); };
+  function thLeave(txt, after) { const c = S.cust; if (!c) return; c.said = txt; c.after = after; c.done = true; ui.phase = 'gone'; ui.anim = 'leave'; save(); render(); goNext(1800); }
+  Object.assign(ACT, {
+    thPay: () => { const t = TH(); if (!t) return; if (S.money < thugFee()) { toast('Nie masz tyle gotówki', 'bad'); return; } S.money -= thugFee(); t.st = 'pay'; t.next = S.day + 7; t.paid = (t.paid || 0) + thugFee(); thLeave('Rozsądny człowiek. Do zobaczenia za tydzień.', 'Płacisz haracz co 7 dni'); },
+    thNo: () => { const t = TH(); if (!t) return; t.st = 'angry'; t.left = 3; thLeave('Jak Pan uważa… Szkoda tej ładnej witryny.', 'Romek wychodzi rozzłoszczony'); sfx('fail'); },
+    thCops: () => { const t = TH(); if (!t || (S.up.guard || 0) < 1) return; t.st = 'report'; t.rep = S.day; thLeave('Spokojnie, szefie, ja tylko pytałem… (wychodzi, nie wiedząc, że kamera wszystko nagrała)', 'Zgłoszenie wysłane – policja przyjdzie po nagranie'); toast('Zgłoszono wymuszenie. Sierżant Kowal przyjdzie po nagranie z kamery 2 (Lada).', 'gold'); }
+  });
+  // policjant po nagranie z kamery 2
+  const _nv2 = nextVisitor;
+  nextVisitor = function () {
+    const t = TH();
+    if (t && t.st === 'report' && !coop() && (S.day > t.rep || S.visit >= 2) && S.visit < visitorsPerDay()) {
+      clearTimeout(nextT); const prev = S.cust; if (prev && prev.done && !prev._rec) prev._rec = 1;
+      S.cust = null; S.visit++; S.vc = (S.vc || 0) + 1; t.st = 'cop';
+      const g = QG.kowal, v = t.vis;
+      S.cust = { kind: 'cctv', type: g.type, seed: g.seed, name: g.n, mood: 0, pat: 3, patMax: 3,
+        req: { cam: 'ctr', day: v.day, t0: v.min, w0: Math.floor((v.min - 25) / 5) * 5, w1: Math.ceil((v.min + 25) / 5) * 5, decoys: [], story: 'thug',
+          note: `Sprawa: <b>wymuszenie (art. 282 kk)</b><br>Kamera: <b>2 – lada</b><br>Dzień: <b>{DAY}</b><br>Godziny: <b>około ${String(Math.floor(v.min / 60)).padStart(2, '0')}:${String(v.min % 60).padStart(2, '0')}</b><br>Szukamy: <b>mężczyzny w czarnej skórzanej kurtce przy ladzie</b><br>Wymagania: <b>klip z jego wizytą, najwyżej 15 minut</b>` },
+        said: 'Dzień dobry, sierżant Kowal. Dostałem zgłoszenie o wymuszeniu. Jeśli kamera nad ladą nagrała tego „opiekuna”, mamy go w garści. Proszę zgrać nagranie na pendrive.' };
+      ui.phase = 'talk'; ui.anim = 'enter'; sfx('door'); save(); render(); return;
+    }
+    return _nv2.apply(this, arguments);
+  };
+  // nagranie Romka na kamerze 2
+  window.cvStory = (cam, st) => {
+    if (cam !== 'ctr' || typeof cvPerson !== 'function') return '';
+    const x = [120, 150, 162, 200][st] || 150;
+    return cvPerson({ x, y: 116, sc: 1.15, col: '#141414', pants: '#1e1e22', hair: '#151515', skin: '#d9b8a0', d: st === 3 ? 1 : -1, pose: st === 1 || st === 2 ? 2 : 0 }) + (st === 1 || st === 2 ? '<path d="M150 66 q8 -6 18 0" stroke="#fff" stroke-width="1.2" fill="none" opacity=".5"/>' : '');
+  };
+  window.cvStoryDone = (c, r) => {
+    const t = TH(); if (t) t.st = 'done';
+    const rew = nice(2000 + (S.level || 1) * 300);
+    S.money += rew; S.dayLog.earned += rew; S.rep = clamp((S.rep || 0) + 8, 0, 100); gainXP(500); S.stats.thugCaught = 1;
+    if (typeof netLog === 'function') netLog('goal', 'pomógł(a) policji zamknąć szajkę haraczowników');
+    sfx('level'); setTimeout(() => typeof coinBurst === 'function' && coinBurst(16), 200);
+    ui.eventCard = { ic: 'shield', t: 'Szajka rozbita!', d: 'Na nagraniu z kamery nad ladą widać twarz Romka i całą rozmowę. Policja zatrzymała jego i „chłopców”. Nagroda od komendanta: ' + fmt(rew) + ', reputacja +8. Na osiedlu mówią, że z tym lombardem się nie zadziera.' };
+    window.cvLeave('Mamy go! Prokurator będzie zachwycony. Dziękuję za odwagę.', 1, 0);
+  };
+  function thugDaily() {
+    const t = TH(); if (!t || coop()) return;
+    if (t.st === 'cop' && !(S.cust && S.cust.kind === 'cctv' && S.cust.req && S.cust.req.story)) { t.st = 'gaveup'; }
+    if (t.st === 'pay' && S.day >= t.next) {
+      const fee = thugFee();
+      if (S.money >= fee) { S.money -= fee; t.paid += fee; t.next = S.day + 7; ui.eventCard = ui.eventCard || { ic: 'shield', bad: true, t: 'Romek po „składkę”', d: 'Zapłaciłeś ' + fmt(fee) + ' haraczu (razem już ' + fmt(t.paid) + '). Możesz to przerwać w Rozwoju → Imperium.' }; }
+      else { t.st = 'angry'; t.left = 3; }
+    }
+    if (t.st === 'angry' && t.left > 0 && rnd() < .45) {
+      t.left--; const cost = nice(600 + (S.level || 1) * 150); S.money -= cost; t.broken = S.day;
+      let lost = ''; if (S.shelf.length) { const it = S.shelf.splice(Math.floor(rnd() * S.shelf.length), 1)[0]; lost = ' Zginął też ' + itemName(it) + '.'; }
+      ui.eventCard = ui.eventCard || { ic: 'shield', bad: true, t: 'Wybita szyba!', d: 'W nocy ktoś wybił witrynę. Szklarz: ' + fmt(cost) + '.' + lost + ' Dziś przyjdzie mniej klientów. To robota ludzi Romka – można go zgłosić na policję w Rozwoju → Imperium (potrzebne kamery).' };
+      if (!t.left) t.st = 'gaveup';
+    }
+  }
+  Object.assign(ACT, {
+    thStop: () => { const t = TH(); if (!t || t.st !== 'pay') return; t.st = 'angry'; t.left = 3; toast('Przestałeś płacić. Romkowi się to nie spodoba…', 'bad'); save(); render(); },
+    thReport: () => { const t = TH(); if (!t || !['pay', 'angry', 'gaveup'].includes(t.st) || (S.up.guard || 0) < 1) return; t.st = 'report'; t.rep = S.day; toast('Zgłoszono wymuszenie. Sierżant Kowal przyjdzie po nagranie z kamery 2.', 'gold'); save(); render(); }
+  });
+  function thugHTML() {
+    const t = TH(); if (!t || t.st === 'offer') return '';
+    if (t.st === 'done') return `<div class="card rvl"><h3>🛡️ Szajka Romka rozbita</h3><p>Dzięki Twojemu nagraniu policja zamknęła haraczowników. Nikt już nie przychodzi po „składki”.</p></div>`;
+    const cams = (S.up.guard || 0) >= 1;
+    const st = { pay: `Płacisz ${fmt(thugFee())} co 7 dni (razem ${fmt(t.paid || 0)}). Następna „składka” w dniu ${t.next}.`, angry: 'Odmówiłeś płacenia. Ludzie Romka mogą w nocy wybić szybę albo coś ukraść.', gaveup: 'Romek odpuścił po kilku nocnych „wizytach”, ale wciąż chodzi po osiedlu.', report: 'Sprawa zgłoszona. Czekasz na wizytę sierżanta Kowala po nagranie.', cop: 'Policja czeka na nagranie z kamery 2.' }[t.st] || '';
+    const nagr = t.vis ? ` Wizyta Romka nagrała się na kamerze 2 w dniu ${t.vis.day} około ${String(Math.floor(t.vis.min / 60)).padStart(2, '0')}:${String(t.vis.min % 60).padStart(2, '0')}.` : '';
+    return `<div class="card rvl"><h3>🕶️ „Opiekun dzielnicy”</h3><p>${st}${['pay', 'angry', 'gaveup'].includes(t.st) ? nagr : ''}</p>
+${['pay', 'angry', 'gaveup'].includes(t.st) ? `<div class="acts">${t.st === 'pay' ? '<button class="btn alt" data-a="thStop"><span>Przestań płacić<small>Ryzyko nocnych „wizyt”</small></span></button>' : ''}<button class="btn main" data-a="thReport" ${cams ? '' : 'disabled'}><span>Zgłoś wymuszenie na policję<small>${cams ? 'Policja poprosi o nagranie z kamery nad ladą' : 'Najpierw kup „Ochronę i monitoring”'}</small></span></button></div>` : ''}</div>`;
+  }
+
+  /* =========================================================
+     6. REMANENT I NIEUCZCIWY PRACOWNIK
+     ========================================================= */
+  const UNI = { seller: '#2f5fb0', buyer: '#6a8a3a', appr: '#7a4ad8', acc: '#9a6a3a', clean: '#3a9a9a', social: '#d8508a' };
+  function remDaily() {
+    if (coop() || S.tut < 3 || typeof STAFF === 'undefined') return;
+    const staff = STAFF.filter(s => (S.up['s_' + s.id] || 0) > 0);
+    if (staff.length < 1 || S.day - (S.remDay || 0) < 6 || S.rem) return;
+    S.remDay = S.day;
+    const thief = rnd() < .45 && S.shelf.length ? staff[Math.floor(rnd() * staff.length)] : null;
+    let miss = null, cash = 0;
+    if (thief) { if (rnd() < .6 && S.shelf.length) { const it = S.shelf.splice(Math.floor(rnd() * S.shelf.length), 1)[0]; miss = it; } else { cash = nice(Math.min(S.money * .05, 1500 * (S.level || 1))); S.money -= cash; } }
+    const team = staff.slice(0, 3); if (thief && !team.includes(thief)) team[team.length - 1] = thief;
+    S.rem = { day: S.day, ok: !thief, miss, cash, team: team.map(s => s.id), thief: thief ? thief.id : null, times: team.map(() => 9 * 60 + Math.floor(rnd() * 9 * 60)), st: 'show' };
+  }
+  function shotSVG(sid, guilty) {
+    const col = UNI[sid] || '#555';
+    const bg = `<rect width="160" height="120" fill="#5e5448"/><rect y="0" width="160" height="40" fill="#6a5f52"/><rect x="10" y="6" width="40" height="30" fill="#3e352c"/><rect x="0" y="84" width="160" height="36" fill="#7a5434"/><path d="M0 84H160" stroke="#c49a5c" stroke-width="2"/>`;
+    const fig = cvPerson({ x: 80, y: 86, sc: .95, col, pants: '#26303c', hair: '#2a1e16', skin: '#e2bfa2', pose: 2, bag: 1 });
+    const act = guilty ? `<rect x="92" y="54" width="8" height="12" rx="1.5" fill="#20242a" stroke="#9aa" stroke-width=".8" transform="rotate(25 96 60)"/><path d="M100 64 q6 4 10 0" stroke="#ff5a4a" stroke-width="1.2" fill="none"/>` : `<rect x="96" y="66" width="14" height="10" rx="1" fill="#d8c08a"/>`;
+    return `<svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice">${bg}${fig}${act}</svg>`;
+  }
+  function remHTML() {
+    const R = S.rem, names = id => (STAFF.find(s => s.id === id) || {}).n || id;
+    if (R.ok) return `<div class="ov rmov"><div class="card modal"><h2>Remanent: wszystko się zgadza</h2><p class="hint">Księgi, kasa i półki pasują co do złotówki. Twoja ekipa pracuje uczciwie.</p><button class="btn main wide" data-a="rmClose">Świetnie</button></div></div>`;
+    if (R.st === 'res') return `<div class="ov rmov"><div class="card modal"><h2>${R.right ? 'Złodziej zdemaskowany' : 'Pomyłka…'}</h2><div class="bires ${R.right ? 'good' : 'bad'}">${R.right ? `${names(R.thief)} przyznał(a) się i oddał(a) ${R.miss ? itemName(R.miss) : fmt(R.cash)}. Zwolniony(-a) dyscyplinarnie.` : `Zwolniłeś niewinną osobę (${names(R.pick)}). Prawdziwy złodziej to ${names(R.thief)} – nadal u Ciebie pracuje. Reputacja −3.`}</div><button class="btn main wide" data-a="rmClose">Zamknij</button></div></div>`;
+    const sel = R.sel != null ? R.sel : null;
+    return `<div class="ov rmov"><div class="card modal"><h2>Remanent: brakuje towaru!</h2>
+<p class="hint">Podczas inwentaryzacji ${R.miss ? `nie znaleziono: <b>${esc(itemName(R.miss))}</b> (~${fmt(marketVal(R.miss))})` : `w kasie brakuje <b>${fmt(R.cash)}</b>`}. Na zmianie byli: ${R.team.map(names).join(', ')}. Sprawdź nagrania z kamery 2 nad ladą.</p>
+<div class="rmshots">${R.team.map((id, i) => `<button class="${sel === i ? 'on' : ''}" data-a="rmSel" data-v="${i}">${shotSVG(id, id === R.thief)}<span>CAM2 ${String(Math.floor(R.times[i] / 60)).padStart(2, '0')}:${String(R.times[i] % 60).padStart(2, '0')}</span><b>${esc(names(id))}</b></button>`).join('')}</div>
+${sel != null ? `<div class="rmzoom">${shotSVG(R.team[sel], R.team[sel] === R.thief)}</div>` : '<p class="hint">Stuknij nagranie, żeby je powiększyć.</p>'}
+<div class="btns" style="margin-top:12px"><button class="btn ghost" data-a="rmIgnore">Odpuść</button><button class="btn main risky" data-a="rmFire" ${sel == null ? 'disabled' : ''}>Zwolnij: ${sel == null ? '…' : esc(names(R.team[sel]))}</button></div></div></div>`;
+  }
+  Object.assign(ACT, {
+    rmSel: v => { S.rem.sel = +v; sfx('tick'); render(); },
+    rmFire: () => { const R = S.rem; if (R.sel == null) return; const id = R.team[R.sel]; R.pick = id; R.right = id === R.thief; S.up['s_' + id] = 0;
+      if (R.right) { if (R.miss) S.shelf.unshift(R.miss); else S.money += R.cash; S.rep = clamp((S.rep || 0) + 2, 0, 100); sfx('level'); } else { S.rep = clamp((S.rep || 0) - 3, 0, 100); sfx('fail'); }
+      R.st = 'res'; save(); render(); },
+    rmIgnore: () => { S.rem = null; toast('Odpuściłeś. Straty idą w koszty.', 'bad'); save(); render(); },
+    rmClose: () => { S.rem = null; save(); render(); }
+  });
+
+  /* =========================================================
+     7. CERTYFIKAT RZECZOZNAWCY
+     ========================================================= */
+  const CERT_CATS = ['watches', 'jewelry', 'goldsilver', 'luxury', 'paintings', 'antiques', 'coins', 'cards', 'vintage', 'instruments', 'porcelain', 'figurines', 'cameras'];
+  const certOk = it => CERT_CATS.includes(it.cat) && !it.cert && marketVal(it) >= 1200;
+  const certFee = it => nice(Math.max(150, marketVal(it) * .04));
+  const _tv = trueVal;
+  trueVal = function (it) { const v = _tv.apply(this, arguments); return it && it.cert && !it.fake ? v * 1.25 : v; };
+  ACT.certSend = uid => {
+    const it = S.shelf.find(x => x.uid === uid); if (!it || !certOk(it)) return; const fee = certFee(it);
+    if (S.money < fee) { toast('Brakuje na ekspertyzę', 'bad'); return; }
+    S.money -= fee; S.dayLog.spent += fee; S.shelf = S.shelf.filter(x => x.uid !== uid);
+    (S.certQ = S.certQ || []).push({ it, back: S.day + 2, fee }); ui.sheet = null;
+    toast('Wysłano do rzeczoznawcy. Wróci za 2 dni z certyfikatem.', 'good'); sfx('check'); save(); render();
+  };
+  function certDaily() {
+    const q = S.certQ || []; const back = q.filter(x => S.day >= x.back); if (!back.length) return;
+    S.certQ = q.filter(x => S.day < x.back);
+    const lines = back.map(x => {
+      const it = x.it;
+      if (it.fake) { it.certFake = true; it.tag = nice(Math.min(it.tag, it.paid * .3)); S.shelf.unshift(it); return `${itemName(it)}: PODRÓBKA. Rzeczoznawca nie wystawił certyfikatu.`; }
+      const before = marketVal(it); it.cert = true;
+      let extra = '';
+      if (!it.gem && rnd() < .12) { it.var = (it.var || 1) * 1.45; extra = ' Niespodzianka: to rzadka seria!'; }
+      if (it.flaw) extra += ' Ekspertyza potwierdziła wadę: ' + it.flaw.n + '.';
+      it.tag = nice(Math.max(it.tag, marketVal(it) * 1.05)); S.shelf.unshift(it);
+      return `${itemName(it)}: certyfikat autentyczności. Wartość ${fmt(before)} → ${fmt(marketVal(it))}.${extra}`;
+    });
+    ui.eventCard = ui.eventCard || { ic: 'star', t: 'Wróciły ekspertyzy', d: lines.join(' ') };
+  }
+  const _sh = sheetHTML;
+  sheetHTML = function (it) {
+    let h = _sh.apply(this, arguments);
+    const add = [];
+    if (certOk(it)) add.push(`<button class="btn alt wide" data-a="certSend" data-v="${it.uid}">📜 Ekspertyza i certyfikat · ${fmt(certFee(it))} · 2 dni<small style="display:block;font-weight:400;opacity:.8">Z certyfikatem przedmiot jest wart o 25% więcej</small></button>`);
+    if (it.cert) add.push(`<div class="card certcard"><span class="certb">📜 CERTYFIKAT</span><small>Autentyczność potwierdzona przez rzeczoznawcę – kupujący płacą więcej.</small></div>`);
+    if (typeof STAFF !== 'undefined' && (S.up.s_seller || 0) > 0) add.push(`<button class="btn ghost wide" data-a="keepTog" data-v="${it.uid}">${it.keep ? '🔒 Zablokowane dla sprzedawcy – odblokuj' : '🔓 Nie pozwól sprzedawcy tego sprzedać'}</button>`);
+    if (add.length) h = h.replace(/(<button class="btn ghost wide" data-a="quick")/, add.join('') + '$1');
+    return h;
+  };
+  ACT.keepTog = uid => { const it = S.shelf.find(x => x.uid === uid); if (!it) return; it.keep = !it.keep; sfx('tick'); save(); render(); };
+  const _pk = polkiHTML;
+  polkiHTML = function () {
+    let h = _pk.apply(this, arguments);
+    S.shelf.filter(it => it.cert).forEach(it => { h = h.replace(`data-v="${it.uid}"><div class="pic">`, `data-v="${it.uid}"><span class="certb">📜 CERT.</span><div class="pic">`); });
+    const q = S.certQ || [];
+    if (q.length) h = h.replace(/(<p class="hint">Stuknij przedmiot)/, `<div class="card certcard"><b>U rzeczoznawcy (${q.length})</b><small>${q.map(x => esc(itemName(x.it)) + ' – wróci w dniu ' + x.back).join('<br>')}</small></div>$1`);
+    return h;
+  };
+
+  /* =========================================================
+     wspólne: poranek, lada, laptop, imperium, nakładki
+     ========================================================= */
+  const _ad = advanceDay;
+  advanceDay = function () {
+    const r = _ad.apply(this, arguments);
+    try { webDaily(); } catch (e) { }
+    try { rivalDaily(); } catch (e) { }
+    try { thugDaily(); } catch (e) { }
+    try { remDaily(); } catch (e) { }
+    try { certDaily(); } catch (e) { }
+    return r;
+  };
+  // sklep online żyje w rytmie klientów
+  const _nv3 = nextVisitor;
+  nextVisitor = function () { try { webTick(); } catch (e) { } return _nv3.apply(this, arguments); };
+  // pogoda i sezon na scenie
+  const _sc = sceneHTML;
+  sceneHTML = function () {
+    let h = _sc.apply(this, arguments); const w = wxOf(), s = seasonOf();
+    h = h.replace('<div class="scene">', `<div class="scene"><div class="wxfx ${w.k}"></div>`);
+    if (S.tut >= 3) {
+      const W1 = WX[w.k]; let top = `<div class="evnews wx"><b>${W1[0]} ${w.t}°C</b><span>${W1[1]}. ${W1[3]}</span></div>`;
+      if (s) top += `<div class="evnews ss"><b>${s[2]} SEZON</b><span>${s[3]}: ${s[4]}</span></div>`;
+      h = top + h;
+    }
+    return h;
+  };
+  // laptop
+  LAPPS.push(
+    ['web', 'Sprzedajemy', ['#e65c00', '#ff8a3a'], '<path d="M5 8h14l-1.2 11H6.2z" fill="#fff"/><path d="M9 8a3 3 0 0 1 6 0" fill="none" stroke="#fff" stroke-width="1.8"/>'],
+    ['cal', 'Kalendarz', ['#b8322a', '#ff6a5a'], '<rect x="4" y="5" width="16" height="15" rx="2.5" fill="#fff"/><path d="M4 9.5h16" stroke="#b8322a" stroke-width="2"/><path d="M8 3v4M16 3v4" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="14.5" r="2" fill="#b8322a"/>']
+  );
+  function calAppHTML() {
+    const d0 = gameDate(), y = d0.getFullYear(), m = ui.calM != null ? ui.calM : d0.getMonth();
+    const first = new Date(y, m, 1), startW = (first.getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+    const cells = []; for (let i = 0; i < startW; i++) cells.push('<div class="out"></div>');
+    for (let dd = 1; dd <= days; dd++) {
+      const dt = new Date(y, m, dd), s = SEASONS.find(x => inR(dt, x[0], x[1])), off = Math.round((dt - d0) / 864e5), today = off === 0;
+      const wx = off >= 0 && off < 5 ? WX[wxOf(off).k][0] : '';
+      cells.push(`<div class="${today ? 'today' : ''}">${dd}<i>${wx}</i>${s ? `<em style="background:${s[6] > 0 ? '#3fd68a' : s[6] < 0 ? '#ff6b5e' : '#f0b44a'}" title="${esc(s[3])}"></em>` : ''}</div>`);
+    }
+    const up = SEASONS.map(s => { const st = new Date(y, s[0][0] - 1, s[0][1]), en = new Date(y, s[1][0] - 1, s[1][1]); let a = st; if (en < d0) a = new Date(y + 1, s[0][0] - 1, s[0][1]); return { s, a, now: d0 >= st && d0 <= en }; }).sort((x, z) => (z.now - x.now) || (x.a - z.a)).slice(0, 5);
+    const fc = [0, 1, 2, 3, 4].map(o => { const w = wxOf(o), dd = gameDate(o); return `<div class="${o === 0 ? 'today' : ''}"><small>${o === 0 ? 'Dziś' : ['nd', 'pn', 'wt', 'śr', 'cz', 'pt', 'sb'][dd.getDay()]}</small><i>${WX[w.k][0]}</i><b>${w.t}°</b><small>${WX[w.k][1]}</small></div>`; }).join('');
+    return `<div class="lapp2"><div class="mkhead"><div><small>Dzisiaj</small><b>${d0.getDate()} ${MN[d0.getMonth()]}</b></div><span class="pill2 fl2">dzień gry ${S.day}</span></div>
+<h3>Prognoza pogody</h3><div class="wxrow">${fc}</div>
+<div style="display:flex;justify-content:space-between;align-items:center"><button class="mkback" data-a="calM" data-v="${m - 1}">‹</button><h3>${MN1[(m + 12) % 12]} ${y}</h3><button class="mkback" data-a="calM" data-v="${m + 1}">›</button></div>
+<div class="gcal">${['pn', 'wt', 'śr', 'cz', 'pt', 'sb', 'nd'].map(x => `<span>${x}</span>`).join('')}${cells.join('')}</div>
+<h3>Sezony i okazje</h3><div class="calev">${up.map(({ s, a, now }) => `<div class="${now ? 'now' : ''}"><span>${s[2]}</span><span><b>${s[3]} ${now ? '· trwa teraz' : '· od ' + a.getDate() + ' ' + MN[a.getMonth()]}</b><small>${s[4]}${s[6] ? ' Klienci: ' + (s[6] > 0 ? '+' : '') + s[6] + ' dziennie.' : ''}</small></span></div>`).join('')}</div>
+<p class="sub">Sezony zmieniają popyt na kategorie (widać to też na Giełdzie). Planuj zakupy z wyprzedzeniem.</p></div>`;
+  }
+  ACT.calM = v => { const y = gameDate().getFullYear(); ui.calM = ((+v % 12) + 12) % 12; sfx('tick'); render(); };
+  const _lw = lapWin;
+  lapWin = function (app) { if (app === 'web') return lapWrap('web', 'Sprzedajemy.pl', webAppHTML()); if (app === 'cal') return lapWrap('cal', 'Kalendarz', calAppHTML()); return _lw.apply(this, arguments); };
+  // imperium: konkurencja i haracz
+  const _up = upHTML;
+  upHTML = function () { const h = _up.apply(this, arguments); if (ui.upTab !== 'imperium') return h; const add = thugHTML() + rivalHTML(); if (!add) return h; const i = h.lastIndexOf('</div>'); return i < 0 ? h + add : h.slice(0, i) + add + h.slice(i); };
+  // nakładki: remanent
+  const _ov = overlayHTML;
+  overlayHTML = function () { if (S.rem && !ui.summary && !ui.eventCard && !ui.lap && !S.burg) return remHTML(); return _ov.apply(this, arguments); };
+  window.__featD = { webTick, webDaily, rivalDaily, thugDaily, remDaily, certDaily, wxOf, seasonOf };
 })();
 </script>
 </body></html>
