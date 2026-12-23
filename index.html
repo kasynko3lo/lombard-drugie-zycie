@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="2a7666a378">
+<meta name="build" content="30f99fe108">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6569,7 +6569,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.canc
 document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '2a7666a378';
+const BUILD = '30f99fe108';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -12033,15 +12033,24 @@ ${cards}${end}</div></div>`;
 .rc3.busy .rc3b { animation: rc3hum .12s linear infinite; }
 @keyframes rc3hum { 50% { transform: translateY(.7px); } }
 .rc3.kick .rc3b { animation: shakeX .3s ease; }
-.rc3.jam .rc3p { transform-origin: 50% 100%; transform: scaleX(.93) skewX(-2.5deg); }
+.rc3.jam .rc3stage { transform-origin: 50% 100%; transform: scaleX(.93) skewX(-2.5deg); }
 .rc3 ~ .btn:disabled { opacity: .5 !important; }
+/* drukowanie na spokojnie */
+.rc3.busy .rc3stage { transition: none; transform-origin: 50% 100%; will-change: transform; } .rc3.busy .rc3p { will-change: transform; } .rc3.busy .rc3b { animation: none; }
+.rc3hd { position: absolute; z-index: 2; left: 0; bottom: 0; width: 46px; height: 4px; border-radius: 3px; background: #ffb347; box-shadow: 0 0 12px 3px rgba(255, 160, 60, .75), 0 -5px 16px 4px rgba(255, 180, 90, .3); pointer-events: none; }
+.rc3p .sum.hotl { animation: rc3hot 1.5s ease-out; } @keyframes rc3hot { 0% { background: rgba(255, 190, 80, .75); box-shadow: 0 0 0 5px rgba(255, 190, 80, .75); } 100% { background: transparent; box-shadow: 0 0 0 5px transparent; } }
+.rc3.cut .rc3b { animation: rc3cut .2s ease-out; } @keyframes rc3cut { 35% { transform: translateY(4px) scale(1.006, .985); } }
+.rc3.ready .rc3stage { overflow: visible; touch-action: none; } .rc3.ready .rc3stage::after { opacity: .8; } .rc3.tearing .rc3stage::after, .rc3.held .rc3stage::after { display: none; } .rc3.ready .rc3p { box-shadow: 0 5px 14px rgba(0, 0, 0, .35); will-change: transform; } .rc3.held .rc3stage { cursor: grabbing; }
+.rc3.tearing .rc3p { clip-path: polygon(-30px -30px, calc(100% + 30px) -30px, 100% calc(100% - 5px), 95% 100%, 90% calc(100% - 5px), 85% 100%, 80% calc(100% - 5px), 75% 100%, 70% calc(100% - 5px), 65% 100%, 60% calc(100% - 5px), 55% 100%, 50% calc(100% - 5px), 45% 100%, 40% calc(100% - 5px), 35% 100%, 30% calc(100% - 5px), 25% 100%, 20% calc(100% - 5px), 15% 100%, 10% calc(100% - 5px), 5% 100%, 0 calc(100% - 5px)); }
+.rc3.ready:not(.tearing):not(.held) .rc3p { transform-origin: 100% 100%; animation: rc3inv 3.2s 1.1s ease-in-out infinite; } @keyframes rc3inv { 0%, 62%, 100% { transform: none; } 74% { transform: translateY(-3px) rotate(1.5deg); } 84% { transform: translateY(-1px) rotate(.4deg); } 92% { transform: translateY(-2px) rotate(1deg); } }
+.btn.rc3pr { position: relative; overflow: hidden; background: #3a2c17 !important; color: #ffe9bd !important; box-shadow: inset 0 0 0 1.5px rgba(241, 207, 124, .5) !important; } .btn.rc3pr::before { content: ''; position: absolute; inset: 0; transform-origin: 0 0; transform: scaleX(var(--pr)); background: linear-gradient(90deg, #a8772a, #d9a441); opacity: .72; } .btn.rc3pr span { position: relative; font-size: 15px; }
 @media (max-height: 760px) { .st-hand .tscr, .st-hand .rc3tip { display: none; } .st-hand .rc3 { margin-top: 4px; } }
 .rc3foot { display: block; width: 100%; margin: 0 0 10px; padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .05); color: #dfe4ea; font: 500 12.5px/1.35 var(--bd); text-align: left; }
 .rc3foot small { display: block; font: 600 11px var(--bd); color: #98a1ab; }
 .rc3tip { margin: 0 0 10px; text-align: center; font: 500 13px/1.4 var(--bd); color: #b7c0ca; }
 .rc3fly { position: fixed; z-index: 9999; margin: 0; pointer-events: none; filter: drop-shadow(0 12px 16px rgba(0, 0, 0, .5)); }
 .rc3fly .rc3p { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), 95% 100%, 90% calc(100% - 5px), 85% 100%, 80% calc(100% - 5px), 75% 100%, 70% calc(100% - 5px), 65% 100%, 60% calc(100% - 5px), 55% 100%, 50% calc(100% - 5px), 45% 100%, 40% calc(100% - 5px), 35% 100%, 30% calc(100% - 5px), 25% 100%, 20% calc(100% - 5px), 15% 100%, 10% calc(100% - 5px), 5% 100%, 0 calc(100% - 5px)); }
-@media (prefers-reduced-motion: reduce) { .rc3.busy .rc3b, .rc3.kick .rc3b { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .rc3.busy .rc3b, .rc3.kick .rc3b, .rc3.cut .rc3b, .rc3.ready .rc3p, .rc3p .sum.hotl { animation: none !important; } }
 </style>
 <script>
 /* ===== Drukarka paragonów v2: papier wychodzi ze szczeliny, urywanie, zacięcia, stopka ===== */
@@ -12073,16 +12082,16 @@ ${row('Nr ' + num, 'Kasa 1')}<span class="ft">${esc(foot())}</span>${bars('p' + 
     const st = t.jamOn ? 'jam' : ns ? 'nosup' : bz ? 'busy' : t.st === 'hand' ? 'ready' : '';
     const led = t.jamOn ? 'Zacięty papier' : ns ? (b.sup.paper <= 0 ? 'Brak papieru' : 'Brak tuszu') : bz ? 'Drukuję' : 'Gotowa';
     const hgt = t.st === 'hand' ? (bz ? (t.ph || STUB) + 'px' : 'auto') : STUB + 'px';
-    const pr = `<div class="rc3 ${st}" id="rc3"><div class="rc3stage" id="rc3s" style="height:${ns && b.sup.paper <= 0 ? '0' : hgt}">${paper(t, b)}</div>
+    const pr = `<div class="rc3 ${st} ${t.tr ? 'tearing' : ''}" id="rc3"><div class="rc3stage" id="rc3s" style="height:${ns && b.sup.paper <= 0 ? '0' : bz && t.pH ? t.pH + 'px' : hgt}">${bz && t.pH ? paper(t, b).replace('id="rc3p"', `id="rc3p" style="transform:translateY(${(t.pH - t.ph).toFixed(1)}px)"`) : paper(t, b)}${bz ? '<i class="rc3hd" id="rc3h"></i>' : ''}</div>
 ${ptPrint(t, b, led)}</div>`;
     h = h.replace(/(?:<div class="printer">[\s\S]*?<\/div>)?<div class="rcpt2[\s\S]*?<div class="barcode"><\/div><\/div>/, () => pr);
     if (t.st === 'print') return h.replace(/(<button[^>]*data-a="term2Print")/, (m) => (no ? '' : `<button class="rc3foot" data-a="rcFoot"><small>Tekst na dole paragonu (stuknij, żeby zmienić)</small>${esc(foot())}</button>`) + m);
     if (t.jamOn || bz) h = h.replace('PARAGON WYDRUKOWANY', t.jamOn ? 'ZACIĘCIE PAPIERU' : 'DRUKOWANIE…');
     const btn = t.jamOn ? `<p class="rc3tip">Papier się zaciął. Pociągnij go kilka razy.</p><button class="btn main wide" data-a="rcPull">Pociągnij papier (${t.pull || 0}/3)</button>`
-      : bz ? '<button class="btn main wide" disabled>Drukowanie…</button>' : '<p class="rc3tip">Pociągnij paragon w górę, żeby go urwać</p><button class="btn main wide" data-a="rcTear">Urwij i daj klientowi</button>';
+      : bz ? `<button class="btn main wide rc3pr" id="rc3k" data-a="rcSpeed" style="--pr:${t.pH ? ((t.ph || 0) / t.pH).toFixed(3) : 0}"><span>${t.quick || fastOn() ? 'Drukowanie…' : 'Drukuję… stuknij, żeby przyspieszyć'}</span></button>` : '<p class="rc3tip">Złap paragon i pociągnij, żeby go oderwać</p><button class="btn main wide" data-a="rcTear">Urwij i daj klientowi</button>';
     return h.replace(/<button[^>]*data-a="term2Hand"[\s\S]*?<\/button>/, () => btn);
   };
-  function run(t) {
+  function runFast(t) {
     const p = $id('rc3p'); if (!p) return; const H = p.offsetHeight, fast = fastOn(), step = fast ? 13 : 7, jamAt = t.jam ? H * .55 : 1e9;
     t.ph = t.ph || STUB;
     const tick = () => {
@@ -12095,10 +12104,37 @@ ${ptPrint(t, b, led)}</div>`;
     };
     setTimeout(tick, 160);
   }
+  /* mruczenie drukarki: jeden cichy szum, który przyspiesza i zwalnia razem z papierem */
+  const purr = (() => { let n = null; return { on() { if (!AC || !S.set.snd || n) return; try { const t = AC.currentTime, b = AC.createBuffer(1, AC.sampleRate, AC.sampleRate), x = b.getChannelData(0); let l = 0; for (let i = 0; i < x.length; i++) { l = l * .86 + (Math.random() * 2 - 1) * .14; x[i] = l * (.62 + .38 * Math.sin(i / AC.sampleRate * 6.2832 * 46)) * 3; } const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = b; s.loop = true; f.type = 'lowpass'; f.frequency.value = 900; g.gain.setValueAtTime(.0001, t); s.connect(f); f.connect(g); g.connect(audioOut(AC)); s.start(); n = { s, f, g }; } catch (e) { n = null; } }, v(k) { if (!n) return; const t = AC.currentTime; n.g.gain.setTargetAtTime(.002 + k * .027, t, .025); n.f.frequency.setTargetAtTime(650 + k * 900, t, .04); }, off() { if (!n) return; const o = n; n = null; try { o.g.gain.setTargetAtTime(.0001, AC.currentTime, .07); o.s.stop(AC.currentTime + .5); } catch (e) { } } }; })();
+  const say = () => AC && S.set.snd, hum = v => { try { navigator.vibrate && navigator.vibrate(v); } catch (e) { } };
+  /* każda linijka wyjeżdża osobno: krótki ruch i oddech; suma wolniej, kod kreskowy jednym długim ruchem */
+  function plan(p, H, from) {
+    const top = p.getBoundingClientRect().top, L = [], sum = p.querySelector('.sum'), bar = p.querySelector('svg'), w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT), rg = document.createRange(); let n;
+    while ((n = w.nextNode())) { if (!n.nodeValue.trim() || n.parentNode.closest('svg')) continue; rg.selectNodeContents(n); for (const q of rg.getClientRects()) { const y = q.bottom - top + 2; if (!L.some(o => Math.abs(o.y - y) < 6)) L.push({ y, k: sum && sum.contains(n) ? 'sum' : '' }); } }
+    if (bar) L.push({ y: bar.getBoundingClientRect().bottom - top + 2, k: 'bar' }); L.sort((a, b) => a.y - b.y); const o = L.filter(l => l.y > from + 2 && l.y < H - 6); o.push({ y: H, k: 'end' }); return o; }
+  function run(t) {
+    if (fastOn()) return runFast(t); const p = $id('rc3p'); if (!p) return; const H = p.offsetHeight, calmly = PAY.calm(), jamAt = t.jam ? H * .55 : 1e9; t.pH = H; t.ph = t.ph || STUB; let L = plan(p, H, t.ph), i = 0, from = t.ph, e = 0, last = 0, tone0 = 0, pad = t.jamBack ? 1 : 0; t.jamBack = 0;
+    const at = (sh, now) => { const q = $id('rc3p'), s = $id('rc3s'); if (q) q.style.transform = `translateY(${(sh - t.ph).toFixed(1)}px)`; if (s && now && !calmly) s.style.transform = `rotate(${(Math.sin(now / 520) * .9 * t.ph / H).toFixed(2)}deg)`; };
+    const D = l => { const h = l.y - from; return l.k === 'sum' ? 300 : l.k === 'bar' ? 620 : l.k === 'end' ? 320 : 48 + h * 2.9; }, G = l => l.k === 'sum' ? 230 : l.k === 'bar' ? 120 : l.k === 'end' ? 0 : 50;
+    purr.on(); const f = now => {
+      if (ui.term !== t || t.st !== 'hand' || t.jamOn) { purr.off(); return; } const dt = Math.min(130, last ? now - last : 16) * (t.quick ? 3 : 1); last = now;
+      if (pad < 1) { pad = calmly ? 1 : Math.min(1, pad + dt / 420); const q = 1 - Math.pow(1 - pad, 3), s = $id('rc3s'), sh = t.ph + (H - t.ph) * q; if (s) s.style.height = sh.toFixed(1) + 'px'; at(sh); if (pad < 1) { requestAnimationFrame(f); return; } }
+      e += dt; const l = L[i], d = D(l), u = clamp(e / d, 0, 1), q = l.k === 'bar' ? u : u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2, h = $id('rc3h'), k = $id('rc3k'); t.ph = from + (l.y - from) * q;
+      at(H, now); if (h) h.style.transform = `translateX(${((Math.sin(now / 62) * .5 + .5) * 170).toFixed(0)}px)`; if (k) k.style.setProperty('--pr', (t.ph / H).toFixed(3));
+      purr.v(u < 1 ? (l.k === 'bar' ? .85 : .55 + .45 * Math.sin(Math.PI * u)) : 0); if (l.k === 'bar' && say()) { const m = Math.floor(u * 9); if (m !== tone0) { tone0 = m; PAY.bar(m, .02); } }
+      if (t.ph >= jamAt) { t.jam = 0; t.jamOn = 1; t.pull = 0; t.jamBack = 1; purr.off(); sfx('fail'); render(); return; }
+      if (e >= d) { if (!l.hit) { l.hit = 1; if (say() && l.k !== 'bar' && l.k !== 'end') { if (l.k === 'sum') { tone(110, .16, 'sine', .13, 0, 66); PAY.bar(4, .05); PAY.bar(7, .045, .09); } else PAY.bar([0, 2, 4, 2, 5, 4, 2, 0][i % 8], .017); } if (l.k === 'sum') { hum(14); const x = p.isConnected ? p : $id('rc3p'), y = x && x.querySelector('.sum'); if (y) y.classList.add('hotl'); } }
+        if (e >= d + G(l)) { from = l.y; e -= d + G(l); if (++i >= L.length) { done(); return; } } }
+      requestAnimationFrame(f); };
+    /* gilotynka i dzwoneczek */
+    const done = () => { purr.off(); const s = $id('rc3s'), b = $id('rc3'); if (s) s.style.transform = ''; setTimeout(() => { if (ui.term !== t) return; if (say()) { tone(150, .09, 'sine', .17, 0, 72); ASMR.clack(3); PAY.bar(7, .05, .13); PAY.bar(11, .04, .22); } hum([12, 30, 18]); if (b) b.classList.add('cut'); setTimeout(() => { if (ui.term !== t) return; t.pp = 1; render(); const v = $id('rc3s'); if (v) { const g = v.getBoundingClientRect(); GLM.sparks(g.left + g.width / 2, g.bottom - 4, '#ffe39a', 16, 200); } setTimeout(() => { if (ui.term === t && !(t.tr > 0)) ACT.rcTear(); }, 12000); }, 210); }, 90); };
+    requestAnimationFrame(f);
+  }
+  ACT.rcSpeed = () => { const t = ui.term; if (!t || t.quick || !busy(t)) return; t.quick = 1; const k = document.querySelector('#rc3k span'); if (k) k.textContent = 'Drukowanie…'; };
   const _pr = ACT.term2Print;
   ACT.term2Print = function () {
     const t = ui.term; if (!t || t.st !== 'print') return;
-    t.pp = 0; t.ph = STUB; t.clk = clock(); t.jamOn = 0; t.jam = !fastOn() && (S.stats.receipts || 0) > 4 && rnd() < .05 ? 1 : 0;
+    t.pp = 0; t.ph = STUB; t.pH = 0; t.quick = 0; t.tr = 0; t.jamBack = 0; t.clk = clock(); t.jamOn = 0; t.jam = !fastOn() && (S.stats.receipts || 0) > 4 && rnd() < .05 ? 1 : 0;
     const r = _pr.apply(this, arguments);
     if (ui.term === t && t.st === 'hand') run(t);
     return r;
@@ -12108,27 +12144,28 @@ ${ptPrint(t, b, led)}</div>`;
     if (t.pull >= 3) { t.jamOn = 0; sfx('check'); render(); run(t); return; }
     sfx('tick'); render(); const e = $id('rc3'); if (e) e.classList.add('kick');
   };
+  /* odrywanie: rozdarcie idzie wzdłuż ząbków za palcem, każdy ząbek cicho strzela */
+  const TN = 18, pose = (t, k = 0) => { const p = $id('rc3p'), b = $id('rc3'); if (!p) return ''; const q = t.tr || 0, sd = t.side || 1; if (b) b.classList.toggle('tearing', q > 0); p.style.transformOrigin = sd > 0 ? '100% 100%' : '0% 100%'; return p.style.transform = q || k ? `translateY(${(-q * 7 - k * 3).toFixed(1)}px) rotate(${(sd * (q * 8.5 + k)).toFixed(2)}deg)` : ''; };
+  function teeth(t, q) { q = clamp(q, 0, 1); const a = Math.floor((t.tr || 0) * TN), z = Math.floor(q * TN); t.tr = Math.max(t.tr || 0, q); if (z > a) { if (say()) { PAY.tooth(z / TN); } hum(5); } pose(t); }
   ACT.rcTear = () => {
-    const t = ui.term; if (!t || t.st !== 'hand' || busy(t) || t.jamOn || t.torn) return; t.torn = 1;
-    const p = $id('rc3p'), end = () => { if (ui.term === t) ACT.term2Hand(); };
-    PAY.rip();
-    if (!p || !p.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { end(); return; }
-    const r = p.getBoundingClientRect(), f = document.createElement('div'); f.className = 'rc3fly'; f.style.left = r.left + 'px'; f.style.top = r.top + 'px';
-    const c = p.cloneNode(true); c.removeAttribute('id'); c.style.transform = ''; f.appendChild(c); document.body.appendChild(f);
-    const s = $id('rc3s'); if (s) { s.style.height = s.offsetHeight + 'px'; s.style.visibility = 'hidden'; }
-    const a = f.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-16px) rotate(-4deg)', opacity: 1, offset: .35, easing: 'ease-in' }, { transform: `translate(40px, ${-r.top - r.height * .7}px) rotate(9deg) scale(.6)`, opacity: .2 }], { duration: 620, easing: 'ease-out', fill: 'forwards' });
-    setTimeout(() => { f.remove(); end(); }, 620);
+    const t = ui.term; if (!t || t.st !== 'hand' || busy(t) || t.jamOn || t.torn || t.auto) return; if (fastOn() || PAY.calm() || (t.tr || 0) >= 1) return off(t);
+    t.auto = 1; t.side = t.side || 1; const q0 = t.tr || 0; let t0 = 0; const f = n => { if (ui.term !== t) return; t0 = t0 || n; const u = clamp((n - t0) / (620 * (1 - q0) + 60), 0, 1); teeth(t, q0 + (1 - q0) * (u * u * .55 + u * .45)); if (u < 1) requestAnimationFrame(f); else off(t); }; requestAnimationFrame(f);
   };
-  // przeciągnięcie paragonu w górę = urwanie
-  let dg = null;
-  document.addEventListener('pointerdown', e => { const s = e.target.closest && e.target.closest('#rc3s'), t = ui.term; if (!s || !t || t.st !== 'hand' || busy(t) || t.jamOn) return; dg = { y: e.clientY, x: e.clientX, id: e.pointerId }; });
-  document.addEventListener('pointermove', e => {
-    if (!dg || dg.id !== e.pointerId) return; const p = $id('rc3p'); if (!p) { dg = null; return; }
-    const dy = clamp(dg.y - e.clientY, 0, 40); p.style.transform = `translateY(${-dy * .25}px) rotate(${-dy * .05}deg)`;
-    if (dy >= 40) { dg = null; ACT.rcTear(); }
-  });
-  const stop = () => { if (!dg) return; dg = null; const p = $id('rc3p'); if (p) p.style.transform = ''; };
-  document.addEventListener('pointerup', stop); document.addEventListener('pointercancel', stop);
+  /* oderwany paragon kołysze się jak liść i odpływa do klienta */
+  function off(t) {
+    if (t.torn) return; t.torn = 1; const p = $id('rc3p'), s = $id('rc3s'), end = () => { if (ui.term === t) ACT.term2Hand(); }; if (fastOn()) PAY.rip(); else if (say()) { PAY.tooth(1); PAY.slide(); [2, 4, 7].forEach((d, i) => PAY.bar(d, .04, .1 + i * .11)); }
+    if (!p || !s || !p.animate || PAY.calm()) { end(); return; }
+    const m = pose(t) || 'none', o = p.style.transformOrigin, r = s.getBoundingClientRect(), f = document.createElement('div'), c = p.cloneNode(true), sd = t.side || 1; f.className = 'rc3fly'; f.style.left = r.left + 'px'; f.style.top = r.top + 'px'; c.removeAttribute('id'); c.style.transform = 'none'; f.append(c); document.body.append(f); f.style.transformOrigin = o; s.style.height = r.height + 'px'; s.style.visibility = 'hidden';
+    if (fastOn()) { f.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(40px, ${-r.top - r.height * .7}px) rotate(9deg) scale(.6)`, opacity: .2 }], { duration: 480, easing: 'ease-in', fill: 'forwards' }); setTimeout(() => { f.remove(); end(); }, 480); return; }
+    GLM.sparks(r.left + r.width / 2, r.bottom - 6, '#fff6dc', 14, 170); const up = r.top + r.height * .55 - 70;
+    f.animate([{ transform: m, easing: 'cubic-bezier(.2,.7,.4,1)' }, { transform: `translate(${sd * 10}px,-26px) rotate(${sd * 5}deg)`, offset: .2, easing: 'ease-in-out' }, { transform: `translate(${-sd * 16}px,-34px) rotate(${-sd * 4}deg) scale(.97)`, offset: .48, easing: 'ease-in-out' }, { transform: `translate(${sd * 8}px,${-up * .35}px) rotate(${sd * 3}deg) scale(.8)`, opacity: 1, offset: .74, easing: 'ease-in' }, { transform: `translate(0,${-up}px) rotate(${-sd * 3}deg) scale(.3)`, opacity: 0 }], { duration: 1250, fill: 'forwards' });
+    setTimeout(() => { f.remove(); end(); }, 1220);
+  }
+  let dg = null; const lim = 150;
+  document.addEventListener('pointerdown', e => { const s = e.target.closest && e.target.closest('#rc3s'), t = ui.term; if (!s || !t || t.st !== 'hand' || busy(t) || t.jamOn || t.auto || t.torn) return; const r = s.getBoundingClientRect(); if (!t.tr) t.side = e.clientX < r.left + r.width / 2 ? 1 : -1; dg = { y: e.clientY, x: e.clientX, id: e.pointerId, q: t.tr || 0, t }; const b = $id('rc3'); if (b) b.classList.add('held'); if (say()) PAY.paper(); });
+  document.addEventListener('pointermove', e => { if (!dg || dg.id !== e.pointerId) return; const t = dg.t; if (ui.term !== t || t.torn) { dg = null; return; } const d = Math.hypot(e.clientX - dg.x, e.clientY - dg.y), q = dg.q + Math.max(0, d - 8) / lim; teeth(t, q); if (q < .06) pose(t, d * .12); if (t.tr >= 1) { dg = null; off(t); } });
+  const stop = () => { if (!dg) return; const t = dg.t; dg = null; const b = $id('rc3'), p = $id('rc3p'); if (b) b.classList.remove('held'); if (ui.term !== t || !p || t.torn) return; if (t.tr > .72) { ACT.rcTear(); return; } p.style.transition = 'transform .45s cubic-bezier(.3,1.8,.5,1)'; pose(t); setTimeout(() => { p.style.transition = ''; }, 460); };
+document.addEventListener('pointerup', stop); document.addEventListener('pointercancel', stop);
 })();
 </script>
 <style>
@@ -13951,6 +13988,7 @@ const PAY = (function () {
     key(k) { sin(190, .07, .15, 0, .002, 95); noise(.022, 2300, 1300, .11, 'bandpass', 1, 0, .002); const n = k === 'OK' ? 7 : /^\d$/.test(k) ? [4, 0, 1, 2, 1, 2, 3, 2, 3, 4][+k] : 0; sin(deg(n), .14, .018, .008); },
     tap() { bar(1046.5, .06); bar(1568, .05, .11); }, chord(k = 1) { [0, 2, 3, 5].forEach((d, i) => bar(deg(d), .06 * k, i * .085)); sin(261.6, .9, .035 * k, 0, .05); },
     slide() { noise(.3, 700, 2400, .06, 'bandpass', .6, 0, .1); }, drawer() { noise(.26, 260, 520, .11, 'lowpass', .6, 0, .08); sin(105, .13, .13, .27, .003, 62); [0, .035, .08].forEach((t, i) => sin(3300 + i * 430, .13, .007, .28 + t, .002)); },
+    tooth(p) { noise(.022, 2100 + p * 1500, 3300 + p * 1500, .36, 'bandpass', 1.1, 0, .002); noise(.03, 700, 420, .16, 'lowpass', .7, .004, .003); },
     rip() { for (let i = 0; i < 6; i++) noise(.03, 2400 + i * 330, 3600 + i * 300, .1, 'bandpass', .8, i * .026, .004); }, pr: 0, print() { if (X.pr++ % 2) return; noise(.045, 1750, 1450, .15, 'bandpass', 1.6, 0, .012); },
     /* lot po łuku z miękkim lądowaniem; r0→r1 obrót, k skala końcowa */
     arc(e, dx, dy, r0, r1, k, ms, lift) { const F = [], N = 18; for (let i = 0; i <= N; i++) { const p = i / N, q = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2, up = Math.sin(Math.PI * p) * lift; F.push({ transform: `translate(${(dx * q).toFixed(1)}px,${(dy * q - up).toFixed(1)}px) rotate(${(r0 + (r1 - r0) * q).toFixed(1)}deg) scale(${((1 + (k - 1) * q) * (1 + Math.sin(Math.PI * p) * .07)).toFixed(3)})` }); } return e.animate(F, { duration: ms, fill: 'forwards' }); },
@@ -14186,7 +14224,7 @@ input[type=range]::-webkit-slider-thumb { transition: transform .22s cubic-bezie
     if (calm()) return; const b = e.querySelector('b'); let t0 = 0, n = -1; const f = t => { t0 = t0 || t; const p = clamp((t - t0) / 620, 0, 1); b.textContent = '+' + fmt(Math.round(d.v * (1 - Math.pow(1 - p, 3)))); const m = Math.floor(p * 7); if (m !== n) { n = m; if (snd()) PAY.detent(p); } if (p < 1 && b.isConnected) requestAnimationFrame(f); else { b.textContent = '+' + fmt(d.v); b.animate([{ transform: 'none' }, { transform: 'scale(1.12)' }, { transform: 'none' }], { duration: 260, easing: 'ease-out' }); sparks(innerWidth / 2, innerHeight * .47, top ? '#ffd95c' : '#8ff5b6', top ? 60 : 30, top ? 460 : 340); if (top) confetti(36); } }; requestAnimationFrame(f); }
 
   /* odznaki: medal obraca się i spada z góry, jeden po drugim */
-  const Q = []; let busy = false; function medal() { const m = Q.shift(); document.body.classList.toggle('glmo', !!m); if (!m) { busy = false; return; } busy = true; const e = document.createElement('div'); e.className = 'glmm'; e.setAttribute('role', 'status'); e.innerHTML = `<i>${esc(m[0])}</i><div><small>${m[2] || 'Nowa odznaka'}</small><b>${esc(m[1])}</b></div>`; document.body.append(e); if (snd()) [4, 7, 9].forEach((d, i) => PAY.bar(d, .04, .25 + i * .09)); setTimeout(() => { const r = e.firstChild.getBoundingClientRect(); sparks(r.left + r.width / 2, r.top + r.height / 2, '#ffd95c', 18, 210); }, 620); setTimeout(() => { e.remove(); medal(); }, 2300); }
+  const Q = []; let busy = false; function medal() { if (Q.length && (ui.term || ui.ctr)) { busy = true; setTimeout(medal, 500); return; } const m = Q.shift(); document.body.classList.toggle('glmo', !!m); if (!m) { busy = false; return; } busy = true; const e = document.createElement('div'); e.className = 'glmm'; e.setAttribute('role', 'status'); e.innerHTML = `<i>${esc(m[0])}</i><div><small>${m[2] || 'Nowa odznaka'}</small><b>${esc(m[1])}</b></div>`; document.body.append(e); if (snd()) [4, 7, 9].forEach((d, i) => PAY.bar(d, .04, .25 + i * .09)); setTimeout(() => { const r = e.firstChild.getBoundingClientRect(); sparks(r.left + r.width / 2, r.top + r.height / 2, '#ffd95c', 18, 210); }, 620); setTimeout(() => { e.remove(); medal(); }, 2300); }
   const _t = toast; toast = function (t, k) {
     const self = this, a = arguments, m = /^(\S+) Odznaka: (.+)$/.exec(t); if (m && k === 'gold' && !fast() && !no()) { Q.push([m[1], m[2]]); if (!busy) medal(); return; }
     const cd = /^Cel dnia wykonany! (.+)$/.exec(t); if (cd && k === 'gold' && !fast() && !no()) { Q.push(['🎯', cd[1], 'Cel dnia wykonany']); if (!busy) medal(); return; }
