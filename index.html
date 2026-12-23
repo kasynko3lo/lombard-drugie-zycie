@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="a74e33bccb">
+<meta name="build" content="c9aee40098">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -26,7 +26,9 @@
 html, body { margin: 0; background: var(--bg); color: var(--tx); font: 15px/1.4 var(--bd); }
 body { min-height: 100vh; background: radial-gradient(120% 60% at 50% 0%, #2a231a 0%, var(--bg) 60%) fixed; opacity: 0; transition: opacity .3s; }
 body.ready { opacity: 1; }
+html, body { touch-action: pan-x pan-y; } /* bez powiększania dwoma palcami i podwójnym stuknięciem */
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+button, [data-a] { touch-action: manipulation; }
 button:disabled { cursor: default; opacity: .45; }
 .ic { width: 20px; height: 20px; flex: none; }
 #app { max-width: 560px; margin: 0 auto; padding: 0 0 calc(76px + var(--safe-b)); }
@@ -797,7 +799,7 @@ body { background: var(--grain), radial-gradient(130% 70% at 50% -10%, #33291d 0
 .cloudask { position: relative; } .cloudask > .x { position: absolute; top: 10px; right: 10px; } .clhead h2 { padding-right: 36px; }
 .orhello { padding: 8px 12px; border-radius: 8px; background: rgba(255, 240, 210, .06); border: 1px dashed var(--line2); font: 600 19px/1.15 var(--hand); color: #e8dcc0; } .orhello small { display: block; font: 600 11.5px var(--bd); color: var(--mut); margin-bottom: 2px; }
 /* warsztat */
-.wsgo { flex-direction: column; gap: 2px; line-height: 1.15; padding: 8px 12px; } .wsgo small { font-weight: 500; font-size: 11.5px; opacity: .85; }
+.abtn { justify-content: flex-start; gap: 12px; min-height: 58px; padding: 9px 14px 11px; text-align: left; line-height: 1.2; } .abtn > .ic { flex: none; width: 24px; height: 24px; } .abtn > span { flex: 1; min-width: 0; } .abtn b { display: block; font: 700 15px/1.25 var(--bd); } .abtn small { display: block; margin-top: 1px; font: 500 12px/1.3 var(--bd); opacity: .82; } .abtn > em { flex: none; font: 700 18px var(--hd); white-space: nowrap; }
 .wsgame { text-align: center; } .wshead { display: flex; justify-content: space-between; align-items: center; font: 700 22px var(--hd); }
 .wshead span { font: 700 22px var(--hd); color: var(--brass2); } .wshead span.low { color: #ff8f7c; animation: blink 1s steps(2) infinite; }
 .wsboard { display: block; width: 100%; max-width: 340px; aspect-ratio: 1; margin: 8px auto; border-radius: 14px; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: inset 0 0 0 3px #0b0907; }
@@ -1843,7 +1845,7 @@ const ICON_PATHS = {
   minus: '<path d="M5 12h14"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>',
   shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
-  wrench: '<path d="M14.5 6.5a4 4 0 005 5L21 13l-8 8-4-4 8-8z" /><path d="M3 21l6-6"/>',
+  wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
   brush: '<path d="M18 3l3 3-9 9-3-3z"/><path d="M9 12c-3 0-5 2-5 5 0 2-1 3-1 3s4 1 6 0 3-3 3-5"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/><circle cx="12" cy="16" r="1.2"/>',
   vol: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/>',
@@ -5051,7 +5053,7 @@ function wsBtnHTML(it) {
   if (!it || it.fake) return '';
   if (!wsCan(it)) return `<p class="hint">${icon('check')} Przedmiot w świetnym stanie – nie trzeba naprawiać.</p>`;
   const left = WS_MAX() - wsToday(), k = wsKind(it);
-  return `<button class="btn alt wide wsgo" data-a="wsStart" data-v="${it.uid}" ${left > 0 && S.money >= wsCost(it) ? '' : 'disabled'}>🔧 ${WS_INFO[k][0]} w warsztacie · materiały ${fmt(wsCost(it))}<small>${left > 0 ? 'Dziś możesz jeszcze ' + left + '×' : 'Warsztat na dziś zamknięty'}${it.flaw ? ' · usuniesz wadę: ' + esc(it.flaw.n) : ''}</small></button>`;
+  return `<button class="btn alt wide abtn" data-a="wsStart" data-v="${it.uid}" ${left > 0 && S.money >= wsCost(it) ? '' : 'disabled'}>${icon('wrench')}<span><b>${WS_INFO[k][0]}</b><small>${left > 0 ? 'Dziś możesz jeszcze ' + left + '×' : 'Warsztat na dziś zamknięty'}${it.flaw ? ' · usuniesz wadę: ' + esc(it.flaw.n) : ''}</small></span><em>${fmt(wsCost(it))}</em></button>`;
 }
 
 let WS = null;
@@ -6557,8 +6559,13 @@ document.addEventListener('keydown', e => {
   else if (e.target.id === 'chatIn') netChat();
 });
 
+/* ===== Blokada powiększania (Safari pomija ustawienia z viewport) ===== */
+['gesturestart', 'gesturechange', 'gestureend'].forEach(n => document.addEventListener(n, e => e.preventDefault(), { passive: false }));
+document.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
+document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = 'a74e33bccb';
+const BUILD = 'c9aee40098';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -10942,7 +10949,7 @@ ${B.cams ? `<button class="btn main wide" data-a="biCam">📹 Obejrzyj nagranie 
 /* certyfikat */
 .certb { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 6px; background: linear-gradient(160deg, #f6e7b0, #d6a94a); color: #3a2606; font: 800 10.5px var(--bd); letter-spacing: .3px; }
 .tile .certb { position: absolute; left: 8px; top: 8px; z-index: 2; }
-.certcard { margin: 12px 0 0; padding: 12px 14px; }
+.certcard { display: flex; align-items: center; gap: 12px; margin: 10px 0 0; padding: 11px 14px; border-color: rgba(214, 169, 74, .45); } .certcard .ic { flex: none; width: 26px; height: 26px; color: var(--brass2); }
 .certcard b { font: 700 14px var(--bd); } .certcard small { display: block; font: 400 12.5px/1.4 var(--bd); color: var(--mut); }
 .thugface { width: 86px; height: 86px; border-radius: 16px; overflow: hidden; background: #222; flex: none; } .thugface svg { width: 100%; height: 100%; }
 </style>
@@ -11296,8 +11303,8 @@ ${sel != null ? `<div class="rmzoom">${shotSVG(R.team[sel], R.team[sel] === R.th
   sheetHTML = function (it) {
     let h = _sh.apply(this, arguments);
     const add = [];
-    if (certOk(it)) add.push(`<button class="btn alt wide" data-a="certSend" data-v="${it.uid}">📜 Ekspertyza i certyfikat · ${fmt(certFee(it))} · 2 dni<small style="display:block;font-weight:400;opacity:.8">Z certyfikatem przedmiot jest wart o 25% więcej</small></button>`);
-    if (it.cert) add.push(`<div class="card certcard"><span class="certb">📜 CERTYFIKAT</span><small>Autentyczność potwierdzona przez rzeczoznawcę – kupujący płacą więcej.</small></div>`);
+    if (certOk(it)) add.push(`<button class="btn alt wide abtn" data-a="certSend" data-v="${it.uid}">${icon('medal')}<span><b>Certyfikat</b><small>Wartość +25%, wraca za 2 dni</small></span><em>${fmt(certFee(it))}</em></button>`);
+    if (it.cert) add.push(`<div class="card certcard">${icon('medal')}<span><b>Certyfikat autentyczności</b><small>Potwierdzony przez rzeczoznawcę, kupujący płacą więcej.</small></span></div>`);
     if (typeof STAFF !== 'undefined' && (S.up.s_seller || 0) > 0) add.push(`<button class="btn ghost wide" data-a="keepTog" data-v="${it.uid}">${it.keep ? '🔒 Zablokowane dla sprzedawcy – odblokuj' : '🔓 Nie pozwól sprzedawcy tego sprzedać'}</button>`);
     if (add.length) h = h.replace(/(<button class="btn ghost wide" data-a="quick")/, add.join('') + '$1');
     return h;
@@ -12404,12 +12411,13 @@ ${H.ok ? '' : '<button class="mxno" data-a="shSkip">Pomiń i pokaż raport</butt
   }
   /* --- pętla --- */
   function bind() {
-    const cv = $id('g2c'); if (!cv || !G || cv._g) return; cv._g = 1;
+    const cv = $id('g2c'); if (!cv || !G || cv._g) return; cv._g = G;
     const k = Math.min(2.5, window.devicePixelRatio || 1); cv.width = W * k; cv.height = H * k; C = cv.getContext('2d'); G.k = k;
     const P = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H, m: e.pointerType === 'mouse' }; };
     cv.addEventListener('pointerdown', e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) { } if (!G || G.end) return; G.on = 1; G.dn = 1; G.p = P(e); G.g.down && G.g.down(G.p); G.g.move && G.g.move(G.p, 1); });
     cv.addEventListener('pointermove', e => { if (!G || G.end) return; const p = P(e); if (!G.dn && !(G.g.hover && p.m)) return; if (G.g.hover) G.on = 1; G.p = p; G.g.move && G.g.move(p); });
     const up = e => { if (!G || !G.dn) return; G.dn = 0; if (!G.end && G.g.up) G.g.up(P(e)); }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    ['touchstart', 'touchmove'].forEach(n => cv.addEventListener(n, e => { if (e.cancelable) e.preventDefault(); }, { passive: false })); // iPhone: przeciąganie po planszy nie przewija okna
     cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(loop);
   }
   function loop(now) {
@@ -12587,16 +12595,63 @@ ${A ? `<div class="g2v"><button class="o" data-a="g2v" data-v="0">Oryginał</but
     draw(c) { bg(c, '#3a4650', '#171d22'); const w = G.sp.filter(s => s.b).length / G.tt; c.save(); c.translate(W / 2 + Math.sin(G.ro * 2) * w * 7, 208 + Math.cos(G.ro * 2) * w * 5); c.scale(1 - w * .03 * Math.sin(G.ro * 2), 1); circ(c, 0, 0, 144, null, '#101214', 22); circ(c, 0, 0, 144, null, '#2a2e33', 3); circ(c, 0, 0, 129, null, '#c9ced4', 7); G.sp.forEach(s => { const a = s.a + G.ro, x = Math.cos(a), y = Math.sin(a); if (s.b) { c.shadowColor = '#ff3a2a'; c.shadowBlur = 9; c.beginPath(); c.moveTo(x * 17, y * 17); c.quadraticCurveTo(x * 74 - y * 19, y * 74 + x * 19, x * 126, y * 126); c.strokeStyle = '#ff5a4a'; c.lineWidth = 5; c.stroke(); c.shadowBlur = 0; } else line(c, [[x * 17, y * 17], [x * 126, y * 126]], s.f ? '#8ff0b6' : '#aab2ba', 2.2); }); circ(c, 0, 0, 20, '#8a9098', '#3a3f45', 4); circ(c, 0, 0, 7, '#2a2e33'); c.restore(); c.save(); c.translate(W / 2, 40 + G.kf * 14); c.beginPath(); c.moveTo(-9, 24); c.lineTo(-9, 6); c.arc(0, -2, 13, Math.PI * .8, Math.PI * 2.2); c.lineTo(9, 24); c.lineTo(4, 24); c.lineTo(4, 12); c.lineTo(-4, 12); c.lineTo(-4, 24); c.closePath(); c.fillStyle = '#f1cf7c'; c.fill(); c.strokeStyle = '#6b4a12'; c.lineWidth = 2; c.stroke(); c.restore(); txt(c, `${G.hits}/${G.tt}`, W - 14, 22, 18, '#fff', 'right', 900); },
     score() { return G.hits / G.tt - G.ms * .06; }
   };
-  const gear = (c, x, y, r, a, col, al = 1) => { const n = Math.max(8, Math.round(r / 2.6)); c.save(); c.translate(x, y); c.rotate(a); c.globalAlpha = al; c.beginPath(); for (let i = 0; i < n; i++) { const b = TAU * i / n, w = TAU / n; [[r - 3, 0], [r + 4, .18], [r + 4, .42], [r - 3, .6]].forEach(q => c.lineTo(Math.cos(b + w * q[1]) * q[0], Math.sin(b + w * q[1]) * q[0])); } c.closePath(); c.fillStyle = col; c.fill(); c.strokeStyle = 'rgba(40,24,4,.75)'; c.lineWidth = 1.6; c.stroke(); circ(c, 0, 0, r * .55, null, 'rgba(40,24,4,.35)', 2); for (let i = 0; i < 4; i++) { c.rotate(TAU / 4); circ(c, 0, -r * .52, r * .13, 'rgba(30,18,4,.45)'); } circ(c, 0, 0, 5, '#3a2a10'); c.restore(); };
+  /* koło zębate: jeden moduł dla wszystkich, ząb zawsze pod kątem a, więc sąsiednie koła naprawdę się zazębiają */
+  const GMOD = 2.4;
+  const gear = (c, x, y, n, a, pal) => {
+    const r = n * GMOD, ro = r + 2.7, ri = r - 3.3, w = TAU / n; c.save(); c.translate(x, y); c.rotate(a); c.beginPath();
+    for (let i = 0; i < n; i++) { const b = w * i; [[ri, -.34], [ro, -.15], [ro, .15], [ri, .34]].forEach(q => c.lineTo(Math.cos(b + w * q[1]) * q[0], Math.sin(b + w * q[1]) * q[0])); }
+    c.closePath(); const rim = ri - 4.5, hub = Math.max(5.5, r * .27);
+    if (rim - hub > 6) { const k = r > 28 ? 5 : 4, g = 2.6; for (let i = 0; i < k; i++) { const b = TAU * i / k, e = TAU * (i + 1) / k, o1 = g / rim, o2 = Math.min(.5, g / (hub + 1.5)); c.moveTo(Math.cos(b + o1) * rim, Math.sin(b + o1) * rim); c.arc(0, 0, rim, b + o1, e - o1); c.arc(0, 0, hub + 1.5, e - o2, b + o2, true); c.closePath(); } }
+    c.save(); c.rotate(-a); const q = c.createLinearGradient(-r, -r, r, r); q.addColorStop(0, pal[0]); q.addColorStop(.5, pal[1]); q.addColorStop(1, pal[2]); c.restore();
+    c.fillStyle = q; c.fill('evenodd'); c.shadowColor = 'transparent'; c.strokeStyle = pal[3]; c.lineWidth = 1; c.lineJoin = 'round'; c.stroke();
+    circ(c, 0, 0, 3.4, '#1a140c', pal[0], 1); c.restore();
+  };
+  const BRASS = ['#f7e2a0', '#d3a544', '#94691f', '#4a3310'], STEEL = ['#f2f5f7', '#a9b2ba', '#69737c', '#2c343a'];
   GM.gears = {
-    n: 'Składanie mechanizmu', time: 40, go: 'Dotknij i składaj', help: '<b>Przeciągnij koła zębate na właściwe osie.</b> Zęby muszą się zazębić, wtedy cały mechanizm ruszy.',
-    init() { G.rd = 0; G.er = 0; G.okk = 0; this.mk(); },
-    mk() { const pool = [18, 23, 28, 33, 38].sort(() => R() - .5), rs = pool.slice(0, 4); let x = 44, y = 110 + R() * 50, pr = 24, up = R() < .5 ? 1 : -1; G.ax2 = []; rs.forEach(r => { const d = pr + r + 1, a = up * (.55 + R() * .35); x += Math.cos(a) * d; y += Math.sin(a) * d; if (y < 62 || y > 208) { y -= Math.sin(a) * d * 2; } up = -up; G.ax2.push({ x, y, r, g: null }); pr = r; }); const mx = Math.max(...G.ax2.map(a => a.x + a.r)); G.k0 = mx > 326 ? (326 - 44) / (mx - 44) : 1; G.y0 = null; G.ax2.forEach(a => { a.x = 44 + (a.x - 44) * G.k0; }); G.m0 = { x: 44, y: G.ax2[0].y, r: 24 }; G.m0.y = G.ax2[0].y - Math.sin(Math.acos(clamp((G.ax2[0].x - 44) / (24 + G.ax2[0].r + 1), -1, 1))) * (24 + G.ax2[0].r + 1) * (G.ax2[0].y > 135 ? 1 : -1); const al = rs.concat(pool[4]).sort(() => R() - .5); G.gr = al.map((r, i) => ({ r, hx: 40 + i * 65, hy: 322, x: 40 + i * 65, y: 322, on: null, a: R() * 3 })); G.run = 0; },
-    down(p) { let b = null, d = 40; G.gr.forEach(g => { if (g.on) return; const q = dst(g.x, g.y, p.x, p.y); if (q < d) { d = q; b = g; } }); G.cur = b; if (b) snd(600, .04, 'triangle', .04); }, move(p) { if (G.cur) { G.cur.x = p.x; G.cur.y = p.y - 18; } },
-    up() { const g = G.cur; G.cur = null; if (!g) return; const a = G.ax2.filter(q => !q.g).sort((m, n) => dst(m.x, m.y, g.x, g.y) - dst(n.x, n.y, g.x, g.y))[0]; if (a && dst(a.x, a.y, g.x, g.y) < 32) { if (a.r === g.r) { a.g = g; g.on = a; g.x = a.x; g.y = a.y; G.okk++; good(a.x, a.y, 1, 'Klik!'); if (G.ax2.every(q => q.g)) { G.run = 1; G.freeze = 1; snd(140, .6, 'sawtooth', .03, 0, 320); pop('Działa!', W / 2, 60, '#ffe39a', 26); setTimeout(() => { if (!G || G.end || G.id !== 'gears') return; if (G.rd === 0) { G.rd = 1; G.freeze = 0; GM.gears.mk(); } else finish(); }, 1400); } return; } G.er++; bad(a.x, a.y, a.r > g.r ? 'Za małe' : 'Za duże'); } g.back = 1; },
-    upd(dt) { G.gr.forEach(g => { if (g.back) { g.x += (g.hx - g.x) * Math.min(1, dt * 14); g.y += (g.hy - g.y) * Math.min(1, dt * 14); if (dst(g.x, g.y, g.hx, g.hy) < 1) g.back = 0; } }); if (G.run) G.ra = (G.ra || 0) + dt * 3; },
-    draw(c) { bg(c, '#4a3c28', '#1e170d'); rr(c, 8, 26, 324, 232, 14); c.fillStyle = grad(c, 26, 258, '#d8c79c', '#a8905a'); c.fill(); for (let i = 0; i < 9; i++) line(c, [[8, 40 + i * 26], [332, 34 + i * 26]], 'rgba(90,60,20,.10)', 6); const A = G.ra || 0, m = G.m0; G.ax2.forEach(a => { if (!a.g) { circ(c, a.x, a.y, a.r, 'rgba(60,40,10,.16)'); c.setLineDash([4, 4]); circ(c, a.x, a.y, a.r, null, 'rgba(60,40,10,.6)', 1.8); c.setLineDash([]); circ(c, a.x, a.y, 4.5, '#6b4a12'); } }); gear(c, m.x, m.y, 24, A + .1, '#c2553a'); let d = -1; G.ax2.forEach(a => { if (a.g) gear(c, a.x, a.y, a.r, G.run ? A * d * 24 / a.r : a.g.a, '#d9b45a'); d = -d; }); txt(c, `Mechanizm ${G.rd + 1} z 2`, 18, 272, 12, '#e8dcc0', 'left', 600); rr(c, 8, 284, 324, 84, 12); c.fillStyle = 'rgba(0,0,0,.35)'; c.fill(); G.gr.forEach(g => { if (!g.on) { if (G.cur === g) { c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 14; c.shadowOffsetY = 8; } gear(c, g.x, g.y, G.cur === g ? g.r : g.r * .8, g.a, '#e8c878'); c.shadowColor = 'transparent'; c.shadowBlur = 0; c.shadowOffsetY = 0; } }); },
-    score() { return G.okk / 8 - G.er * .07; }
+    n: 'Składanie mechanizmu', time: 45, go: 'Dotknij i składaj', help: '<b>Przeciągnij koła na osie, każde do otworu swojej wielkości.</b> Jedno zostanie.',
+    init() { G.rd = 0; G.er = 0; G.okk = 0; G.ra = 0; this.mk(); },
+    mk() {
+      const TE = [7, 9, 11, 13, 15], mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(R() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; };
+      let ax = null; for (let t = 0; t < 900 && !ax; t++) {
+        const m = { x: 46, y: 80 + R() * 124, n: 10, r: 24 }, l = [m];
+        for (const n of mix(TE).slice(0, 4)) { const o = l[l.length - 1], r = n * GMOD, a = (R() - .5) * 2.7, x = o.x + Math.cos(a) * (o.r + r), y = o.y + Math.sin(a) * (o.r + r); if (x + r > 322 || y - r < 38 || y + r > 246 || l.some(q => q !== o && dst(q.x, q.y, x, y) < q.r + r + 9)) break; l.push({ x, y, n, r, g: null, th: a }); }
+        if (l.length === 5) ax = l;
+      }
+      if (!ax) { ax = [{ x: 46, y: 140, n: 10, r: 24 }]; [9, 13, 7, 11].forEach((n, i) => { const o = ax[i], a = i % 2 ? .5 : -.5, r = n * GMOD; ax.push({ x: o.x + Math.cos(a) * (o.r + r), y: o.y + Math.sin(a) * (o.r + r), n, r, g: null, th: a }); }); }
+      G.m0 = ax[0]; G.ax2 = ax.slice(1); const tr = mix(TE), sum = tr.reduce((q, n) => q + n * GMOD * 2, 0), gap = (324 - sum) / 6; let x = 8;
+      G.gr = tr.map(n => { const r = n * GMOD; x += gap + r; const g = { n, r, hx: x, hy: 326, x, y: 326, on: null, a: R() * 3 }; x += r; return g; }); G.cur = G.sel = null; G.run = 0; G.lit = 0;
+    },
+    put(g, a) {
+      if (a.n !== g.n) { G.er++; g.back = 1; G.sel = null; bad(a.x, a.y, a.n > g.n ? 'Za małe' : 'Za duże'); return; }
+      a.g = g; g.on = a; g.back = 0; g.x = a.x; g.y = a.y; G.sel = null; G.okk++; good(a.x, a.y, 1, 'Klik!');
+      if (G.ax2.every(q => q.g)) { G.run = 1; G.freeze = 1; snd(140, .6, 'sawtooth', .03, 0, 320); pop('Działa!', W / 2, 60, '#ffe39a', 26); const me = G; setTimeout(() => { if (G !== me || G.end) return; if (G.rd === 0) { G.rd = 1; G.freeze = 0; GM.gears.mk(); } else finish(); }, 1400); }
+    },
+    /* wolny otwór najbliżej miejsca upuszczenia; pasujący rozmiar ma pierwszeństwo */
+    near(g, x, y) { const f = G.ax2.filter(a => !a.g).map(a => ({ a, d: dst(a.x, a.y, x, y) })).sort((m, n) => m.d - n.d), o = f.find(q => q.a.n === g.n && q.d < q.a.r + 16) || f.find(q => q.d < Math.max(20, q.a.r * .8)); return o && o.a; },
+    down(p) {
+      if (G.run) return; let b = null, d = 1e9; G.gr.forEach(g => { if (g.on) return; const q = dst(g.x, g.y, p.x, p.y) - g.r; if (q < 14 && q < d) { d = q; b = g; } });
+      if (b) { b.back = 0; G.cur = b; G.gx = p.x; G.gy = p.y; G.mv = 0; snd(600, .04, 'triangle', .04); return; }
+      if (G.sel) { const a = this.near(G.sel, p.x, p.y); if (a) this.put(G.sel, a); else G.sel = null; }
+    },
+    move(p) { const g = G.cur; if (!g) return; if (!G.mv && dst(p.x, p.y, G.gx, G.gy) < 7) return; G.mv = 1; G.sel = null; g.x = clamp(p.x, 12, W - 12); g.y = clamp(p.y - (p.m ? 0 : 20), 12, H - 12); },
+    up() { const g = G.cur; G.cur = null; if (!g) return; if (!G.mv) { g.back = 1; G.sel = G.sel === g ? null : g; return; } const a = this.near(g, g.x, g.y); if (a) this.put(g, a); else g.back = 1; },
+    upd(dt) { G.gr.forEach(g => { if (g.back && g !== G.cur) { g.x += (g.hx - g.x) * Math.min(1, dt * 14); g.y += (g.hy - g.y) * Math.min(1, dt * 14); if (dst(g.x, g.y, g.hx, g.hy) < 1) { g.x = g.hx; g.y = g.hy; g.back = 0; } } }); G.ra += dt * (G.run ? 3.2 : .7); },
+    draw(c) {
+      bg(c, '#2b2a28', '#141312'); txt(c, `Mechanizm ${G.rd + 1} z 2`, 14, 14, 12, '#e8dcc0', 'left', 600);
+      /* płyta werku: szczotkowany metal ze śrubami */
+      rr(c, 8, 28, 324, 232, 12); c.fillStyle = grad(c, 28, 260, '#59605f', '#343a3a'); c.fill(); c.save(); c.clip(); for (let i = 0; i < 58; i++) { c.fillStyle = i % 3 ? 'rgba(255,255,255,.022)' : 'rgba(0,0,0,.07)'; c.fillRect(8, 28 + i * 4 + (i * 7 % 3), 324, 1); } c.restore(); rr(c, 8.5, 28.5, 323, 231, 12); c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 1; c.stroke();
+      [[20, 40, .5], [320, 40, 2.1], [20, 248, 1.2], [320, 248, .1]].forEach(q => { circ(c, q[0], q[1], 5, '#8d9594', '#23292a', 1); line(c, [[q[0] - Math.cos(q[2]) * 3.4, q[1] - Math.sin(q[2]) * 3.4], [q[0] + Math.cos(q[2]) * 3.4, q[1] + Math.sin(q[2]) * 3.4]], '#23292a', 1.4); });
+      const act = G.cur && G.mv ? G.cur : G.sel, hot = G.cur && G.mv ? this.near(G.cur, G.cur.x, G.cur.y) : null;
+      G.ax2.forEach(a => { if (a.g) return; circ(c, a.x, a.y, a.r, 'rgba(0,0,0,.34)', a === hot ? '#f1cf7c' : act ? 'rgba(255,240,205,.75)' : 'rgba(255,240,205,.4)', a === hot ? 3 : 1.5); circ(c, a.x, a.y, 4, '#c3cacb', '#1b2020', 1.2); });
+      /* ruch idzie od koła napędowego po kolei, dopóki łańcuch jest cały */
+      let o = G.m0, f = G.ra, live = true; const sh = (b, y) => { c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = b * G.k; c.shadowOffsetY = y * G.k; };
+      sh(4, 2); gear(c, o.x, o.y, o.n, f, STEEL);
+      G.ax2.forEach(a => { const ph = (a.th - f) * o.n, k = a.th + Math.PI - (Math.PI - ph) / a.n; if (!a.g) live = false; if (a.g) { if (live) { f = k; a.g.a = f; } sh(4, 2); gear(c, a.x, a.y, a.n, a.g.a, BRASS); } o = a; });
+      c.shadowColor = 'transparent';
+      rr(c, 8, 268, 324, 104, 12); c.fillStyle = '#0e0d0c'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.08)'; c.lineWidth = 1; c.stroke(); txt(c, 'Części', 18, 279, 10.5, '#a89f8e', 'left', 600);
+      G.gr.filter(g => !g.on && g !== G.cur).concat(G.cur ? [G.cur] : []).forEach(g => { if (g === G.sel) circ(c, g.x, g.y, g.r + 5, null, '#f1cf7c', 2); if (g === G.cur) sh(12, 8); else sh(3, 2); gear(c, g.x, g.y, g.n, g.a, BRASS); c.shadowColor = 'transparent'; }); c.shadowBlur = 0; c.shadowOffsetY = 0;
+    },
+    score() { return G.okk / 8 - G.er * .05; }
   };
   GM.wash = {
     time: 24, go: 'Dotknij i czyść', n() { return ['jewelry', 'goldsilver', 'coins', 'watches', 'luxury'].includes(G.it.cat) ? 'Czyszczenie na błysk' : 'Myjka ciśnieniowa'; }, help: 'Najpierw zmyj błoto, potem <b>doczyść rdzę i osad</b>. Zostaw przedmiot lśniący, bez jednej plamki.',
@@ -12679,7 +12734,7 @@ ${A ? `<div class="g2v"><button class="o" data-a="g2v" data-v="0">Oryginał</but
   };
   const _sc = wsScore; wsScore = function () { if (WS && /^g2/.test(WS.kind)) return WS.g2q || 0; return _sc.apply(this, arguments); };
   const _wh = wsHTML; wsHTML = function () { if (WS && !WS.done && /^g2/.test(WS.kind)) return G && alive() ? g2HTML() : '<div class="ov"></div>'; return _wh.apply(this, arguments); };
-  const _r = render; render = function () { const x = _r.apply(this, arguments); if (G && !alive()) { G = null; cancelAnimationFrame(raf); } else if (G) bind(); return x; };
+  const _r = render; render = function () { const old = $id('g2c'), g0 = G, x = _r.apply(this, arguments), nw = $id('g2c'); if (G && G === g0 && old && old._g === G && nw && nw !== old) nw.replaceWith(old); if (G && !alive()) { G = null; cancelAnimationFrame(raf); } else if (G) bind(); return x; };
   window.g2state = () => G; window.g2start = start; window.g2finish = finish;
 })();
 </script>
