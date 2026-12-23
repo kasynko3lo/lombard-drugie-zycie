@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="0520de79f0">
+<meta name="build" content="ee3330b0b2">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -4385,10 +4385,6 @@ ${upT === 'postepy' ? `${questsPageHTML()}
 <p class="hint left">Każdy nowy model, który kupisz, trafia do katalogu. Za komplet w kategorii dostaniesz nagrodę.</p>
 ${catalogHTML()}
 ${rankHTMLBox()}${achPageHTML()}
-<h2 class="sec">Finanse</h2>
-<div class="card fin"><div class="finr"><div><small>Gotówka</small><b>${fmt(S.money)}</b></div><div><small>Dług w banku</small><b class="${S.debt ? 'bad' : ''}">${fmt(S.debt)}</b></div></div>
-<div class="btns">${S.debt ? `<button class="btn alt sm" data-a="repay" ${S.money > 0 ? '' : 'disabled'}>Spłać ${fmt(Math.min(S.debt, Math.max(0, S.money)))}</button>` : ''}<button class="btn ghost sm" data-a="loan" ${S.debt >= 6000 ? 'disabled' : ''}>Pożycz 2 000 zł</button></div>
-<small class="fine">Pożyczka: dostajesz 2 000 zł, oddajesz 2 400 zł.</small></div>
 <h2 class="sec">Statystyki</h2>
 <div class="stats card">${[['Zastawy (wykupione)', (S.stats.pawns || 0) + ' (' + (S.stats.redeemed || 0) + ')'], ['Zlecenia', S.stats.quests || 0], ['Cele dnia', S.stats.goals || 0], ['Katalog', Object.keys(S.seen || {}).length + ' modeli'], ['Kupione', S.stats.bought], ['Sprzedane', S.stats.sold], ['Łączny zysk', fmt(S.stats.profit)], ['Najlepszy dzień', fmt(S.best)], ['Jackpoty', S.stats.jackpots], ['Kupione podróbki', S.stats.fakes]].map(([a, b]) => `<div><small><i class="se">${UP_EMOJI[a] || ''}</i>${a}</small><b>${b}</b></div>`).join('')}</div>` : ''}</div>`;
 }
@@ -4427,7 +4423,7 @@ ${r.pawn ? `<p class="note">${icon('lock')} Pożyczka pod zastaw. Wykup do dnia 
 <div class="tot ${s.net >= 0 ? 'good' : 'bad'}"><span>Wynik dnia</span><b>${s.net >= 0 ? '+' : '−'}${fmt(Math.abs(s.net))}</b></div></div>
 <p class="sumx">Zarobek to cena sprzedaży minus to, ile sam zapłaciłeś za te rzeczy. Towar, który jeszcze leży, nie obniża wyniku.</p>
 <div class="sumg"><div><small>W kasie</small><b>${fmt(S.money)}</b></div><div><small>Na półkach</small><b>${S.shelf.length} szt.</b></div>${S.goal ? `<div class="${S.goal.done ? 'ok' : ''}"><small>Cel dnia</small><b>${S.goal.done ? 'Wykonany' : 'Nie tym razem'}</b></div>` : ''}</div>
-${S.money < 300 ? `<p class="note bad">Mało gotówki. Sprzedaj coś hurtownikowi albo weź pożyczkę w zakładce Rozwój.</p>` : ''}
+${S.money < 300 ? `<p class="note bad">Mało gotówki. Sprzedaj coś hurtownikowi albo zajrzyj do banku w laptopie.</p>` : ''}
 ${summaryBtn(s)}</div></div>`;
   }
   if (ui.eventCard) { const e = ui.eventCard; return `<div class="ov"><div class="card modal ev ${e.bad ? 'bad' : ''}"><div class="evic">${icon(e.ic)}</div><h2>${esc(e.t)}</h2><p>${esc(e.d)}</p><button class="btn main lg" data-a="closeEv">Rozumiem</button></div></div>`; }
@@ -6573,7 +6569,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.canc
 document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '0520de79f0';
+const BUILD = 'ee3330b0b2';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -8216,10 +8212,11 @@ function invAdd(kind, amt, due) { const b = bInit(); const k = INV_KIND[kind]; b
   ladaHTML = function () { const h = _lada.apply(this, arguments); return S.cust || S.tut < 3 ? h : h.replace('<button class="howbtn"', lapEntryHTML(true) + '<button class="howbtn"'); };
 })();
 
+const webPack = () => ((S.web && S.web.orders) || []).filter(o => o.st === 'pack').length;
 function lapEntryHTML(small) {
   const u = unpaid(), late = u.some(i => i.late), b = bInit(), low = b.sup.paper <= 5 || b.sup.ink <= 5;
-  const sub = u.length ? `${u.length} ${u.length === 1 ? 'faktura' : 'faktur'} do zapłaty${late ? ' · PO TERMINIE' : ''}` : low ? 'Kończą się materiały do drukarki' : 'Bank, faktury, podatki, drukarka';
-  return `<button class="lapentry ${small ? 'sm' : ''} ${late ? 'late' : u.length || low ? 'warn' : ''}" data-a="lapOpen"><span class="lpi">💻</span><span><b>Laptop firmowy</b><small>${sub}</small></span>${u.length ? `<em>${u.length}</em>` : ''}</button>`;
+  const wp = webPack(), sub = wp ? `Sprzedajemy.pl: ${wp} ${wp === 1 ? 'paczka' : wp % 10 > 1 && wp % 10 < 5 && (wp % 100 < 12 || wp % 100 > 14) ? 'paczki' : 'paczek'} do wysłania` : u.length ? `${u.length} ${u.length === 1 ? 'faktura' : 'faktur'} do zapłaty${late ? ' · PO TERMINIE' : ''}` : low ? 'Kończą się materiały do drukarki' : 'Bank, faktury, podatki, drukarka';
+  return `<button class="lapentry ${small ? 'sm' : ''} ${late ? 'late' : u.length || low || wp ? 'warn' : ''}" data-a="lapOpen"><span class="lpi">💻</span><span><b>Laptop firmowy</b><small>${sub}</small></span>${u.length + wp ? `<em>${u.length + wp}</em>` : ''}</button>`;
 }
 
 const LAPPS = [
@@ -8241,7 +8238,7 @@ function lapHTML() {
   const apps = LAPPS;
   const active = app !== 'home' ? (LAPPS.find(a => a[0] === app) || [, ''])[1] : 'Pulpit';
   const bar = `<div class="lbar"><span class="lbl"><b class="logo">◉</b><b>${esc(active)}</b><i>Plik</i><i>Edycja</i><i>Widok</i><i>Okno</i></span><span class="lbr">${SI.wifi(!b.off.net)}${SI.bat()}<span>${dn} ${d.getDate()} ${mn}</span><b>${clock()}</b></span></div>`;
-  const badge = id => id === 'inv' && u.length ? `<em>${u.length}</em>` : id === 'prn' && (b.sup.paper <= 5 || b.sup.ink <= 5) ? '<em>!</em>' : '';
+  const badge = id => id === 'inv' && u.length ? `<em>${u.length}</em>` : id === 'web' && webPack() ? `<em>${webPack()}</em>` : id === 'prn' && (b.sup.paper <= 5 || b.sup.ink <= 5) ? '<em>!</em>' : '';
   const fx = ui.lapFx || {};
   const dock = `<div class="ldock">${apps.map(a => `<button class="ldi ${app === a[0] ? 'on' : ''} ${fx.bounce === a[0] ? 'bounce' : ''}" data-a="lapApp" data-v="${a[0]}" title="${a[1]}">${lapIco(a)}${badge(a[0])}<small>${a[1]}</small></button>`).join('')}</div>`;
   const notes = [b.off.power ? ['⚡', 'Odcięty prąd', 'Mniej klientów, dopóki nie zapłacisz faktury za energię.'] : null, b.off.net ? ['🌐', 'Brak internetu', 'Nie sprawdzisz cen w sieci – opłać NetOsiedle.'] : null, b.taxLate ? ['🏛️', 'Podatek po terminie', 'Spodziewaj się kontroli skarbowej.'] : null, u.length && !u.some(i => i.late) ? ['🧾', 'Nowe faktury', `${u.length} do zapłaty w programie Faktury.`] : null].filter(Boolean);
@@ -8265,7 +8262,7 @@ function lapWin(app) {
   else if (app === 'bank') {
     const ops = (S.blog || []).slice().reverse().slice(0, 14);
     c = `<div class="bk"><div class="bkcard"><small>Bank Lombardowy 24 · rachunek firmowy</small><code>${b.acct}</code><span>Dostępne środki</span><b class="${(ui.lapFx || {}).win === 'bank' ? 'count' : ''}" data-to="${Math.round(S.money)}">${fmt(S.money)}</b>${S.debt ? `<small class="debt">Kredyt do spłaty: ${fmt(S.debt)}</small>` : ''}</div>
-<div class="bkbtns"><button class="btn alt" data-a="lapApp" data-v="inv">🧾 Zapłać faktury${unpaid().length ? ' (' + unpaid().length + ')' : ''}</button>${S.debt && !coopL() ? `<button class="btn ghost" data-a="lapRepay">Spłać kredyt</button>` : ''}</div>
+<div class="bkbtns"><button class="btn alt" data-a="lapApp" data-v="inv">🧾 Zapłać faktury${unpaid().length ? ' (' + unpaid().length + ')' : ''}</button>${S.debt ? `<button class="btn ghost" data-a="lapRepay">Spłać kredyt</button>` : ''}</div>
 <h4>Ostatnie operacje</h4><div class="bkops">${ops.length ? ops.map(o => `<div><span><small>Dzień ${o.d} · ${o.h}</small>${esc(o.t)}</span><b class="${o.a < 0 ? 'neg' : 'plus'}">${o.a < 0 ? '−' : '+'}${fmt(Math.abs(o.a))}</b></div>`).join('') : '<p class="hint">Brak operacji. Pojawią się po pierwszych transakcjach.</p>'}</div></div>`;
   } else if (app === 'inv') {
     const list = b.inv.slice().reverse();
@@ -10767,7 +10764,7 @@ ${ks.map(k => { const e = P2[k], pr = nice(e.v * demand(k) * .9); return `<div c
     if (ev.length && !ui.eventCard) toast('Brak środków na ratę kredytu! Druga zaległość to windykacja.', 'bad');
   }
   function loansHTML() {
-    if (coop()) return `<div class="lnsec"><h4>Kredyty</h4><p class="hint">W grze z ekipą kredyty bierze się głosowaniem w zakładce Rozwój.</p></div>`;
+    if (coop()) return `<div class="lnsec"><h4>Kredyty</h4><p class="hint">Pożyczka 2 000 zł, do oddania 2 400 zł. Najpierw głosuje ekipa.</p><button class="btn alt wide" data-a="loan" ${S.debt >= 6000 ? 'disabled' : ''}>Pożycz 2 000 zł</button></div>`;
     const act = L().map(k => `<div class="lnact ${k.late ? 'late' : ''}"><b>${k.n}: ${fmt(k.total - k.paid)} do spłaty</b><small>Rata ${fmt(k.inst)} pobierana co rano · zostało ${k.left} ${k.left === 1 ? 'rata' : k.left < 5 ? 'raty' : 'rat'}${k.late ? ' · ZALEGŁOŚĆ – kolejna to windykacja!' : ''}</small><div class="bar"><i style="width:${k.paid / k.total * 100}%"></i></div><button data-a="lnPayoff" data-v="${k.id}">Spłać całość teraz (−3%): ${fmt(nice((k.total - k.paid) * .97))}</button></div>`).join('');
     return `<div class="lnsec"><h4>Kredyty dla firm</h4>${act}<div class="lnoff">${offers().map((o, i) => { const tot = nice(o[0] * (1 + o[2])); return `<div><span><b>${fmt(o[0])}</b><small>${o[3]} · ${o[1]} rat po ${fmt(Math.ceil(tot / o[1]))} · razem ${fmt(tot)} (koszt ${Math.round(o[2] * 100)}%)</small></span><button data-a="lnTake" data-v="${i}" ${L().length >= 2 ? 'disabled' : ''}>Weź</button></div>`; }).join('')}</div>
 <p class="hint">Raty schodzą automatycznie każdego ranka. Dwie nieopłacone raty z rzędu oznaczają wizytę windykatora, który zabiera towar z półek.</p></div>`;
@@ -11078,7 +11075,7 @@ ${B.cams ? `<button class="btn main wide" data-a="biCam">📹 Obejrzyj nagranie 
       else if (o.st === 'sent' && S.day > o.sent) {
         if (o.brk && !o.brkd) { o.brkd = 1; if (rnd() < o.brk) { const w = nice(o.price * .3); if (o.ins) toast('Sprzedajemy.pl: towar uszkodził się w drodze, ale ubezpieczenie pokryło ' + fmt(w), 'gold'); else { o.price -= w; toast('Sprzedajemy.pl: za mało folii, towar uszkodził się w drodze. Kupujący dostał zwrot ' + fmt(w), 'bad'); } } }
         if (!o.ins && rnd() < .1) { o.st = 'scam'; toast('Sprzedajemy.pl: ' + o.buyer + ' twierdzi, że paczka nie doszła. Bez ubezpieczenia platforma zwróciła mu pieniądze.', 'bad'); }
-        else { o.st = 'done'; S.money += o.price; S.dayLog.earned += o.price; const prof = o.price - (o.it.paid || 0); S.stats.sold++; S.stats.profit += prof; S.dayLog.profit += prof; gainXP(Math.max(10, prof * .6)); toast('Sprzedajemy.pl: wypłata ' + fmt(o.price) + ' za ' + itemName(o.it), 'good'); if (typeof qEvent === 'function') qEvent('sell', { prof }); }
+        else { o.st = 'done'; S.money += o.price; S.dayLog.earned += o.price; const prof = o.price - (o.it.paid || 0); S.stats.sold++; S.stats.profit += prof; S.dayLog.profit += prof; gainXP(Math.max(10, prof * .6)); if (typeof FIN !== 'undefined') FIN.flush(); blog('Sprzedaż online: ' + itemName(o.it), o.price); toast('Sprzedajemy.pl: wypłata ' + fmt(o.price) + ' za ' + itemName(o.it), 'good'); if (typeof qEvent === 'function') qEvent('sell', { prof }); }
       } else if (o.st === 'pack' && S.day - o.day >= 2) { o.st = 'cancel'; S.shelf.unshift(o.it); S.rep = clamp((S.rep || 0) - 2, 0, 100); toast('Sprzedajemy.pl: nie wysłałeś paczki na czas – zamówienie anulowane, reputacja −2', 'bad'); }
     });
     w.orders = w.orders.filter(o => !(['done', 'scam', 'cancel'].includes(o.st) && S.day - (o.sent || o.day) > 3));
@@ -11095,7 +11092,7 @@ ${B.cams ? `<button class="btn main wide" data-a="biCam">📹 Obejrzyj nagranie 
 <h4 style="margin:8px 2px 0;font:700 14px var(--bd)">Wystaw z półki</h4>
 ${can.length ? can.map(it => { const mv = marketVal(it) * onlineBoost(it.cat); return `<div class="wbit"><span class="art">${itemArt(it, 'wc' + it.uid)}</span><span><b>${esc(itemName(it))}</b><small>Kupione za ${fmt(it.paid)} · online ~${fmt(Math.round(mv))}${onlineBoost(it.cat) > 1 ? ' · kolekcjonerzy płacą więcej' : ''}</small></span><span class="wbprice">${[[1, 'Rynek'], [1.15, '+15%'], [1.3, '+30%']].map(([f, n]) => `<button ${f > 1 ? 'class="w2"' : ''} data-a="wbList" data-v="${it.uid}:${f}">${n} ${fmt(nice(mv * f))}</button>`).join('')}</span></div>`; }).join('') : '<div class="wbempty">Wszystko z półek jest już wystawione.</div>'}`;
     } else if (tab === 'orders') {
-      body = w.orders.length ? w.orders.map(o => `<div class="wbit"><span class="art">${itemArt(o.it, 'wo' + o.id)}</span><span><b>${esc(itemName(o.it))}</b><small>Kupujący: ${esc(o.buyer)} · ${fmt(o.price)}</small><small>${o.st === 'pack' ? 'Czeka na wysyłkę (masz 2 dni)' : o.st === 'sent' ? 'W drodze' + (o.ins ? ' · ubezpieczona' : '') : o.st === 'done' ? 'Odebrana – pieniądze na koncie' : o.st === 'scam' ? 'Kupujący wyłudził zwrot' : 'Anulowane'}</small></span>
+      body = w.orders.length ? w.orders.map(o => `<div class="wbit"><span class="art">${itemArt(o.it, 'wo' + o.id)}</span><span><b>${esc(itemName(o.it))}</b><small>Kupujący: ${esc(o.buyer)} · ${fmt(o.price)}</small><small>${o.st === 'pack' ? 'Czeka na wysyłkę (masz 2 dni)' : o.st === 'sent' ? 'W drodze' + (o.ins ? ' · ubezpieczona' : '') : o.st === 'done' ? 'Odebrana – pieniądze na koncie' : o.st === 'scam' ? 'Kupujący wyłudził zwrot' : 'Anulowane'}</small>${['pack', 'sent', 'done'].includes(o.st) ? `<span class="bnfst">${['Kupione', 'Wysłane', 'Przelew'].map((n, i) => `<i class="${i <= ['pack', 'sent', 'done'].indexOf(o.st) ? 'on' : ''}">${n}</i>`).join('')}</span>` : ''}</span>
 ${o.st === 'pack' ? `<span class="wbacts"><button data-a="wbShip" data-v="${o.id}:1">Wyślij z ubezp. (${fmt(SHIP + INS)})</button><button class="w2" data-a="wbShip" data-v="${o.id}:0">Bez ubezp. (${fmt(SHIP)})</button></span>` : `<span class="pr">${fmt(o.price)}</span>`}</div>`).join('') : '<div class="wbempty">Brak zamówień.</div>';
     } else {
       body = w.msgs.length ? w.msgs.slice(0, 15).map(m => { const it = S.shelf.find(x => x.uid === m.uid) || (W().orders.find(o => o.it.uid === m.uid) || {}).it;
@@ -14120,6 +14117,56 @@ input[type=range]::-webkit-slider-thumb { transition: transform .22s cubic-bezie
       if (ui.levelUp !== lv) { lv = ui.levelUp; if (lv && !fast()) { const me = lv; setTimeout(() => { if (ui.levelUp === me) confetti(110); }, 180); const b = document.querySelector('.lvup .badge b'); if (b && !calm()) { b.textContent = me.l - 1; setTimeout(() => { const q = document.querySelector('.lvup .badge b'); if (!q || ui.levelUp !== me) return; q.textContent = me.l; q.animate([{ transform: 'scale(1.9)', opacity: 0 }, { transform: 'scale(.92)', opacity: 1, offset: .6 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' }); const r = q.getBoundingClientRect(); sparks(r.left + r.width / 2, r.top + r.height / 2, '#ffd95c', 40, 380); if (snd()) tone(140, .16, 'sine', .14, 0, 60); }, 720); } } }
     } catch (e) { } return o; };
   window.GLM = { land, profit, confetti, sparks, get n() { return P.length; } };
+})();
+</script>
+<style>
+/* ===== Powiadomienia z telefonu i przelewy ===== */
+.bnf { position: fixed; z-index: 95; left: 50%; top: calc(10px + env(safe-area-inset-top, 0px)); width: min(400px, calc(100% - 20px)); display: grid; grid-template-columns: minmax(0, 1fr) 62px; gap: 2px 12px; padding: 12px 14px; border: 0; border-radius: 22px; text-align: left; color: #14181d; background: rgba(248, 249, 251, .97); box-shadow: 0 16px 44px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .5); transform: translateX(-50%); touch-action: none; cursor: pointer; }
+.bnf .bnh { grid-column: 1 / -1; display: flex; align-items: center; gap: 7px; margin-bottom: 4px; font: 600 12.5px/1 var(--bd); color: #59636e; } .bnf .bnh > span:nth-child(2) { flex: 1; } .bnf .bni { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; background: linear-gradient(135deg, #e65c00, #ff8a3a); } .bnf.bank .bni { background: linear-gradient(135deg, #0b4a3a, #1aa070); } .bnf .bni svg { width: 17px; height: 17px; }
+.bnf .bnt { font: 700 16px/1.25 var(--bd); } .bnf .bnd { margin-top: 2px; font: 400 14px/1.35 var(--bd); color: #38424d; overflow-wrap: anywhere; } .bnf .bnp { margin-top: 5px; font: 800 23px/1.1 var(--bd); letter-spacing: -.4px; font-variant-numeric: tabular-nums; color: #0d7a4f; } .bnf .bnc { margin-top: 5px; font: 700 13px/1.2 var(--bd); color: #c94f00; } .bnf.bank .bnc { color: #0d7a4f; }
+.bnf .bna { width: 62px; height: 62px; align-self: center; border-radius: 14px; display: grid; place-items: center; background: #e7eaee; } .bnf .bna .art { width: 54px; height: 54px; } .bnf .bna.em { font-size: 32px; background: #dcf5e8; }
+.bnfst { display: flex; gap: 4px; margin-top: 6px; } .bnfst i { flex: 1; padding-top: 6px; border-top: 4px solid #dfe3e8; font: 600 11px/1.1 var(--bd); color: #6a7480; } .bnfst i.on { border-color: #14b07a; color: #0d7a4f; }
+.trf { grid-column: 1 / -1; display: grid; grid-template-columns: 64px minmax(0, 1fr) 64px; align-items: start; margin-top: 12px; text-align: center; } .trf .tp { font: 600 11.5px/1.2 var(--bd); color: #45505b; overflow-wrap: anywhere; } .trf .tp i { display: grid; place-items: center; width: 50px; height: 50px; margin: 0 auto 5px; border-radius: 50%; font: normal 24px/1 var(--bd); background: linear-gradient(135deg, #0b4a3a, #1aa070); box-shadow: 0 4px 12px rgba(18, 122, 90, .35); } .trf .tp:last-child i { background: #e2e6eb; box-shadow: none; transition: background .3s; } .trf.ok .tp:last-child i { background: #c6f1dc; animation: bnfHit .5s cubic-bezier(.2, 1.7, .4, 1); } @keyframes bnfHit { from { transform: scale(.7); } }
+.trf .tl { position: relative; height: 50px; } .trf .tl::before { content: ''; position: absolute; left: 0; right: 0; top: 23px; height: 4px; border-radius: 2px; background: #dfe3e8; } .trf .tl::after { content: ''; position: absolute; left: 0; top: 23px; width: 100%; height: 4px; border-radius: 2px; background: #14b07a; transform-origin: 0 0; animation: bnfLine 1.25s cubic-bezier(.4, 0, .3, 1) both; } .trf.ok .tl::after { animation: none; } @keyframes bnfLine { from { transform: scaleX(0); } }
+.trf .tl u { position: absolute; z-index: 1; top: 14px; left: 0; width: 34px; height: 21px; border-radius: 3px; background: linear-gradient(135deg, #7fd3a4, #3a9c6c); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .5), 0 3px 7px rgba(0, 0, 0, .25); animation: bnfFly .72s cubic-bezier(.45, .05, .4, 1) infinite both; } .trf .tl u:nth-child(2) { animation-delay: .24s; } .trf .tl u:nth-child(3) { animation-delay: .48s; } @keyframes bnfFly { 0% { left: -6px; opacity: 0; transform: rotate(-9deg) scale(.7); } 22% { opacity: 1; } 50% { transform: translateY(-9px) rotate(5deg); } 80% { opacity: 1; } 100% { left: calc(100% - 28px); opacity: 0; transform: rotate(0) scale(.6); } } .trf.ok .tl u { display: none; }
+.trf .tk { position: absolute; z-index: 1; left: 50%; top: 6px; width: 38px; height: 38px; margin-left: -19px; border-radius: 50%; display: none; place-items: center; background: #14b07a; box-shadow: 0 5px 14px rgba(20, 176, 122, .5); } .trf.ok .tk { display: grid; animation: bnfHit .5s cubic-bezier(.2, 1.7, .4, 1); } .trf .tk svg { width: 22px; height: 22px; } .trf .tk path { stroke-dasharray: 24; animation: bnfTick .35s .15s ease-out both; } @keyframes bnfTick { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+.trf .ts { grid-column: 1 / -1; margin-top: 8px; font: 700 14px/1.2 var(--bd); color: #45505b; } .trf.ok .ts { color: #0d7a4f; }
+.trfo { position: fixed; z-index: 96; left: 50%; top: 50%; width: min(330px, calc(100% - 40px)); padding: 18px 18px 16px; border-radius: 24px; text-align: center; pointer-events: none; color: #14181d; background: #fff; box-shadow: 0 22px 60px rgba(0, 0, 0, .6); animation: bnfCard 2.3s cubic-bezier(.2, 1.3, .35, 1) both; } @keyframes bnfCard { 0% { transform: translate(-50%, -50%) scale(.7); opacity: 0; } 14%, 88% { transform: translate(-50%, -50%); opacity: 1; } 100% { transform: translate(-50%, -62%); opacity: 0; } } .trfo .ta { font: 800 32px/1.1 var(--bd); letter-spacing: -.8px; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .trf .tl u, .trf .tl::after, .trf .tk path, .trf .tk, .trf .tp i { animation: none !important; } }
+</style>
+<script>
+/* ===== Powiadomienia z telefonu i przelewy ===== */
+(function () {
+  const calm = PAY.calm, snd = () => AC && S.set.snd, BAG = '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11H6.2z" fill="#fff"/><path d="M9 8a3 3 0 0 1 6 0" fill="none" stroke="#fff" stroke-width="1.8"/></svg>', BANK = '<svg viewBox="0 0 24 24"><path d="M3 9l9-5 9 5z" fill="#fff"/><path d="M6 11v6M10 11v6M14 11v6M18 11v6M4 19h16" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>';
+  function open(app) { if (app === 'web') ui.wbTab = 'orders'; if (!ui.lap) { bInit(); ui.lap = app; ui.lapDrawn = false; ui.lapBooted = true; lapFx({ win: app }, 1000); sfx('tick'); render(); ui.lapDrawn = true; if (app === 'bank') lapCount(); } else if (ui.lap !== app) ACT.lapApp(app); else render(); }
+  const ov = () => !!document.querySelector('.ov') && !ui.lap;
+  const Q = []; let el = null, wait = 0;
+  function next() {
+    clearTimeout(wait); if (el || !Q.length) return; if (document.hidden || ov() || document.querySelector('.glmm, .glmp, .trfo')) { wait = setTimeout(next, 350); return; }
+    const n = Q.shift(), e = el = document.createElement('button'), T = 'translateX(-50%) ', sg = n.app === 'bank' ? '+' : ''; e.type = 'button'; e.className = 'bnf ' + (n.app === 'bank' ? 'bank' : ''); e.setAttribute('aria-label', `${n.t}: ${n.d}`);
+    e.innerHTML = `<span class="bnh"><span class="bni">${n.app === 'bank' ? BANK : BAG}</span><span>${n.app === 'bank' ? 'Bank Lombardowy 24' : 'Sprzedajemy.pl'}</span><span>teraz</span></span><span><span class="bnt" style="display:block">${esc(n.t)}</span><span class="bnd" style="display:block">${esc(n.d)}</span><span class="bnp" style="display:block">${sg}${fmt(n.v)}</span><span class="bnc" style="display:block">${n.app === 'bank' ? 'Pokaż konto' : 'Spakuj i wyślij'} ›</span></span><span class="bna ${n.it ? '' : 'em'}">${n.it ? itemArt(n.it, 'nf' + n.it.uid) : '💸'}</span>`;
+    document.body.append(e); if (snd()) { n.app === 'bank' ? [0, 4, 7].forEach((d, i) => PAY.bar(d, .06, i * .1)) : [7, 4, 9].forEach((d, i) => PAY.bar(d, .07, i * .13)); } try { navigator.vibrate && navigator.vibrate([25, 60, 25]); } catch (x) { }
+    if (!calm()) { e.animate([{ transform: T + 'translateY(-150%) scale(.94)' }, { transform: T }], { duration: 560, easing: 'cubic-bezier(.2,1.25,.35,1)' }); const p = e.querySelector('.bnp'); let t0 = 0; const f = t => { t0 = t0 || t; const q = clamp((t - t0 - 250) / 700, 0, 1); p.textContent = sg + fmt(Math.round(n.v * (1 - Math.pow(1 - q, 3)))); if (q < 1 && p.isConnected) requestAnimationFrame(f); }; requestAnimationFrame(f); setTimeout(() => { if (!e.isConnected) return; const b = e.querySelector('.bna').getBoundingClientRect(); GLM.sparks(b.left + b.width / 2, b.top + b.height / 2, n.app === 'bank' ? '#3fd68a' : '#ff9f3d', 20, 230); }, 520); }
+    let gone = false, y0 = null, dy = 0; const bye = () => { if (gone) return; gone = true; clearTimeout(tm); const d = () => { e.remove(); el = null; setTimeout(next, 250); }; if (calm()) return d(); e.animate([{ transform: T + `translateY(${dy}px)` }, { transform: T + 'translateY(-160%)' }], { duration: 260, easing: 'ease-in', fill: 'forwards' }).onfinish = d; }, tm = setTimeout(bye, 5200);
+    e.addEventListener('pointerdown', x => { y0 = x.clientY; try { e.setPointerCapture(x.pointerId); } catch (z) { } }); e.addEventListener('pointermove', x => { if (y0 == null || gone) return; dy = Math.min(8, x.clientY - y0); e.style.transform = T + `translateY(${dy}px)`; }); ['pointerup', 'pointercancel'].forEach(k => e.addEventListener(k, () => { y0 = null; if (dy < -24) bye(); else { dy = 0; e.style.transform = ''; } }));
+    e.addEventListener('click', x => { x.stopPropagation(); if (gone) return; bye(); if (!ov()) open(n.app); }); }
+  const push = n => { Q.push(n); setTimeout(next, 120); };
+
+  /* przelew: banknoty lecą między kontami, na końcu zielony znaczek */
+  const trf = (ic, to, ok, txt) => `<span class="trf ${ok ? 'ok' : ''}"><span class="tp"><i>🏦</i>Twój lombard</span><span class="tl"><u></u><u></u><u></u><span class="tk"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span><span class="tp"><i>${ic}</i>${esc(to)}</span><span class="ts">${txt}</span></span>`;
+  const swish = () => { if (snd()) [0, 1, 2].forEach(i => PAY.bar(i * 2, .035, .1 + i * .24)); }, ding = () => { if (snd()) { PAY.bar(4, .055); PAY.bar(9, .055, .1); } };
+  function sent(v, who) { document.querySelectorAll('.trfo').forEach(x => x.remove()); const e = document.createElement('div'); e.className = 'trfo'; e.setAttribute('role', 'status'); e.innerHTML = `<div class="ta">−${v}</div>${trf('🏢', who, false, 'Wysyłam przelew…')}`; document.body.append(e); swish(); setTimeout(() => { const t = e.querySelector('.trf'); if (!t) return; t.classList.add('ok'); t.querySelector('.ts').textContent = 'Przelew wysłany'; ding(); const b = t.querySelector('.tk').getBoundingClientRect(); GLM.sparks(b.left + b.width / 2, b.top + b.height / 2, '#3fd68a', 26, 260); }, 1200); setTimeout(() => e.remove(), 2300); }
+  const _c = ctrHTML; ctrHTML = function () { const k = ui.ctr, h = _c.apply(this, arguments); return k && k.step === 'pay' && k.tx && S.cust ? h.replace(/<div class="txp">[\s\S]*?<\/div><p class="txs">[\s\S]*?<\/p>/, () => trf('👤', S.cust.name || 'Klient', k.tx === 2, k.tx === 2 ? 'Przelew wysłany' : 'Bank potwierdza przelew…')) : h; };
+  const _x = ACT.ctrTx; ACT.ctrTx = function () { const k = ui.ctr; if (k && !k.tx && !fastOn()) { swish(); setTimeout(() => { if (ui.ctr !== k || k.tx !== 2) return; const b = document.querySelector('.trf .tk'); if (b) { const r = b.getBoundingClientRect(); GLM.sparks(r.left + r.width / 2, r.top + r.height / 2, '#3fd68a', 26, 260); } }, 1450); } return _x.apply(this, arguments); };
+
+  /* kto kupił i kto zapłacił */
+  const _t = toast; toast = function (t, k) {
+    const O = (S.web && S.web.orders) || [];
+    if (/^🛒 Sprzedajemy\.pl: /.test(t) && O[0] && O[0].st === 'pack') { const o = O[0]; push({ app: 'web', t: 'Sprzedane!', d: `${o.buyer} kupuje: ${itemName(o.it)}`, v: o.price, it: o.it }); return; }
+    if (/^Sprzedajemy\.pl: wypłata /.test(t)) { const o = O.find(x => x.st === 'done' && !x.nt); if (o) { o.nt = 1; const q = Q.find(x => x.app === 'bank'); if (q) { q.v += o.price; q.n++; q.it = null; q.t = `Przelewy przychodzące: ${q.n}`; q.d = 'Za rzeczy sprzedane na Sprzedajemy.pl'; } else push({ app: 'bank', n: 1, t: 'Przelew przychodzący', d: `Od: ${o.buyer}. Za: ${itemName(o.it)}`, v: o.price, it: o.it }); return; } }
+    const m = /^Przelew wysłany: (.+?) → (.+)$/.exec(t); if (m && !fastOn() && !calm()) { sent(m[1], m[2]); return; }
+    return _t.apply(this, arguments); };
+  window.BNF = { push, get n() { return Q.length; } };
 })();
 </script>
 <script>bootEnd();</script>
