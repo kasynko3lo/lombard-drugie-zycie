@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="302357e317">
+<meta name="build" content="2a7666a378">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -3623,7 +3623,7 @@ function buy(price) {
   const stamp = it.fake ? ['PODRÓBKA', 'bad'] : it.stolen ? ['KRADZIONE', 'bad'] : ratio >= 3 ? ['JACKPOT', 'gold'] : ratio >= 1.4 ? ['OKAZJA', 'good'] : ratio >= 1 ? ['UCZCIWIE', 'ok'] : ['PRZEPŁACONE', 'bad'];
   if (it.fake) S.stats.fakes++; if (stamp[0] === 'JACKPOT') S.stats.jackpots++;
   goalAdd('buy'); if (stamp[0] === 'JACKPOT' || stamp[0] === 'OKAZJA') goalAdd('deal'); logSeen(it); qEvent('buy', { it, price, tv });
-  setTimeout(() => { if (stamp[1] === 'gold') coinBurst(12); if (stamp[1] === 'bad') shake(); }, 500);
+  setTimeout(() => { if (JUI.wait()) return; if (stamp[1] === 'gold') coinBurst(12); if (stamp[1] === 'bad') shake(); }, 500);
   ui.reveal = { it, price, tv, stamp };
   netLog(stamp[0] === 'JACKPOT' ? 'jackpot' : 'buy', 'kupił(a) ' + itemName(it) + ' za ' + fmt(price) + (stamp[0] === 'JACKPOT' ? ' – JACKPOT! Warte ' + fmt(tv) : stamp[1] === 'bad' ? ' (' + stamp[0].toLowerCase() + ')' : ''));
   if (S.tut < 2) S.tut = 2;
@@ -6569,7 +6569,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.canc
 document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '302357e317';
+const BUILD = '2a7666a378';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -6995,7 +6995,7 @@ function passaChipHTML() {
 function passaUp(k, why) {
   const before = passaTier(); S.combo = (S.combo || 0) + k; S.comboDay = Math.max(S.comboDay || 0, S.combo); S.comboBest = Math.max(S.comboBest || 0, S.combo);
   const t = passaTier(); ui.passaPop = 1; setTimeout(() => { ui.passaPop = 0; }, 900);
-  if (t && t !== before) { setTimeout(() => { toast('🔥 ' + t[2] + '! Zyski x' + t[1], 'gold'); sfx('level'); }, 650); }
+  if (t && t !== before) { setTimeout(() => { if (JUI.fire(t[2], t[1])) return; toast('🔥 ' + t[2] + '! Zyski x' + t[1], 'gold'); sfx('level'); }, 650); }
   else if (S.combo === 1 && !S.seen.passa) { S.seen.passa = 1; setTimeout(() => toast('🔥 Passa! Kolejne dobre interesy dają premię do zysku i XP', 'gold'), 650); }
 }
 function passaBreak(why) {
@@ -14098,7 +14098,7 @@ input[type=range]::-webkit-slider-thumb { transition: transform .22s cubic-bezie
   /* zbicie ceny: miękkie schodki w dół */
   const _h = haggle; haggle = function () { const c = S.cust, o = c && c.cur, r = _h.apply(this, arguments); if (c && c === S.cust && !c.done && Math.abs(c.cur - o) > 0) { const dn = c.cur < o; (dn ? [5, 4, 2, 0] : [0, 2, 4, 5]).forEach((d, i) => PAY.bar(d, .04, .06 + i * .07)); setTimeout(() => PAY.motes('.dnums', '#8fe0a6'), 180); } return r; };
   /* zakup: przedmiot trafia na półkę */
-  const _b = buy; buy = function () { const n = S.shelf.length, r = _b.apply(this, arguments); if (S.shelf.length > n) { setTimeout(() => { tone(120, .16, 'sine', .14, 0, 60); const v = ui.reveal, w = v ? '.ov .hero' : '.scene'; if (v && (v.it && v.it.fake || v.stamp && v.stamp[1] === 'bad')) return; PAY.chord(.75); rings(w, '#f1cf7c', 2); PAY.motes(w, '#ffe39a'); }, 140); } return r; };
+  const _b = buy; buy = function () { const n = S.shelf.length, r = _b.apply(this, arguments); if (S.shelf.length > n) { setTimeout(() => { if (JUI.wait()) return; tone(120, .16, 'sine', .14, 0, 60); const v = ui.reveal, w = v ? '.ov .hero' : '.scene'; if (v && (v.it && v.it.fake || v.stamp && v.stamp[1] === 'bad')) return; PAY.chord(.75); rings(w, '#f1cf7c', 2); PAY.motes(w, '#ffe39a'); }, 140); } return r; };
   /* ulepszenie: zatrzask, dźwięk w górę i drobinki na karcie */
   const _u = ACT.up; ACT.up = function (v) { const o = S.up[v] || 0, r = _u.apply(this, arguments); if ((S.up[v] || 0) > o) { tone(150, .1, 'sine', .12, 0, 80); [0, 2, 4, 7].forEach((d, i) => PAY.bar(d, .045, .08 + i * .08)); setTimeout(() => PAY.motes('.up.flash', '#ffe39a'), 60); } return r; };
   /* złote powiadomienia z cichym dzwonkiem */
@@ -14186,9 +14186,10 @@ input[type=range]::-webkit-slider-thumb { transition: transform .22s cubic-bezie
     if (calm()) return; const b = e.querySelector('b'); let t0 = 0, n = -1; const f = t => { t0 = t0 || t; const p = clamp((t - t0) / 620, 0, 1); b.textContent = '+' + fmt(Math.round(d.v * (1 - Math.pow(1 - p, 3)))); const m = Math.floor(p * 7); if (m !== n) { n = m; if (snd()) PAY.detent(p); } if (p < 1 && b.isConnected) requestAnimationFrame(f); else { b.textContent = '+' + fmt(d.v); b.animate([{ transform: 'none' }, { transform: 'scale(1.12)' }, { transform: 'none' }], { duration: 260, easing: 'ease-out' }); sparks(innerWidth / 2, innerHeight * .47, top ? '#ffd95c' : '#8ff5b6', top ? 60 : 30, top ? 460 : 340); if (top) confetti(36); } }; requestAnimationFrame(f); }
 
   /* odznaki: medal obraca się i spada z góry, jeden po drugim */
-  const Q = []; let busy = false; function medal() { const m = Q.shift(); document.body.classList.toggle('glmo', !!m); if (!m) { busy = false; return; } busy = true; const e = document.createElement('div'); e.className = 'glmm'; e.setAttribute('role', 'status'); e.innerHTML = `<i>${esc(m[0])}</i><div><small>Nowa odznaka</small><b>${esc(m[1])}</b></div>`; document.body.append(e); if (snd()) [4, 7, 9].forEach((d, i) => PAY.bar(d, .04, .25 + i * .09)); setTimeout(() => { const r = e.firstChild.getBoundingClientRect(); sparks(r.left + r.width / 2, r.top + r.height / 2, '#ffd95c', 18, 210); }, 620); setTimeout(() => { e.remove(); medal(); }, 2300); }
+  const Q = []; let busy = false; function medal() { const m = Q.shift(); document.body.classList.toggle('glmo', !!m); if (!m) { busy = false; return; } busy = true; const e = document.createElement('div'); e.className = 'glmm'; e.setAttribute('role', 'status'); e.innerHTML = `<i>${esc(m[0])}</i><div><small>${m[2] || 'Nowa odznaka'}</small><b>${esc(m[1])}</b></div>`; document.body.append(e); if (snd()) [4, 7, 9].forEach((d, i) => PAY.bar(d, .04, .25 + i * .09)); setTimeout(() => { const r = e.firstChild.getBoundingClientRect(); sparks(r.left + r.width / 2, r.top + r.height / 2, '#ffd95c', 18, 210); }, 620); setTimeout(() => { e.remove(); medal(); }, 2300); }
   const _t = toast; toast = function (t, k) {
     const self = this, a = arguments, m = /^(\S+) Odznaka: (.+)$/.exec(t); if (m && k === 'gold' && !fast() && !no()) { Q.push([m[1], m[2]]); if (!busy) medal(); return; }
+    const cd = /^Cel dnia wykonany! (.+)$/.exec(t); if (cd && k === 'gold' && !fast() && !no()) { Q.push(['🎯', cd[1], 'Cel dnia wykonany']); if (!busy) medal(); return; }
     if (k === 'good' && /^Zysk /.test(t) && deal && deal.v > 0 && Date.now() - deal.at < 1500 && !fast()) { const d = deal; deal = null; setTimeout(() => ui.levelUp || document.querySelector('.ov') ? _t.apply(self, a) : profit(d), 90); return; }
     return _t.apply(this, a); };
 
@@ -14423,6 +14424,76 @@ ${Array.from({ length: me }, (_, i) => man(178 + i * 9, C[i % 5], -86 - i * 6, i
         if (e.fx === 'won') { at(1450, () => { if (snd()) tone(70, .25, 'sine', .2, 0, 38); buzz(35); }); at(2280, () => { boomS(); spark('.sho-st', '#ffd95c', 50, 400); GLM.confetti(110); if (snd()) PAY.chord(1); }); } } }
     } catch (x) { } return o; };
   return api;
+})();
+</script>
+<style>
+/* ===== Zakup z napięciem, targowanie, doświadczenie, passa ===== */
+.jui-g { margin: 6px 0 12px; } .jui-g .lb { display: grid; grid-template-columns: 30fr 20fr 30fr 20fr; font: 700 11px/1.2 var(--bd); color: var(--mut); text-align: center; } .jui-g .lb span { transition: color .15s, transform .25s cubic-bezier(.2, 1.7, .4, 1); } .jui-g .lb span.on { color: var(--c); transform: scale(1.14); }
+.jui-g .br { position: relative; height: 20px; margin-top: 6px; border-radius: 10px; background: linear-gradient(90deg, #a8352a 0 29.6%, #1a1510 29.6% 30.4%, #7f7a68 30.4% 49.6%, #1a1510 49.6% 50.4%, #2f9a5c 50.4% 79.6%, #1a1510 79.6% 80.4%, #f1b93c 80.4%); box-shadow: inset 0 2px 5px rgba(0, 0, 0, .5); } .jui-g .br::after { content: ''; position: absolute; inset: 0; border-radius: 10px; background: rgba(14, 10, 7, .68); clip-path: inset(0 0 0 calc(var(--p) * 1%)); } .jui-g .br i { position: absolute; z-index: 1; left: calc(var(--p) * 1%); top: -6px; width: 8px; height: 32px; margin-left: -4px; border-radius: 4px; background: #fff; box-shadow: 0 0 14px rgba(255, 255, 255, .9), 0 2px 5px rgba(0, 0, 0, .6); }
+.reveal.jui-w .stamp { display: none; } .reveal.jui-w .hero { animation: juiHeat 1.7s ease-in both; } @keyframes juiHeat { 70% { transform: scale(1.05); } 80% { transform: scale(1.07) rotate(-1deg); } 88% { transform: scale(1.08) rotate(1.2deg); } 95% { transform: scale(1.09) rotate(-1.4deg); } 100% { transform: scale(1.1); } } .reveal.jui-w .note { visibility: hidden; } .reveal.jui-d .stamp { animation: juiSt .34s cubic-bezier(.3, 1.5, .5, 1) both; } @keyframes juiSt { from { transform: translate(-50%, -50%) rotate(-24deg) scale(3); opacity: 0; } }
+.reveal .juiv { font-variant-numeric: tabular-nums; } .jui-gain { display: block; margin: 12px 0 14px; font: 800 19px/1.2 var(--bd); text-align: center; animation: juiUp .4s .16s cubic-bezier(.2, 1.6, .4, 1) both; } .jui-gain.good { color: #8fe0a6; } .jui-gain.bad { color: #ff8a76; } @keyframes juiUp { from { transform: translateY(12px) scale(.8); opacity: 0; } }
+.jui-fl { position: fixed; inset: 0; z-index: 1180; pointer-events: none; background: radial-gradient(circle at 50% 45%, #fff, rgba(255, 220, 120, .8) 40%, transparent 78%); animation: juiFl .6s ease-out both; } @keyframes juiFl { from { opacity: .5; } to { opacity: 0; } }
+/* targowanie */
+.jui-h { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 8px 0 0; font: 700 13.5px/1.2 var(--bd); color: #1c6b3f; } .jui-h .bb { flex: 1; max-width: 150px; height: 9px; border-radius: 5px; background: rgba(60, 40, 20, .16); overflow: hidden; } .jui-h .bb i { display: block; height: 100%; width: calc(var(--p) * 1%); border-radius: 5px; background: linear-gradient(90deg, #3cbf6a, #b8e04a); transition: width .5s cubic-bezier(.2, 1.3, .4, 1); } .jui-old { position: fixed; z-index: 60; pointer-events: none; font: 800 25px/1 var(--bd); color: #b3352a; text-decoration: line-through; text-decoration-thickness: 3px; }
+/* doświadczenie */
+.jui-o { position: fixed; z-index: 1185; left: 0; top: 0; width: 13px; height: 13px; margin: -6px 0 0 -6px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 35% 30%, #fff, #ffd95c 45%, #e08a1c); box-shadow: 0 0 12px rgba(255, 205, 90, .95); } .jui-x { position: fixed; z-index: 1185; pointer-events: none; padding: 4px 9px; border-radius: 99px; background: #3b2a10; border: 1px solid #e3b95a; color: #ffe39a; font: 800 13px/1 var(--bd); white-space: nowrap; }
+/* passa */
+.jui-f { position: fixed; inset: 0; z-index: 1170; pointer-events: none; overflow: hidden; animation: juiFade 2s both; } @keyframes juiFade { 0%, 100% { opacity: 0; } 12%, 78% { opacity: 1; } } .jui-f::before { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(255, 90, 20, .72), rgba(255, 150, 30, .22) 24%, transparent 46%), linear-gradient(90deg, rgba(255, 90, 20, .5), transparent 17%, transparent 83%, rgba(255, 90, 20, .5)); } .jui-f u { position: absolute; bottom: -50px; width: 70px; height: 150px; border-radius: 50% 50% 30% 30% / 78% 78% 22% 22%; background: linear-gradient(0deg, #ff4d1a, #ffa41f 55%, rgba(255, 224, 110, 0)); opacity: .85; transform-origin: 50% 100%; animation: juiLick .5s ease-in-out infinite alternate; } @keyframes juiLick { from { transform: scale(.8, .75) skewX(-6deg); } to { transform: scale(1.1, 1.2) skewX(7deg); } }
+.jui-f div { position: absolute; left: 0; right: 0; bottom: 23%; text-align: center; animation: juiBan .55s cubic-bezier(.2, 1.7, .4, 1) both; } @keyframes juiBan { from { transform: scale(.3) rotate(-6deg); opacity: 0; } } .jui-f b { display: block; font: 900 clamp(38px, 12vw, 70px)/1 var(--bd); letter-spacing: -1px; color: #fff3c4; text-shadow: 0 3px 0 #c2410c, 0 6px 0 #8a2a06, 0 12px 26px rgba(0, 0, 0, .7); } .jui-f span { display: inline-block; margin-top: 12px; padding: 7px 15px; border-radius: 99px; background: #2a0f04; border: 1.5px solid #ff9a1f; color: #ffd9a0; font: 700 15px/1.1 var(--bd); }
+.jui-b { position: fixed; z-index: 1185; left: 0; top: 0; pointer-events: none; } .jui-b svg { width: 100%; height: 100%; display: block; }
+</style>
+<script>
+/* ===== Zakup z napięciem, targowanie, doświadczenie, passa ===== */
+window.JUI = (function () {
+  const calm = PAY.calm, snd = () => AC && S.set.snd, off = () => fastOn() || calm() || document.hidden, buzz = v => { try { navigator.vibrate && navigator.vibrate(v); } catch (e) { } }, box = q => { const e = typeof q === 'string' ? document.querySelector(q) : q; return e && e.getBoundingClientRect(); };
+  const boom = () => { if (snd()) { ASMR.stamp(1); tone(88, .24, 'sine', .22, 0, 40); } buzz(30); };
+
+  /* ---------- wycena po zakupie: wskaźnik rośnie, dopiero na końcu pada wyrok ---------- */
+  const NAM = ['Strata', 'Uczciwie', 'Okazja', 'Jackpot'], COL = ['#ff8a76', '#d9d2b8', '#8fe0a6', '#ffd95c'], PTS = [[0, 0], [1, 30], [1.4, 50], [3, 80], [6, 100]];
+  const at = q => { for (let i = 1; i < PTS.length; i++) if (q <= PTS[i][0]) { const [a, x] = PTS[i - 1], [b, y] = PTS[i]; return x + (y - x) * (q - a) / (b - a); } return 100; }, zone = p => p < 30 ? 0 : p < 50 ? 1 : p < 80 ? 2 : 3;
+  const wait = () => !!(ui.reveal && ui.reveal._w === 1);
+  const gauge = (p, z) => `<div class="jui-g"><div class="lb">${NAM.map((n, i) => `<span class="${i === z ? 'on' : ''}" style="--c:${COL[i]}">${n}</span>`).join('')}</div><div class="br" style="--p:${p}"><i></i></div></div>`;
+  const _o = overlayHTML; overlayHTML = function () {
+    const v = ui.reveal; if (v && !v._w) v._w = off() || v.pawn || S.tut < 2 ? 3 : 1; let h = _o.apply(this, arguments); if (!v || v._w === 3 || !h.includes('card modal reveal')) return h;
+    const w = v._w === 1, bad = v.it.fake || v.it.stolen, p = bad ? 0 : at(v.tv / Math.max(1, v.price)), g = v.tv - v.price;
+    h = h.replace('card modal reveal"', `card modal reveal ${w ? 'jui-w' : 'jui-d'}"`).replace('<div class="facts">', gauge(w ? 0 : p, w ? -1 : bad ? 0 : zone(p)) + '<div class="facts">');
+    if (w) h = h.replace(/(<div class=")(?:good|bad)("><small>Prawdziwa wartość<\/small>)<b>[^<]*<\/b>/, '$1$2<b class="juiv">0 zł</b>').replace(/(data-a="closeReveal">)[\s\S]*?<\/button>/, '$1Rzeczoznawca liczy…</button>');
+    else if (!v.it.fake) h = h.replace('<button class="btn main lg" data-a="closeReveal">', `<span class="jui-gain ${g >= 0 ? 'good' : 'bad'}">${g >= 0 ? 'Jesteś do przodu ' + fmt(g) : 'Przepłacone o ' + fmt(-g)}</span><button class="btn main lg" data-a="closeReveal">`);
+    return h; };
+  function finish(v) { if (ui.reveal !== v || v._w !== 1) return; v._w = 2; render(); boom(); const h = box('.reveal .hero'); if (!h) return; const x = h.left + h.width / 2, y = h.top + h.height / 2, k = v.stamp[0];
+    if (k === 'JACKPOT') { const f = document.createElement('i'); f.className = 'jui-fl'; document.body.append(f); setTimeout(() => f.remove(), 620); GLM.sparks(x, y, '#ffd95c', 80, 520); GLM.confetti(120); coinBurst(12); if (snd()) { PAY.chord(1); [0, 2, 4, 7, 9, 11, 14].forEach((d, i) => PAY.bar(d, .05, .12 + i * .07)); } buzz([30, 40, 70]); }
+    else if (k === 'OKAZJA') { GLM.sparks(x, y, '#8fe0a6', 46, 400); GLM.confetti(30); if (snd()) PAY.chord(.9); }
+    else if (v.stamp[1] === 'bad') { if (snd()) tone(150, .5, 'triangle', .12, 0, 62); const c = document.querySelector('.reveal'); if (c) c.animate([0, -9, 8, -6, 4, 0].map(d => ({ transform: `translateX(${d}px)` })), { duration: 380 }); }
+    else { GLM.sparks(x, y, '#d9d2b8', 18, 260); if (snd()) PAY.bar(4, .05); } }
+  function climb(v) { const bad = v.it.fake || v.it.stolen, q = v.tv / Math.max(1, v.price), p1 = bad ? 0 : at(q), top = bad ? 64 : p1, T = bad ? 1500 : 1050 + p1 * 9; let t0 = 0, z = -1, n = 0; const f = t => { if (ui.reveal !== v || v._w !== 1) return; t0 = t0 || t; const u = clamp((t - t0 - 240) / T, 0, 1), e = 1 - Math.pow(1 - u, 2.3), fall = bad ? clamp((u - .8) / .2, 0, 1) : 0, p = (bad ? 1 - Math.pow(1 - Math.min(1, u / .8), 2) : e) * top * (1 - fall * fall), b = document.querySelector('.reveal .jui-g .br'), c = document.querySelector('.reveal .juiv');
+      if (b) { b.style.setProperty('--p', p.toFixed(1)); const y = zone(p); if (y !== z && p > .5) { document.querySelectorAll('.reveal .jui-g .lb span').forEach((s, i) => s.classList.toggle('on', i === y)); if (y > z && z >= 0) { if (snd()) { PAY.bar(y * 2 + 1, .06); PAY.bar(y * 2 + 3, .05, .06); } buzz(12); } z = y; } const m = Math.floor(p / 2.4); if (m !== n) { n = m; if (snd()) PAY.detent(p / 100); } } if (c) c.textContent = fmt(Math.round(bad ? v.price * p / 40 : v.tv * e));
+      if (u < 1) requestAnimationFrame(f); else setTimeout(() => finish(v), bad ? 60 : 200); }; requestAnimationFrame(f); }
+
+  /* przedmiot leci z karty na półkę */
+  function shelfFly() { const a = document.querySelector('.reveal .hero .art'), t = document.querySelector('#nav button[data-v=polki]'); if (!a || !t || off()) return; const r = box(a), q = box(t), e = document.createElement('div'); e.className = 'jui-b'; e.style.cssText = `width:${r.width}px;height:${r.height}px`; e.append(a.cloneNode(true)); document.body.append(e); const P = (x, y, k, d) => `translate(${x}px,${y}px) rotate(${d}deg) scale(${k})`, x1 = q.left + q.width / 2 - r.width / 2, y1 = q.top + q.height / 2 - r.height / 2;
+    e.animate([{ transform: P(r.left, r.top, 1, 0) }, { transform: P(r.left + (x1 - r.left) * .4, r.top - 46, .82, -8), offset: .4, easing: 'cubic-bezier(.5,0,.9,.6)' }, { transform: P(x1, y1, .12, 14) }], { duration: 560, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'both' }).onfinish = () => { e.remove(); const n = document.querySelector('#nav button[data-v=polki]'); if (n) n.animate([{ transform: 'none' }, { transform: 'translateY(5px) scale(1.1,.88)' }, { transform: 'translateY(-5px) scale(.96,1.07)' }, { transform: 'none' }], { duration: 380 }); if (snd()) { tone(130, .13, 'sine', .16, 0, 66); PAY.bar(2, .045, .05); } GLM.sparks(q.left + q.width / 2, q.top + 14, '#ffd95c', 16, 210); }; }
+  const _c = closeReveal; closeReveal = function () { const v = ui.reveal; if (v && v._w === 1) { finish(v); return; } if (v && !v.pawn) shelfFly(); return _c.apply(this, arguments); };
+
+  /* ---------- targowanie: cena odlicza się w dół, pasek pokazuje, ile już zbite ---------- */
+  let base = null; const start = c => { if (!base || base.c !== c) base = { c, v: c.cur }; return base.v; };
+  const _h = haggle; haggle = function () { const c = S.cust; if (!c) return _h.apply(this, arguments); start(c); const o = c.cur, r0 = box('.dnums b'), r = _h.apply(this, arguments); if (S.cust !== c || c.done || c.cur === o) return r; const up = c.cur > o, b = document.querySelector('.dnums b'); if (!b || off()) return r;
+    if (r0) { const g = document.createElement('div'); g.className = 'jui-old'; g.textContent = fmt(o); g.style.cssText = `left:${r0.left}px;top:${r0.top}px;${up ? 'color:#8a7a5a' : ''}`; document.body.append(g); g.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(6px) rotate(3deg)', opacity: .9, offset: .25 }, { transform: 'translate(-18px,74px) rotate(-20deg)', opacity: 0 }], { duration: 760, easing: 'cubic-bezier(.4,0,.9,.7)' }).onfinish = () => g.remove(); }
+    const to = c.cur; let t0 = 0, n = -1; const f = t => { t0 = t0 || t; const p = clamp((t - t0) / 520, 0, 1), e = document.querySelector('.dnums b'); if (!e || S.cust !== c || c.cur !== to) return; e.textContent = fmt(Math.round(o + (to - o) * (1 - Math.pow(1 - p, 3)))); const m = Math.floor(p * 8); if (m !== n) { n = m; if (snd()) PAY.detent(up ? p : 1 - p); } if (p < 1) requestAnimationFrame(f); else { e.textContent = fmt(to); e.animate([{ transform: 'scale(1.22)' }, { transform: 'scale(.95)' }, { transform: 'none' }], { duration: 300, easing: 'ease-out' }); const q = e.getBoundingClientRect(); GLM.sparks(q.left + q.width / 2, q.top + q.height / 2, '#3cbf6a', 14 + Math.min(26, Math.abs(to - o) / o * 90), 230); if (snd()) tone(120, .1, 'sine', .11, 0, 70); buzz(10); } }; requestAnimationFrame(f); return r; };
+  const bar = () => { const c = S.cust; if (!c || !base || base.c !== c || c.cur === base.v || !(base.v > 0)) return ''; const d = c.cur - base.v, k = Math.abs(d) / base.v * 100; return `<div class="jui-h"><span>${d < 0 ? 'Zbite razem' : 'Podbite razem'}</span><span class="bb"><i style="--p:${Math.min(100, k * 1.7).toFixed(0)}"></i></span><span>${d < 0 ? '−' : '+'}${fmt(Math.abs(d))} (${Math.round(k)}%)</span></div>`; };
+  const _l = ladaHTML; ladaHTML = function () { const c = S.cust; if (c && c.item && ui.phase === 'talk') start(c); const h = _l.apply(this, arguments), b = c && ui.phase === 'talk' && !c.done ? bar() : ''; return b ? h.replace(/(<div class="dnums">[\s\S]*?<\/div><\/div>)/, '$1' + b) : h; };
+
+  /* ---------- doświadczenie: iskry lecą do poziomu ---------- */
+  let xp = 0, xt = 0; const _g = gainXP; gainXP = function (x) { const o = S.xp, r = _g.apply(this, arguments); xp += Math.max(0, S.xp - o); if (!xt) xt = setTimeout(orbs, 700, 0); return r; };
+  function orbs(n) { xt = 0; const v = xp; if (off() || !v || n > 30) { xp = 0; return; } const l = document.querySelector('#hud .lvl'), s = document.querySelector('.glmp') || document.querySelector('#main .onctr') || document.querySelector('#main .scene'); if (!l || document.querySelector('.ov')) { xt = setTimeout(orbs, 300, n + 1); return; } xp = 0; const a = l.getBoundingClientRect(), b = s ? s.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 }, x0 = b.left + b.width / 2, y0 = b.top + b.height / 2, x1 = a.left + a.width / 2, y1 = a.top + a.height / 2, N = Math.min(12, 4 + Math.round(Math.log10(v + 1) * 2));
+    for (let i = 0; i < N; i++) { const e = document.createElement('i'), g = Math.random() * 6.3, d = 34 + Math.random() * 46, mx = x0 + Math.cos(g) * d, my = y0 + Math.sin(g) * d; e.className = 'jui-o'; document.body.append(e); e.animate([{ transform: `translate(${x0}px,${y0}px) scale(.2)`, opacity: 0 }, { transform: `translate(${mx}px,${my}px) scale(1)`, opacity: 1, offset: .35, easing: 'cubic-bezier(.6,0,.8,.5)' }, { transform: `translate(${x1}px,${y1}px) scale(.55)`, opacity: 1 }], { duration: 760, delay: i * 45, easing: 'cubic-bezier(.1,.8,.3,1)', fill: 'both' }).onfinish = () => { e.remove(); const q = document.querySelector('#hud .lvl'); if (q) q.animate([{ transform: 'scale(1.18)', filter: 'brightness(1.5)' }, { transform: 'none', filter: 'none' }], { duration: 170 }); if (snd() && i % 2 === 0) PAY.bar(5 + i / 2, .022); }; }
+    setTimeout(() => { const e = document.createElement('div'); e.className = 'jui-x'; e.textContent = '+' + v.toLocaleString('pl-PL') + ' XP'; document.body.append(e); const w = e.offsetWidth; e.style.left = clamp(x1 - w / 2, 6, innerWidth - w - 6) + 'px'; e.style.top = a.bottom + 6 + 'px'; e.animate([{ transform: 'translateY(-8px) scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1, offset: .2 }, { transform: 'none', opacity: 1, offset: .78 }, { transform: 'translateY(-8px)', opacity: 0 }], { duration: 1400, easing: 'cubic-bezier(.2,1.3,.4,1)' }).onfinish = () => e.remove(); }, 820); }
+
+  /* ---------- passa: płomienie na krawędziach ekranu ---------- */
+  let hot = null; function fire(name, m) { if (off()) return false; hot = { name, m, t: Date.now() }; burn(); return true; }
+  function burn() { if (!hot) return; if (Date.now() - hot.t > 12000) { hot = null; return; } if (document.querySelector('.ov, .glmp')) { setTimeout(burn, 250); return; } const { name, m } = hot; hot = null; const e = document.createElement('div'), n = Math.ceil(innerWidth / 44) + 1; e.className = 'jui-f'; e.setAttribute('role', 'status'); e.innerHTML = Array.from({ length: n }, (_, i) => `<u style="left:${i * 44 - 24}px;height:${100 + (i * 37) % 80}px;animation-delay:-${(i * .17) % .5}s"></u>`).join('') + `<div><b>${name}!</b><span>🔥 Premia do zysków ×${String(m).replace('.', ',')}</span></div>`; document.body.append(e); setTimeout(() => e.remove(), 2000); if (snd()) { tone(70, .5, 'sine', .16, 0, 120); [0, 2, 4, 7, 9].forEach((d, i) => PAY.bar(d, .055, .1 + i * .07)); } buzz([20, 30, 20, 30, 50]); GLM.sparks(innerWidth / 2, innerHeight * .72, '#ff9a1f', 60, 460); }
+
+  let cur = null; const _r = render; render = function () { const o = _r.apply(this, arguments); try { const v = ui.reveal; if (v !== cur && (!v || document.querySelector('.reveal'))) { cur = v; if (v && v._w === 1) climb(v); } } catch (e) { } return o; };
+  return { wait, fire, at };
 })();
 </script>
 <script>bootEnd();</script>
