@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="74104a884d">
+<meta name="build" content="7ac87be70a">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6565,7 +6565,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.canc
 document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '74104a884d';
+const BUILD = '7ac87be70a';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -12769,8 +12769,8 @@ ${A ? `<div class="g2v"><button class="o" data-a="g2v" data-v="0">Oryginał</but
 .ptk .dn { transform: translateY(3px); box-shadow: 0 0 0 #0e1012, inset 0 2px 5px rgba(0, 0, 0, .6); }
 .ptw.shake { animation: shakeX .4s ease; }
 /* ręka klienta, karta, telefon */
-.phc { overflow: visible; } .phc { position: absolute; z-index: 5; width: 208px; left: 50%; margin-left: -96px; top: -118px; pointer-events: none; filter: drop-shadow(0 16px 12px rgba(0, 0, 0, .5)); animation: phc 1.2s cubic-bezier(.3, .7, .3, 1) both; } @keyframes phc { 0% { transform: translate(60px, -210px) rotate(14deg); } 36% { transform: translate(4px, 4px) rotate(-2deg); } 44%, 80% { transform: translate(4px, 10px) rotate(-2deg); } 100% { transform: translate(8px, -6px) rotate(0); } }
-.ptk { position: relative; } .ov:has(.phm) { overflow: hidden; } .phm { position: absolute; z-index: 5; left: 0; top: 0; width: 0; height: 0; pointer-events: none; transform-origin: 0 0; transform: translate(340px, 380px) rotate(-6deg); } .phm svg { position: absolute; left: 0; top: 0; width: 10px; height: 10px; overflow: visible; transform-origin: 0 0; transition: transform .09s ease-out; }
+ .phc svg { position: absolute; left: 0; top: 0; width: 208px; height: auto; display: block; } .phc img { position: absolute; left: -140.0px; top: -455.8px; width: 383.8px; height: 702.0px; max-width: none; } .phcs { position: absolute; left: 20.8px; top: 87.0px; width: 168.3px; height: 105.9px; border-radius: 10px; box-shadow: 0 16px 20px rgba(0, 0, 0, .5); } .phc { position: absolute; z-index: 5; width: 208px; left: 50%; margin-left: -96px; top: -118px; pointer-events: none; height: 202px; animation: phc 1.2s cubic-bezier(.3, .7, .3, 1) both; } @keyframes phc { 0% { transform: translate(60px, -210px) rotate(14deg); } 36% { transform: translate(4px, 4px) rotate(-2deg); } 44%, 80% { transform: translate(4px, 10px) rotate(-2deg); } 100% { transform: translate(8px, -6px) rotate(0); } }
+.ptk { position: relative; } .ov:has(.phm) { overflow: hidden; } .phm { position: absolute; z-index: 5; left: 0; top: 0; width: 0; height: 0; pointer-events: none; transform-origin: 0 0; transform: translate(340px, 380px) rotate(-6deg); } .phm img { position: absolute; left: -63px; top: -69px; width: 575px; height: 850px; max-width: none; transform-origin: 63px 69px; transition: transform .09s ease-out; }
 .phk { transform: translate(1px, -5px) scale(.872); } .phs { transform: translate(12px, 16px) scale(.86); } .phm.dn .phk { transform: scale(.86); } .phm.dn .phs { transform: translate(4px, 6px) scale(.86); }
 .term.t2.st-card > .tsay { min-height: 40px; } .phb { display: flex; align-items: center; gap: 12px; margin: 0 2px 2px; padding: 9px 12px 9px 10px; border-radius: 20px 20px 8px 8px; background: #0b0c0e; border: 3px solid #3a3d42; border-bottom: 0; box-shadow: 0 8px 14px rgba(0, 0, 0, .45), inset 0 0 0 1px #000; color: #fff; text-align: left; } .phb small { display: block; font: 500 11.5px/1.3 var(--bd); color: #a8b0ba; } .phb b.c { font: 800 27px/1.15 var(--bd); letter-spacing: 1.5px; font-variant-numeric: tabular-nums; } .phb .tm { height: 4px; border-radius: 2px; margin-top: 5px; background: #2a2e34; overflow: hidden; } .phb .tm i { display: block; height: 100%; background: #4aa8ff; animation: phtm 60s linear both; } @keyframes phtm { from { width: 100%; } to { width: 0; } } .phb > div:first-child { flex: 1; min-width: 0; } .phb .cf { flex: none; border: 0; color: #fff; padding: 10px 13px; border-radius: 999px; background: #2a7de0; font: 700 13px var(--bd); animation: phcf 1.6s ease both; } @keyframes phcf { 0%, 55% { transform: none; background: #2a7de0; } 66% { transform: scale(.9); background: #1a5aa8; } 76%, 100% { transform: none; background: #1f9d55; } }
 /* druk: papier z góry urządzenia */
@@ -12798,18 +12798,18 @@ ${A ? `<div class="g2v"><button class="o" data-a="g2v" data-v="0">Oryginał</but
   const sp = s => s.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   window.ptCard = t => { const n = seed(t); return { no: String(1000 + (n * 7919) % 9000), auth: String(100000 + (n * 104729) % 900000) }; };
   const waves = (c, w = 3) => [5, 10, 15, 20].map((r, i) => `<path d="M${6 + r * .72} ${20 - r * .72}a${r} ${r} 0 0 1 0 ${r * 1.44}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`).join('');
-  const hn = t => { if (t.hn == null) { const c = S.cust; t.hn = c && c.seed ? [0, 1, 2, 3, 0][Math.floor(seeded(c.seed)() * SKIN.length)] : seed(t) % 4; } return t.hn; }, HB = 'hands/', himg = (f, x, y, w, h) => `<image href="${HB}${f}.webp" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
-  const preHands = t => { if (t.hp) return; t.hp = [1, 1, 1].map((x, i) => { const m = new Image(); m.src = HB + ['card' + hn(t), 'pin' + hn(t), 'pinsh'][i] + '.webp'; return m; }); };
+  const hn = t => { if (t.hn == null) { const c = S.cust; t.hn = c && c.seed ? [0, 1, 2, 3, 0][Math.floor(seeded(c.seed)() * SKIN.length)] : seed(t) % 4; } return t.hn; }, HB = 'hands/', himg = (f, c = '') => `<img class="${c}" src="${HB}${f}.webp?v=2" alt="" draggable="false">`; /* zwykłe obrazki: Safari ucina rysunek SVG z filtrem do jego ramki */
+  const preHands = t => { if (t.hp) return; t.hp = [1, 1, 1].map((x, i) => { const m = new Image(); m.src = HB + ['card' + hn(t), 'pin' + hn(t), 'pinsh'][i] + '.webp?v=2'; return m; }); };
   function cardHand(t) {
     const n = seed(t), [c, d] = CARD[n % 5], no = ptCard(t).no;
-    return `<svg class="phc" viewBox="0 0 220 214" aria-hidden="true"><defs><linearGradient id="hcC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient><linearGradient id="hcG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e3a8"/><stop offset=".5" stop-color="#c79a3e"/><stop offset="1" stop-color="#ecd28a"/></linearGradient></defs>
+    return `<div class="phc" aria-hidden="true"><i class="phcs"></i><svg viewBox="0 0 220 214"><defs><linearGradient id="hcC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient><linearGradient id="hcG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e3a8"/><stop offset=".5" stop-color="#c79a3e"/><stop offset="1" stop-color="#ecd28a"/></linearGradient></defs>
 <g><rect x="22" y="92" width="178" height="112" rx="10" fill="url(#hcC)"/><path d="M22 160Q90 118 200 146V194a10 10 0 0 1 -10 10H32a10 10 0 0 1 -10 -10z" fill="#fff" opacity=".10"/><rect x="22.7" y="92.7" width="176.6" height="110.6" rx="9.5" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.4"/>
 <rect x="40" y="130" width="28" height="21" rx="4" fill="url(#hcG)"/><path d="M40 137h9M40 144h9M59 137h9M59 144h9M49 130v21M59 130v21" stroke="#7a5a1a" stroke-width=".9" fill="none"/><g transform="translate(74 129) scale(.62)">${waves('#fff', 3)}</g>
 <text x="40" y="172" font-size="13" textLength="142" lengthAdjust="spacingAndGlyphs" fill="#fff" font-family="'Courier New', monospace" font-weight="700">•••• •••• •••• ${no}</text><text x="40" y="190" font-size="8.5" fill="#fff" opacity=".85" font-family="Arial">debetowa</text><text x="186" y="191" text-anchor="end" font-size="12" font-weight="800" fill="#fff" font-family="Arial">BankOsiedle</text></g>
-${himg('card' + hn(t), -148.08, -482.09, 405.9, 742.49)}</svg>`;
+</svg>${himg('card' + hn(t))}</div>`;
   }
   /* ręka przy klawiaturze: opuszek palca stoi w punkcie 0,0, a .phm przesuwa ją nad kolejny klawisz */
-  const pinHand = t => `<div class="phm" aria-hidden="true"><svg class="phs" viewBox="0 0 10 10">${himg('pinsh', -63.0, -69.0, 575.0, 850.0)}</svg><svg class="phk" viewBox="0 0 10 10">${himg('pin' + hn(t), -63.0, -69.0, 575.0, 850.0)}</svg></div>`;
+  const pinHand = t => `<div class="phm" aria-hidden="true">${himg('pinsh', 'phs')}${himg('pin' + hn(t), 'phk')}</div>`;
   /* PIN: za każdym razem inny; palec trafia w prawdziwe klawisze, na końcu w zielony */
   window.ptPin = function (t, done) {
     const code = Array.from({ length: 4 }, () => Math.floor(Math.random() * 10)), keys = code.concat('OK'), ok = () => ui.term === t && t.cs === 'pin', q = s => document.querySelector('.ptw ' + s), pos = k => k === 'OK' ? [2, 4] : k === 0 ? [1, 3] : [(k - 1) % 3, Math.floor((k - 1) / 3)];
