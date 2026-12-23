@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="8c879ef5b4">
+<meta name="build" content="74104a884d">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -3583,14 +3583,14 @@ function haggle() {
   c.hag = (c.hag || 0) + 1;
   if (S.tut >= 3 && c.hag > 1) {
     const near = c.kind === 'buy' ? c.cur / Math.max(1, c.max) : c.res / Math.max(1, c.cur);
-    const p = .1 * (c.hag - 1) + (near > .9 ? .12 : 0);
+    const p = c.kind === 'buy' ? .1 * (c.hag - 1) + (near > .9 ? .12 : 0) : c.cur <= c.res ? .12 + .1 * c.hag : c.hag > 2 ? .06 * (c.hag - 2) : 0; // klient nie wychodzi, dopóki sam ma jeszcze z czego zejść
     if (rnd() < p) { leave(c.kind === 'buy' ? pick(['Wie Pan co? Rozmyśliłem się. Do widzenia.', 'Za długo się targujemy. Poszukam gdzie indziej.', 'Dobra, odpuszczam. Za drogo się robi.']) : pick(['Dobra, to sprzedam gdzie indziej.', 'Szkoda mojego czasu. Do widzenia!', 'Pan chyba nie chce kupić. Idę.'])); return; }
   }
   if (c.kind === 'sell') {
     if (c.cur <= c.res) { c.mood = -1; c.said = pick(['Niżej już nie zejdę!', 'To moja ostateczna cena.', 'Ani złotówki mniej!']); c.lastMove = 0; sfx('bad'); setTimeout(shake, 30); }
     else {
-      const step = Math.max((c.cur - c.res) * (.35 + rnd() * .3), c.cur * .05);
-      let n = Math.max(c.res, nice(c.cur - step)); if (n >= c.cur) n = c.res;
+      const step = Math.max((c.cur - c.res) * (.45 + rnd() * .3), c.cur * .04);
+      let n = Math.max(c.res, nice(c.cur - step)); if (n >= c.cur || n - c.res < c.res * .015) n = c.res;
       c.lastMove = n - c.cur; c.cur = n; c.mood = 0;
       c.said = (n <= c.res ? 'Dobra, ostatnie słowo: ' : pick(['No dobra... ', 'Niech będzie, ', 'Hmm, mogę zejść do '])) + fmt(n) + '.'; sfx('tick');
     }
@@ -6565,7 +6565,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.canc
 document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '8c879ef5b4';
+const BUILD = '74104a884d';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -11857,12 +11857,7 @@ ${cards}${end}</div></div>`;
       if (T() !== t || t.cs !== 'tap') return;
       if (rnd() < (t.tries ? .22 : .08)) { t.cs = 'no'; t.noMsg = 'ODMOWA – BRAK ŚRODKÓW'; t.say = t.tries ? 'No nie… Ta też nie przechodzi.' : 'Oj, odrzucona? Mam jeszcze drugą kartę.'; t.fx = 'shake'; sfx('fail'); render(); return; }
       if (t.paid > 100) {
-        t.cs = 'pin'; t.pin = 0; t.say = 'Chwila, PIN…'; render();
-        const P = setInterval(() => {
-          if (T() !== t || t.cs !== 'pin') return clearInterval(P);
-          t.pin++; try { tone(880, .04, 'square', .03); } catch (e) { } render();
-          if (t.pin >= 4) { clearInterval(P); setTimeout(() => posOkDone(t), 450); }
-        }, 330);
+        t.cs = 'pin'; t.pin = 0; t.say = 'Chwila, PIN…'; render(); ptPin(t, () => posOkDone(t));
       } else posOkDone(t);
     }, 1200);
   }
@@ -12774,8 +12769,9 @@ ${A ? `<div class="g2v"><button class="o" data-a="g2v" data-v="0">Oryginał</but
 .ptk .dn { transform: translateY(3px); box-shadow: 0 0 0 #0e1012, inset 0 2px 5px rgba(0, 0, 0, .6); }
 .ptw.shake { animation: shakeX .4s ease; }
 /* ręka klienta, karta, telefon */
-.phc, .php { overflow: visible; } .phc { position: absolute; z-index: 5; width: 208px; left: 50%; margin-left: -96px; top: -118px; pointer-events: none; filter: drop-shadow(0 16px 12px rgba(0, 0, 0, .5)); animation: phc 1.2s cubic-bezier(.3, .7, .3, 1) both; } @keyframes phc { 0% { transform: translate(60px, -210px) rotate(14deg); } 36% { transform: translate(4px, 4px) rotate(-2deg); } 44%, 80% { transform: translate(4px, 10px) rotate(-2deg); } 100% { transform: translate(8px, -6px) rotate(0); } }
-.php { position: absolute; z-index: 5; width: 158px; left: 88px; top: 258px; pointer-events: none; filter: drop-shadow(0 12px 9px rgba(0, 0, 0, .5)); animation: php .3s ease; } @keyframes php { 0%, 100% { translate: 0 0; } 45% { translate: -3px 9px; } }
+.phc { overflow: visible; } .phc { position: absolute; z-index: 5; width: 208px; left: 50%; margin-left: -96px; top: -118px; pointer-events: none; filter: drop-shadow(0 16px 12px rgba(0, 0, 0, .5)); animation: phc 1.2s cubic-bezier(.3, .7, .3, 1) both; } @keyframes phc { 0% { transform: translate(60px, -210px) rotate(14deg); } 36% { transform: translate(4px, 4px) rotate(-2deg); } 44%, 80% { transform: translate(4px, 10px) rotate(-2deg); } 100% { transform: translate(8px, -6px) rotate(0); } }
+.ptk { position: relative; } .ov:has(.phm) { overflow: hidden; } .phm { position: absolute; z-index: 5; left: 0; top: 0; width: 0; height: 0; pointer-events: none; transform-origin: 0 0; transform: translate(340px, 380px) rotate(-6deg); } .phm svg { position: absolute; left: 0; top: 0; width: 10px; height: 10px; overflow: visible; transform-origin: 0 0; transition: transform .09s ease-out; }
+.phk { transform: translate(1px, -5px) scale(.872); } .phs { transform: translate(12px, 16px) scale(.86); } .phm.dn .phk { transform: scale(.86); } .phm.dn .phs { transform: translate(4px, 6px) scale(.86); }
 .term.t2.st-card > .tsay { min-height: 40px; } .phb { display: flex; align-items: center; gap: 12px; margin: 0 2px 2px; padding: 9px 12px 9px 10px; border-radius: 20px 20px 8px 8px; background: #0b0c0e; border: 3px solid #3a3d42; border-bottom: 0; box-shadow: 0 8px 14px rgba(0, 0, 0, .45), inset 0 0 0 1px #000; color: #fff; text-align: left; } .phb small { display: block; font: 500 11.5px/1.3 var(--bd); color: #a8b0ba; } .phb b.c { font: 800 27px/1.15 var(--bd); letter-spacing: 1.5px; font-variant-numeric: tabular-nums; } .phb .tm { height: 4px; border-radius: 2px; margin-top: 5px; background: #2a2e34; overflow: hidden; } .phb .tm i { display: block; height: 100%; background: #4aa8ff; animation: phtm 60s linear both; } @keyframes phtm { from { width: 100%; } to { width: 0; } } .phb > div:first-child { flex: 1; min-width: 0; } .phb .cf { flex: none; border: 0; color: #fff; padding: 10px 13px; border-radius: 999px; background: #2a7de0; font: 700 13px var(--bd); animation: phcf 1.6s ease both; } @keyframes phcf { 0%, 55% { transform: none; background: #2a7de0; } 66% { transform: scale(.9); background: #1a5aa8; } 76%, 100% { transform: none; background: #1f9d55; } }
 /* druk: papier z góry urządzenia */
 .rc3 { width: min(100%, 290px); margin-top: 6px; } .rc3b.dev { padding: 0; background: none; box-shadow: none; border-radius: 0; margin-top: -15px; } .rc3b.dev .rcslit { top: 9px; z-index: 2; width: 226px; margin-left: -113px; height: 8px; border-radius: 3px; box-shadow: 0 1px 0 rgba(255, 255, 255, .2), inset 0 2px 3px #000; }
@@ -12790,33 +12786,49 @@ ${A ? `<div class="g2v"><button class="o" data-a="g2v" data-v="0">Oryginał</but
 .rc3p { background: linear-gradient(180deg, transparent calc(100% - 46px), rgba(60, 50, 40, .20)), linear-gradient(90deg, #d9d7d2 0, #f3f2ee 5%, #fdfdfb 22%, #fbfaf7 60%, #f1f0ec 94%, #d2d0cb 100%); color: #333136; box-shadow: 0 2px 10px rgba(0, 0, 0, .25); } .rc3p::before { --cut: #54371f; }
 .rc3p .r, .rc3p .it, .rc3p .sum { text-shadow: 0 0 .6px rgba(40, 38, 44, .55); } .rc3p .okk { display: block; margin: 4px 0 1px; font-weight: 800; }
 .payb svg { display: block; width: 62px; height: 42px; margin: 0 auto 8px; }
-@media (max-height: 760px) { .ptk button { height: 30px; } .ptk { gap: 5px 8px; } .pts { height: 106px; } .pt { padding-top: 38px; padding-bottom: 12px; } .php { top: 236px; } .rc3b.dev .crop { height: 172px; } .st-hand .rc3b.dev .crop { height: 92px; } .st-hand .ks { padding-bottom: 6px; } .st-hand .ksk, .st-hand .ksf { display: none; } }
-@media (prefers-reduced-motion: reduce) { .phc, .php, .pts svg.ck path { animation: none; } }
+@media (max-height: 760px) { .ptk button { height: 30px; } .ptk { gap: 5px 8px; } .pts { height: 106px; } .pt { padding-top: 38px; padding-bottom: 12px; } .rc3b.dev .crop { height: 172px; } .st-hand .rc3b.dev .crop { height: 92px; } .st-hand .ks { padding-bottom: 6px; } .st-hand .ksk, .st-hand .ksf { display: none; } }
+@media (prefers-reduced-motion: reduce) { .phc, .pts svg.ck path { animation: none; } }
 </style>
 <script>
 /* ===== Terminal i kasa v3 ===== */
 (function () {
-  const SKIN = [['#f1c7a4', '#d59c74'], ['#e8b48c', '#c4875c'], ['#c98d62', '#9c6238'], ['#f5d3b6', '#dba985']], CARD = [['#1d3f7a', '#3f8ad0'], ['#14493c', '#36a37a'], ['#3a3d46', '#8b93a0'], ['#8a2f20', '#e08a3a'], ['#4a2670', '#b05ac0']];
+  const CARD = [['#1d3f7a', '#3f8ad0'], ['#14493c', '#36a37a'], ['#3a3d46', '#8b93a0'], ['#8a2f20', '#e08a3a'], ['#4a2670', '#b05ac0']];
   const seed = t => t.sd || (t.sd = hashStr(t.name + S.day + (S.cust ? S.cust.seed || '' : '') + S.stats.sold) % 997 + 1);
   const pln = n => n.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const sp = s => s.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   window.ptCard = t => { const n = seed(t); return { no: String(1000 + (n * 7919) % 9000), auth: String(100000 + (n * 104729) % 900000) }; };
   const waves = (c, w = 3) => [5, 10, 15, 20].map((r, i) => `<path d="M${6 + r * .72} ${20 - r * .72}a${r} ${r} 0 0 1 0 ${r * 1.44}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`).join('');
+  const hn = t => { if (t.hn == null) { const c = S.cust; t.hn = c && c.seed ? [0, 1, 2, 3, 0][Math.floor(seeded(c.seed)() * SKIN.length)] : seed(t) % 4; } return t.hn; }, HB = 'hands/', himg = (f, x, y, w, h) => `<image href="${HB}${f}.webp" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+  const preHands = t => { if (t.hp) return; t.hp = [1, 1, 1].map((x, i) => { const m = new Image(); m.src = HB + ['card' + hn(t), 'pin' + hn(t), 'pinsh'][i] + '.webp'; return m; }); };
   function cardHand(t) {
-    const n = seed(t), [a, b] = SKIN[n % 4], [c, d] = CARD[n % 5], sl = ['#3a4a5e', '#5a3a34', '#2f4a3a', '#54506a'][n % 4], no = ptCard(t).no;
-    return `<svg class="phc" viewBox="0 0 220 214" aria-hidden="true"><defs><linearGradient id="hcC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient><linearGradient id="hcS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${b}"/><stop offset=".3" stop-color="${a}"/><stop offset=".75" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><linearGradient id="hcG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e3a8"/><stop offset=".5" stop-color="#c79a3e"/><stop offset="1" stop-color="#ecd28a"/></linearGradient></defs>
-<path d="M66 -620H160L166 34Q114 48 62 34Z" fill="${sl}"/><path d="M62 26q52 14 104 0l1 13q-53 14 -106 0z" fill="#000" opacity=".25"/><path d="M70 34Q60 66 56 92Q54 118 70 126H160Q174 116 170 90Q164 62 156 34Q113 45 70 34Z" fill="url(#hcS)"/>
+    const n = seed(t), [c, d] = CARD[n % 5], no = ptCard(t).no;
+    return `<svg class="phc" viewBox="0 0 220 214" aria-hidden="true"><defs><linearGradient id="hcC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient><linearGradient id="hcG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e3a8"/><stop offset=".5" stop-color="#c79a3e"/><stop offset="1" stop-color="#ecd28a"/></linearGradient></defs>
 <g><rect x="22" y="92" width="178" height="112" rx="10" fill="url(#hcC)"/><path d="M22 160Q90 118 200 146V194a10 10 0 0 1 -10 10H32a10 10 0 0 1 -10 -10z" fill="#fff" opacity=".10"/><rect x="22.7" y="92.7" width="176.6" height="110.6" rx="9.5" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.4"/>
 <rect x="40" y="130" width="28" height="21" rx="4" fill="url(#hcG)"/><path d="M40 137h9M40 144h9M59 137h9M59 144h9M49 130v21M59 130v21" stroke="#7a5a1a" stroke-width=".9" fill="none"/><g transform="translate(74 129) scale(.62)">${waves('#fff', 3)}</g>
 <text x="40" y="172" font-size="13" textLength="142" lengthAdjust="spacingAndGlyphs" fill="#fff" font-family="'Courier New', monospace" font-weight="700">•••• •••• •••• ${no}</text><text x="40" y="190" font-size="8.5" fill="#fff" opacity=".85" font-family="Arial">debetowa</text><text x="186" y="191" text-anchor="end" font-size="12" font-weight="800" fill="#fff" font-family="Arial">BankOsiedle</text></g>
-<path d="M98 52Q92 88 100 116Q106 134 120 133Q135 131 137 112Q139 84 132 50Z" fill="url(#hcS)"/><path d="M106 113q13 -9 26 -1q0 17 -12 18q-12 -1 -14 -17z" fill="#fbe6d8" stroke="${b}" stroke-width="1"/><path d="M102 88q16 6 32 -1M102 95q16 5 32 -1" stroke="${b}" stroke-width="1.3" fill="none" opacity=".7"/><path d="M98 52Q92 88 100 116" stroke="${b}" stroke-width="1.6" fill="none" opacity=".8"/></svg>`;
+${himg('card' + hn(t), -148.08, -482.09, 405.9, 742.49)}</svg>`;
   }
-  function pinHand(t) {
-    const [a, b] = SKIN[seed(t) % 4], sl = ['#3a4a5e', '#5a3a34', '#2f4a3a', '#54506a'][seed(t) % 4], p = [[0, 0], [-30, 22], [6, 34], [-46, -4], [-16, 12]][(t.pin || 0) % 5];
-    return `<svg class="php" viewBox="0 0 170 190" style="transform:translate(${p[0]}px,${p[1]}px)" aria-hidden="true"><defs><linearGradient id="hpS" x1="0" y1="0" x2="1" y2=".4"><stop offset="0" stop-color="${a}"/><stop offset=".6" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
-<path d="M118 158L152 118L560 470L470 640Z" fill="${sl}"/><path d="M36 14Q48 4 59 16L96 70Q116 62 134 74Q156 88 158 116Q158 150 128 162Q92 170 72 146Q58 128 62 104L30 34Q28 20 36 14Z" fill="url(#hpS)"/><path d="M62 104Q74 92 92 96Q108 100 104 116Q96 124 80 120" fill="${a}" stroke="${b}" stroke-width="1.8"/><path d="M66 120Q80 112 96 118Q108 126 100 138Q90 144 76 138" fill="${a}" stroke="${b}" stroke-width="1.8"/><path d="M74 140Q88 134 100 140Q108 148 98 156" fill="${a}" stroke="${b}" stroke-width="1.8"/><path d="M96 70Q88 82 92 96" stroke="${b}" stroke-width="1.8" fill="none"/>
-<path d="M36 17q9 -7 17 3l3 8q-9 8 -18 1z" fill="#fbe6d8" stroke="${b}" stroke-width="1"/><path d="M50 56q8 0 14 -7M54 63q8 0 14 -7" stroke="${b}" stroke-width="1.3" fill="none" opacity=".7"/></svg>`;
-  }
+  /* ręka przy klawiaturze: opuszek palca stoi w punkcie 0,0, a .phm przesuwa ją nad kolejny klawisz */
+  const pinHand = t => `<div class="phm" aria-hidden="true"><svg class="phs" viewBox="0 0 10 10">${himg('pinsh', -63.0, -69.0, 575.0, 850.0)}</svg><svg class="phk" viewBox="0 0 10 10">${himg('pin' + hn(t), -63.0, -69.0, 575.0, 850.0)}</svg></div>`;
+  /* PIN: za każdym razem inny; palec trafia w prawdziwe klawisze, na końcu w zielony */
+  window.ptPin = function (t, done) {
+    const code = Array.from({ length: 4 }, () => Math.floor(Math.random() * 10)), keys = code.concat('OK'), ok = () => ui.term === t && t.cs === 'pin', q = s => document.querySelector('.ptw ' + s), pos = k => k === 'OK' ? [2, 4] : k === 0 ? [1, 3] : [(k - 1) % 3, Math.floor((k - 1) / 3)];
+    t.pin = 0; let cur = null;
+    const go = (p, ms) => { const m = q('.phm'); if (!m) return; const j = () => (Math.random() - .5) * 2.4; m.style.transition = `transform ${ms}ms cubic-bezier(.35, .05, .25, 1)`; const W = m.parentNode.offsetWidth / 100, H = m.parentNode.offsetHeight / 100; m.style.transform = `translate(${(([15.4, 50, 84.6][p[0]] + j()) * W).toFixed(1)}px, ${((8.8 + p[1] * 20.6 + j()) * H).toFixed(1)}px) rotate(${(1 - p[0]) * 3.5}deg)`; };
+    const step = i => {
+      if (!ok()) return; if (i >= keys.length) { const m = q('.phm'); if (m) { m.style.transition = 'transform .32s ease-in'; m.style.transform = 'translate(430px, 460px) rotate(-8deg)'; } setTimeout(() => { if (ok()) done(); }, 260); return; }
+      const p = pos(keys[i]), far = cur ? Math.hypot(p[0] - cur[0], p[1] - cur[1]) : 4, ms = cur ? 130 + far * 65 : 480, think = i ? 40 + Math.random() * 170 : 60; cur = p;
+      setTimeout(() => {
+        if (!ok()) return; go(p, ms);
+        setTimeout(() => {
+          if (!ok()) return; const m = q('.phm'), b = document.querySelectorAll('.ptw .ptk button')[keys[i] === 'OK' ? 14 : keys[i] === 0 ? 10 : keys[i] - 1]; if (m) m.classList.add('dn'); if (b) b.classList.add('dn');
+          try { tone(i === 4 ? 1180 : 880, .05, 'square', .03); } catch (e) { } if (i < 4) { t.pin = i + 1; const d = document.querySelectorAll('.pts .cd.pn i')[i]; if (d) d.classList.add('f'); }
+          setTimeout(() => { if (m) m.classList.remove('dn'); if (b) b.classList.remove('dn'); setTimeout(() => step(i + 1), 45); }, 115);
+        }, ms + 20);
+      }, think);
+    };
+    requestAnimationFrame(() => requestAnimationFrame(() => step(0)));
+  };
   const sbar = () => `<div class="sb"><span>${clock()}</span><span>Online <i class="bt"></i></span></div>`;
   const CK = '<svg class="ck" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="none" stroke="#fff" stroke-width="3" opacity=".45"/><path d="M12 23l7 7 14 -15" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>', XX = '<svg class="ck" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="none" stroke="#fff" stroke-width="3" opacity=".45"/><path d="M14 14l16 16M30 14l-16 16" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/></svg>';
   function screen(t) {
@@ -12837,8 +12849,8 @@ ${A ? `<div class="g2v"><button class="o" data-a="g2v" data-v="0">Oryginał</but
   }
   /* cały terminal w trakcie płatności */
   window.ptHTML = function (t, fx) {
-    const led = t.cs === 'tap' ? 'seq' : t.cs === 'ok' ? 'g' : t.cs === 'no' ? 'r' : 'b';
-    return `<div class="ptw ${fx === 'shake' ? 'shake' : ''}">${body(t, screen(t), led, keys(t))}${t.cs === 'tap' && !t.blik ? cardHand(t) : ''}${t.cs === 'pin' ? pinHand(t) : ''}</div>`;
+    if (!t.blik) preHands(t); const led = t.cs === 'tap' ? 'seq' : t.cs === 'ok' ? 'g' : t.cs === 'no' ? 'r' : 'b';
+    return `<div class="ptw ${fx === 'shake' ? 'shake' : ''}">${body(t, screen(t), led, t.cs === 'pin' ? keys(t).replace(/<\/div>$/, pinHand(t) + '</div>') : keys(t))}${t.cs === 'tap' && !t.blik ? cardHand(t) : ''}</div>`;
   };
   window.ptPhone = t => t.cs === 'blik' ? `<div class="phb"><div><small>Telefon klienta: kod BLIK</small><b class="c">${t.blik.slice(0, 3)} ${t.blik.slice(3)}</b><div class="tm"><i style="animation-delay:-${((Date.now() - (t.bT = t.bC === t.blik ? t.bT : (t.bC = t.blik, Date.now()))) / 1000).toFixed(1)}s"></i></div></div></div>` : t.cs === 'wait' ? `<div class="phb"><div><small>Telefon klienta: BankOsiedle</small><b>Zapłacić ${fmt(t.paid)}?</b></div><span class="cf">Potwierdź</span></div>` : '';
   /* urządzenie drukujące: terminal przy karcie, kasa przy gotówce */
@@ -13759,6 +13771,32 @@ ${B.some(b => b.I || b.O) ? `<div class="fing"><div class="finl"><span><i class=
   };
   const _la = ACT.lapApp; ACT.lapApp = function (v) { if (v === 'fin' && ui.lap !== 'fin') { ui.finD = null; t0 = -1e9; const w = ui.lap && ui.lap !== 'home' && !lapRM() ? 200 : 0; if (w) setTimeout(play, w - 5); else { play(); } } return _la.apply(this, arguments); };
   return api;
+})();
+</script>
+<script>
+/* ===== UCZCIWSZE CENY SPRZEDAJĄCYCH: dno zostawia miejsce na zarobek, a znaleziona wada obniża cenę ===== */
+(function () {
+  const INF = c => ['trader', 'collector', 'demanding'].includes(c.type), CAP = { demanding: .91, collector: .89, trader: .86 };
+  // k: ile wartości widocznej dla kupującego klient chce co najmniej; co dwunasty jest uparty i prawie nie schodzi
+  function fit(c, v, first) {
+    if (!c.capK) c.capK = rnd() < .08 ? .97 : (CAP[c.type] || .82) * (.93 + rnd() * .09);
+    const top = v * (first ? (c.type === 'demanding' ? 1.3 : 1.22) : 1.1);
+    c.res = Math.max(1, Math.min(c.res, nice(v * c.capK))); if (first) { c.ask = Math.max(1, Math.min(c.ask, nice(top))); c.cur = c.ask; c.res = Math.min(c.res, nice(c.ask * .97)); c.offer = Math.min(c.offer, nice(c.ask * .6)); }
+    else { c.cur = Math.max(c.res, Math.min(c.cur, nice(top))); c.offer = Math.min(c.offer, c.cur); }
+  }
+  const _ms = makeSeller; makeSeller = function () {
+    const c = _ms.apply(this, arguments); if (!c || c.kind !== 'sell' || !c.item || c.pawn || c.treasure || S.tut < 2) return c;
+    fit(c, appearVal(c.item, { flaw: INF(c) }), true); return c;
+  };
+  const _fm = finishMini; finishMini = function () {
+    const m = ui.mini, c = S.cust, was = c && c.kind === 'sell' && !c.pawn ? JSON.stringify(knownCh(c)) : null, r = _fm.apply(this, arguments);
+    if (was == null || !m || S.cust !== c || c.done || ui.phase !== 'talk') return r; const k = knownCh(c);
+    if ((k.flaw || k.fake) && JSON.stringify(k) !== was) {
+      const old = c.cur; fit(c, appearVal(c.item, { flaw: k.flaw, fake: k.fake }), false);
+      if (c.cur < old) { c.lastMove = c.cur - old; c.said = k.fake ? pick(['Podróbka? Nie miałem pojęcia… To niech będzie ', 'No to wstyd. Wezmę choć ']) + fmt(c.cur) + '.' : pick(['O, tej wady nie zauważyłem. To mogę zejść do ', 'Faktycznie, uszkodzone. Niech będzie ', 'No tak, z taką wadą to najwyżej ']) + fmt(c.cur) + '.'; save(); render(); }
+    }
+    return r;
+  };
 })();
 </script>
 <script>bootEnd();</script>
