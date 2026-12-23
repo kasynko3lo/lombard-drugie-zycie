@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="180d615d2d">
+<meta name="build" content="b1f18229ed">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -4067,7 +4067,7 @@ const CMOOD = m => m > 0 ? 'zadowolony' : m < 0 ? 'zirytowany' : '';
 function custDescHTML(c) {
   if (!c || !c.seed) return '';
   const r = seeded(hashStr(String(c.seed) + 'desc')), list = CDESC[c.type] || ['zwykły klient z osiedla'], d = list[Math.floor(r() * list.length)];
-  let age = ''; try { if (typeof ageOf === 'function') age = ageOf(c) + ' l.'; } catch (e) { }
+  let age = ''; try { if (typeof ageOf === 'function') age = 'na oko ' + Math.max(18, Math.round(ageOf(c) / 5) * 5) + ' l.'; } catch (e) { }
   const mood = CMOOD(c.mood || 0);
   return `<small class="cdesc">${[age, d, mood].filter(Boolean).map(esc).join(' · ')}</small>`;
 }
@@ -6569,7 +6569,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.canc
 document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '180d615d2d';
+const BUILD = 'b1f18229ed';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -8375,18 +8375,34 @@ setInterval(() => { if (ui.lap === 'perm' && coopL() && typeof netMembers === 'f
 const docsOn = () => S.tut >= 3 && !S.challenge && !(navigator.webdriver && !window.__docs);
 function gameDate(off = 0) { const d = new Date(2026, 0, 1); d.setDate(d.getDate() + S.day - 1 + off); return d; }
 const dstr = d => String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear();
+/* pełne imię i nazwisko do dokumentu: „Adam W.” → „Adam Wójcik”, „Mietek „Kaloryfer”” → „Mieczysław …” */
+const ID_REG = { 'Pani Krysia': ['Krystyna Zawadzka', 71], 'Pan Waldemar': ['Waldemar Górski', 62], 'Seba z bloku': ['Sebastian Pietrzak', 27], 'Profesor Nowicki': ['Stanisław Nowicki', 74], 'Zosia': ['Zofia Malinowska', 22], 'Pan Mietek': ['Mieczysław Sikora', 69] };
+const ID_IM = { Zdzisiek: 'Zdzisław', Mietek: 'Mieczysław', Rysiek: 'Ryszard', Waldek: 'Waldemar', Józek: 'Józef', Stasiek: 'Stanisław', Heniek: 'Henryk', Zbyszek: 'Zbigniew', Krysia: 'Krystyna', Grażynka: 'Grażyna', Bożenka: 'Bożena', Halinka: 'Halina', Zenek: 'Zenon', Kazik: 'Kazimierz', Seba: 'Sebastian', Zosia: 'Zofia', Tomek: 'Tomasz', Kasia: 'Katarzyna', Bartek: 'Bartosz', Janek: 'Jan', Ania: 'Anna' };
+const ID_NAZ = SURN.concat(['Kwiatkowski', 'Kaczmarek', 'Kubiak', 'Nowicki', 'Nowakowski', 'Wróbel', 'Walczak', 'Wieczorek', 'Lis', 'Laskowski', 'Zając', 'Zawadzki', 'Ziółkowski', 'Sikora', 'Stępień', 'Szewczyk', 'Sobczak', 'Duda', 'Dudek', 'Domański', 'Jaworski', 'Jabłoński', 'Jasiński', 'Malinowski', 'Majewski', 'Marciniak', 'Pietrzak', 'Pawlak', 'Przybylski', 'Górski', 'Głowacki', 'Gajewski']);
+function idFull(name, seed) {
+  if (ID_REG[name]) return ID_REG[name][0]; const h = seeded(hashStr(String(seed) + 'nazw')), w = String(name).replace(/„[^”]*”/g, '').replace(/^(Pani|Pan|Profesor|Wujek|Ciocia)\s+/, '').trim().split(/\s+/), im = ID_IM[w[0]] || w[0], ini = w.length === 2 && /^\S\.$/.test(w[1]) ? w[1][0] : '';
+  if (!ini && w.length === 2 && ID_NAZ.some(x => x === w[1] || x.replace(/ki$/, 'ka') === w[1])) return im + ' ' + w[1];
+  const L = ini ? ID_NAZ.filter(x => x[0] === ini) : ID_NAZ, n = L.length ? L[Math.floor(h() * L.length)] : ini + 'olski'; return im + ' ' + (/a$/.test(im) ? n.replace(/(s|c|dz)ki$/, '$1ka') : n); }
+/* cyfra kontrolna jest celowo błędna: numery wyglądają jak prawdziwe, ale nie należą do nikogo */
+const idBad = (ok, h) => (ok + 1 + Math.floor(h() * 9)) % 10;
+function idNum(h) { const ab = 'ABCDEFGHIJKLMNPRSTUWXYZ', L = [0, 1, 2].map(() => ab[Math.floor(h() * ab.length)]), D = [0, 1, 2, 3, 4].map(() => Math.floor(h() * 10)), W = [7, 3, 1, 7, 3, 1, 7, 3], v = L.map(x => x.charCodeAt(0) - 55).concat(D).reduce((a, x, i) => a + x * W[i], 0) % 10; return L.join('') + ' ' + idBad(v, h) + D.join(''); }
+function idPesel(c, d) { const h = seeded(hashStr(String(c.seed) + 'pes' + d.birth)), b = new Date(d.birth), y = b.getFullYear(), z = (n, k = 2) => String(n).padStart(k, '0'), t = z(y % 100) + z(b.getMonth() + 1 + (y >= 2000 ? 20 : 0)) + z(b.getDate()) + z(Math.floor(h() * 1000), 3) + (Math.floor(h() * 5) * 2 + (/a$/.test(d.name.split(' ')[0]) ? 0 : 1)), W = [1, 3, 7, 9, 1, 3, 7, 9, 1, 3], v = (10 - [...t].reduce((a, x, i) => a + x * W[i], 0) % 10) % 10; return t + idBad(v, h); }
+/* dowód jest ważny dokładnie 10 lat od wydania */
+const idIss = d => { const e = new Date(d.exp); return new Date(e.getFullYear() - 10, e.getMonth(), e.getDate()); };
 function idOf(c) {
   if (c.idc) return c.idc;
-  const r = seeded(hashStr(String(c.seed) + 'id')), today = gameDate();
-  const ab = 'ABCDEFGHJKLMNPRSTUVWXYZ', L = () => ab[Math.floor(r() * ab.length)];
+  const r = seeded(hashStr(String(c.seed) + 'id')), today = gameDate(), reg = ID_REG[c.name], DAY = 864e5, jan = new Date(today.getFullYear(), 0, 1), nr = idNum(seeded(hashStr(String(c.seed) + 'nr')));
   const pr = c.type === 'menel' || c.type === 'cheater' ? .3 : .1, x = r();
-  const prob = x < pr * .4 ? 'minor' : x < pr * .7 ? 'expired' : x < pr ? 'name' : null;
-  const age = prob === 'minor' ? 16 + Math.floor(r() * 2) : 19 + Math.floor(r() * 55);
-  const birth = new Date(today.getFullYear() - age, Math.floor(r() * 12), 1 + Math.floor(r() * 27));
-  if (prob === 'minor' && birth > new Date(today.getFullYear() - 17, today.getMonth(), today.getDate())) birth.setFullYear(birth.getFullYear() - 1);
-  const exp = prob === 'expired' ? new Date(today.getFullYear() - 1 - Math.floor(r() * 3), Math.floor(r() * 12), 10) : new Date(today.getFullYear() + 1 + Math.floor(r() * 8), Math.floor(r() * 12), 10);
-  const other = newName(Math.floor(r() * 1e9));
-  c.idc = { nr: L() + L() + L() + ' ' + String(100000 + Math.floor(r() * 899999)), birth: birth.getTime(), exp: exp.getTime(), name: prob === 'name' ? other : c.name, prob };
+  const prob = reg ? null : x < pr * .4 ? 'minor' : x < pr * .7 ? 'expired' : x < pr ? 'name' : null;
+  const age = reg ? reg[1] : c.type === 'menel' ? 36 + Math.floor(r() * 34) : 19 + Math.floor(Math.pow(r(), 1.25) * 58), Y = today.getFullYear() - age, M = Math.floor(r() * 12);
+  let birth = new Date(Y, M, 1 + Math.floor(r() * new Date(Y, M + 1, 0).getDate())), exp;
+  if (prob === 'minor') birth = new Date(today.getFullYear() - 18, today.getMonth(), today.getDate() + 12 + Math.floor(r() * 680));
+  if (prob === 'expired') exp = new Date(+today - (4 + Math.floor(r() * 620)) * DAY); else { exp = new Date(+jan + (400 + Math.floor(r() * 3180)) * DAY); const lo = new Date(birth.getFullYear() + (prob === 'minor' ? 23 : 28), birth.getMonth(), birth.getDate() + 9 + Math.floor(r() * 60)); if (exp < lo) exp = lo; }
+  /* urząd nie wydaje dowodów w weekend */
+  const iw = idIss({ exp }).getDay(); if (iw === 0) exp.setDate(exp.getDate() - 2); else if (iw === 6) exp.setDate(exp.getDate() - 1);
+  let name = idFull(c.name, c.seed), ps = c.seed;
+  if (prob === 'name') { const m = avatarMale(c.seed), P = (m ? NAMES_M : NAMES_F).filter(n => n !== name.split(' ')[0]), q = Math.floor(r() * 1e9); name = idFull(P[Math.floor(r() * P.length)] + ' ' + SURN[Math.floor(r() * SURN.length)][0] + '.', q); ps = q; for (let i = 0; i < 60 && avatarMale(ps) !== m; i++) ps++; }
+  c.idc = { nr, birth: +birth, exp: +exp, name, prob, ps };
   return c.idc;
 }
 const ageOf = c => { const t = gameDate(), b = new Date(idOf(c).birth); let a = t.getFullYear() - b.getFullYear(); if (t.getMonth() < b.getMonth() || (t.getMonth() === b.getMonth() && t.getDate() < b.getDate())) a--; return a; };
@@ -8420,15 +8436,20 @@ const ageOf = c => { const t = gameDate(), b = new Date(idOf(c).birth); let a = 
 })();
 
 /* ---------- dowód osobisty ---------- */
+const ID_MSC = ['WARSZAWA', 'RADOM', 'ŁÓDŹ', 'KIELCE', 'LUBLIN', 'PŁOCK', 'TARNÓW', 'OPOLE', 'GDYNIA', 'KALISZ', 'RZESZÓW', 'TORUŃ', 'BYTOM', 'ELBLĄG'];
+const ID_G = (() => { const w = (a, f, p, y, c) => { let d = `M-4 ${y}`; for (let x = 0; x <= 344; x += 6) d += `L${x} ${(y + Math.sin(x / f + p) * a + Math.sin(x / 17 + p * 2) * 2.4).toFixed(1)}`; return `<path d="${d}" stroke="${c}"/>`; }; let o = ''; for (let i = 0; i < 26; i++) o += w(16, 46, i * .16, 4 + i * 8.6, i % 3 ? '#8fb7d8' : '#e39bbd') + w(-13, 38, i * .21, 2 + i * 8.6, i % 2 ? '#9fd0b8' : '#b9a7dd'); for (let i = 0; i < 20; i++) o += `<ellipse cx="238" cy="112" rx="${16 + i * 3.2}" ry="${50 - i * 1.7}" transform="rotate(${i * 9} 238 112)" stroke="#d58fb0"/>`; return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 214" preserveAspectRatio="none"><g fill="none" stroke-width=".55" opacity=".62">${o}</g></svg>`)}")`; })();
+const ID_EMB = '<svg viewBox="0 0 40 46" aria-hidden="true"><path d="M3 3h34v22c0 10-8 16-17 19C11 41 3 35 3 25z" fill="#c8102e" stroke="#8d0c20" stroke-width="1.5"/><path d="M20 10v22M12 14h16M12 14l-4 9h8zM28 14l-4 9h8zM14 33h12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+document.documentElement.style.setProperty('--ig', ID_G);
 function idCardHTML(c) {
-  const d = idOf(c);
-  return `<div class="idcard"><div class="idh"><span>RZECZPOSPOLITA OSIEDLOWA</span><b>DOWÓD OSOBISTY</b></div>
-<div class="idb"><div class="idph">${avatar(c.seed, c.type, 0)}</div><div class="idf">
-<small>Imię i nazwisko</small><b>${esc(d.name)}</b>
-<small>Data urodzenia</small><b>${dstr(new Date(d.birth))}</b>
-<small>Seria i numer</small><b class="mono">${d.nr}</b>
-<small>Ważny do</small><b>${dstr(new Date(d.exp))}</b></div></div><div class="idholo"></div></div>`;
+  const d = idOf(c), w = d.name.split(' '), im = w[0], nz = w.slice(1).join(' ') || w[0], U = t => esc(t.toUpperCase()), ps = d.ps || c.seed, h = seeded(hashStr(String(c.seed) + 'msc')), f = /a$/.test(im), pes = idPesel(c, d), F = (i, l, v, x = '') => `<div class="${x}"><small>${l}</small><b data-i="${i}">${v}</b></div>`;
+  const A = t => t.toUpperCase().replace(/Ł/g, 'L').normalize('NFD').replace(/[^A-Z ]/g, '').replace(/ /g, '<'), ymd = t => { const q = new Date(t); return String(q.getFullYear() % 100).padStart(2, '0') + String(q.getMonth() + 1).padStart(2, '0') + String(q.getDate()).padStart(2, '0'); }, L = t => esc((t + '<'.repeat(30)).slice(0, 30));
+  const back = ui.idBk === c.seed, flip = `<button class="idn-f" data-a="idFlip" aria-label="Odwróć dowód"><svg viewBox="0 0 24 24"><path d="M4 9a8.5 8.5 0 0 1 15-2M20 15a8.5 8.5 0 0 1-15 2M19 2.5V7.4h-5M5 21.5v-4.900h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>${back ? 'Przód' : 'Tył'}</button>`, hd = `<div class="idn-h">${ID_EMB}<div><span>RZECZPOSPOLITA OSIEDLOWA</span><strong>DOWÓD OSOBISTY</strong></div></div>`;
+  if (back) return `<div class="idcard idn"><div class="idf idn-k"><div class="idn-kg">${F(4, 'PESEL', pes, 'p')}${F(6, 'Miejsce urodzenia', ID_MSC[Math.floor(h() * ID_MSC.length)])}${F(5, 'Data wydania', dstr(idIss(d)))}<div><small>Organ wydający</small><span class="v">URZĄD OSIEDLA</span></div></div><div class="idn-m"><span>${L('I<ROS' + d.nr.replace(' ', ''))}</span><span>${L(ymd(d.birth) + (f ? 'F' : 'M') + ymd(d.exp) + 'ROS')}</span><span>${L(A(nz) + '<<' + A(im))}</span></div></div>${flip}</div>`;
+  const face = `<div class="idph">${avatar(ps, 'regular', 0)}</div>`;
+  return `<div class="idcard idn">${hd}<div class="idn-l">${face}<svg class="idn-sg" viewBox="0 0 120 40"><path d="${['M6 28c10-18 16-18 14 0s10-16 18-10 4 14 14 6 10-14 18-8 6 10 14 4 10-6 22-4', 'M8 26c6-20 14-20 12-2 0 10 10-12 20-8s0 12 12 6 8-16 16-10 2 14 14 6 14-8 28-4', 'M6 30c14-4 10-24 20-20s-6 22 8 18 8-18 18-14-2 16 10 12 12-14 22-10 8 8 22 6'][hashStr(String(ps)) % 3]}"/></svg></div>
+<div class="idf idn-g">${F(0, 'Nazwisko', U(nz), 'w')}${F(0, 'Imię', U(im), 'w')}<div><small>Obywatelstwo</small><span class="v">OSIEDLOWE</span></div><div><small>Płeć</small><span class="v">${f ? 'K' : 'M'}</span></div>${F(1, 'Data urodzenia', dstr(new Date(d.birth)))}${F(2, 'Numer dowodu', d.nr)}${F(3, 'Termin ważności', dstr(new Date(d.exp)))}</div><div class="idn-gh">${avatar(ps, 'regular', 0)}</div><div class="idholo"></div>${flip}</div>`;
 }
+ACT.idFlip = () => { const c = S.cust, e = document.querySelector('.idcard'); if (!c) return; const go = () => { ui.idBk = ui.idBk === c.seed ? null : c.seed; render(); }; if (typeof ASMR !== 'undefined') ASMR.card(); if (!e || !e.parentNode.animate || PAY.calm()) return go(); const p = e.parentNode; p.animate([{ transform: 'none' }, { transform: 'scaleX(.02) translateY(-5px)' }], { duration: 150, easing: 'ease-in' }).onfinish = () => { go(); const q = document.querySelector('.idcard'); if (q) q.parentNode.animate([{ transform: 'scaleX(.02) translateY(-5px)' }, { transform: 'scaleX(1.02)' }, { transform: 'none' }], { duration: 230, easing: 'ease-out' }); }; };
 function ctrHTML() {
   const c = S.cust, k = ui.ctr, d = idOf(c), today = dstr(gameDate());
   const na = k.drawn === k.step ? ' noanim' : ''; k.drawn = k.step;
@@ -8454,7 +8475,9 @@ ${pawn ? `<p>Do zwrotu: <b>${fmt(repayOf(k.price))}</b> do dnia ${dstr(gameDate(
   if (k.step === 'sign') return wrap('Podpisywanie', `<div class="paper signing"><h4>${c.pawn ? 'UMOWA POŻYCZKI Z ZASTAWEM' : 'UMOWA KUPNA-SPRZEDAŻY'}</h4><div class="sigs"><div><svg viewBox="0 0 120 40"><path class="sg" d="M6 28c10-18 16-18 14 0s10-16 18-10 4 14 14 6 10-14 18-8 6 10 14 4 10-6 22-4"/></svg><small>Lombard</small></div><div><svg viewBox="0 0 120 40"><path class="sg d2" d="${c.seed % 2 ? 'M8 26c6-20 14-20 12-2 0 10 10-12 20-8s0 12 12 6 8-16 16-10 2 14 14 6 14-8 28-4' : 'M6 30c14-4 10-24 20-20s-6 22 8 18 8-18 18-14-2 16 10 12 12-14 22-10 8 8 22 6'}"/></svg><small>${esc(idOf(c).name)}</small></div></div></div><p class="mdesc">Klient podpisuje umowę…</p>`);
   return '';
 }
-ACT.ctrCancel = () => { ui.ctr = null; render(); };
+ACT.ctrCancel = () => { ctrUndo(); ui.ctr = null; render(); };
+/* cofnięcie umowy zdejmuje też skutki przepuszczonego dowodu, bo do transakcji nie doszło */
+function ctrUndo() { const k = ui.ctr, c = S.cust, u = k && k.un; if (!u || !c) return; k.un = null; if (k.miss) { S.badDocs = Math.max(0, (S.badDocs || 0) - 1); if (c.item) c.item.stolen = u.st; if (u.rep) S.rep = clamp(S.rep + u.rep, 0, 100); k.miss = null; save(); } }
 ACT.ctrAsk = () => { if (!ui.ctr) return; ui.ctr.step = 'id'; sfx('tick'); render(); };
 ACT.ctrRefuse = () => {
   const c = S.cust, d = idOf(c); ui.ctr = null;
@@ -8600,7 +8623,9 @@ ${k.tx ? `<div class="txp"><i></i></div><p class="txs">${k.tx === 2 ? '✅ Przel
 };
 ACT.ctrIdOk = () => {
   const c = S.cust, d = idOf(c), k = ui.ctr; if (!k) return;
+  const rp = S.rep, st = c.item.stolen;
   if (d.prob) { S.badDocs = (S.badDocs || 0) + 1; if (d.prob === 'name') c.item.stolen = true; if (d.prob === 'minor') S.rep = clamp(S.rep - 4, 0, 100); k.miss = d.prob; }
+  k.un = { st, rep: rp - S.rep };
   k.step = 'form'; k.filled = false; k.sig = []; sfx('tick'); render();
 };
 ACT.ctrFill = () => {
@@ -8892,13 +8917,13 @@ setTimeout(() => { try { netBoot(); } catch (e) { console.error(e); } }, 0);
 /* ---------- Wykup zastawu: klient musi pokazać umowę i dowód ---------- */
 function pawnDocs(p) {
   if (!p.cnr) p.cnr = 'Z/' + (p.since || 1) + '/' + String(100 + (hashStr(p.item.uid) % 900));
-  if (!p.idn) { const d = idOf({ seed: p.seed, type: p.type, name: p.name }); p.idn = d.nr; p.idName = d.prob === 'name' ? p.name : d.name; p.idb = d.birth; }
+  if (!p.idn) { const d = idOf({ seed: p.seed, type: p.type, name: p.name }); p.idn = d.nr; p.idName = d.prob === 'name' ? idFull(p.name, p.seed) : d.name; p.idb = d.birth; }
   return p;
 }
 function cleanId(seed, type, name, nr, birth) {
-  const d = Object.assign({}, idOf({ seed, type, name }));
+  const d = Object.assign({}, idOf({ seed, type, name })); d.ps = seed; name = / \S\.$/.test(name) || !/ /.test(name) || ID_REG[name] ? idFull(name, seed) : name;
   const t = gameDate(); d.prob = null; d.name = name; if (nr) d.nr = nr; if (birth) d.birth = birth;
-  if (d.exp < t.getTime()) d.exp = new Date(t.getFullYear() + 3, 4, 10).getTime();
+  if (d.exp < t.getTime()) d.exp = new Date(t.getFullYear() + 3, 4, 10 + hashStr(String(seed)) % 15).getTime();
   if (new Date(d.birth).getFullYear() > t.getFullYear() - 19) d.birth = new Date(t.getFullYear() - 30, 3, 12).getTime();
   return d;
 }
@@ -14095,8 +14120,9 @@ const ASMR = (function () {
   const RI = { 'Pożyczkobiorca': 0, 'Dowód': 2 };
   document.addEventListener('click', e => {
     const f = e.target.closest && e.target.closest('.ctrm .idf b'), pr = e.target.closest && e.target.closest('.rdm .paper p:not(.pd)'); if (!f && !pr) return; const c = S.cust; if (!c) return;
-    if (ui.rdm) { let lb = pr ? pr.querySelector('span').textContent : null; if (f) { const i = [...f.parentNode.querySelectorAll('b')].indexOf(f); lb = Object.keys(RI).find(x => RI[x] === i); if (!lb) { f.classList.toggle('mk'); X.mark(); return; } } const on = !(pr || f).classList.contains('mk'); document.querySelectorAll('.rdm .paper p:not(.pd)').forEach(q => { const s = q.querySelector('span'); if (s && s.textContent === lb) q.classList.toggle('mk', on); }); if (RI[lb] != null) { const b = document.querySelectorAll('.rdm .idf b')[RI[lb]]; if (b) b.classList.toggle('mk', on); } if (on) X.mark(); return; }
-    if (!f || !ui.ctr) return; const i = [...f.parentNode.querySelectorAll('b')].indexOf(f), on = !f.classList.contains('mk'), d = idOf(c), n = document.querySelector('.asn'); f.classList.toggle('mk', on); if (on) X.mark(); if (n && on) { const a = new Date(d.birth); a.setFullYear(a.getFullYear() + 18); n.innerHTML = '<div>' + [`Klient przedstawił się: <b>${esc(c.name)}</b>`, `18 lat kończy <b>${dstr(a)}</b>, dziś jest <b>${dstr(gameDate())}</b>`, 'Ten numer trafi do umowy', `Ważny do <b>${dstr(new Date(d.exp))}</b>, dziś jest <b>${dstr(gameDate())}</b>`][i] + '</div>'; }
+    if (ui.rdm) { let lb = pr ? pr.querySelector('span').textContent : null; if (f) { const i = +f.dataset.i; lb = Object.keys(RI).find(x => RI[x] === i); if (!lb) { f.classList.toggle('mk'); X.mark(); return; } } const on = !(pr || f).classList.contains('mk'); document.querySelectorAll('.rdm .paper p:not(.pd)').forEach(q => { const s = q.querySelector('span'); if (s && s.textContent === lb) q.classList.toggle('mk', on); }); if (RI[lb] != null) { document.querySelectorAll(`.rdm .idf b[data-i="${RI[lb]}"]`).forEach(b => b.classList.toggle('mk', on)); } if (on) X.mark(); return; }
+    if (!f || !ui.ctr) return; const i = +f.dataset.i, on = !f.classList.contains('mk'), d = idOf(c), n = document.querySelector('.asn'), td = dstr(gameDate()); f.closest('.idf').querySelectorAll(`b[data-i="${i}"]`).forEach(b => b.classList.toggle('mk', on)); if (on) X.mark(); if (n && on) { const a = new Date(d.birth), pe = idPesel(c, d), nick = !/^\S+ \S\.$/.test(c.name) && !d.prob && c.name !== d.name; a.setFullYear(a.getFullYear() + 18);
+      n.innerHTML = '<div>' + [`Klient przedstawił się: <b>${esc(c.name)}</b>${nick ? '. Tak na niego mówią, imię się zgadza' : ''}`, `18 lat kończy <b>${dstr(a)}</b>, dziś jest <b>${td}</b>`, 'Ten numer trafi do umowy', `Ważny do <b>${dstr(new Date(d.exp))}</b>, dziś jest <b>${td}</b>`, `Początek <b>${pe.slice(0, 6)}</b> to data urodzenia: <b>${dstr(new Date(d.birth))}</b>`, `Dowód jest ważny 10 lat, czyli do <b>${dstr(new Date(d.exp))}</b>`, 'Miejsce urodzenia, nic podejrzanego'][i] + '</div>'; }
   });
   const _c = ctrHTML; ctrHTML = function () { const k = ui.ctr, h = _c.apply(this, arguments); return k && k.step === 'id' ? h.replace('<div class="ctrbtns"><button class="btn danger" data-a="ctrRefuse">', '<div class="asn" aria-live="polite">Stuknij pole na dowodzie, żeby je sprawdzić</div><div class="ctrbtns"><button class="btn danger" data-a="ctrRefuse">') : h; };
   const _io = ACT.ctrIdOk; ACT.ctrIdOk = function () { const k = ui.ctr, s = document.querySelector('.ctrm .idslide'), a = arguments; if (!k || k.goi) return; if (!s || calm() || fast()) return _io.apply(this, a); k.goi = 1; s.classList.add('out'); hiss(.2, 2600, 1300, .055, 'bandpass', .8, 0, .06); setTimeout(() => { k.goi = 0; if (ui.ctr === k && k.step === 'id') _io.apply(this, a); }, 300); };
@@ -14225,7 +14251,7 @@ input[type=range]::-webkit-slider-thumb { transition: transform .22s cubic-bezie
     if (calm()) return; const b = e.querySelector('b'); let t0 = 0, n = -1; const f = t => { t0 = t0 || t; const p = clamp((t - t0) / 620, 0, 1); b.textContent = '+' + fmt(Math.round(d.v * (1 - Math.pow(1 - p, 3)))); const m = Math.floor(p * 7); if (m !== n) { n = m; if (snd()) PAY.detent(p); } if (p < 1 && b.isConnected) requestAnimationFrame(f); else { b.textContent = '+' + fmt(d.v); b.animate([{ transform: 'none' }, { transform: 'scale(1.12)' }, { transform: 'none' }], { duration: 260, easing: 'ease-out' }); sparks(innerWidth / 2, innerHeight * .47, top ? '#ffd95c' : '#8ff5b6', top ? 60 : 30, top ? 460 : 340); if (top) confetti(36); } }; requestAnimationFrame(f); }
 
   /* odznaki: medal obraca się i spada z góry, jeden po drugim */
-  const Q = []; let busy = false; function medal() { if (Q.length && (ui.term || ui.ctr)) { busy = true; setTimeout(medal, 500); return; } const m = Q.shift(); document.body.classList.toggle('glmo', !!m); if (!m) { busy = false; return; } busy = true; const e = document.createElement('div'); e.className = 'glmm'; e.setAttribute('role', 'status'); e.innerHTML = `<i>${esc(m[0])}</i><div><small>${m[2] || 'Nowa odznaka'}</small><b>${esc(m[1])}</b></div>`; document.body.append(e); if (snd()) [4, 7, 9].forEach((d, i) => PAY.bar(d, .04, .25 + i * .09)); setTimeout(() => { const r = e.firstChild.getBoundingClientRect(); sparks(r.left + r.width / 2, r.top + r.height / 2, '#ffd95c', 18, 210); }, 620); setTimeout(() => { e.remove(); medal(); }, 2300); }
+  const Q = []; let busy = false; function medal() { if (Q.length && (ui.term || ui.ctr || ui.rdm)) { busy = true; setTimeout(medal, 500); return; } const m = Q.shift(); document.body.classList.toggle('glmo', !!m); if (!m) { busy = false; return; } busy = true; const e = document.createElement('div'); e.className = 'glmm'; e.setAttribute('role', 'status'); e.innerHTML = `<i>${esc(m[0])}</i><div><small>${m[2] || 'Nowa odznaka'}</small><b>${esc(m[1])}</b></div>`; document.body.append(e); if (snd()) [4, 7, 9].forEach((d, i) => PAY.bar(d, .04, .25 + i * .09)); setTimeout(() => { const r = e.firstChild.getBoundingClientRect(); sparks(r.left + r.width / 2, r.top + r.height / 2, '#ffd95c', 18, 210); }, 620); setTimeout(() => { e.remove(); medal(); }, 2300); }
   const _t = toast; toast = function (t, k) {
     const self = this, a = arguments, m = /^(\S+) Odznaka: (.+)$/.exec(t); if (m && k === 'gold' && !fast() && !no()) { Q.push([m[1], m[2]]); if (!busy) medal(); return; }
     const cd = /^Cel dnia wykonany! (.+)$/.exec(t); if (cd && k === 'gold' && !fast() && !no()) { Q.push(['🎯', cd[1], 'Cel dnia wykonany']); if (!busy) medal(); return; }
@@ -14621,6 +14647,30 @@ window.TFIX = (function () {
   function brush(x, y) { const st = q('.fz-st'); let b = q('.fz-br'); if (!b) { b = document.createElement('div'); b.className = 'fz-br'; b.innerHTML = '<svg viewBox="0 0 56 86"><path d="M24 2h8l2 40H22z" fill="#b5722f"/><path d="M24 2h3l-1 40h-4z" fill="#d99a55"/><rect x="17" y="40" width="22" height="12" rx="2" fill="#c9d0d6"/><path d="M17 45h22" stroke="#8b939b" stroke-width="2"/><path d="M15 52h26l5 28q-5 4-9 1-4 5-9 1-5 4-9-1-4 2-9-1z" fill="#efe2c2"/><path d="M20 54l-4 25M28 54v27M36 54l4 25" stroke="#c9b78c" stroke-width="1.6"/></svg>'; st.append(b); } b.style.opacity = 1; b.style.transform = `translate(${x}px,${y}px) rotate(${(Math.sin(performance.now() / 60) * 7).toFixed(1)}deg)`; }
   const _r = render; render = function () { const o = _r.apply(this, arguments); try { const f = F(); if (f) { const c = document.getElementById('fzD'); if (c && !c._d) { c._d = 1; dust(c); } if (fastOn() && !f.bt) setTimeout(() => { if (F() === f && !f.bt) ACT.fzSkip(); }, 300); } } catch (e) { } return o; };
   return { maybe };
+})();
+</script>
+<style>
+/* ===== Dowód osobisty jak prawdziwa karta + cofanie umowy ===== */
+.idcard.idn { container-type: inline-size; aspect-ratio: 1.586; max-width: 350px; width: 100%; border-radius: 13px; background: var(--ig) center / 100% 100%, linear-gradient(118deg, #eaf2f8, #dbe9f3 34%, #f5e6ee 62%, #e3f0ea); box-shadow: 0 10px 22px rgba(0, 0, 0, .5), 0 1.5px 0 #aebbc6, inset 0 0 0 1px rgba(255, 255, 255, .75), inset 0 -10px 22px rgba(70, 95, 120, .13); }
+.idn-h { position: absolute; left: 3.6cqw; right: 22cqw; top: 2.8cqw; display: flex; align-items: center; gap: 2.4cqw; } .idn-h svg { width: 7.6cqw; flex: none; } .idn-h span { display: block; font: 600 2.75cqw/1.2 var(--bd); letter-spacing: .3cqw; color: #45586b; white-space: nowrap; } .idn-h strong { display: block; font: 800 4.3cqw/1.15 var(--bd); letter-spacing: .25cqw; color: #152536; white-space: nowrap; }
+.idn-l { position: absolute; left: 3.6cqw; top: 14.4cqw; width: 26.5cqw; } .idn .idph { width: 100%; height: auto; aspect-ratio: .78; border-radius: 1.4cqw; background: linear-gradient(180deg, #e4e9ed, #c9d1d8); filter: grayscale(.3) contrast(1.03); box-shadow: 0 0 0 .3cqw rgba(255, 255, 255, .8), 0 1px 3px rgba(20, 40, 60, .35); position: relative; } .idn .idph svg { position: absolute; left: -29%; top: -14%; width: 158%; height: auto; } .idn-sg { display: block; width: 100%; height: 8.6cqw; margin-top: 1cqw; } .idn-sg path { fill: none; stroke: #1c2c46; stroke-width: 2.3; stroke-linecap: round; }
+.idn .idf.idn-g { position: absolute; left: 33.2cqw; right: 3cqw; top: 14.2cqw; display: grid; grid-template-columns: 1.06fr 1fr; gap: 1.15cqw 2cqw; } .idn-g .w { grid-column: 1 / -1; } .idn .idf small { display: block; font: 500 2.75cqw/1.15 var(--bd); letter-spacing: .1cqw; text-transform: none; color: #56697c; white-space: nowrap; } .idn .idf b, .idn .idf .v { display: block; width: fit-content; margin: 0 0 0 -4px; padding: 0 4px; font: 700 4.35cqw/1.22 var(--bd); letter-spacing: .1cqw; color: #101c29; font-variant-numeric: tabular-nums; white-space: nowrap; } .idn-g .w b { font-size: 4.8cqw; font-weight: 800; }
+.idn-gh { position: absolute; right: 5cqw; bottom: 1.7cqw; width: 7.6cqw; aspect-ratio: .82; overflow: hidden; opacity: .3; filter: grayscale(1) contrast(1.25); border-radius: 50%; pointer-events: none; } .idn-gh svg { position: absolute; left: -23%; top: -12%; width: 146%; height: auto; } .idn .idholo { right: 15.5cqw; bottom: 1.9cqw; width: 8.4cqw; height: 8.4cqw; opacity: .6; pointer-events: none; -webkit-mask: repeating-radial-gradient(circle, #000 0 .5cqw, rgba(0, 0, 0, .5) .5cqw .9cqw); mask: repeating-radial-gradient(circle, #000 0 .5cqw, rgba(0, 0, 0, .5) .5cqw .9cqw); }
+.idn-f { position: absolute; z-index: 3; right: 1.6cqw; top: 1.8cqw; display: flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 10px 0 8px; border: 0; border-radius: 99px; background: rgba(21, 37, 54, .84); color: #fff; font: 700 12.5px/1 var(--bd); } .idn-f svg { width: 15px; height: 15px; } .idn-f::before { content: ''; position: absolute; inset: -7px; }
+.idn .idf.idn-k { position: absolute; inset: 0; display: block; } .idn-kg { position: absolute; left: 4.5cqw; right: 4.5cqw; top: 5cqw; display: grid; grid-template-columns: 1fr 1fr; gap: 2.6cqw 3cqw; } .idn-kg .p { grid-column: 1 / -1; } .idn-kg > :first-child b { font-size: 5cqw; letter-spacing: .35cqw; } .idn-m { position: absolute; left: 0; right: 0; bottom: 0; padding: 2.4cqw 0 2.6cqw; background: rgba(255, 255, 255, .72); text-align: center; font: 600 4.95cqw/1.24 'OCR B', 'Courier New', monospace; color: #16202b; } .idn-m span { display: block; white-space: pre; }
+.idslide { max-width: 350px; margin: 6px auto 12px; } .idslide .idcard.idn { margin: 0; } .idf b.mk { background-size: 100% 88%; }
+.ctr-bk { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; margin-top: 8px; } .ctr-bk .tskip { margin: 0; padding: 9px 4px; width: auto; color: #d9c7a6; }
+.ctr-hf { position: fixed; z-index: 1300; left: 50%; top: 50%; width: 262px; height: 300px; margin: -170px 0 0 -131px; pointer-events: none; padding: 18px; color: #2a2118; background: #fbf8f0; box-shadow: 0 16px 34px rgba(0, 0, 0, .55); font: 13px/1.6 Georgia, serif; } .ctr-hf h4 { margin: 0 0 12px; text-align: center; font: 700 14px/1.3 Georgia, serif; } .ctr-hf u { display: block; height: 7px; margin: 12px 0; border-radius: 3px; background: #ddd4c0; } .ctr-hf svg { position: absolute; bottom: 20px; width: 96px; height: 36px; } .ctr-hf path { fill: none; stroke: #1a3a8a; stroke-width: 2; stroke-linecap: round; }
+</style>
+<script>
+/* ===== Cofanie umowy: do dowodu, do rozmowy albo podarcie gotowej ===== */
+(function () {
+  const _c = ctrHTML; ctrHTML = function () {
+    const k = ui.ctr, h = _c.apply(this, arguments); if (!k || k.tx) return h; const b = k.step === 'form' ? '<button class="tskip" data-a="ctrBack">← Wróć do dowodu</button><button class="tskip" data-a="ctrCancel">Wróć do rozmowy</button>' : k.step === 'sign' && k.wst || k.step === 'pay' ? '<button class="tskip" data-a="ctrTorn">Rozmyśliłem się, podrzyj umowę</button>' : ''; if (!b) return h; const i = h.lastIndexOf('</div></div>'); return i < 0 ? h : h.slice(0, i) + `<div class="ctr-bk">${b}</div>` + h.slice(i); };
+  ACT.ctrBack = () => { const k = ui.ctr; if (!k || k.step !== 'form') return; ctrUndo(); k.step = 'id'; k.filled = false; k.sig = []; k.sigLen = 0; k.sp = 0; ASMR.page(); render(); };
+  ACT.ctrTorn = () => { const k = ui.ctr, c = S.cust; if (!k || !c || k.tx || k.tr || !(k.step === 'pay' || k.step === 'sign')) return; k.tr = 1; ctrUndo(); ui.ctr = null; c.pat = Math.max(1, (c.pat || 1) - 1); c.mood = -1; c.said = pick(['To jak w końcu? Decyduje się Pan czy nie?', 'No nie, już miałem długopis w ręku!', 'Dobrze, to porozmawiajmy jeszcze o cenie.']); save(); render(); PAY.rip();
+    if (fastOn() || PAY.calm()) return; const T = `<h4>${c.pawn ? 'UMOWA POŻYCZKI<br>Z ZASTAWEM' : 'UMOWA<br>KUPNA-SPRZEDAŻY'}</h4><u></u><u style="width:80%"></u><u style="width:92%"></u><u style="width:60%"></u><svg viewBox="0 0 120 40" style="left:20px"><path d="M6 28c10-18 16-18 14 0s10-16 18-10 4 14 14 6 10-14 18-8 6 10 14 4 10-6 22-4"/></svg><svg viewBox="0 0 120 40" style="right:20px"><path d="M8 26c6-20 14-20 12-2 0 10 10-12 20-8s0 12 12 6 8-16 16-10 2 14 14 6 14-8 28-4"/></svg>`, Z = Array.from({ length: 13 }, (_, i) => `${50 + (i % 2 ? 2.6 : -2.2) + Math.sin(i * 2.1) * 1.6}% ${(i / 12 * 100).toFixed(1)}%`);
+    [0, 1].forEach(i => { const e = document.createElement('div'), d = i ? 1 : -1; e.className = 'ctr-hf'; e.innerHTML = T; e.style.clipPath = `polygon(${i ? '' : '0 0, '}${Z.join(', ')}${i ? ', 100% 100%, 100% 0' : ', 0 100%'})`; e.style.transformOrigin = `${i ? 75 : 25}% 100%`; document.body.append(e); e.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${d * 9}px) rotate(${d * 3}deg)`, opacity: 1, offset: .22, easing: 'cubic-bezier(.3,0,.7,.5)' }, { transform: `translate(${d * 90}px,${innerHeight * .62}px) rotate(${d * 34}deg)`, opacity: .9 }], { duration: 1050, fill: 'forwards' }).onfinish = () => e.remove(); }); };
 })();
 </script>
 <script>bootEnd();</script>
