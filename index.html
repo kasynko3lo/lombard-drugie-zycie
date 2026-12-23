@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="2cd279e913">
+<meta name="build" content="d24020237c">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6565,7 +6565,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.canc
 document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = '2cd279e913';
+const BUILD = 'd24020237c';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -8561,7 +8561,7 @@ ctrHTML = function () {
 <p>${pawn ? 'Pożyczkobiorca' : 'Sprzedający'}: ${v('n', d.name)}</p><p>Dowód osobisty: ${v('nr', d.nr)} · ur. ${v('b', dstr(new Date(d.birth)))}</p>
 <p>Przedmiot: ${v('it', itemName(c.item))}</p><p>${pawn ? 'Kwota pożyczki' : 'Cena'}: ${v('p', fmt(k.price))}</p>
 ${pawn ? `<p>Do zwrotu: ${v('r', fmt(repayOf(k.price)))} do dnia ${v('t', dstr(gameDate(c.days)))}</p>` : ''}
-${F ? `<div class="sigs2"><div class="sp"><canvas id="sigpad"></canvas><small>Podpis lombardu ${k.step === 'form' ? '– <span class="sighint">podpisz się palcem ✍️</span>' : ''}</small>${k.sig.length ? '' : '<span class="sigx">✕</span>'}</div>
+${F ? `<div class="sigs2"><div class="sp"><canvas id="sigpad"></canvas><small>${k.step === 'form' ? '<span class="sighint">Podpisz się palcem</span>' : 'Podpis lombardu'}</small>${k.sig.length ? '' : '<span class="sigx">✕</span>'}</div>
 <div class="sp"><svg viewBox="0 0 120 40">${k.step === 'sign' ? `<path class="sg" d="${c.seed % 2 ? 'M8 26c6-20 14-20 12-2 0 10 10-12 20-8s0 12 12 6 8-16 16-10 2 14 14 6 14-8 28-4' : 'M6 30c14-4 10-24 20-20s-6 22 8 18 8-18 18-14-2 16 10 12 12-14 22-10 8 8 22 6'}"/>` : ''}</svg><small>${pawn ? 'Pożyczkobiorca' : 'Sprzedający'}</small></div></div>` : ''}</div>
 ${!F ? `<button class="btn main wide" data-a="ctrFill">📋 Przepisz dane z dowodu</button>` : k.step === 'form' ? `<div class="ctrbtns"><button class="btn ghost" data-a="ctrSigClear">Wyczyść</button><button class="btn main" data-a="ctrSign2" ${(k.sigLen || 0) >= .35 ? '' : 'disabled'}>✍️ Daj klientowi do podpisu</button></div>` : '<p class="mdesc">Klient podpisuje…</p>'}`);
   }
@@ -13089,10 +13089,10 @@ ${A ? `<div class="g2v"><button class="o" data-a="g2v" data-v="0">Oryginał</but
     const bad = [dry && 'za mało tuszu', pale && 'za słaby docisk', heavy && 'za mocny docisk', mv && 'ręka się ruszyła', off > .2 && (off > .7 ? 'nie w tym miejscu' : 'trochę krzywo')].filter(Boolean);
     const im = { op: clamp(.32 + P.ink * .3 + Math.min(p, HI) * .4, .3, .92).toFixed(2), gap: clamp((dry ? .5 : 0) + (pale ? (LO - p) * 2 : 0), 0, 1), smear: heavy || mv ? 3.5 + (p - HI) * 8 : 0, rot: ((rnd() - .5) * 12).toFixed(1) };
     const pp = q('.pzp'); if (pp) { const el = document.createElement('div'); el.className = 'pzi'; el.style.left = (P.x - B.p.x + pp.offsetWidth / 2) + 'px'; el.style.top = (P.y - B.p.y + pp.offsetHeight / 2) + 'px'; el.innerHTML = print(im, 'pzi' + (S.day * 100 + S.visit)); pp.appendChild(el); }
-    P.lift = 0; P.back = performance.now() + 170; sfx('stamp'); tone(85, .14, 'sine', .16, 0, 50); vib(35);
+    P.lift = 0; P.back = performance.now() + 170; ASMR.stamp(p); if (pp) { pp.classList.remove('thud'); void pp.offsetWidth; pp.classList.add('thud'); } vib(35);
     const n = bad.length; let xp = 0;
     if (P.auto) say(P, '', '<b>Umowa przybita</b>Za własnoręczną idealną pieczątkę jest +15 XP');
-    else if (!n) { S.pzSer = (S.pzSer || 0) + 1; S.stats.pz = (S.stats.pz || 0) + 1; xp = 15; const five = S.pzSer % 5 === 0; if (five) S.rep = clamp(S.rep + 1, 0, 100); say(P, 'good', `<b>Idealna pieczątka!</b>+15 XP · seria ${S.pzSer}${five ? ' · +1 reputacji' : ''}`); setTimeout(() => sfx('good'), 150); }
+    else if (!n) { S.pzSer = (S.pzSer || 0) + 1; S.stats.pz = (S.stats.pz || 0) + 1; xp = 15; const five = S.pzSer % 5 === 0; if (five) S.rep = clamp(S.rep + 1, 0, 100); say(P, 'good', `<b>Idealna pieczątka!</b>+15 XP · seria ${S.pzSer}${five ? ' · +1 reputacji' : ''}`); setTimeout(() => { PAY.chord(.8); PAY.motes('.pzp', '#8fa8ff'); }, 260); }
     else { S.pzSer = 0; if (n === 1 && off < .7 && !dry) xp = 5; say(P, 'mid', `<b>${xp ? 'Dobra pieczątka' : 'Umowa ważna, ale brzydka'}</b>${bad[0][0].toUpperCase() + bad[0].slice(1)}${n > 1 ? ' i ' + bad[1] : ''}${xp ? ' · +5 XP' : ''}`); }
     if (xp) gainXP(xp); save(); done(k);
   }
@@ -13108,7 +13108,7 @@ ${A ? `<div class="g2v"><button class="o" data-a="g2v" data-v="0">Oryginał</but
       if (Math.hypot(P.x - to.x, P.y - to.y) < 2) { if (P.ink < 1) { P.ink = Math.min(1, P.ink + dt / 220); P.lift = .1; if (P.ink >= 1) sfx('tick'); } else { P.p += dt / 700; P.lift = 1 - P.p; if (P.p > .62) { P.p = .62; P.mv = 0; hit(k, B); } } } else P.lift = 1;
     } else if (drag && !P.end) {
       const v = Math.hypot(P.x - (P.lx == null ? P.x : P.lx), P.y - (P.ly == null ? P.y : P.ly));
-      if (overPad) { P.p = 0; if (P.ink < 1) { const was = P.ink; P.ink = Math.min(1, P.ink + dt / 420); P.lift = .05; if (!was) { tone(130, .1, 'sine', .08, 0, 80); const e = q('.pzk'); if (e) { e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); } vib(12); } if (P.ink >= 1) { sfx('tick'); vib(10); } say(P, '', P.ink < 1 ? 'Nabieram tusz…' : 'Tusz jest. Teraz przeciągnij ją na kółko w umowie'); } }
+      if (overPad) { P.p = 0; if (P.ink < 1) { const was = P.ink; P.ink = Math.min(1, P.ink + dt / 420); P.lift = .05; if (!was) { ASMR.squish(); const e = q('.pzk'); if (e) { e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); } vib(12); } if (P.ink >= 1) { sfx('tick'); vib(10); } say(P, '', P.ink < 1 ? 'Nabieram tusz…' : 'Tusz jest. Teraz przeciągnij ją na kółko w umowie'); } }
       else if (overPaper && P.ink > .15) {
         if (P.p < .12 && v > 2.2) { P.p = 0; P.mv = 0; P.lift = 1; say(P, '', 'Ustaw nad kółkiem i przytrzymaj'); }
         else { P.p += dt / 1250; P.mv = (P.mv || 0) + (P.p > .15 ? v : 0); P.lift = Math.max(0, 1 - P.p * 1.6); say(P, '', P.p < LO ? 'Dociskaj…' : P.p <= HI ? '<b style="color:#8ff0b6">Puść teraz!</b>' : 'Za mocno!'); if (P.p >= LO && !P.bz) { P.bz = 1; sfx('tick'); vib(15); } if (P.p >= 1) { hit(k, B); } }
@@ -13860,9 +13860,90 @@ const PAY = (function () {
     motes(sel, col) { const b = document.querySelector(sel); if (!b || calm() || document.hidden) return; const r = b.getBoundingClientRect(); for (let i = 0; i < 12; i++) { const e = document.createElement('i'), z = 3 + Math.random() * 4, x = r.left + r.width * (.08 + Math.random() * .84), y = r.top + r.height * (.3 + Math.random() * .6), w = (Math.random() - .5) * 34; e.className = 'pmote'; e.style.cssText = `width:${z}px;height:${z}px;background:${col};box-shadow:0 0 ${z * 2}px ${col}`; document.body.append(e); e.animate([{ transform: `translate(${x}px,${y}px) scale(.3)`, opacity: 0 }, { transform: `translate(${x + w * .5}px,${y - 26}px) scale(1)`, opacity: .9, offset: .3 }, { transform: `translate(${x + w}px,${y - 78 - Math.random() * 34}px) scale(.4)`, opacity: 0 }], { duration: 1100 + Math.random() * 700, delay: i * 28, easing: 'ease-out', fill: 'both' }).onfinish = () => e.remove(); } }
   };
   /* przy kasie zwykłe piknięcia zamieniają się w miękkie */
-  const _s = sfx; sfx = function (k) { if (AC && ui && ui.term) { if (k === 'tick') return X.key(''); if (k === 'check') { bar(deg(2), .045); bar(deg(4), .045, .09); return; } if (k === 'cash') return X.chord(.7); if (k === 'fail') { sin(330, .22, .07, 0, .01); sin(247, .34, .07, .13, .01); return; } } return _s.apply(this, arguments); };
+  const _s = sfx; sfx = function (k) { if (AC && ui && (ui.term || ui.ctr || ui.rdm)) { if (k === 'stamp') return ASMR.stamp(.6); if (k === 'tick') return X.key(''); if (k === 'check') { bar(deg(2), .045); bar(deg(4), .045, .09); return; } if (k === 'cash') return X.chord(.7); if (k === 'fail') { sin(330, .22, .07, 0, .01); sin(247, .34, .07, .13, .01); return; } } return _s.apply(this, arguments); };
   /* „Zgadza się”: stosiki zsuwają się do szuflady */
   const _ok = ACT.cuOk; ACT.cuOk = function () { const t = ui.term, b = document.getElementById('cupl'), a = arguments; if (!t || t.ph !== 'count' || t.bye) return; const k = document.getElementById('cuok'); if (k && k.disabled) return; if (!b || calm()) { _ok.apply(this, a); return; } t.bye = 1; ['cuok', 'cubad'].forEach(i => { const x = document.getElementById(i); if (x) x.disabled = true; }); document.querySelectorAll('.flyer.pay').forEach(x => x.remove()); b.classList.add('bye'); X.slide(); setTimeout(() => { t.bye = 0; if (ui.term !== t || t.ph !== 'count') return; _ok.apply(this, a); if (ui.term === t) X.drawer(); }, 520); };
+  return X;
+})();
+</script>
+<style>
+/* ===== Spokojna umowa: dowód, maszyna do pisania, pióro, pieczątka ===== */
+/* tylko ruch 2D: po obrocie 3D Safari źle trafia dotykiem w pola */ .idslide .idcard, .rdm .idcard { --hx: 50; --hy: 40; touch-action: pan-y; transform: translate(calc((var(--hx) - 50) * .07px), calc((var(--hy) - 40) * .05px)) rotate(calc((var(--hx) - 50) * .022deg)) !important; transition: transform .5s cubic-bezier(.2, .9, .3, 1); } .idcard.asti { transition-duration: .08s !important; }
+.idcard::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit; background: linear-gradient(112deg, transparent calc(var(--hx, 50) * 1% - 26%), rgba(255, 170, 230, .13) calc(var(--hx, 50) * 1% - 13%), rgba(255, 255, 255, .22) calc(var(--hx, 50) * 1%), rgba(150, 215, 255, .14) calc(var(--hx, 50) * 1% + 13%), transparent calc(var(--hx, 50) * 1% + 26%)); }
+.idholo { background: conic-gradient(from calc(var(--hx, 50) * 7.2deg), #ff9fdc, #9fdcff, #baffb0, #ffe59a, #d5a8ff, #ff9fdc); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .7); }
+.idslide { animation: asId .75s cubic-bezier(.16, .84, .28, 1) both; } @keyframes asId { from { transform: translateY(-210px) rotate(9deg); opacity: 0; } 35% { opacity: 1; } to { transform: none; } }
+.idslide.out { animation: asIdO .34s cubic-bezier(.5, 0, .8, .5) forwards !important; } @keyframes asIdO { to { transform: translateY(-190px) rotate(-7deg); opacity: 0; } }
+/* zakreślacz: stuknij pole, żeby je odhaczyć */
+.idf b, .rdm .paper p { cursor: pointer; } .idf b { justify-self: start; width: fit-content; } .idf b, .rdm .paper p b { padding: 0 4px; margin-left: -4px; border-radius: 3px; background: linear-gradient(100deg, transparent 0, rgba(255, 222, 60, .75) 3%, rgba(255, 228, 90, .62) 97%, transparent) no-repeat 0 60% / 0 78%; transition: background-size .38s cubic-bezier(.3, .7, .3, 1); } .rdm .paper p b { margin: 0; } .idf b.mk, .rdm .paper p.mk b { background-size: 100% 78%; }
+.asn { min-height: 38px; margin: -2px 0 10px; display: grid; place-content: center; text-align: center; font: 500 13.5px/1.35 var(--bd); color: var(--mut); } .asn b { color: var(--tx); font-weight: 750; }
+/* kartka */
+.ctrm .paper { background: linear-gradient(180deg, #fffdf6, #f6f0e0); box-shadow: 0 1px 0 #fff inset, 0 10px 22px rgba(0, 0, 0, .42), 0 2px 4px rgba(0, 0, 0, .3); } .swap .paper { animation: asPap .62s cubic-bezier(.16, .84, .28, 1) both !important; } @keyframes asPap { from { transform: translateY(-120px) rotate(-3.5deg); opacity: 0; } 40% { opacity: 1; } }
+.paper .tw { position: relative; } .paper .tw.nowk::after { content: ''; display: inline-block; width: 8px; height: 2px; margin-left: 1px; background: #1a3a8a; vertical-align: -2px; } .paper.typing .tw::after { content: none; } .paper .tw.nowk { transition: none; } .paper.asty .sigs2 { opacity: 0; } .paper .sigs2 { transition: opacity .45s; } .paper.asty { cursor: pointer; }
+.paper .sigs2 { grid-template-columns: 1.55fr 1fr; align-items: end; } .sigs2 canvas { height: 88px !important; } .sigs2 canvas { background: linear-gradient(180deg, rgba(26, 58, 138, .035), rgba(26, 58, 138, .07)); touch-action: none; -webkit-user-select: none; user-select: none; } .sighint { color: #8a5a12; font-weight: 650; } .sighint.okh { color: #1f7a45; }
+.sigs2 .sg { animation: none; stroke-dasharray: none; stroke-dashoffset: 0; stroke-width: 1.9; }
+.aspen { position: fixed; left: 0; top: 0; z-index: 1001; width: 58px; height: 132px; margin: -130px 0 0 -4px; pointer-events: none; opacity: 0; transition: opacity .18s; filter: drop-shadow(7px 9px 5px rgba(0, 0, 0, .32)); } .aspen.on { opacity: 1; }
+/* pieczątka */
+.pzp.thud { animation: pzTh .34s cubic-bezier(.3, .7, .3, 1); } @keyframes pzTh { 18% { transform: rotate(-.6deg) translateY(4px) scale(.994); } 55% { transform: rotate(-.4deg) translateY(-1px); } } .pzi { animation: pzWet 1.1s ease-out both; } @keyframes pzWet { from { filter: brightness(.6) saturate(1.5); transform: scale(1.025); } to { filter: none; transform: none; } } .pzg { transition: filter .2s; }
+/* wykup */
+.rdm .rdgrid > div { animation: asDoc .6s cubic-bezier(.16, .84, .28, 1) both; } .rdm .rdgrid > div:nth-child(2) { animation-delay: .16s; } .rdm .rdgrid > div:nth-child(3) { animation-delay: .32s; } .ov.noanim .rdgrid > div { animation: none; } @keyframes asDoc { from { transform: translateY(-46px) rotate(-1.5deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .idslide, .idslide.out, .swap .paper, .rdm .rdgrid > div, .pzp.thud, .pzi { animation: none !important; } .aspen { display: none; } }
+</style>
+<script>
+/* ===== Spokojna umowa ===== */
+const ASMR = (function () {
+  const on = () => AC && S.set.snd, calm = PAY.calm, fast = () => typeof fastOn === 'function' && fastOn(); let nb = null;
+  const buf = () => { if (!nb) { nb = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); const x = nb.getChannelData(0); let b = 0; for (let i = 0; i < x.length; i++) { const w = Math.random() * 2 - 1; b = b * .6 + w * .4; x[i] = b * 1.5; } } return nb; };
+  function hiss(d, f, f2, v, type = 'bandpass', q = .8, t0 = 0, a = .01) { if (!on()) return; const t = AC.currentTime + t0, s = AC.createBufferSource(), b = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = buf(); s.loop = true; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, t); b.frequency.exponentialRampToValueAtTime(f2, t + a + d); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); s.connect(b); b.connect(g); g.connect(AC.destination); s.start(t, Math.random()); s.stop(t + a + d + .05); }
+  const low = (f, f2, d, v, t0 = 0) => { if (on()) tone(f, d, 'sine', v, t0, f2); };
+  /* pióro: jeden szum, którego głośność idzie za prędkością kreski */
+  let ps = null; const pen = { on() { if (!on() || ps) return; const s = AC.createBufferSource(), b = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = buf(); s.loop = true; b.type = 'bandpass'; b.frequency.value = 2600; b.Q.value = .9; g.gain.value = 0; s.connect(b); b.connect(g); g.connect(AC.destination); s.start(0, Math.random()); ps = { s, b, g }; hiss(.03, 1500, 900, .05); }, v(x) { if (!ps) return; const t = AC.currentTime; ps.g.gain.setTargetAtTime(Math.min(.085, x * .06), t, .025); ps.b.frequency.setTargetAtTime(2000 + Math.min(2200, x * 1300), t, .03); }, off() { if (!ps) return; const q = ps; ps = null; q.g.gain.setTargetAtTime(0, AC.currentTime, .03); q.s.stop(AC.currentTime + .25); } };
+  const X = { pen, stamp(p = .6) { low(118, 48, .2, .2); low(240, 120, .06, .07); hiss(.06, 1100, 500, .11, 'lowpass', .5, 0, .002); hiss(.16, 2200, 1200, .035, 'bandpass', .7, .17, .04); }, squish() { hiss(.2, 480, 260, .16, 'lowpass', 1.2, 0, .03); low(150, 88, .14, .07, .02); },
+    clack(i) { hiss(.016, 2500 + (i * 37 % 5) * 160, 1500, .075, 'bandpass', 1.1, 0, .001); low(230 + (i * 53 % 4) * 14, 130, .035, .05); }, bell() { [1, 2.76].forEach((m, i) => tone(1760 * m, .7 - i * .4, 'sine', .022 / (i + 1))); }, card() { hiss(.34, 1500, 3100, .055, 'bandpass', .8, 0, .14); hiss(.02, 2600, 1500, .09, 'bandpass', 1.4, .56, .002); low(210, 130, .05, .07, .56); },
+    page(t0 = 0) { hiss(.26, 1300, 3600, .06, 'bandpass', .6, t0, .1); hiss(.07, 900, 500, .06, 'lowpass', .5, t0 + .36, .006); }, mark() { hiss(.24, 1900, 3000, .05, 'bandpass', 1.6, 0, .05); } };
+
+  /* ---------- pióro na ekranie ---------- */
+  let pe = null; const PEN = '<svg viewBox="0 0 58 132" width="58" height="132"><defs><linearGradient id="aspb" x1="0" x2="1"><stop offset="0" stop-color="#0d1a33"/><stop offset=".35" stop-color="#3d5c96"/><stop offset=".6" stop-color="#1a2d57"/><stop offset="1" stop-color="#0a1326"/></linearGradient><linearGradient id="aspg" x1="0" x2="1"><stop offset="0" stop-color="#8a6418"/><stop offset=".4" stop-color="#ffe9a8"/><stop offset="1" stop-color="#93691a"/></linearGradient></defs><g transform="rotate(22 4 130)"><path d="M4 130L-1.500 112Q4 108 9.500 112z" fill="url(#aspg)"/><path d="M4 128V116" stroke="#4a3308" stroke-width=".8"/><circle cx="4" cy="115" r="1.200" fill="#4a3308"/><path d="M-3 112h14l1.500-16h-17z" fill="#14203c"/><rect x="-5" y="91" width="18" height="5" rx="1.500" fill="url(#aspg)"/><path d="M-5 91h18l1-62q-1-12-10-12T-6 29z" fill="url(#aspb)"/><rect x="-6" y="40" width="20" height="3.500" fill="url(#aspg)"/></g></svg>';
+  function penAt(x, y, show = true) { if (calm()) return; if (!pe || !pe.isConnected) { pe = document.createElement('div'); pe.className = 'aspen'; pe.innerHTML = PEN; document.body.append(pe); } pe.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; pe.classList.toggle('on', show); }
+  const penOff = () => { if (pe) pe.classList.remove('on'); pen.off(); };
+
+  /* ---------- podpis: kreska cieńsza przy szybkim ruchu, grubsza przy wolnym ---------- */
+  function ink(g, sig, W, H) { g.clearRect(0, 0, W, H); g.strokeStyle = g.fillStyle = '#17348a'; g.lineCap = g.lineJoin = 'round'; for (const st of sig) { const P = st.map(p => [p[0] * W, p[1] * H, p[2] || 2.3]); if (!P.length) continue; if (P.length === 1) { g.beginPath(); g.arc(P[0][0], P[0][1], P[0][2] * .6, 0, 7); g.fill(); continue; } let a = P[0]; for (let i = 1; i < P.length; i++) { const b = P[i], q = P[i - 1], m = i === P.length - 1 ? b : [(q[0] + b[0]) / 2, (q[1] + b[1]) / 2]; g.beginPath(); g.moveTo(a[0], a[1]); g.quadraticCurveTo(q[0], q[1], m[0], m[1]); g.lineWidth = (q[2] + b[2]) / 2; g.stroke(); a = m; } } }
+  const len = sig => sig.reduce((s, st) => s + st.slice(1).reduce((a, p, i) => a + Math.hypot(p[0] - st[i][0], (p[1] - st[i][1]) * .35), 0), 0);
+  function ready(k) { const L = k.sigLen = len(k.sig), b = document.querySelector('[data-a=ctrSign2]'), h = document.querySelector('.sighint'), was = b && b.disabled; if (b) b.disabled = L < .35; if (h && L >= .35) { h.textContent = 'Ładny podpis'; h.classList.add('okh'); if (was) X.bell(); } }
+  sigBind = function () {
+    const cv = document.getElementById('sigpad'), k = ui.ctr; if (!cv || cv._b || !k) return; cv._b = 1; const r = cv.getBoundingClientRect(), W = cv.offsetWidth, H = cv.offsetHeight, dpr = Math.min(3, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); g.scale(dpr, dpr); cv._d = () => ink(g, k.sig, W, H); cv._d(); if (k.step !== 'form') return;
+    let cur = null, lx = 0, ly = 0, lt = 0, w = 2.6; const at = e => { const b = cv.getBoundingClientRect(); return [clamp((e.clientX - b.left) / b.width, 0, 1), clamp((e.clientY - b.top) / b.height, 0, 1)]; };
+    cv.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+    cv.addEventListener('pointerdown', e => { if (k.rp || cur) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) { } const x = document.querySelector('.sigs2 .sigx'); if (x) x.remove(); w = 2.8; cur = [[...at(e), w]]; k.sig.push(cur); lx = e.clientX; ly = e.clientY; lt = e.timeStamp; pen.on(); penAt(lx, ly); cv._d(); });
+    cv.addEventListener('pointermove', e => { if (!cur) return; const L = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const q of L.length ? L : [e]) { const d = Math.hypot(q.clientX - lx, q.clientY - ly); if (d < 1.2) continue; const v = d / Math.max(4, q.timeStamp - lt); w += (clamp(3.7 - v * 1.7, 1.15, 3.7) - w) * .28; cur.push([...at(q), +w.toFixed(2)]); lx = q.clientX; ly = q.clientY; lt = q.timeStamp; pen.v(v); } penAt(lx, ly); cv._d(); clearTimeout(cv._q); cv._q = setTimeout(() => pen.v(0), 60); });
+    const up = () => { if (!cur) return; cur = null; penOff(); ready(k); const b = document.querySelector('[data-a=ctrMySig]'); if (b) { b.dataset.a = 'ctrSigClear'; b.className = 'btn ghost'; b.textContent = 'Wyczyść'; } }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  };
+  /* „Mój podpis”: pióro samo kreśli zapamiętany podpis */
+  const _my = ACT.ctrMySig; ACT.ctrMySig = function () { const k = ui.ctr, cv = document.getElementById('sigpad'); if (!k || !S.sig || k.rp) return; if (!cv || !cv._d || calm() || fast()) return _my.apply(this, arguments); const full = clone(S.sig), N = full.reduce((a, q) => a + q.length, 0); k.rp = 1; k.sig = []; const x = document.querySelector('.sigs2 .sigx'); if (x) x.remove(); let t0 = 0; pen.on(); const f = t => { t0 = t0 || t; if (ui.ctr !== k || !cv.isConnected) { k.rp = 0; if (ui.ctr === k) { k.sig = full; k.sigLen = 1; } penOff(); return; } const n = Math.max(1, Math.ceil(Math.min(1, (t - t0) / 1000) * N)); let c = n; k.sig = []; for (const st of full) { if (c <= 0) break; k.sig.push(st.slice(0, c)); c -= st.length; } cv._d(); const st = k.sig[k.sig.length - 1], p = st[st.length - 1], b = cv.getBoundingClientRect(); penAt(b.left + p[0] * b.width, b.top + p[1] * b.height); pen.v(.5 + .35 * Math.sin(t / 45)); if (n < N) requestAnimationFrame(f); else { k.rp = 0; k.sig = full; k.sigLen = 1; penOff(); X.bell(); render(); } }; requestAnimationFrame(f); };
+  /* klient podpisuje się tym samym piórem */
+  function client(k) { const p = document.querySelector('.sigs2 .sg'); if (!p || calm()) return; const L = p.getTotalLength(), sv = p.ownerSVGElement; p.style.strokeDasharray = L; p.style.strokeDashoffset = L; let t0 = 0, px = 0, py = 0; const f = t => { t0 = t0 || t; if (ui.ctr !== k || k.step !== 'sign' || !p.isConnected) { penOff(); return; } const q = clamp((t - t0 - 160) / 1050, 0, 1), e = q < .5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2, m = sv.getScreenCTM(), a = p.getPointAtLength(L * e), x = a.x * m.a + m.e, y = a.y * m.d + m.f; if (q > 0 && !ps && q < 1) pen.on(); pen.v(Math.hypot(x - px, y - py) / 7); px = x; py = y; p.style.strokeDashoffset = L * (1 - e); penAt(x, y); if (q < 1) requestAnimationFrame(f); else penOff(); }; requestAnimationFrame(f); }
+
+  /* ---------- maszyna do pisania ---------- */
+  ACT.ctrFill = function () {
+    const k = ui.ctr; if (!k || k.filled || k.step !== 'form') return; k.filled = true; render(); const pa = document.querySelector('.ctrm .paper'), el = pa ? [...pa.querySelectorAll('.tw')] : []; if (!el.length || calm() || fast()) return;
+    const tx = el.map(e => e.textContent); el.forEach(e => { e.style.minHeight = '1em'; e.textContent = ''; }); pa.classList.add('asty'); let i = 0, j = 0, n = 0, end = false; const fin = () => { if (end) return; end = true; el.forEach((e, q) => { e.textContent = tx[q]; e.classList.remove('nowk'); }); pa.classList.remove('asty'); }; pa.addEventListener('click', fin, { once: true });
+    const go = () => { if (end) return; if (!pa.isConnected || ui.ctr !== k) { end = true; return; } const e = el[i]; e.classList.add('nowk'); const ch = tx[i][j]; e.textContent = tx[i].slice(0, ++j); if (ch !== ' ' && ch !== '\u00a0') X.clack(n++); if (j >= tx[i].length) { e.classList.remove('nowk'); i++; j = 0; if (i >= el.length) { setTimeout(() => { if (!end) X.bell(); fin(); }, 120); return; } setTimeout(go, 150); return; } setTimeout(go, 24 + Math.random() * 22); }; setTimeout(go, 260);
+  };
+
+  /* ---------- dowód: odblask za palcem, zakreślacz, spokojne oddanie ---------- */
+  const tl = e => { const c = e.target.closest && e.target.closest('.ctrm .idcard'); if (!c) return; const r = c.getBoundingClientRect(); c.classList.add('asti'); c.style.setProperty('--hx', clamp((e.clientX - r.left) / r.width * 100, 0, 100).toFixed(1)); c.style.setProperty('--hy', clamp((e.clientY - r.top) / r.height * 100, 0, 100).toFixed(1)); }, bk = () => document.querySelectorAll('.idcard.asti').forEach(c => { c.classList.remove('asti'); c.style.setProperty('--hx', 50); c.style.setProperty('--hy', 40); });
+  document.addEventListener('pointermove', tl, { passive: true }); document.addEventListener('pointerdown', tl, { passive: true }); ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, bk));
+  const RI = { 'Pożyczkobiorca': 0, 'Dowód': 2 };
+  document.addEventListener('click', e => {
+    const f = e.target.closest && e.target.closest('.ctrm .idf b'), pr = e.target.closest && e.target.closest('.rdm .paper p:not(.pd)'); if (!f && !pr) return; const c = S.cust; if (!c) return;
+    if (ui.rdm) { let lb = pr ? pr.querySelector('span').textContent : null; if (f) { const i = [...f.parentNode.querySelectorAll('b')].indexOf(f); lb = Object.keys(RI).find(x => RI[x] === i); if (!lb) { f.classList.toggle('mk'); X.mark(); return; } } const on = !(pr || f).classList.contains('mk'); document.querySelectorAll('.rdm .paper p:not(.pd)').forEach(q => { const s = q.querySelector('span'); if (s && s.textContent === lb) q.classList.toggle('mk', on); }); if (RI[lb] != null) { const b = document.querySelectorAll('.rdm .idf b')[RI[lb]]; if (b) b.classList.toggle('mk', on); } if (on) X.mark(); return; }
+    if (!f || !ui.ctr) return; const i = [...f.parentNode.querySelectorAll('b')].indexOf(f), on = !f.classList.contains('mk'), d = idOf(c), n = document.querySelector('.asn'); f.classList.toggle('mk', on); if (on) X.mark(); if (n && on) { const a = new Date(d.birth); a.setFullYear(a.getFullYear() + 18); n.innerHTML = '<div>' + [`Klient przedstawił się: <b>${esc(c.name)}</b>`, `18 lat kończy <b>${dstr(a)}</b>, dziś jest <b>${dstr(gameDate())}</b>`, 'Ten numer trafi do umowy', `Ważny do <b>${dstr(new Date(d.exp))}</b>, dziś jest <b>${dstr(gameDate())}</b>`][i] + '</div>'; }
+  });
+  const _c = ctrHTML; ctrHTML = function () { const k = ui.ctr, h = _c.apply(this, arguments); return k && k.step === 'id' ? h.replace('<div class="ctrbtns"><button class="btn danger" data-a="ctrRefuse">', '<div class="asn" aria-live="polite">Stuknij pole na dowodzie, żeby je sprawdzić</div><div class="ctrbtns"><button class="btn danger" data-a="ctrRefuse">') : h; };
+  const _io = ACT.ctrIdOk; ACT.ctrIdOk = function () { const k = ui.ctr, s = document.querySelector('.ctrm .idslide'), a = arguments; if (!k || k.goi) return; if (!s || calm() || fast()) return _io.apply(this, a); k.goi = 1; s.classList.add('out'); hiss(.2, 2600, 1300, .055, 'bandpass', .8, 0, .06); setTimeout(() => { k.goi = 0; if (ui.ctr === k && k.step === 'id') _io.apply(this, a); }, 300); };
+
+  /* dźwięk przy każdym nowym kroku */
+  const _r = render; render = function () { const o = _r.apply(this, arguments); try { const k = ui.ctr, m = ui.rdm; if (k) { const st = k.step + (k.wst ? 'w' : ''); if (k._as !== st) { k._as = st; if (st !== 'sign') penOff(); if (!fast()) { if (st === 'id') X.card(); else if (st === 'form' || st === 'signw') X.page(); else if (st === 'sign') client(k); else if (st === 'pay' && k.price <= 2000) PAY.drawer(); } } } else if (pe && pe.classList.contains('on')) penOff(); if (m && !m._as && S.cust && S.cust.kind === 'redeem') { m._as = 1; X.page(); X.page(.32); X.card(); } } catch (e) { } return o; };
   return X;
 })();
 </script>
