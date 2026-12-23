@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="ee3330b0b2">
+<meta name="build" content="6cda0670e3">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6135,7 +6135,7 @@ async function netNewPass() {
   try { const { error } = await NET.sb.auth.updateUser({ password: p }); if (error) throw error; NET.form.recovery = false; NET.form.busy = false; NET.form.f.nNewPass = ''; history.replaceState(null, '', location.pathname); await netLoadShops(); formMsg('Hasło zmienione. Jesteś zalogowany.', false); }
   catch (e) { NET.form.busy = false; formMsg(plErr(e)); }
 }
-async function netLogout() { if (NET.on) netExit(); try { await NET.sb.auth.signOut(); } catch (e) { } NET.user = null; NET.shops = null; writeMode(null); render(); }
+async function netLogout() { if (NET.on) netExit(); try { await NET.sb.auth.signOut(); } catch (e) { } NET.user = null; NET.shops = null; writeMode(null); clFlag(false); try { localStorage.removeItem(CL_HAD); } catch (e) { } render(); }
 async function netLoadShops() {
   try { NET.shops = await rpc('my_shops'); } catch (e) { NET.shops = []; if (/banned/.test(e.message || '')) { NET.err = ''; NET.form.msg = plErr(e); NET.form.bad = true; } }
   try {
@@ -6569,7 +6569,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.canc
 document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = 'ee3330b0b2';
+const BUILD = '6cda0670e3';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -6792,7 +6792,9 @@ const CLOUD = { checkedFor: null, busy: false, t: 0, last: 0, err: '' };
 const CL_KEY = 'lombard-cloud', CL_NO = 'lombard-cloud-no';
 const clOn = () => typeof NET !== 'undefined' && NET.user && !NET.on && !ui.coopWait;
 function clFlag(v) { try { if (v) localStorage.setItem(CL_KEY, '1'); else localStorage.removeItem(CL_KEY); } catch (e) { } }
-function clWanted() { try { return localStorage.getItem(CL_KEY) === '1'; } catch (e) { return false; } }
+const CL_HAD = 'lombard-had-account';
+/* na tym telefonie ktoś już się logował: łączymy się od razu i nie proponujemy zakładania konta */
+function clWanted() { try { return localStorage.getItem(CL_KEY) === '1' || localStorage.getItem(CL_HAD) === '1' || !!readMode() || !!localStorage.getItem('sb-' + new URL(SB_URL).hostname.split('.')[0] + '-auth-token'); } catch (e) { return false; } }
 function clFresh(s) { return s.day <= 1 && !(s.stats && (s.stats.bought || s.stats.sold)); }
 
 async function cloudPush() {
@@ -6835,10 +6837,10 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && clO
 /* ---------- okienko po 1. dniu ---------- */
 function cloudAskHTML() {
   const ready = NET.ready && NET.sb;
-  const form = ready ? authHTML().replace(/<div class="nhero">[\s\S]*?<\/div>/, '').replace('Graj wspólnie z maksymalnie 3 znajomymi w jednym lombardzie.', 'Jedno konto: Twój lombard bezpieczny na serwerze, a w przyszłości gra z ekipą.') : `<div class="card nbox"><div class="spin"></div><p>Łączenie z serwerem…</p></div>`;
+  const form = ready ? authHTML().replace(/<div class="nhero">[\s\S]*?<\/div>/, '').replace('Graj wspólnie z maksymalnie 3 znajomymi w jednym lombardzie.', 'Jedno konto: Twój lombard bezpieczny na serwerze, a w przyszłości gra z ekipą.') : NET.err ? `<div class="card nbox"><div class="fmsg bad">${icon('info')}<span>${esc(NET.err)}</span></div><button class="btn main lg" data-a="netRetry">Spróbuj ponownie</button></div>` : `<div class="card nbox"><div class="spin"></div><p>Łączenie z serwerem…</p></div>`, had = clWanted();
   return `<div class="ov"><div class="card modal cloudask"><button class="x" data-a="clLater" aria-label="Nie teraz">${icon('x')}</button>
 <div class="clhead"><svg viewBox="0 0 64 64" class="clsafe"><rect x="8" y="8" width="48" height="48" rx="6" fill="#9fb3a4" stroke="#1b1714" stroke-width="4"/><circle cx="30" cy="32" r="12" fill="#f6ecd6" stroke="#1b1714" stroke-width="3"/><circle cx="30" cy="32" r="5" fill="#d23f2c" stroke="#1b1714" stroke-width="2"/><rect x="44" y="24" width="5" height="16" rx="2" fill="#f2b632" stroke="#1b1714" stroke-width="2"/></svg>
-<div><h2>Nie strać swojego lombardu!</h2></div></div><p class="clp">Pierwszy dzień za Tobą. Załóż darmowe konto, a postęp zapisze się na serwerze – nie zniknie po wyczyszczeniu telefonu i dokończysz grę na innym urządzeniu.</p>
+<div><h2>${had ? 'Zaloguj się ponownie' : 'Nie strać swojego lombardu!'}</h2></div></div><p class="clp">${had ? 'Wylogowało Cię z konta. Zaloguj się, żeby postęp dalej zapisywał się na serwerze.' : (S.day <= 2 ? 'Pierwszy dzień za Tobą. ' : '') + 'Załóż darmowe konto, a postęp zapisze się na serwerze – nie zniknie po wyczyszczeniu telefonu i dokończysz grę na innym urządzeniu. Masz już konto? Wybierz „Logowanie”.'}</p>
 ${form}
 <button class="btn ghost wide" data-a="clLater">Nie teraz</button></div></div>`;
 }
@@ -6851,20 +6853,32 @@ function cloudConflictHTML() {
 }
 Object.assign(ACT, {
   clLater: () => { ui.cloudAsk = false; try { localStorage.setItem(CL_NO, String(S.day)); } catch (e) { } render(); },
-  clOpen: () => { ui.settings = false; ui.cloudAsk = true; NET.form.mode = 'register'; netInit(); render(); },
+  clOpen: () => { ui.settings = false; ui.cloudAsk = true; NET.err = ''; NET.form.mode = clWanted() ? 'login' : 'register'; netInit(); render(); },
   clUseCloud: () => { const c = ui.cloudConflict; if (c) { cloudApply(c.state); toast('Wczytano lombard z konta', 'gold'); } },
   clUseLocal: () => { ui.cloudConflict = null; render(); cloudPush().then(() => toast('Zapisano ten lombard na koncie', 'good')); }
 });
 // pokaż zaproszenie po 1. dniu (i przypomnij raz po kilku dniach)
 (function () {
+  let asked = false;
   const _sd = startDay;
   startDay = function () {
     _sd.apply(this, arguments);
     if (typeof NET === 'undefined' || NET.on || NET.user || !netConfigured()) return;
     let no = 0; try { no = +localStorage.getItem(CL_NO) || 0; } catch (e) { }
-    const askNow = (!no && S.day >= 2) || (no && no < 5 && S.day >= no + 4);
-    if (askNow) { ui.cloudAsk = true; NET.form.mode = 'register'; netInit(); render(); }
+    const had = clWanted(), askNow = had ? !asked : (!no && S.day >= 2) || (no && no < 5 && S.day >= no + 4);
+    if (!askNow) return; const day = S.day, t0 = Date.now(); NET.err = ''; netInit();
+    /* okienko dopiero, gdy serwer potwierdzi, że nikt nie jest zalogowany */
+    const chk = () => {
+      if (NET.user || NET.on || S.day !== day || Date.now() - t0 > 20000 || NET.err) return;
+      if (!NET.ready || NET.loading) { setTimeout(chk, 300); return; }
+      if (S.cust || ui.cloudAsk) return; if (document.querySelector('.ov')) { setTimeout(chk, 600); return; }
+      asked = true; ui.cloudAsk = true; NET.form.mode = had ? 'login' : 'register'; render();
+    }; chk();
   };
+  /* zapamiętaj konto, a po zerwanym połączeniu spróbuj jeszcze raz */
+  const again = () => { if (NET.err && !NET.ready && !NET.loading && clWanted()) { NET.err = ''; netInit(); } };
+  setInterval(() => { if (typeof NET !== 'undefined' && NET.user) { try { if (localStorage.getItem(CL_HAD) !== '1') localStorage.setItem(CL_HAD, '1'); } catch (e) { } if (ui.cloudAsk) { ui.cloudAsk = false; render(); } } }, 1500);
+  setInterval(again, 45000); window.addEventListener('online', again); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 })();
 
 /* ===== Ranking tygodniowy i wyzwanie dnia ===== */
@@ -14121,6 +14135,19 @@ input[type=range]::-webkit-slider-thumb { transition: transform .22s cubic-bezie
 </script>
 <style>
 /* ===== Powiadomienia z telefonu i przelewy ===== */
+.cxf { overflow: hidden; margin-top: 8px; border-radius: 22px; color: #14181d; background: linear-gradient(180deg, #fff, #eef3f1); box-shadow: 0 10px 26px rgba(0, 0, 0, .45); text-align: center; padding-bottom: 14px; }
+.cxh { display: flex; align-items: center; gap: 8px; padding: 10px 14px; color: #fff; background: linear-gradient(120deg, #0b4a3a, #148a66); font: 700 13.5px/1.2 var(--bd); text-align: left; } .cxh .cxl svg { display: block; width: 20px; height: 20px; } .cxh .cxs { margin-left: auto; text-align: right; font-weight: 500; font-size: 12px; } .cxh em { display: block; font: 700 15px/1.2 var(--bd); font-style: normal; font-variant-numeric: tabular-nums; }
+.cxw { display: grid; grid-template-columns: 82px minmax(0, 1fr) 82px; align-items: start; padding: 16px 10px 0; } .cxe { position: relative; font: 600 12.5px/1.2 var(--bd); color: #38424d; overflow-wrap: anywhere; } .cxo { display: grid; place-items: center; place-content: center; width: 66px; height: 66px; margin: 0 auto 6px; border-radius: 50%; overflow: hidden; font-size: 31px; background: linear-gradient(160deg, #ffe9b8, #e9b64e); border: 3px solid #fff; box-shadow: 0 4px 12px rgba(0, 0, 0, .22); } .cxc .cxo { background: linear-gradient(160deg, #cfe4f5, #8fb4d3); } .cxc .cxo svg { width: 78px; height: auto; margin-top: 8px; }
+.cxf.s2 .cxc .cxo { border-color: #14b07a; animation: bnfHit .55s cubic-bezier(.2, 1.7, .4, 1); } .cxg { position: absolute; left: 50%; top: -11px; transform: translateX(-50%); padding: 4px 9px; border-radius: 99px; background: #14b07a; color: #fff; font: 800 12.5px/1 var(--bd); white-space: nowrap; box-shadow: 0 4px 10px rgba(20, 176, 122, .45); animation: cxUp .5s cubic-bezier(.2, 1.6, .4, 1) both; } @keyframes cxUp { from { transform: translate(-50%, 22px) scale(.5); opacity: 0; } }
+.cxt { position: relative; height: 66px; margin: 0 -4px; } .cxt::before, .cxt::after { content: ''; position: absolute; left: 0; right: 0; top: 31px; height: 4px; border-radius: 2px; background: repeating-linear-gradient(90deg, #c4ccd3 0 7px, transparent 7px 13px); } .cxt::after { background: #14b07a; transform: scaleX(0); transform-origin: 0 0; } .cxf.s1 .cxt::after { transform: none; animation: bnfLine 1.45s cubic-bezier(.4, 0, .3, 1) both; } .cxf.s2 .cxt::after { transform: none; }
+.cxt u { display: none; position: absolute; z-index: 1; left: 0; top: 19px; width: 44px; height: 26px; border-radius: 4px; background: radial-gradient(circle at 50% 50%, #e9fff2 0 5px, transparent 6px), linear-gradient(135deg, #86d9ab, #379a69); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .55), 0 5px 10px rgba(0, 0, 0, .28); } .cxf.s1 .cxt u { display: block; animation: cxFly .78s cubic-bezier(.45, .05, .4, 1) both; } .cxf.s1 .cxt u:nth-child(2) { animation-delay: .24s; } .cxf.s1 .cxt u:nth-child(3) { animation-delay: .48s; } .cxf.s1 .cxt u:nth-child(4) { animation-delay: .72s; } @keyframes cxFly { 0% { left: -26px; opacity: 0; transform: rotate(-14deg) scale(.6); } 20% { opacity: 1; } 50% { transform: translateY(-19px) rotate(7deg) scale(1.08); } 85% { opacity: 1; } 100% { left: calc(100% - 16px); opacity: 0; transform: rotate(0) scale(.5); } }
+.cxk { position: absolute; z-index: 1; left: 50%; top: 11px; width: 44px; height: 44px; margin-left: -22px; border-radius: 50%; display: none; place-items: center; background: #14b07a; box-shadow: 0 6px 16px rgba(20, 176, 122, .5); } .cxf.s2 .cxk { display: grid; animation: bnfHit .5s cubic-bezier(.2, 1.7, .4, 1); } .cxk svg { width: 26px; height: 26px; } .cxk path { stroke-dasharray: 24; animation: bnfTick .35s .12s ease-out both; }
+.cxa { margin: 10px 0 8px; font: 800 38px/1.05 var(--bd); letter-spacing: -1.2px; font-variant-numeric: tabular-nums; } .cxf.s2 .cxa { color: #0d7a4f; }
+.cxd { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 12px; margin: 0 14px; padding: 9px 12px; border-radius: 13px; background: #fff; box-shadow: inset 0 0 0 1px #dde3e6; font: 600 13px/1.3 var(--bd); text-align: right; overflow-wrap: anywhere; } .cxd span:nth-child(odd) { font-weight: 500; color: #66717c; text-align: left; }
+.cxp { --p: 0; position: relative; width: 92px; height: 92px; margin: 14px auto 0; border-radius: 50%; background: conic-gradient(#14b07a calc(var(--p) * 360deg), #d5dce0 0); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; transition: transform .25s cubic-bezier(.2, 1.6, .4, 1); } .cxp::before { content: ''; position: absolute; inset: 6px; border-radius: 50%; background: #fff; box-shadow: inset 0 3px 9px rgba(0, 0, 0, .1); } .cxp.on { transform: scale(1.08); } .cxp svg { position: absolute; left: 18px; top: 18px; width: 56px; height: 56px; pointer-events: none; } .cxp .f0 { color: #b3bec5; } .cxp .f1 { color: #14a070; clip-path: inset(calc((1 - var(--p)) * 100%) 0 0 0); }
+.cxp i { position: absolute; inset: -5px; border-radius: 50%; border: 3px solid #14b07a; opacity: 0; animation: cxPulse 1.9s ease-out infinite; pointer-events: none; } .cxp.on i { animation: none; } @keyframes cxPulse { 0% { transform: scale(.94); opacity: .55; } 100% { transform: scale(1.22); opacity: 0; } }
+.cxm { margin: 10px 14px 0; min-height: 20px; font: 700 15px/1.3 var(--bd); color: #38424d; } .cxf.s1 .cxm, .cxf.s2 .cxm { display: grid; place-items: center; min-height: 126px; font-size: 19px; } .cxf.s2 .cxm { color: #0d7a4f; animation: cxUp2 .4s both; } @keyframes cxUp2 { from { transform: translateY(8px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cxf *, .cxf *::after { animation: none !important; } }
 .bnf { position: fixed; z-index: 95; left: 50%; top: calc(10px + env(safe-area-inset-top, 0px)); width: min(400px, calc(100% - 20px)); display: grid; grid-template-columns: minmax(0, 1fr) 62px; gap: 2px 12px; padding: 12px 14px; border: 0; border-radius: 22px; text-align: left; color: #14181d; background: rgba(248, 249, 251, .97); box-shadow: 0 16px 44px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .5); transform: translateX(-50%); touch-action: none; cursor: pointer; }
 .bnf .bnh { grid-column: 1 / -1; display: flex; align-items: center; gap: 7px; margin-bottom: 4px; font: 600 12.5px/1 var(--bd); color: #59636e; } .bnf .bnh > span:nth-child(2) { flex: 1; } .bnf .bni { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; background: linear-gradient(135deg, #e65c00, #ff8a3a); } .bnf.bank .bni { background: linear-gradient(135deg, #0b4a3a, #1aa070); } .bnf .bni svg { width: 17px; height: 17px; }
 .bnf .bnt { font: 700 16px/1.25 var(--bd); } .bnf .bnd { margin-top: 2px; font: 400 14px/1.35 var(--bd); color: #38424d; overflow-wrap: anywhere; } .bnf .bnp { margin-top: 5px; font: 800 23px/1.1 var(--bd); letter-spacing: -.4px; font-variant-numeric: tabular-nums; color: #0d7a4f; } .bnf .bnc { margin-top: 5px; font: 700 13px/1.2 var(--bd); color: #c94f00; } .bnf.bank .bnc { color: #0d7a4f; }
@@ -14156,8 +14183,26 @@ input[type=range]::-webkit-slider-thumb { transition: transform .22s cubic-bezie
   const trf = (ic, to, ok, txt) => `<span class="trf ${ok ? 'ok' : ''}"><span class="tp"><i>🏦</i>Twój lombard</span><span class="tl"><u></u><u></u><u></u><span class="tk"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span><span class="tp"><i>${ic}</i>${esc(to)}</span><span class="ts">${txt}</span></span>`;
   const swish = () => { if (snd()) [0, 1, 2].forEach(i => PAY.bar(i * 2, .035, .1 + i * .24)); }, ding = () => { if (snd()) { PAY.bar(4, .055); PAY.bar(9, .055, .1); } };
   function sent(v, who) { document.querySelectorAll('.trfo').forEach(x => x.remove()); const e = document.createElement('div'); e.className = 'trfo'; e.setAttribute('role', 'status'); e.innerHTML = `<div class="ta">−${v}</div>${trf('🏢', who, false, 'Wysyłam przelew…')}`; document.body.append(e); swish(); setTimeout(() => { const t = e.querySelector('.trf'); if (!t) return; t.classList.add('ok'); t.querySelector('.ts').textContent = 'Przelew wysłany'; ding(); const b = t.querySelector('.tk').getBoundingClientRect(); GLM.sparks(b.left + b.width / 2, b.top + b.height / 2, '#3fd68a', 26, 260); }, 1200); setTimeout(() => e.remove(), 2300); }
-  const _c = ctrHTML; ctrHTML = function () { const k = ui.ctr, h = _c.apply(this, arguments); return k && k.step === 'pay' && k.tx && S.cust ? h.replace(/<div class="txp">[\s\S]*?<\/div><p class="txs">[\s\S]*?<\/p>/, () => trf('👤', S.cust.name || 'Klient', k.tx === 2, k.tx === 2 ? 'Przelew wysłany' : 'Bank potwierdza przelew…')) : h; };
-  const _x = ACT.ctrTx; ACT.ctrTx = function () { const k = ui.ctr; if (k && !k.tx && !fastOn()) { swish(); setTimeout(() => { if (ui.ctr !== k || k.tx !== 2) return; const b = document.querySelector('.trf .tk'); if (b) { const r = b.getBoundingClientRect(); GLM.sparks(r.left + r.width / 2, r.top + r.height / 2, '#3fd68a', 26, 260); } }, 1450); } return _x.apply(this, arguments); };
+  const FP = 'M12 41V29a20 20 0 0 1 40 0v8M19 47V30a13 13 0 0 1 26 0v12M26 51V31a6 6 0 0 1 12 0v17M32 31v23M15 17a24 24 0 0 1 34 0M45 48l-1 5M52 43l-1 5', fpS = c => `<svg viewBox="0 0 64 64" class="${c}"><path d="${FP}" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>`;
+  function cxHTML(k, c) {
+    const P = k.price, tx = k.tx || 0, sd = String(c.seed), acc = 'PL ' + sd.padStart(2, '0').slice(0, 2) + ' 1020 •••• ' + sd.slice(-4).padStart(4, '0'), nm = idOf(c).name;
+    return `<div class="cxf s${tx}"><div class="cxh"><span class="cxl">${BANK}</span><span>Bank Lombardowy 24</span><span class="cxs">Saldo <em id="cxB">${fmt(tx === 2 ? S.money - P : S.money)}</em></span></div>
+<div class="cxw"><div class="cxe"><span class="cxo">🏪</span>Twój lombard</div><div class="cxt"><u></u><u></u><u></u><u></u><span class="cxk"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><div class="cxe cxc"><span class="cxo">${avatar(c.seed, c.type, tx === 2 ? 1 : c.mood)}</span>${esc(nm)}${tx === 2 ? `<span class="cxg">+${fmt(P)}</span>` : ''}</div></div>
+<div class="cxa">${fmt(P)}</div>
+<div class="cxd"><span>Rachunek</span><span>${acc}</span><span>Tytuł</span><span>${c.pawn ? 'Pożyczka pod zastaw' : 'Zakup'}: ${esc(itemName(c.item))}</span></div>
+${tx ? `<div class="cxm" role="status">${tx === 2 ? `„${c.pawn ? 'Doszło! Wrócę po swoje.' : 'Doszło! Dziękuję.'}”` : 'Pieniądze są w drodze…'}</div>` : `<div class="cxp" id="cxP" role="button" tabindex="0" aria-label="Przytrzymaj, żeby wysłać ${fmt(P)}">${fpS('f0')}${fpS('f1')}<i></i></div><div class="cxm" id="cxM">Przytrzymaj palec, żeby wysłać</div>`}</div>`; }
+  const _c = ctrHTML; ctrHTML = function () { const k = ui.ctr, h = _c.apply(this, arguments); return k && k.step === 'pay' && k.price > 2000 && S.cust ? h.replace(/<p class="mdesc">Kwota powyżej[\s\S]*$/, () => cxHTML(k, S.cust) + '</div></div>') : h; };
+  /* odcisk palca: wypełnia się, gdy trzymasz, i cofa, gdy puścisz */
+  let H = null; function hold(t) { if (!H) return; const h = H, dt = Math.min(.05, (t - (h.t || t)) / 1000); h.t = t; if (!h.el.isConnected) { H = null; return; } h.p = clamp(h.p + (h.on ? dt / .95 : -dt / .4), 0, 1); h.el.style.setProperty('--p', h.p.toFixed(3)); const n = Math.floor(h.p * 14); if (h.on && n > h.n) { if (snd()) PAY.detent(h.p); if (n % 3 === 0) try { navigator.vibrate && navigator.vibrate(6); } catch (x) { } } h.n = n; if (h.p >= 1) { H = null; h.el.classList.remove('on'); ACT.ctrTx(); return; } if (!h.on && h.p <= 0) { H = null; return; } requestAnimationFrame(hold); }
+  document.addEventListener('pointerdown', e => { const el = e.target.closest && e.target.closest('.cxp'); if (!el || !ui.ctr || ui.ctr.tx) return; e.preventDefault(); el.classList.add('on'); if (H && H.el === el) { H.on = 1; return; } H = { el, p: 0, n: 0, on: 1, d: performance.now() }; requestAnimationFrame(hold); });
+  ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, () => { if (!H || !H.on) return; H.on = 0; H.el.classList.remove('on'); const m = document.getElementById('cxM'); if (m && H.p < 1) m.textContent = 'Trzymaj trochę dłużej, aż się wypełni'; }));
+  document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.cxp')) e.preventDefault(); });
+  document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('cxp')) { e.preventDefault(); ACT.ctrTx(); } });
+  const _x = ACT.ctrTx; ACT.ctrTx = function () {
+    const k = ui.ctr; if (!k || k.tx || k.step !== 'pay') return; if (fastOn()) return _x.apply(this, arguments);
+    const m0 = S.money, P = k.price; k.tx = 1; render(); swish(); if (snd()) tone(180, .12, 'sine', .1, 0, 90);
+    if (!calm()) { let t0 = 0; const f = t => { t0 = t0 || t; const b = document.getElementById('cxB'); if (!b || ui.ctr !== k || k.tx !== 1) return; const q = clamp((t - t0 - 150) / 1150, 0, 1); b.textContent = fmt(Math.round(m0 - P * (1 - Math.pow(1 - q, 3)))); if (q < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+    setTimeout(() => { if (ui.ctr !== k) return; k.tx = 2; render(); ding(); try { navigator.vibrate && navigator.vibrate([15, 40, 15]); } catch (x) { } ['.cxk', '.cxc .cxo'].forEach((q, i) => { const b = document.querySelector(q); if (b) { const g = b.getBoundingClientRect(); GLM.sparks(g.left + g.width / 2, g.top + g.height / 2, i ? '#ffd95c' : '#3fd68a', i ? 18 : 28, 270); } }); setTimeout(() => { if (ui.ctr === k) ctrDone(); }, 1500); }, 1550); };
 
   /* kto kupił i kto zapłacił */
   const _t = toast; toast = function (t, k) {
