@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="d7d55379f8">
+<meta name="build" content="a761767448">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6404,7 +6404,7 @@ function netSubscribe() {
 function netTrack() {
   if (!NET.ch || !NET.on) return;
   const c = S.cust;
-  const status = S.shiftDone ? 'skończył(a) zmianę' : c && !c.done ? (c.kind === 'quest' ? 'rozmawia: ' + c.name : c.kind === 'insp' ? (c.t === 'police' ? 'ma kontrolę policji' : 'ma kontrolę skarbową') : c.kind === 'cctv' ? 'pomaga policji z nagraniem' : c.kind === 'thug' ? 'rozmawia z Romkiem od „ochrony”' : !c.item ? 'obsługuje klienta' : c.kind === 'redeem' ? 'oddaje zastaw: ' + itemName(c.item) : c.pawn ? 'pożycza pod: ' + itemName(c.item) : (c.kind === 'sell' ? 'kupuje: ' : 'sprzedaje: ') + itemName(c.item)) : 'czeka przy drzwiach';
+  const status = S.shiftDone ? 'skończył(a) zmianę' : c && !c.done ? (c.kind === 'quest' ? 'rozmawia: ' + c.name : c.kind === 'insp' ? (c.t === 'police' ? 'ma kontrolę policji' : 'ma kontrolę skarbową') : c.kind === 'cctv' ? 'pomaga policji z nagraniem' : c.kind === 'thug' ? 'rozmawia z facetem od „ochrony”' : !c.item ? 'obsługuje klienta' : c.kind === 'redeem' ? 'oddaje zastaw: ' + itemName(c.item) : c.pawn ? 'pożycza pod: ' + itemName(c.item) : (c.kind === 'sell' ? 'kupuje: ' : 'sprzedaje: ') + itemName(c.item)) : 'czeka przy drzwiach';
   const pl = { nick: NET.nick, color: NET.color, status, done: !!S.shiftDone, day: S.pday || S.day, visit: S.visit, max: visitorsPerDay() };
   const key = JSON.stringify(pl); if (key === NET.lastTrack) return; NET.lastTrack = key;
   try { NET.ch.track(pl); } catch (e) { }
@@ -6569,7 +6569,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.canc
 document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = 'd7d55379f8';
+const BUILD = 'a761767448';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -7525,7 +7525,7 @@ ACT.ruleSet = v => {
 const VOTE = { exec: false, busy: {} };
 const VOTE_T = 90000;
 function voteOnline() { return (typeof onlineAll === 'function' ? onlineAll() : Object.keys(online())).filter(k => k !== NET.user.id); }
-const VACT = { rvWar: 'zacząć wojnę cenową ze Złotym Rogiem', rvPoach: 'podkupić rzeczoznawcę Złotego Rogu', rvBuy: 'przejąć Złoty Róg', lnTake: 'wziąć kredyt w banku' };
+const VACT = { rvWar: 'zacząć wojnę cenową z konkurencją', rvPoach: 'podkupić rzeczoznawcę konkurencji', rvBuy: 'przejąć konkurencyjny lombard', lnTake: 'wziąć kredyt w banku' };
 /* większa decyzja w ekipie: pyta pozostałych, a gdy nikogo nie ma, zwraca false i akcja idzie od razu */
 function askTeam(a, cost) { return typeof coopOn === 'function' && coopOn() && !VOTE.exec && propose('act', a, cost); }
 function voteLabel(v) { if (v.kind === 'act') { const a = String(v.data).split(':')[0]; return (VACT[a] || a) + (a === 'lnTake' ? ': ' : ' za ') + fmt(v.cost || 0); }  if (v.kind === 'loan') return 'wziąć kredyt 2 000 zł (do oddania 2 400 zł)'; if (v.kind === 'up') { const u = UPS.find(x => x.id === v.data); return 'kupić ulepszenie „' + (u ? u.n : v.data) + '” za ' + fmt(v.cost || 0); } return v.kind; }
@@ -9816,6 +9816,39 @@ document.addEventListener('pointerdown', e => { const b = e.target.closest && e.
   const nowMin = () => { const c = clock().split(':'); return +c[0] * 60 + +c[1]; };
   LAPPS.push(['cam', 'Monitoring', ['#1d2733', '#3a4a5c'], '<rect x="3" y="7" width="13" height="10" rx="2" fill="#fff"/><path d="M16 10.5 21 8v8l-5-2.5z" fill="#fff"/><circle cx="7" cy="10" r="1.3" fill="#ff4a3a"/>']);
 
+  /* --- sprawy, z którymi przychodzi policja (oprócz kradzieży roweru) --- */
+  const pers = (m, col) => ({ col, x: 70 + (m % 7) * 28, d: m % 2 ? 1 : -1, h: 1 });
+  const SCN = {
+    acc: { cam: 'ent', rew: 2200, ic: '🚗', t: 'Sprawca wypadku namierzony!', w: 'Wypadek', dec: m => ({ story: -1, x: m }),
+      said: '{K} przed Waszym lombardem ktoś uderzył w zaparkowane auto i uciekł z miejsca wypadku. Kamera na wejściu łapie ulicę. Potrzebuję nagrania całego zdarzenia.',
+      note: 'niebieskiego auta, które uderza w zaparkowane bordowe i ucieka', early: 'Tu bordowe auto stoi jeszcze całe. Wypadek był później.', late: 'Tu auto jest już rozbite, a sprawcy nie ma. Proszę cofnąć nagranie.', cut: 'Widać uderzenie, ale nagranie urywa się przed ucieczką.', ok: 'Mamy numery rejestracyjne! Właściciel auta będzie wdzięczny.', d: 'Na nagraniu widać całe zdarzenie i tablicę rejestracyjną. Nikomu nic się nie stało, a sprawca zapłaci za naprawę.' },
+    fight: { cam: 'ent', rew: 1800, ic: '👊', t: 'Bójka wyjaśniona!', w: 'Bójka', dec: m => pers(m, m % 2 ? '#d8a51e' : '#2f7a3f'),
+      said: '{K} pod Waszymi drzwiami dwóch panów wdało się w bójkę. Każdy mówi, że zaczął ten drugi. Potrzebuję nagrania od początku do końca.',
+      note: 'dwóch mężczyzn, jeden w zielonej kurtce, drugi w żółtej bluzie', early: 'Tu jeszcze nikogo nie ma. Bójka była później.', late: 'Początek jest ucięty. A ja muszę wiedzieć, kto zaczął.', cut: 'Urywa się w środku. Potrzebuję też końcówki.', ok: 'No i wszystko jasne, zaczął ten w żółtej bluzie. Dziękuję!', d: 'Nagranie rozstrzygnęło sprawę: zaczął mężczyzna w żółtej bluzie. Dostał mandat, a obaj panowie podobno już się pogodzili.' },
+    graf: { cam: 'ent', rew: 1600, ic: '🎨', t: 'Grafficiarz złapany!', w: 'Zniszczenie mienia', dec: m => pers(m, '#6a3fa0'),
+      said: '{K} ktoś pomalował sprejem ścianę przy Waszym wejściu. To już piąta taka sprawa na osiedlu. Potrzebuję nagrania, na którym widać, jak maluje.',
+      note: 'osoby w fioletowej bluzie z kapturem, która maluje sprejem', early: 'Tu ściana jest jeszcze czysta. Malował później.', late: 'Tu ściana jest już pomalowana. Trzeba szukać wcześniej.', cut: 'Dopiero wyciąga puszkę i koniec nagrania. Potrzebuję całości.', ok: 'Jest i nasz artysta! Teraz będzie zmywał całe osiedle.', d: 'Sprawca wszystkich pięciu malunków wpadł przez Twoją kamerę. W ramach kary sam wyczyści ściany.' },
+    wall: { cam: 'ctr', rew: 2000, ic: '👛', t: 'Kieszonkowiec złapany!', w: 'Kradzież kieszonkowa', dec: m => pers(m, '#7b8088'),
+      said: '{K} przy Waszej ladzie klientce zniknął portfel z torebki. Podejrzewam kieszonkowca. Kamera nad ladą powinna mieć wszystko.',
+      note: 'mężczyzny w szarej bluzie z kapturem, który podchodzi do pani w żółtym płaszczu', early: 'Tu pani ma jeszcze portfel. Trzeba szukać później.', late: 'Tu złodzieja już nie ma. Był wcześniej.', cut: 'Widać, jak podchodzi, ale nie widać, jak zabiera portfel i wychodzi.', ok: 'Mamy go, i to z ręką w torebce! Portfel wróci do właścicielki.', d: 'Kieszonkowiec wpadł na gorącym uczynku. Pani odzyskała portfel i opowiada o Twoim lombardzie całej rodzinie.' } };
+  const car = (x, y, col, d = 1, o = {}) => `<g transform="translate(${x} ${y}) scale(${d} 1) rotate(${o.r || 0})"><ellipse cx="0" cy="13" rx="50" ry="4" fill="#000" opacity=".35"/><path d="M-46 10q-4-13 9-15l11-2 10-10q2-2 6-2h21q4 0 7 3l9 10 14 3q7 2 6 13z" fill="${col}"/><path d="M-20 -7l8-8q1-1 4-1h9v9zM5 -16h9q3 0 5 2l6 7H5z" fill="#a9c6da" opacity=".85"/><circle cx="-27" cy="10" r="8" fill="#161616"/><circle cx="-27" cy="10" r="3.4" fill="#8d9298"/><circle cx="28" cy="10" r="8" fill="#161616"/><circle cx="28" cy="10" r="3.4" fill="#8d9298"/><rect x="42" y="-1" width="6" height="4" rx="1" fill="#ffe9a0"/><rect x="-46" y="0" width="4" height="4" fill="#ff5a4a"/><rect x="-10" y="6" width="20" height="5" rx="1" fill="#f4f4f4"/>${o.dent ? '<path d="M-46 9l8-3-6-5 9-1-4-6" stroke="#160a0a" stroke-width="2.4" fill="none"/>' : ''}</g>`;
+  const boom = (x, y, z = 1) => `<g transform="translate(${x} ${y}) scale(${z})"><path d="M0-20l5 10 11-6-5 11 13 4-13 5 6 11-12-5-5 12-5-12-12 5 6-11-13-5 13-4-5-11 11 6z" fill="#ffd23f" stroke="#e8622c" stroke-width="2.4" stroke-linejoin="round"/></g>`;
+  /* q = minuty od początku zdarzenia; rysuje też to, co było przed nim i co po nim zostało */
+  function scene(k, m) {
+    const q = m - k.t0, L = person, dec = (k.decoys || []).includes(m);
+    if (k.story === 'acc') { const glass = '<g fill="#d9ecf5">' + [[176, 47], [184, 43], [190, 50], [170, 42], [197, 45], [181, 53]].map(a => `<path d="M${a[0]} ${a[1]}l4-2 1 4z"/>`).join('') + '</g>';
+      const park = car(246, 24, '#7a1f26', 1, q >= 1 && q < 90 ? { dent: 1, r: -3 } : {}), me = q === 0 ? car(74, 31, '#2f6fd0') : q === 1 ? car(156, 30, '#2f6fd0') + boom(202, 24, 1.15) : q === 2 ? car(56, 38, '#2f6fd0', -1, { dent: 0 }) + '<path d="M112 33h26M116 41h18" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>' : dec ? car(100 + m % 5 * 12, 31, '#2f6fd0') : '';
+      return '<path d="M196 8h104v30h-104z" fill="#43484d"/>' + park + (q >= 1 && q < 90 ? glass : '') + me; }
+    if (k.story === 'fight') { const G = { col: '#2f7a3f', pants: '#26303c', hair: '#2a1e16' }, Y = { col: '#d8a51e', pants: '#3a3a3a', hair: '#a9772f' };
+      if (q === 0) return L({ x: 124, y: 156, sc: 1.2, d: 1, pose: 2, ...G }) + L({ x: 162, y: 156, sc: 1.2, d: -1, step: 1, ...Y }) + '<path d="M150 118l-14 4" stroke="#d8a51e" stroke-width="5.4" stroke-linecap="round"/><path d="M137 78l5 9M146 74v10M155 78l-5 9" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>';
+      if (q === 1) return `<g>${[[-26, 4, 17], [-10, -12, 20], [13, -10, 21], [28, 5, 16], [0, 10, 22], [-15, 14, 15], [18, 15, 15]].map(a => `<circle cx="${143 + a[0]}" cy="${128 + a[1]}" r="${a[2]}" fill="#d9d4c8"/>`).join('')}<path d="M112 116l-10-9M176 112l12-10M168 150l13 9M116 146l-11 8" stroke-width="6" stroke-linecap="round" stroke="#2f7a3f"/><path d="M182 126l13-1M128 101l-6-13" stroke-width="6" stroke-linecap="round" stroke="#d8a51e"/><path d="M130 126q7-9 13 0t13 0M133 136l8-4M150 121l7-5" stroke="#8a8478" stroke-width="2.4" fill="none"/></g>` + boom(118, 94, .55) + boom(172, 92, .65);
+      if (q === 2) return L({ x: 122, y: 158, sc: 1.2, pose: 1, ...G }) + '<path d="M108 108l2 4M118 104v5M128 108l-2 4" stroke="#ffd23f" stroke-width="2.6" stroke-linecap="round"/>' + L({ x: 268, y: 166, sc: 1.25, d: 1, step: 1, ...Y }) + '<path d="M222 126h16M218 138h18M224 150h14" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/>'; return ''; }
+    if (k.story === 'graf') { const tag = w => `<path d="M20 132q4-32 9-14t9-9q-2 24 5 8t9-15" fill="none" stroke="#ff3fa4" stroke-width="4.6" stroke-linecap="round" pathLength="100" stroke-dasharray="${w} 100"/><path d="M19 141q16 6 36-3" fill="none" stroke="#3fe0ff" stroke-width="3.6" stroke-linecap="round" pathLength="100" stroke-dasharray="${w} 100"/>`, U = { col: '#6a3fa0', pants: '#1e1e22', hood: 1 };
+      return (q === 1 ? tag(55) : q >= 2 ? tag(100) : '') + (q === 0 ? L({ x: 92, y: 162, sc: 1.2, d: -1, pose: 2, ...U }) + '<rect x="75" y="126" width="6" height="11" rx="1.5" fill="#ff3fa4"/>' : q === 1 ? L({ x: 90, y: 164, sc: 1.2, d: -1, pose: 2, ...U }) + '<path d="M80 118l-12-4" stroke="#6a3fa0" stroke-width="5.4" stroke-linecap="round"/><rect x="62" y="106" width="6" height="11" rx="1.5" fill="#ff3fa4"/><circle cx="55" cy="107" r="5" fill="#ff3fa4" opacity=".5"/>' : q === 2 ? L({ x: 152, y: 168, sc: 1.25, d: 1, step: 1, ...U }) + '<path d="M108 128h14M104 142h16" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/>' : ''); }
+    if (k.story === 'wall') { const pani = q >= -3 && q <= 5 ? L({ x: 178, y: 118, sc: 1.1, col: '#e3b52c', pants: '#5a3a2a', hair: '#7a4a22', pose: 2, d: 1 }) + `<path d="M158 84q6-14 10 0" stroke="#7a2030" stroke-width="2" fill="none"/><rect x="154" y="84" width="16" height="13" rx="3" fill="#a02c40"/>` : '', Z = { col: '#7b8088', pants: '#26303c', hood: 1 };
+      return pani + (q === 0 ? L({ x: 118, y: 120, sc: 1.1, d: 1, step: 1, ...Z }) : q === 1 ? L({ x: 138, y: 121, sc: 1.1, d: 1, pose: 2, ...Z }) + '<path d="M146 84l12 4" stroke="#7b8088" stroke-width="5" stroke-linecap="round"/><rect x="155" y="78" width="9" height="7" rx="1.5" fill="#5a3518"/>' : q === 2 ? L({ x: 58, y: 121, sc: 1.1, d: -1, step: 1, ...Z }) + '<rect x="40" y="92" width="9" height="7" rx="1.5" fill="#5a3518"/>' : ''); }
+    return ''; }
+
   /* --- nagrania: deterministyczne zdarzenia dla kamery i dnia --- */
   const COLS = ['#3a5a8a', '#4a4a4a', '#6a8a4a', '#c9b27a', '#2a2a2a', '#7a5a9a', '#d8d8d8', '#5a7a8a', '#8a6a4a', '#2a4a3a'];
   function events(cam, abs) {
@@ -9823,7 +9856,7 @@ document.addEventListener('pointerdown', e => { const b = e.target.closest && e.
     const n = { ent: 70, ctr: 34, win: 28, back: 7 }[cam], from = cam === 'ent' ? 6 * 60 : 9 * 60, to = cam === 'ent' ? 21 * 60 : 18 * 60;
     for (let i = 0; i < n; i++) { const m = from + Math.floor(r() * (to - from)); ev[m] = { col: COLS[Math.floor(r() * COLS.length)], x: 30 + Math.floor(r() * 260), d: r() < .5 ? 1 : -1, h: .85 + r() * .3 }; }
     const k = S.cust && S.cust.kind === 'cctv' ? S.cust.req : (S.cctvReq || null);
-    if (k && k.story && cam === k.cam && abs === k.day) { for (let m = k.t0 - 2; m <= k.t0 + 4; m++) delete ev[m]; for (let m = k.t0; m <= k.t0 + 3; m++) ev[m] = { story: m - k.t0 }; return ev; }
+    if (k && k.story && cam === k.cam && abs === k.day) { for (let m = k.t0 - 2; m <= k.t0 + 4; m++) delete ev[m]; for (let m = k.t0; m <= k.t0 + (SCN[k.story] ? 2 : 3); m++) ev[m] = { story: m - k.t0 }; (k.decoys || []).forEach(m => { ev[m] = SCN[k.story] && SCN[k.story].dec(m) || ev[m]; }); return ev; }
     if (k && cam === k.cam && abs === k.day) {
       for (let m = k.t0 - 3; m <= k.t0 + 3; m++) delete ev[m];
       ev[k.t0 - 80] = { col: '#2f5fb0', x: 205, d: 1, h: 1, owner: 1 };
@@ -9858,7 +9891,7 @@ document.addEventListener('pointerdown', e => { const b = e.target.closest && e.
   function looks(e) { const h = Math.abs(Math.floor(e.x * 7 + e.h * 100)); return { skin: SKINS[h % 5], hair: HAIRS[(h >> 2) % 5], pants: PANTS[(h >> 3) % 5], bag: h % 4 === 0, hood: h % 9 === 0 }; }
   function frameSVG(cam, abs, m) {
     const k = S.cust && S.cust.kind === 'cctv' ? S.cust.req : (S.cctvReq || null);
-    const e = events(cam, abs)[m], lt = lightOf(m), sec = (m * 37) % 60;
+    const ev0 = events(cam, abs)[m], e = ev0 && ev0.story != null ? null : ev0, lt = lightOf(m), sec = (m * 37) % 60;
     const P = (x, y, sc, ev, extra = {}) => person(Object.assign({ x, y, sc, col: ev.col, d: ev.d || 1, step: sec % 2 }, looks(ev), extra));
     let bg = '', fg = '';
     if (cam === 'ent') {
@@ -9873,7 +9906,7 @@ document.addEventListener('pointerdown', e => { const b = e.target.closest && e.
 <path d="M2 44 L60 50 L60 58 L2 53 Z" fill="#d6a94a"/><text x="30" y="55" font-size="5.5" font-weight="700" fill="#2a1a06" text-anchor="middle" font-family="Arial" transform="rotate(5 30 55)">LOMBARD</text>
 <g stroke="#4a4f55" stroke-width="3.4" fill="none" stroke-linecap="round"><path d="M200 128 v-22 q0-8 8-8 h10 q8 0 8 8 v22"/><path d="M240 132 v-22 q0-8 8-8 h10 q8 0 8 8 v22"/><path d="M280 136 v-22 q0-8 8-8 h10 q8 0 8 8 v22"/></g>
 <rect x="150" y="70" width="5" height="78" fill="#2e3236"/><ellipse cx="152" cy="148" rx="7" ry="2.5" fill="#000" opacity=".3"/><rect x="104" y="112" width="18" height="24" rx="3" fill="#2f5a3a"/><rect x="102" y="110" width="22" height="4" rx="2" fill="#24452c"/>`;
-      const want = k && cam === k.cam && abs === k.day;
+      const want = k && !k.story && cam === k.cam && abs === k.day;
       const hasBike = want && m >= k.t0 - 80 && m < k.t0;
       if (hasBike) fg += bike(222, 126, 1);
       if (e && e.thief === 0) fg += bike(222, 126, 1, -10) + person({ x: 238, y: 130, sc: 1.05, col: '#c0302a', pants: '#26303c', skin: '#e9c4a6', hood: 1, pose: 1, d: -1 });
@@ -9907,7 +9940,7 @@ ${[0, 1, 2, 3, 4].map(i => `<g transform="translate(${36 + i * 60} 146)"><rect x
 <rect x="292" y="20" width="24" height="112" fill="#5a4a38"/><circle cx="296" cy="80" r="2" fill="#c9a24a"/><circle cx="268" cy="10" r="5" fill="#f2e6b0" opacity=".85"/>`;
       if (e) fg += P(60 + e.x % 200, 150, 1.1, e, { bag: 1 });
     }
-    if (e && e.story != null && window.cvStory) fg += window.cvStory(cam, e.story);
+    if (k && k.story && SCN[k.story] && cam === k.cam && abs === k.day) fg = scene(k, m) + fg; else if (ev0 && ev0.story != null && window.cvStory) fg += window.cvStory(cam, ev0.story);
     const tint = lt === 'night' ? `<rect width="320" height="180" fill="#0a1a10" opacity=".55"/>` : lt === 'dusk' ? `<rect width="320" height="180" fill="#1a1830" opacity=".28"/>` : '';
     return `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" class="${lt}">${bg}${fg}${tint}</svg>`;
   }
@@ -9987,6 +10020,11 @@ ${!usb ? `<button class="btn ghost wide" data-a="lapApp" data-v="shop">Kup pendr
     const decoys = [w0 + 3 + Math.floor(rnd() * 6), w1 - 3 - Math.floor(rnd() * 6)].filter(m => Math.abs(m - t0) > 4);
     const g = QG.kowal, abs = S.day - k;
     S.camSeed = Math.floor(rnd() * 1e6);
+    const pool = ['bike', ...Object.keys(SCN)].filter(x => x !== S.copLast && (!SCN[x] || CAMS.findIndex(q => q[0] === SCN[x].cam) < camsOn())), sc = pick(pool); S.copLast = sc;
+    if (SCN[sc]) { const q = SCN[sc], cn = CAMS.find(x => x[0] === q.cam)[1].split(' · ');
+      return { kind: 'cctv', type: g.type, seed: g.seed, name: g.n, mood: 0, pat: 3, patMax: 3, req: { cam: q.cam, day: abs, t0, w0, w1, decoys, story: sc,
+        note: `Sprawa: <b>${q.w}</b><br>Kamera: <b>${cn[0].replace('Kamera ', '')} – ${cn[1].toLowerCase()}</b><br>Dzień: <b>{DAY}</b><br>Godziny: <b>między ${hm(w0)} a ${hm(w1)}</b><br>Szukamy: <b>${q.note}</b><br>Wymagania: <b>klip z całym zdarzeniem (około 3 minut), najwyżej 15 minut</b>` },
+        said: 'Dzień dobry, sierżant Kowal. ' + q.said.replace('{K}', k === 1 ? 'Wczoraj' : k === 2 ? 'Przedwczoraj' : 'Trzy dni temu') }; }
     return { kind: 'cctv', type: g.type, seed: g.seed, name: g.n, mood: 0, pat: 3, patMax: 3,
       req: { cam: 'ent', day: abs, t0, w0, w1, decoys },
       said: `Dzień dobry, sierżant Kowal. ${k === 1 ? 'Wczoraj' : k === 2 ? 'Przedwczoraj' : 'Trzy dni temu'} spod Waszego stojaka ktoś ukradł rower. Wasza kamera na wejściu łapie chodnik. Potrzebuję nagrania z samą kradzieżą, na pendrive.` };
@@ -10004,10 +10042,10 @@ ${!usb ? `<button class="btn ghost wide" data-a="lapApp" data-v="shop">Kup pendr
 ${c.tries ? `<div><span>Nieudane próby</span><b class="bad">${c.tries}/3</b></div>` : ''}</div>` : '';
     return `<div class="talk card qtalk">${intentHTML('cctv')}<div class="who"><div><b>${esc(c.name)}</b><small>dzielnicowy</small></div><span class="qbadge">${icon('star')} Trudne</span></div>
 <div class="say ${c.mood > 0 ? 'm1' : c.mood < 0 ? 'm-1' : ''}">${esc(c.said)}</div>${noteHTML2(c)}${st}
-${!c.acc ? `<div class="qrew"><div><small>Nagroda</small><b>${fmt(1500)}</b></div><div><small>Reputacja</small><b>+5</b></div></div>` : ''}</div>
+${!c.acc ? `<div class="qrew"><div><small>Nagroda</small><b>${c.req.story === 'thug' ? 'od komendanta' : fmt(SCN[c.req.story] ? SCN[c.req.story].rew : 1500)}</b></div><div><small>Reputacja</small><b>${c.req.story === 'thug' ? '+8' : '+5'}</b></div></div>` : ''}</div>
 ${c.done ? `<div class="actbar wait"><span>${c.mood > 0 ? 'Policjant dziękuje' : 'Policjant wychodzi'}</span></div>` : !c.acc
-      ? `<div class="actbar"><div class="btns"><button class="btn ghost" data-a="copNo">Odmów</button><button class="btn main" data-a="copYes">${icon('check')} Przygotuję nagranie</button></div></div>`
-      : `<div class="actbar"><div class="btns"><button class="btn alt" data-a="camGo">💻 Monitoring</button><button class="btn main" data-a="copGive" ${clip ? '' : 'disabled'}>Wydaj pendrive</button></div></div>`}`;
+      ? `<div class="actbar"><div class="btns"><button class="btn ghost" data-a="copNo"><span>Odmów<small style="display:block;font-size:11.5px;opacity:.75">−1 reputacji</small></span></button><button class="btn main" data-a="copYes">${icon('check')} Przygotuję nagranie</button></div></div>`
+      : `<div class="actbar"><div class="btns three"><button class="btn ghost" data-a="copNo">Odmów</button><button class="btn alt" data-a="camGo">💻 Monitoring</button><button class="btn main" data-a="copGive" ${clip ? '' : 'disabled'}>Wydaj pendrive</button></div></div>`}`;
   }
   const _lada = ladaHTML;
   ladaHTML = function () { const c = S.cust; if (c && c.kind === 'cctv') return sceneHTML() + copCardHTML(c); return _lada.apply(this, arguments); };
@@ -10021,11 +10059,13 @@ ${c.done ? `<div class="actbar wait"><span>${c.mood > 0 ? 'Policjant dziękuje' 
     copYes: () => { const c = S.cust; if (!c || c.kind !== 'cctv' || c.acc) return; c.acc = true; c.until = Date.now() + 6 * 60000; c.tries = 0; S.cctvClip = null; S.cctvReq = clone(c.req);
       ui.cam = { cam: 'ent', abs: S.day, m: 12 * 60, in: null, out: null, exp: 0 };
       c.said = 'Dobrze, poczekam. Tylko proszę się nie guzdrać, mam jeszcze patrol.'; sfx('tick'); save(); render(); },
-    copNo: () => { const c = S.cust; if (!c || c.kind !== 'cctv') return; copLeave('Rozumiem. Wrócę z nakazem prokuratora... Szkoda, liczyłem na współpracę.', -1, -2); sfx('fail'); },
+    copNo: () => { const c = S.cust; if (!c || c.kind !== 'cctv') return; copLeave(c.acc ? 'Czyli tylko zmarnowałem czas… Trudno. Do widzenia.' : 'Ma Pan prawo odmówić. Szkoda, liczyłem na współpracę. Do widzenia.', -1, c.acc ? -2 : -1); if (ui.lap) { ui.lap = null; ui.lapDrawn = false; } sfx('fail'); },
     copGive: () => {
       const c = S.cust, k = S.cctvClip; if (!c || c.kind !== 'cctv' || !c.acc || !k) return; const r = c.req;
       let why = '';
-      if (r.story) { if (k.cam !== r.cam) why = 'To nie ta kamera. Potrzebuję ujęcia znad lady.'; else if (k.abs !== r.day) why = 'Data się nie zgadza.'; else if (k.out < r.t0 || k.in > r.t0 + 1) why = 'Na tym fragmencie go nie ma. Szukajcie dokładniej.'; else if (k.out - k.in > 15) why = 'Za długie nagranie, proszę wyciąć sam moment wizyty.'; if (!why) { ui.cctvStoryOk = r.story; } }
+      const Z = SCN[r.story];
+      if (Z) { if (k.cam !== r.cam) why = 'To nagranie z innej kamery. Potrzebuję ujęcia: ' + (r.cam === 'ctr' ? 'lada.' : 'wejście.'); else if (k.abs !== r.day) why = 'Data się nie zgadza. To nie ten dzień.'; else if (k.out < r.t0) why = Z.early; else if (k.in > r.t0) why = Z.late; else if (k.out < r.t0 + 2) why = Z.cut; else if (k.out - k.in > 15) why = 'Za długie nagranie. Proszę wyciąć samo zdarzenie, najwyżej 15 minut.'; }
+      else if (r.story) { if (k.cam !== r.cam) why = 'To nie ta kamera. Potrzebuję ujęcia znad lady.'; else if (k.abs !== r.day) why = 'Data się nie zgadza.'; else if (k.out < r.t0 || k.in > r.t0 + 1) why = 'Na tym fragmencie go nie ma. Szukajcie dokładniej.'; else if (k.out - k.in > 15) why = 'Za długie nagranie, proszę wyciąć sam moment wizyty.'; if (!why) { ui.cctvStoryOk = r.story; } }
       else if (k.cam !== r.cam) why = 'To nagranie z innej kamery. Mnie interesuje chodnik przed wejściem.';
 
       else if (k.abs !== r.day) why = 'Data się nie zgadza. To nie ten dzień.';
@@ -10033,13 +10073,13 @@ ${c.done ? `<div class="actbar wait"><span>${c.mood > 0 ? 'Policjant dziękuje' 
       else if (k.in > r.t0) why = 'Tu roweru już nie ma. Złodziej był wcześniej.';
       else if (k.out < r.t0 + 1) why = 'Widać, jak ktoś pochyla się nad rowerem, ale urywa się przed odjazdem. Potrzebuję całego momentu.';
       else if (k.out - k.in > 15) why = 'Pół godziny nagrania? Proszę wyciąć sam moment kradzieży, najwyżej 15 minut.';
-      if (!why && r.story && window.cvStoryDone) { window.cvStoryDone(c, r); return; }
+      if (!why && r.story && !Z && window.cvStoryDone) { window.cvStoryDone(c, r); return; }
       if (!why) {
-        S.money += 1500; S.dayLog.earned += 1500; S.rep = clamp((S.rep || 0) + 5, 0, 100); gainXP(350); S.stats.cctv = (S.stats.cctv || 0) + 1;
-        if (typeof netLog === 'function') netLog('goal', 'pomógł(a) policji nagraniem z monitoringu (+' + fmt(1500) + ')');
+        const RW = Z ? Z.rew : 1500; S.money += RW; S.dayLog.earned += RW; S.rep = clamp((S.rep || 0) + 5, 0, 100); gainXP(350); S.stats.cctv = (S.stats.cctv || 0) + 1;
+        if (typeof netLog === 'function') netLog('goal', 'pomógł(a) policji nagraniem z monitoringu (+' + fmt(RW) + ')');
         sfx('level'); setTimeout(() => typeof coinBurst === 'function' && coinBurst(14), 200);
-        ui.eventCard = { ic: 'shield', t: 'Złodziej namierzony!', d: 'Na nagraniu widać twarz i rower jak na dłoni. Sierżant Kowal dziękuje: +' + fmt(1500) + ' nagrody, +5 reputacji.' };
-        copLeave('Mamy go! Widać twarz jak na dłoni. Dziękuję za współpracę, takich lombardów potrzeba.', 1, 0);
+        ui.eventCard = { ic: 'shield', t: Z ? Z.t : 'Złodziej namierzony!', d: (Z ? Z.d : 'Na nagraniu widać twarz i rower jak na dłoni.') + ' Sierżant Kowal dziękuje: +' + fmt(RW) + ' nagrody, +5 reputacji.' };
+        copLeave(Z ? Z.ok : 'Mamy go! Widać twarz jak na dłoni. Dziękuję za współpracę, takich lombardów potrzeba.', 1, 0);
         return;
       }
       c.tries = (c.tries || 0) + 1; S.usb = (S.usb || 0) + 1; S.cctvClip = null; sfx('fail');
@@ -11027,7 +11067,7 @@ ${B.cams ? `<button class="btn main wide" data-a="biCam">📹 Obejrzyj nagranie 
   const _dem = demand;
   demand = function (cat) { const s = seasonOf(), w = wxOf(); return _dem.apply(this, arguments) * ((s && s[5][cat]) || 1) * ((WX_DEM[w.k] || {})[cat] || 1); };
   const _vpd = visitorsPerDay;
-  visitorsPerDay = function () { const s = seasonOf(), w = wxOf(); let v = _vpd.apply(this, arguments) + ((s && s[6]) || 0) + WX[w.k][2]; if (S.rival && !S.rival.gone) v -= S.rival.str >= 60 ? 2 : S.rival.str >= 25 ? 1 : 0; if ((S.rivalWon || 0) && S.rival && S.rival.gone) v += 1; if (S.thug && S.thug.broken === S.day) v -= 2; return Math.max(3, v); };
+  visitorsPerDay = function () { const s = seasonOf(), w = wxOf(); let v = _vpd.apply(this, arguments) + ((s && s[6]) || 0) + WX[w.k][2]; if (S.rival && !S.rival.gone) v -= S.rival.str >= 60 ? 2 : S.rival.str >= 25 ? 1 : 0; if (S.rivalWon) v += Math.min(3, (S.rival && S.rival.wins) || 1); if (S.thug && S.thug.broken === S.day) v -= 2; return Math.max(3, v); };
   const _ms = makeSeller;
   makeSeller = function (force = {}) {
     const s = seasonOf(), w = wxOf();
@@ -11126,14 +11166,24 @@ ${o.st === 'pack' ? `<span class="wbacts"><button data-a="wbShip" data-v="${o.id
      4. KONKURENCJA „Złoty Róg”
      ========================================================= */
   const RV = () => S.rival;
+  /* co 20 dni na ulicy otwiera się nowy lombard */
+  const RVN = ['Złoty Róg', 'Szybka Gotówka', 'U Gienka', 'Diament', 'Kasa od Ręki', 'Sezam', 'Stary Zegar', 'As Pik'], RVD = 20, rvN = () => 'lombard „' + RVN[((RV() || {}).n || 0) % RVN.length] + '”', rvWins = () => { const r = RV(); return r && r.wins || (S.rivalWon ? 1 : 0); }, rvNext = () => { const r = RV(); return Math.max((r.open || 0) + RVD, r.gone ? (r.gd || S.rivalWon || 0) + 3 : 0); };
   function rivalDaily() {
     if (S.tut < 3) return;
     if (!S.rival && S.day >= 9 && S.stats.sold >= 8) {
-      S.rival = { str: 30, open: S.day, war: 0 }; if (coop()) netLog('info', 'donosi: naprzeciwko otworzył się konkurencyjny lombard „Złoty Róg”! Rozwój → Imperium');
+      S.rival = { n: 0, str: 30, open: S.day, war: 0, wins: 0 }; if (coop()) netLog('info', 'donosi: naprzeciwko otworzył się konkurencyjny ' + rvN() + '! Rozwój → Imperium');
       ui.eventCard = { ic: 'shield', bad: true, t: 'Konkurencja po drugiej stronie ulicy!', d: 'Otworzył się lombard „Złoty Róg”. Będą podbierać Ci klientów. Zajrzyj do Rozwoju → Imperium, żeby z nimi powalczyć.' };
       return;
     }
-    const r = RV(); if (!r || r.gone) return;
+    const r = RV(); if (!r) return;
+    /* pokonany albo wciąż silny sąsiad ustępuje miejsca nowemu; osłabionego (do 35) można najpierw spokojnie przejąć */
+    if (S.day >= rvNext() && (r.gone || r.str > 35 && !r.war)) {
+      const old = rvN(), was = r.gone, wins = rvWins(); S.rival = { n: (r.n || 0) + 1, str: Math.min(60, 30 + wins * 6), open: S.day, war: 0, wins };
+      if (coop()) netLog('info', 'donosi: na ulicy otworzył się nowy ' + rvN() + '! Rozwój → Imperium');
+      ui.eventCard = { ic: 'shield', bad: true, t: 'Nowa konkurencja na ulicy!', d: (was ? 'Długo nie było spokoju. ' : 'Stary ' + old + ' się zwinął, a jego lokal od razu ktoś zajął. ') + 'Naprzeciwko otworzył się ' + rvN() + ' i będzie podbierać Ci klientów. Powalczysz z nim w Rozwoju → Imperium.' };
+      return;
+    }
+    if (r.gone) return;
     if (r.war > 0) { r.war--; r.str = Math.max(0, r.str - 9); }
     else r.str = Math.min(100, r.str + 2 + (S.day % 3 === 0 ? 1 : 0));
     if (r.str <= 0 && !r.gone) { r.str = 0; r.broke = true; }
@@ -11142,36 +11192,45 @@ ${o.st === 'pack' ? `<span class="wbacts"><button data-a="wbShip" data-v="${o.id
   const poachCost = () => nice(2500 + (S.level || 1) * 700);
   const buyoutCost = () => nice(Math.max(15000, (S.level || 1) * 9000 * (.4 + (RV() ? RV().str : 50) / 100)));
   Object.assign(ACT, {
-    rvWar: () => { const r = RV(), c = warCost() * 3; if (!r || r.war || S.money < c || askTeam('rvWar', c)) return; S.money -= c; r.war = 3; toast('Wojna cenowa przez 3 dni: promocje i ulotki uderzą w Złoty Róg', 'gold'); sfx('cash'); save(); render(); },
-    rvPoach: () => { const r = RV(), c = poachCost(); if (!r || r.poached || S.money < c || askTeam('rvPoach', c)) return; S.money -= c; r.poached = true; r.str = Math.max(0, r.str - 22); S.rep = clamp((S.rep || 0) + 1, 0, 100); toast('Ich najlepszy rzeczoznawca przechodzi do Ciebie. Złoty Róg słabnie!', 'gold'); sfx('level'); save(); render(); },
-    rvBuy: () => { const r = RV(), c = buyoutCost(); if (!r || r.str > 35 || S.money < c || askTeam('rvBuy', c)) return; S.money -= c; r.gone = true; S.rivalWon = S.day; S.rep = clamp((S.rep || 0) + 6, 0, 100); gainXP(600); ui.eventCard = { ic: 'star', t: 'Przejąłeś Złoty Róg!', d: 'Konkurencja zniknęła z ulicy, a jej stali klienci przychodzą teraz do Ciebie: +1 klient dziennie na stałe, +6 reputacji.' }; sfx('level'); save(); render(); }
+    rvWar: () => { const r = RV(), c = warCost() * 3; if (!r || r.war || S.money < c || askTeam('rvWar', c)) return; S.money -= c; r.war = 3; toast('Wojna cenowa przez 3 dni: promocje i ulotki uderzą w ' + rvN(), 'gold'); sfx('cash'); save(); render(); },
+    rvPoach: () => { const r = RV(), c = poachCost(); if (!r || r.poached || S.money < c || askTeam('rvPoach', c)) return; S.money -= c; r.poached = true; r.str = Math.max(0, r.str - 22); S.rep = clamp((S.rep || 0) + 1, 0, 100); toast('Ich najlepszy rzeczoznawca przechodzi do Ciebie. Konkurencja słabnie!', 'gold'); sfx('level'); save(); render(); },
+    rvBuy: () => { const r = RV(), c = buyoutCost(); if (!r || r.str > 35 || S.money < c || askTeam('rvBuy', c)) return; S.money -= c; r.wins = rvWins() + 1; r.gone = true; r.gd = S.day; S.rivalWon = S.day; S.rep = clamp((S.rep || 0) + 6, 0, 100); gainXP(600); ui.eventCard = { ic: 'star', t: 'Konkurencja przejęta!', d: 'Kupiłeś ' + rvN() + '. ' + (r.wins <= 3 ? 'Jego stali klienci przychodzą teraz do Ciebie: +1 klient dziennie na stałe, ' : 'Klientów masz już komplet, za to rośnie Twoja sława: ') + '+6 reputacji. Ale ulica nie lubi pustych lokali: około dnia ' + rvNext() + ' otworzy się ktoś nowy.' }; sfx('level'); save(); render(); }
   });
   function rivalHTML() {
     const r = RV(); if (!r) return '';
-    if (r.gone) return `<div class="card rvl"><h3>🏆 Złoty Róg przejęty</h3><p>Od dnia ${S.rivalWon} ulica należy do Ciebie. Dawni klienci konkurencji: +1 klient dziennie.</p></div>`;
+    if (r.gone) return `<div class="card rvl"><h3>🏆 Przejęty ${rvN()}</h3><p>Od dnia ${S.rivalWon} ulica należy do Ciebie. Przejęte lombardy: <b>${rvWins()}</b>, dawni klienci konkurencji: +${Math.min(3, rvWins())} dziennie. Nowa konkurencja otworzy się około dnia <b>${Math.max(S.day + 1, rvNext())}</b>.</p></div>`;
     const lost = r.str >= 60 ? 2 : r.str >= 25 ? 1 : 0;
-    return `<div class="card rvl"><h3>⚔️ Konkurencja: lombard „Złoty Róg”</h3><p>Otwarty w dniu ${r.open} po drugiej stronie ulicy. Im jest silniejszy, tym więcej klientów Ci podbiera.</p>
+    return `<div class="card rvl"><h3>⚔️ Konkurencja: ${rvN()}</h3><p>Otwarty w dniu ${r.open} po drugiej stronie ulicy. Im jest silniejszy, tym więcej klientów Ci podbiera.</p>
 <div class="facts2"><div><small>Siła konkurencji</small><b>${Math.round(r.str)}/100</b><div class="rvbar"><i style="width:${r.str}%"></i></div></div><div><small>Tracisz dziennie</small><b>${lost ? lost + (lost === 1 ? ' klienta' : ' klientów') : 'nic'}</b></div></div>
 <div class="acts">
 <button class="btn ${r.war ? 'ghost' : 'alt'}" data-a="rvWar" ${r.war || S.money < warCost() * 3 ? 'disabled' : ''}><span>Wojna cenowa (3 dni)<small>${r.war ? 'Trwa jeszcze ' + r.war + ' ' + (r.war === 1 ? 'dzień' : 'dni') : 'Siła konkurencji spada o 9 dziennie zamiast rosnąć'}</small></span><b>${fmt(warCost() * 3)}</b></button>
 <button class="btn alt" data-a="rvPoach" ${r.poached || S.money < poachCost() ? 'disabled' : ''}><span>Podkup ich rzeczoznawcę<small>${r.poached ? 'Już pracuje u Ciebie' : 'Jednorazowo −22 siły konkurencji'}</small></span><b>${fmt(poachCost())}</b></button>
-<button class="btn ${r.str <= 35 ? 'main' : 'ghost'}" data-a="rvBuy" ${r.str > 35 || S.money < buyoutCost() ? 'disabled' : ''}><span>Przejmij Złoty Róg<small>${r.str > 35 ? 'Możliwe, gdy siła spadnie do 35 lub mniej' : 'Koniec konkurencji, +1 klient dziennie na stałe'}</small></span><b>${fmt(buyoutCost())}</b></button></div></div>`;
+<button class="btn ${r.str <= 35 ? 'main' : 'ghost'}" data-a="rvBuy" ${r.str > 35 || S.money < buyoutCost() ? 'disabled' : ''}><span>Przejmij ${rvN()}<small>${r.str > 35 ? 'Możliwe, gdy siła spadnie do 35 lub mniej' : rvWins() < 3 ? 'Spokój na jakiś czas i +1 klient dziennie na stałe' : 'Spokój na jakiś czas i +6 reputacji'}</small></span><b>${fmt(buyoutCost())}</b></button></div></div>`;
   }
 
   /* =========================================================
      5. „OPIEKUN DZIELNICY” – haracz (fabuła z policją)
      ========================================================= */
   const TH = () => S.thug;
+  /* co 15 dni przychodzi ktoś nowy: [kto, kogo, komu, imię na ladzie, wygląd, tekst] */
+  const THD = 15, THN = [
+    ['Romek', 'Romka', 'Romkowi', 'Pan Romek', 3311, 'Dzień dobry, szefie. Fajny interes. Szkoda by było, jakby coś się stało z tą szybą, co? Za {F} tygodniowo moi chłopcy będą pilnować, żeby było spokojnie.'],
+    ['Siwy', 'Siwego', 'Siwemu', '„Siwy”', 4661, 'Słyszałem, że dobrze tu idzie. Na tej ulicy każdy się dokłada. {F} tygodniowo i nikt Panu nie zrobi krzywdy.'],
+    ['Zdzich', 'Zdzicha', 'Zdzichowi', 'Pan Zdzich', 2931, 'Ładne macie te gabloty. Kruche. Ubezpieczenie u mnie kosztuje {F} tygodniowo. Taniej niż szklarz.'],
+    ['Łysy', 'Łysego', 'Łysemu', '„Łysy”', 8121, 'Bez nerwów, ja tylko z ofertą. {F} co tydzień i Pański lombard omijają wszystkie nieszczęścia.'],
+    ['Kazik', 'Kazika', 'Kazikowi', 'Kazik z bazaru', 10543, 'Panie kochany, dzielnica jest niespokojna. Za {F} tygodniowo ja i szwagier przypilnujemy.'],
+    ['Młody', 'Młodego', 'Młodemu', '„Młody”', 3969, 'Teraz ja tu rządzę, starzy już się nie liczą. {F} tygodniowo albo będzie nieprzyjemnie.']];
+  const thW = i => THN[((TH() || {}).who || 0) % THN.length][i || 0], thDue = () => { const t = TH(); return !t ? S.day >= 11 : (t.st === 'done' || t.st === 'gaveup' || t.st === 'angry' && !(t.left > 0)) && S.day >= ((t.vis || {}).day || 0) + THD; };
   const thugFee = () => nice(350 + (S.level || 1) * 120);
   const nowMin = () => { const c = clock().split(':'); return +c[0] * 60 + +c[1]; };
   const _nv = nextVisitor;
   nextVisitor = function () {
     try {
-      if (S.tut >= 3 && S.day >= 11 && !S.thug && !(S.pday && S.day > S.pday) && S.visit >= 1 && S.visit < visitorsPerDay() - 1 && rnd() < .2) {
+      if (S.tut >= 3 && thDue() && !(S.pday && S.day > S.pday) && S.visit >= 1 && S.visit < visitorsPerDay() - 1 && rnd() < .25) {
         clearTimeout(nextT); const prev = S.cust; if (prev && prev.done && !prev._rec) { prev._rec = 1; }
         S.cust = null; S.visit++; S.vc = (S.vc || 0) + 1;
-        S.thug = { st: 'offer', vis: { day: S.day, min: Math.min(17 * 60, Math.max(9 * 60 + 10, nowMin())) } };
-        S.cust = { kind: 'thug', name: 'Pan Romek', seed: 3311, type: 'cheater', mood: 0, pat: 3, patMax: 3, said: `Dzień dobry, szefie. Fajny interes. Szkoda by było, jakby coś się stało z tą szybą, co? Za ${fmt(thugFee())} tygodniowo moi chłopcy będą pilnować, żeby było spokojnie.` };
+        S.thug = { st: 'offer', who: S.thug ? (S.thug.who || 0) + 1 : 0, vis: { day: S.day, min: Math.min(17 * 60, Math.max(9 * 60 + 10, nowMin())) } };
+        S.cust = { kind: 'thug', name: thW(3), seed: thW(4), type: 'cheater', mood: 0, pat: 3, patMax: 3, said: thW(5).replace('{F}', fmt(thugFee())) };
         ui.phase = 'talk'; ui.anim = 'enter'; sfx('door'); save(); render(); return;
       }
     } catch (e) { }
@@ -11181,7 +11240,7 @@ ${o.st === 'pack' ? `<span class="wbacts"><button data-a="wbShip" data-v="${o.id
     const cams = (S.up.guard || 0) >= 1;
     return `<div class="talk card qtalk">${intentHTML('thug')}<div class="who"><div><b>${esc(c.name)}</b><small>„opiekun dzielnicy”</small></div></div>
 <div class="say m-1">${esc(c.said)}</div></div>
-${c.done ? `<div class="actbar wait"><span>${esc(c.after || 'Romek wychodzi')}</span></div>` : `<div class="actbar"><div class="btns three"><button class="btn ghost" data-a="thNo">Odmów</button><button class="btn alt" data-a="thCops" ${cams ? '' : 'disabled'}>${cams ? 'Zgłoś na policję' : 'Policja (brak kamer)'}</button><button class="btn main risky" data-a="thPay">Płać ${fmt(thugFee())}/tydz.</button></div></div>`}`;
+${c.done ? `<div class="actbar wait"><span>${esc(c.after || 'Gość wychodzi')}</span></div>` : `<div class="actbar"><div class="btns three"><button class="btn ghost" data-a="thNo">Odmów</button><button class="btn alt" data-a="thCops" ${cams ? '' : 'disabled'}>${cams ? 'Zgłoś na policję' : 'Policja (brak kamer)'}</button><button class="btn main risky" data-a="thPay">Płać ${fmt(thugFee())}/tydz.</button></div></div>`}`;
   }
   INTENT.thug = ['🕶️', 'PROPOZYCJA „OCHRONY”', 'Ktoś chce haraczu. Wybór należy do Ciebie.'];
   const _lada = ladaHTML;
@@ -11189,7 +11248,7 @@ ${c.done ? `<div class="actbar wait"><span>${esc(c.after || 'Romek wychodzi')}</
   function thLeave(txt, after) { const c = S.cust; if (!c) return; c.said = txt; c.after = after; c.done = true; ui.phase = 'gone'; ui.anim = 'leave'; save(); render(); goNext(1800); }
   Object.assign(ACT, {
     thPay: () => { const t = TH(); if (!t) return; if (S.money < thugFee()) { toast('Nie masz tyle gotówki', 'bad'); return; } S.money -= thugFee(); t.st = 'pay'; t.next = S.day + 7; t.paid = (t.paid || 0) + thugFee(); thLeave('Rozsądny człowiek. Do zobaczenia za tydzień.', 'Płacisz haracz co 7 dni'); },
-    thNo: () => { const t = TH(); if (!t) return; t.st = 'angry'; t.left = 3; thLeave('Jak Pan uważa… Szkoda tej ładnej witryny.', 'Romek wychodzi rozzłoszczony'); sfx('fail'); },
+    thNo: () => { const t = TH(); if (!t) return; t.st = 'angry'; t.left = 3; thLeave('Jak Pan uważa… Szkoda tej ładnej witryny.', thW() + ' wychodzi, trzaskając drzwiami'); sfx('fail'); },
     thCops: () => { const t = TH(); if (!t || (S.up.guard || 0) < 1) return; t.st = 'report'; t.rep = S.day; thLeave('Spokojnie, szefie, ja tylko pytałem… (wychodzi, nie wiedząc, że kamera wszystko nagrała)', 'Zgłoszenie wysłane – policja przyjdzie po nagranie'); toast('Zgłoszono wymuszenie. Sierżant Kowal przyjdzie po nagranie z kamery 2 (Lada).', 'gold'); }
   });
   // policjant po nagranie z kamery 2
@@ -11217,10 +11276,10 @@ ${c.done ? `<div class="actbar wait"><span>${esc(c.after || 'Romek wychodzi')}</
   window.cvStoryDone = (c, r) => {
     const t = TH(); if (t) t.st = 'done';
     const rew = nice(2000 + (S.level || 1) * 300);
-    S.money += rew; S.dayLog.earned += rew; S.rep = clamp((S.rep || 0) + 8, 0, 100); gainXP(500); S.stats.thugCaught = 1;
+    S.money += rew; S.dayLog.earned += rew; S.rep = clamp((S.rep || 0) + 8, 0, 100); gainXP(500); S.stats.thugCaught = (S.stats.thugCaught || 0) + 1;
     if (typeof netLog === 'function') netLog('goal', 'pomógł(a) policji zamknąć szajkę haraczowników');
     sfx('level'); setTimeout(() => typeof coinBurst === 'function' && coinBurst(16), 200);
-    ui.eventCard = { ic: 'shield', t: 'Szajka rozbita!', d: 'Na nagraniu z kamery nad ladą widać twarz Romka i całą rozmowę. Policja zatrzymała jego i „chłopców”. Nagroda od komendanta: ' + fmt(rew) + ', reputacja +8. Na osiedlu mówią, że z tym lombardem się nie zadziera.' };
+    ui.eventCard = { ic: 'shield', t: 'Szajka rozbita!', d: 'Na nagraniu z kamery nad ladą widać twarz ' + thW(1) + ' i całą rozmowę. Policja zatrzymała jego i „chłopców”. Nagroda od komendanta: ' + fmt(rew) + ', reputacja +8. Na osiedlu mówią, że z tym lombardem się nie zadziera.' };
     window.cvLeave('Mamy go! Prokurator będzie zachwycony. Dziękuję za odwagę.', 1, 0);
   };
   function thugDaily() {
@@ -11228,27 +11287,27 @@ ${c.done ? `<div class="actbar wait"><span>${esc(c.after || 'Romek wychodzi')}</
     if (t.st === 'cop' && (!coop() || S.day > (t.cd || 0) + 1) && !(S.cust && S.cust.kind === 'cctv' && S.cust.req && S.cust.req.story)) { t.st = 'gaveup'; }
     if (t.st === 'pay' && S.day >= t.next) {
       const fee = thugFee();
-      if (S.money >= fee) { S.money -= fee; t.paid += fee; t.next = S.day + 7; ui.eventCard = ui.eventCard || { ic: 'shield', bad: true, t: 'Romek po „składkę”', d: 'Zapłaciłeś ' + fmt(fee) + ' haraczu (razem już ' + fmt(t.paid) + '). Możesz to przerwać w Rozwoju → Imperium.' }; }
+      if (S.money >= fee) { S.money -= fee; t.paid += fee; t.next = S.day + 7; ui.eventCard = ui.eventCard || { ic: 'shield', bad: true, t: thW() + ' przyszedł po „składkę”', d: 'Zapłaciłeś ' + fmt(fee) + ' haraczu (razem już ' + fmt(t.paid) + '). Możesz to przerwać w Rozwoju → Imperium.' }; }
       else { t.st = 'angry'; t.left = 3; }
     }
     if (t.st === 'angry' && t.left > 0 && rnd() < .45) {
       t.left--; const cost = nice(600 + (S.level || 1) * 150); S.money -= cost; t.broken = S.day;
       let lost = ''; if (S.shelf.length) { const it = S.shelf.splice(Math.floor(rnd() * S.shelf.length), 1)[0]; lost = ' Zginął też ' + itemName(it) + '.'; }
-      ui.eventCard = ui.eventCard || { ic: 'shield', bad: true, t: 'Wybita szyba!', d: 'W nocy ktoś wybił witrynę. Szklarz: ' + fmt(cost) + '.' + lost + ' Dziś przyjdzie mniej klientów. To robota ludzi Romka – można go zgłosić na policję w Rozwoju → Imperium (potrzebne kamery).' };
-      if (coop()) netLog('info', 'zgłasza: ludzie Romka wybili w nocy szybę (' + fmt(cost) + ').' + lost);
+      ui.eventCard = ui.eventCard || { ic: 'shield', bad: true, t: 'Wybita szyba!', d: 'W nocy ktoś wybił witrynę. Szklarz: ' + fmt(cost) + '.' + lost + ' Dziś przyjdzie mniej klientów. To robota ludzi ' + thW(1) + ' – można go zgłosić na policję w Rozwoju → Imperium (potrzebne kamery).' };
+      if (coop()) netLog('info', 'zgłasza: ludzie ' + thW(1) + ' wybili w nocy szybę (' + fmt(cost) + ').' + lost);
       if (!t.left) t.st = 'gaveup';
     }
   }
   Object.assign(ACT, {
-    thStop: () => { const t = TH(); if (!t || t.st !== 'pay') return; t.st = 'angry'; t.left = 3; toast('Przestałeś płacić. Romkowi się to nie spodoba…', 'bad'); save(); render(); },
+    thStop: () => { const t = TH(); if (!t || t.st !== 'pay') return; t.st = 'angry'; t.left = 3; toast('Przestałeś płacić. ' + thW(2) + ' się to nie spodoba…', 'bad'); save(); render(); },
     thReport: () => { const t = TH(); if (!t || !['pay', 'angry', 'gaveup'].includes(t.st) || (S.up.guard || 0) < 1) return; t.st = 'report'; t.rep = S.day; toast('Zgłoszono wymuszenie. Sierżant Kowal przyjdzie po nagranie z kamery 2.', 'gold'); save(); render(); }
   });
   function thugHTML() {
     const t = TH(); if (!t || t.st === 'offer') return '';
-    if (t.st === 'done') return `<div class="card rvl"><h3>🛡️ Szajka Romka rozbita</h3><p>Dzięki Twojemu nagraniu policja zamknęła haraczowników. Nikt już nie przychodzi po „składki”.</p></div>`;
+    if (t.st === 'done') return `<div class="card rvl"><h3>🛡️ Szajka ${thW(1)} rozbita</h3><p>Dzięki Twojemu nagraniu policja zamknęła haraczowników. Na razie spokój, ale około dnia <b>${Math.max(S.day + 1, ((t.vis || {}).day || 0) + THD)}</b> może się zjawić ktoś nowy.</p></div>`;
     const cams = (S.up.guard || 0) >= 1;
-    const st = { pay: `Płacisz ${fmt(thugFee())} co 7 dni (razem ${fmt(t.paid || 0)}). Następna „składka” w dniu ${t.next}.`, angry: 'Odmówiłeś płacenia. Ludzie Romka mogą w nocy wybić szybę albo coś ukraść.', gaveup: 'Romek odpuścił po kilku nocnych „wizytach”, ale wciąż chodzi po osiedlu.', report: 'Sprawa zgłoszona. Czekasz na wizytę sierżanta Kowala po nagranie.', cop: 'Policja czeka na nagranie z kamery 2.' }[t.st] || '';
-    const nagr = t.vis ? ` Wizyta Romka nagrała się na kamerze 2 w dniu ${t.vis.day} około ${String(Math.floor(t.vis.min / 60)).padStart(2, '0')}:${String(t.vis.min % 60).padStart(2, '0')}.` : '';
+    const st = { pay: `Płacisz ${fmt(thugFee())} co 7 dni (razem ${fmt(t.paid || 0)}). Następna „składka” w dniu ${t.next}.`, angry: 'Odmówiłeś płacenia. Ludzie ' + thW(1) + ' mogą w nocy wybić szybę albo coś ukraść.', gaveup: thW() + ' odpuścił po kilku nocnych „wizytach”, ale wciąż chodzi po osiedlu.', report: 'Sprawa zgłoszona. Czekasz na wizytę sierżanta Kowala po nagranie.', cop: 'Policja czeka na nagranie z kamery 2.' }[t.st] || '';
+    const nagr = t.vis ? ` Wizyta ${thW(1)} nagrała się na kamerze 2 w dniu ${t.vis.day} około ${String(Math.floor(t.vis.min / 60)).padStart(2, '0')}:${String(t.vis.min % 60).padStart(2, '0')}.` : '';
     return `<div class="card rvl"><h3>🕶️ „Opiekun dzielnicy”</h3><p>${st}${['pay', 'angry', 'gaveup'].includes(t.st) ? nagr : ''}</p>
 ${['pay', 'angry', 'gaveup'].includes(t.st) ? `<div class="acts">${t.st === 'pay' ? '<button class="btn alt" data-a="thStop"><span>Przestań płacić<small>Ryzyko nocnych „wizyt”</small></span></button>' : ''}<button class="btn main" data-a="thReport" ${cams ? '' : 'disabled'}><span>Zgłoś wymuszenie na policję<small>${cams ? 'Policja poprosi o nagranie z kamery nad ladą' : 'Najpierw kup „Ochronę i monitoring”'}</small></span></button></div>` : ''}</div>`;
   }
