@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="c9aee40098">
+<meta name="build" content="8c879ef5b4">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -3680,7 +3680,7 @@ function endDay() {
 function advanceDay() {
   // zmiany wspólne dla całego lombardu (raz na dzień)
   const coop = typeof NET !== 'undefined' && NET.on;
-  let paid = 0; if (coop) { paid = rent(); S.money -= paid; }
+  let paid = 0; if (coop) { paid = rent(); S.money -= paid; FIN.add('rent', -paid); }
   S.day++; S.shelf.forEach(it => it.days++);
   rollMarket(); S.event = null; newGoal();
   const stolen = S.shelf.filter(i => i.stolen);
@@ -6355,7 +6355,7 @@ async function netPull() {
 function netRebase() {
   let v = NET.base; NET.pending.forEach(op => { const r = applyOp(v, op); if (r) v = r; });
   const lv0 = S.level;
-  SHARED.forEach(k => { S[k] = clone(v[k]); });
+  SHARED.forEach(k => { S[k] = clone(v[k]); }); FIN.base();
   S.up = Object.assign(fresh().up, S.up || {}); S.stats = Object.assign(fresh().stats, S.stats || {});
   NET.snap = sharedOf(S);
   if (S.level > lv0) { const nu = (UNLOCK[S.level - 1] || []).map(id => CAT[id].n); ui.levelUp = { l: S.level, nu }; sfx('level'); }
@@ -6565,7 +6565,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.canc
 document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
-const BUILD = 'c9aee40098';
+const BUILD = '8c879ef5b4';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -9072,7 +9072,7 @@ function empNewsHTML() {
         tot += v;
       });
       if (lines.length || tot) {
-        S.money += tot; S.stats.empInc = (S.stats.empInc || 0) + tot;
+        S.money += tot; FIN.add('biz', tot); S.stats.empInc = (S.stats.empInc || 0) + tot;
         S.empNews = { day: S.day, tot, lines };
       }
     } catch (e) { }
@@ -9236,12 +9236,12 @@ function staffNewsHTML() {
       // pensje – gdy brakuje kasy, odchodzi najdroższy
       let pay = stTotal();
       while (pay > 0 && S.money < pay) { const s = STAFF.filter(x => stLv(x.id)).sort((a, b) => stPay(b) - stPay(a))[0]; lines.push(s.n + ' odchodzi – nie było z czego wypłacić pensji.'); S.up['s_' + s.id] = 0; pay = stTotal(); }
-      if (pay) { S.money -= pay; tot -= pay; lines.push('Wypłacone pensje: −' + fmt(pay)); }
+      if (pay) { S.money -= pay; FIN.add('wage', -pay); tot -= pay; lines.push('Wypłacone pensje: −' + fmt(pay)); }
       // sprzedawca
       const ls = stLv('seller');
       if (ls) {
         const ok = S.shelf.filter(it => !it.keep && (it.days || 0) >= 2).filter(it => !it.fake || rnd() < .5).filter(it => it.tag <= marketVal(it) * 1.3).sort((a, b) => b.days - a.days).slice(0, ls);
-        ok.forEach(it => { S.shelf = S.shelf.filter(x => x !== it); const pr = it.tag, prof = pr - it.paid; S.money += pr; tot += pr; S.stats.sold = (S.stats.sold || 0) + 1; S.stats.profit = (S.stats.profit || 0) + prof; lines.push('Sprzedawca sprzedał: ' + itemName(it) + ' za ' + fmt(pr) + ' (' + (prof >= 0 ? 'zysk ' : 'strata ') + fmt(Math.abs(prof)) + ')'); });
+        ok.forEach(it => { S.shelf = S.shelf.filter(x => x !== it); const pr = it.tag, prof = pr - it.paid; S.money += pr; FIN.add('sale', pr); tot += pr; S.stats.sold = (S.stats.sold || 0) + 1; S.stats.profit = (S.stats.profit || 0) + prof; lines.push('Sprzedawca sprzedał: ' + itemName(it) + ' za ' + fmt(pr) + ' (' + (prof >= 0 ? 'zysk ' : 'strata ') + fmt(Math.abs(prof)) + ')'); });
         if (!ok.length && S.shelf.length) lines.push('Sprzedawca nic nie sprzedał – metki są za wysokie.');
       }
       // skupowiec
@@ -9251,7 +9251,7 @@ function staffNewsHTML() {
         const it = genItem(); if (it.fake) it.fake = false;
         const mv = marketVal(it), paid = nice(mv * (.58 + rnd() * .14));
         if (S.money < paid) { lines.push('Skupowiec nie miał za co kupić kolejnej rzeczy.'); break; }
-        S.money -= paid; tot -= paid; it.paid = paid; it.tag = nice(mv * 1.05); it.days = 0; S.shelf.unshift(it); if (typeof logSeen === 'function') logSeen(it);
+        S.money -= paid; FIN.add('buy', -paid); tot -= paid; it.paid = paid; it.tag = nice(mv * 1.05); it.days = 0; S.shelf.unshift(it); if (typeof logSeen === 'function') logSeen(it);
         lines.push('Skupowiec przywiózł: ' + itemName(it) + ' za ' + fmt(paid) + ' (warte ~' + fmt(mv) + ')');
       }
       const lc = stLv('clean'); if (lc) { S.rep = clamp(S.rep + lc, 0, 100); lines.push('Czysto i pachnąco: +' + lc + ' reputacji'); }
@@ -13649,6 +13649,116 @@ ${foot(m)}</div></div>`;
   const _mh = miniHTML; miniHTML = function () { return live() ? html() : _mh.apply(this, arguments); };
   window.ofStart = m => { m.v = 'of'; m.g2 = 0; m.stopped = true; m.pos = 0; m.sel = {}; m.res = null; m.L = build(S.cust, m.lv || 0); };
   window.ofKind = kindOf; window.ofBuild = build;
+})();
+</script>
+<style>
+/* ===== Finanse: aplikacja w laptopie ===== */
+.finapp { --in: #12875a; --out: #e0702a; --ink: #1c2430; --mu: #5a6474; font-family: Inter, sans-serif; color: var(--ink); }
+.finapp .seg { display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: #e3e6eb; } .finapp .seg button { flex: 1; min-height: 36px; border-radius: 8px; font: 600 13px Inter, sans-serif; color: #465062; } .finapp .seg .on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(20, 30, 50, .2); }
+.finh { margin: 16px 2px 14px; } .finh small { display: block; font-size: 13px; color: var(--mu); } .finh > b { display: block; font: 700 38px/1.15 Inter, sans-serif; letter-spacing: -1px; white-space: nowrap; font-variant-numeric: tabular-nums; } .finh p { margin: 3px 0 0; font-size: 13px; line-height: 1.4; color: var(--mu); }
+.fint { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .fint > div { padding: 11px 12px 12px; border-radius: 12px; background: #fff; border: 1px solid #e2e6ec; min-width: 0; } .fint small { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--mu); } .fint b { display: block; margin: 3px 0 8px; font: 700 clamp(15px, 4.6vw, 19px) Inter, sans-serif; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.finapp .k { flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--in); } .finapp .k.o { background: var(--out); } .finapp .k.l { height: 3px; width: 14px; border-radius: 2px; background: var(--ink); }
+.fint u, .finc u { display: block; height: 6px; border-radius: 3px; background: #e9ecf0; overflow: hidden; } .fint u i, .finc u i { display: block; height: 100%; border-radius: 3px; background: var(--in); transform-origin: 0 50%; } .finapp .o u i { background: var(--out); }
+.fing { margin-top: 10px; padding: 12px; border-radius: 12px; background: #fff; border: 1px solid #e2e6ec; } .finl { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--mu); } .finl span { display: flex; align-items: center; gap: 6px; }
+.finp { position: relative; max-width: 470px; margin: 8px auto 0; } .finp svg { display: block; width: 100%; height: auto; overflow: visible; } .finp text { font: 500 10.5px Inter, sans-serif; fill: #667082; } .finhit { position: absolute; top: 0; bottom: 0; display: flex; } .finhit button { flex: 1; min-width: 0; border-radius: 6px; } .finhit button.on { background: rgba(28, 36, 48, .07); } @media (hover: hover) { .finhit button:hover { background: rgba(28, 36, 48, .05); } }
+.finr { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3px 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #e9ecf0; font-size: 12px; color: var(--mu); } .finr strong { grid-column: 1 / -1; font: 600 13px Inter, sans-serif; color: var(--ink); } .finr b { display: block; font: 700 14px Inter, sans-serif; color: var(--ink); white-space: nowrap; }
+.finc { display: grid; gap: 11px; } .finc > div > span { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 4px; font-size: 13.5px; } .finc b { font-weight: 700; white-space: nowrap; }
+.finx { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #e9ecf0; font-size: 13.5px; } .finx:last-child { border: 0; } .finx b { white-space: nowrap; }
+.fine { padding: 22px 8px; text-align: center; font-size: 13.5px; line-height: 1.45; color: var(--mu); }
+.finapp.an .bu, .finapp.an .bd { transform-box: fill-box; animation: finUp .55s cubic-bezier(.2, .85, .3, 1) both; animation-delay: calc(.12s + var(--i) * .45s - var(--el)); } .finapp.an .bu { transform-origin: 50% 100%; } .finapp.an .bd { transform-origin: 50% 0; } @keyframes finUp { from { transform: scaleY(0); } }
+.finapp.an .ln { stroke-dasharray: 1; animation: finLn .9s ease-out both; animation-delay: calc(.35s - var(--el)); } @keyframes finLn { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.finapp.an .dt { animation: finDt .3s ease-out both; animation-delay: calc(1.2s - var(--el)); } @keyframes finDt { from { opacity: 0; } }
+.finapp.an u i { animation: finW .7s cubic-bezier(.2, .85, .3, 1) both; animation-delay: calc(.1s + var(--i, 0) * .06s - var(--el)); } @keyframes finW { from { transform: scaleX(0); } }
+</style>
+<script>
+/* ===== FINANSE: księga wpływów i wydatków + aplikacja w laptopie ===== */
+const FIN = (function () {
+  const IN = { sale: 'Sprzedaż towaru', biz: 'Filie', other: 'Premie i inne wpływy' };
+  const OUT = { buy: 'Skup towaru', up: 'Rozwój lombardu', wage: 'Pensje', rent: 'Czynsz', tax: 'Podatki', bills: 'Rachunki i kary', serv: 'Naprawy i usługi', biz: 'Straty filii', other: 'Inne wydatki' };
+  let st = null, m = 0, L = {}, up = '', debt = 0, pw = 0;
+  const snap = () => { st = S; m = S.money; L = Object.assign({ ref: S.dayLog }, S.dayLog); up = JSON.stringify(S.up); debt = S.debt || 0; pw = (S.stats && S.stats.pawns) || 0; };
+  const catOf = t => /^Sprzedaż/.test(t) ? 'sale' : /^(Skup|Pożyczka pod)/.test(t) ? 'buy' : /^Czynsz/.test(t) ? 'rent' : /^(Uruchomienie|Wcześniejsza spłata|Rata|Spłata kredytu)/.test(t) ? 'loan' : /Urząd Skarbowy/.test(t) ? 'tax' : 'bills';
+  function book(c, a, day) {
+    a = Math.round(a); if (!a) return; const F = S.fin, d = day || S.day, D = F.d[d] = F.d[d] || { i: {}, o: {}, l: 0 };
+    if (c === 'loan') D.l = (D.l || 0) + a;
+    else if (a > 0 && IN[c]) D.i[c] = (D.i[c] || 0) + a; else if (a > 0) D.i.other = (D.i.other || 0) + a;
+    else if (c === 'sale') D.i.sale = (D.i.sale || 0) + a; /* zwrot klientowi pomniejsza sprzedaż */
+    else D.o[OUT[c] ? c : 'other'] = (D.o[OUT[c] ? c : 'other'] || 0) - a;
+    const k = Object.keys(F.d); if (k.length > 120) k.map(Number).sort((x, y) => x - y).slice(0, k.length - 120).forEach(x => delete F.d[x]);
+  }
+  /* pierwszy start: ostatnie operacje z banku, żeby wykres nie był pusty */
+  function init() { if (S.fin && S.fin.v === 1) return; S.fin = { v: 1, from: S.day, d: {} }; (S.blog || []).forEach(o => { if (o.a) book(catOf(o.t || ''), o.a, o.d); }); }
+  /* zmiana gotówki od ostatniego razu: rodzaj wynika z dziennika dnia i ulepszeń */
+  function flush() {
+    if (typeof S === 'undefined' || !S || !S.dayLog) return; init(); if (st !== S) { snap(); return; }
+    let r = S.money - m; if (Math.abs(r) < .5) { snap(); return; }
+    const n = S.dayLog, o = n === L.ref || (n.earned || 0) >= (L.earned || 0) && (n.spent || 0) >= (L.spent || 0) && (n.sell || 0) >= (L.sell || 0) ? L : {}, df = k => (n[k] || 0) - (o[k] || 0);
+    const rent = df('rent'), e = df('earned'), sp = df('spent'), c = df('cost');
+    if (rent > 0) { book('rent', -rent); r += rent; }
+    if ((S.debt || 0) !== debt && Math.abs(r) >= .5) { book('loan', r); r = 0; }
+    if (Math.abs(r) >= .5) {
+      if (e) { book('sale', e); r -= e; }
+      if (sp > 0) { book(df('buy') > 0 || ((S.stats && S.stats.pawns) || 0) > pw ? 'buy' : 'serv', -sp); r += sp; }
+      if (c > 0) { book('bills', -c); r += c; }
+      if (Math.abs(r) >= .5) book(r < 0 && JSON.stringify(S.up) !== up ? 'up' : 'other', r);
+    }
+    snap();
+  }
+  function add(c, a) { if (!a) return; init(); if (st !== S) { snap(); m -= a; } book(c, a); m += a; }
+  const api = { add, flush, base: () => { init(); snap(); }, IN, OUT };
+  const _b = blog; blog = function (t, a) { const r = _b.apply(this, arguments); try { if (S.fin && st === S) { const p = S.money - m; if (a && Math.sign(p) === Math.sign(a) && Math.abs(p) >= Math.abs(a) - 1) { add(catOf(t), a); L.cost = (S.dayLog.cost || 0); } } } catch (e) { } return r; };
+  const _s = save; save = function () { try { flush(); } catch (e) { } return _s.apply(this, arguments); };
+  const _r = render; render = function () { try { flush(); } catch (e) { } return _r.apply(this, arguments); };
+
+  /* ---------- aplikacja ---------- */
+  LAPPS.splice(1, 0, ['fin', 'Finanse', ['#1b2b44', '#3d6ea8'], '<path d="M4 20h16" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><rect x="5" y="12" width="3.4" height="6" rx="1" fill="#fff"/><rect x="10.3" y="8.5" width="3.4" height="9.5" rx="1" fill="#fff"/><rect x="15.6" y="4" width="3.4" height="14" rx="1" fill="#7dffb4"/>']);
+  const PER = [[1, 'Dziś'], [7, '7 dni'], [30, '30 dni'], [0, 'Całość']], sum = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
+  const sg = v => (v < 0 ? '−' : '') + fmt(Math.abs(v)), pl = v => (v > 0 ? '+' : '') + sg(v);
+  const sh = v => { const a = Math.abs(v), f = (x, u) => (x < 10 ? x.toFixed(1).replace('.0', '').replace('.', ',') : Math.round(x)) + u; return (v < 0 ? '−' : '') + (a >= 1e6 ? f(a / 1e6, ' mln') : a >= 1e3 ? f(a / 1e3, ' tys.') : Math.round(a)); };
+  const DUR = 1700; let t0 = -1e9;
+  const range = (a, b) => { const R = { i: {}, o: {}, l: 0, a, b }; for (let d = a; d <= b; d++) { const D = S.fin.d[d]; if (!D) continue; ['i', 'o'].forEach(k => Object.keys(D[k]).forEach(c => { R[k][c] = (R[k][c] || 0) + D[k][c]; })); R.l += D.l || 0; } R.I = sum(R.i); R.O = sum(R.o); R.N = R.I - R.O; return R; };
+  const first = () => Math.min(S.day, ...Object.keys(S.fin.d).map(Number));
+  function chart(B, sel) {
+    const W = 340, T = 14, H1 = 176, X = 44, w = (W - X) / B.length, rnd1 = v => { if (v <= 1) return 1; const e = Math.pow(10, Math.floor(Math.log10(v))); return [1, 1.5, 2, 3, 4, 5, 6, 8, 10].find(q => q * e >= v) * e; }, mxI = rnd1(Math.max(...B.map(b => b.I))), mxO = rnd1(Math.max(...B.map(b => b.O))), top = Math.max(mxI, 0), bot = Math.max(mxO, 0), k = H1 / (top + bot), z = T + top * k, bw = Math.min(24, Math.max(3, w * .62));
+    const bar = (x, h, u, i) => { const q = Math.min(4, bw / 2, h), y = u ? z - 1 - h : z + 1; return h < .6 ? '' : `<path class="${u ? 'bu' : 'bd'}" style="--i:${(i / B.length).toFixed(2)}" fill="var(--${u ? 'in' : 'out'})" d="${u ? `M${x} ${y + h}V${y + q}q0-${q} ${q}-${q}h${bw - 2 * q}q${q} 0 ${q} ${q}V${y + h}z` : `M${x} ${y}V${y + h - q}q0 ${q} ${q} ${q}h${bw - 2 * q}q${q} 0 ${q}-${q}V${y}z`}"/>`; };
+    const cx = i => X + w * (i + .5), P = B.map((b, i) => [cx(i), z - b.N * k]), step = Math.ceil(B.length / 6), gl = (y, t) => `<path d="M${X} ${y}H${W}" stroke="#e9ecf0"/><text x="${X - 6}" y="${y + 3.5}" text-anchor="end">${t}</text>`;
+    return `<div class="finp"><svg viewBox="0 0 ${W} ${T + H1 + 24}" role="img" aria-label="Przychody, wydatki i zysk w kolejnych dniach">${mxI > 1 ? gl(T, sh(mxI)) : ''}${mxO > 1 ? gl(T + H1, sh(-mxO)) : ''}<path d="M${X} ${z}H${W}" stroke="#aab2bf"/>${T + H1 - z > 14 && z - T > 14 ? `<text x="${X - 6}" y="${z + 3.5}" text-anchor="end">0</text>` : ''}
+${B.map((b, i) => bar(cx(i) - bw / 2, Math.max(0, b.I) * k, 1, i) + bar(cx(i) - bw / 2, b.O * k, 0, i)).join('')}
+${B.length > 1 ? `<path class="ln" pathLength="1" d="M${P.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="#fff" stroke-width="4.5" stroke-linejoin="round"/><path class="ln" pathLength="1" d="M${P.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` : ''}<circle class="dt" cx="${P[sel][0]}" cy="${P[sel][1]}" r="4.5" fill="var(--ink)" stroke="#fff" stroke-width="2"/>
+${B.map((b, i) => (B.length - 1 - i) % step ? '' : `<text x="${cx(i)}" y="${T + H1 + 19}" text-anchor="middle">${b.b}</text>`).join('')}</svg>
+<div class="finhit" style="left:${X / W * 100}%;right:0">${B.map((b, i) => `<button class="${i === sel ? 'on' : ''}" data-a="finDay" data-v="${b.b}" aria-label="Dzień ${b.b}: przychody ${fmt(b.I)}, wydatki ${fmt(b.O)}, zysk ${sg(b.N)}"></button>`).join('')}</div></div>`;
+  }
+  const catList = (o, N, cls) => { const q = Object.keys(o).filter(c => o[c] > 0).sort((a, b) => o[b] - o[a]), mx = Math.max(1, ...q.map(c => o[c])), t = q.reduce((a, c) => a + o[c], 0); return q.length ? `<div class="fing finc ${cls}">${q.map((c, i) => `<div><span>${N[c]}<b>${fmt(o[c])} · ${o[c] / t < .01 ? '<1' : Math.round(o[c] / t * 100)}%</b></span><u><i style="width:${Math.max(1, o[c] / mx * 100).toFixed(1)}%;--i:${i}"></i></u></div>`).join('')}</div>` : `<div class="fing fine">${cls ? 'Brak wydatków w tym okresie.' : 'Brak przychodów w tym okresie.'}</div>`; };
+  function html() {
+    flush(); const per = ui.finP == null ? 7 : ui.finP, f0 = first(), len = per || S.day - f0 + 1, a = Math.max(f0, S.day - len + 1), R = range(a, S.day);
+    const el = performance.now() - t0, an = el < DUR && !lapRM(), pr = per && a - per >= f0 ? range(a - per, a - 1) : null, mx = Math.max(1, R.I, R.O);
+    /* przy „Dziś” wykres pokazuje tło ostatniego tygodnia, a dłuższe okresy łączy w paczki dni */
+    const ca = per === 1 ? Math.max(f0, S.day - 6) : a, n = S.day - ca + 1, g = Math.ceil(n / 30), B = []; for (let e = S.day; e >= ca; e -= g) B.unshift(range(Math.max(ca, e - g + 1), e));
+    let sel = B.findIndex(b => b.b === ui.finD); if (sel < 0) sel = B.length - 1; const D = B[sel], days = []; for (let d = a; d <= S.day; d++) if (S.fin.d[d]) days.push(range(d, d));
+    const best = days.slice().sort((x, y) => y.N - x.N)[0], stock = S.shelf.reduce((t, it) => t + marketVal(it), 0), cost = S.shelf.reduce((t, it) => t + (it.paid || 0), 0), who = coopL() ? 'Tylko Twoje transakcje w tym lombardzie. ' : '';
+    const cmp = pr && (pr.I || pr.O) ? `${R.N >= pr.N ? '▲' : '▼'} ${fmt(Math.abs(R.N - pr.N))} ${R.N >= pr.N ? 'więcej' : 'mniej'} niż ${per === 1 ? 'wczoraj' : `przez poprzednie ${per} dni`}` : '';
+    return `<div class="finapp ${an ? 'an' : ''}" ${an ? `style="--el:${(el / 1000).toFixed(2)}s"` : ''}><div class="seg">${PER.map(p => `<button class="${p[0] === per ? 'on' : ''}" data-a="finPer" data-v="${p[0]}">${p[1]}</button>`).join('')}</div>
+<div class="finh"><small>Zysk (przychody minus wydatki)</small><b data-fin="${R.N}">${pl(R.N)}</b>${cmp ? `<p>${cmp}</p>` : ''}${R.N < 0 && (R.o.buy || 0) > -R.N ? `<p>Minus wynika ze skupu towaru. Odrobisz go, gdy go sprzedasz.</p>` : ''}</div>
+<div class="fint"><div><small><i class="k"></i>Przychody</small><b data-fin="${R.I}" data-p="1">${fmt(R.I)}</b><u><i style="width:${Math.max(0, R.I / mx * 100)}%"></i></u></div><div class="o"><small><i class="k o"></i>Wydatki</small><b data-fin="${R.O}" data-p="1">${fmt(R.O)}</b><u><i style="width:${R.O / mx * 100}%"></i></u></div></div>
+${B.some(b => b.I || b.O) ? `<div class="fing"><div class="finl"><span><i class="k"></i>Przychody</span><span><i class="k o"></i>Wydatki</span><span><i class="k l"></i>Zysk</span></div>${chart(B, sel)}
+<div class="finr"><strong>${D.a === D.b ? 'Dzień ' + D.b + (D.b === S.day ? ' (dziś)' : '') : `Dni ${D.a}–${D.b}`}</strong><span>Przychody<b>${fmt(D.I)}</b></span><span>Wydatki<b>${fmt(D.O)}</b></span><span>Zysk<b>${pl(D.N)}</b></span></div></div>` : '<div class="fing fine">Wykres pojawi się po pierwszej transakcji.</div>'}
+<h4>Skąd masz pieniądze</h4>${catList(R.i, IN, '')}<h4>Na co wydajesz</h4>${catList(R.o, OUT, 'o')}
+<h4>Podsumowanie</h4><div class="fing" style="padding:3px 12px">${best && days.length > 1 ? `<div class="finx"><span>Najlepszy dzień: ${best.b}</span><b>${pl(best.N)}</b></div><div class="finx"><span>Średnio na dzień</span><b>${pl(Math.round(R.N / days.length))}</b></div>` : ''}<div class="finx"><span>Towar na półkach (kupiony za ${fmt(cost)})</span><b>~${fmt(stock)}</b></div>${R.l ? `<div class="finx"><span>Kredyty, nie liczą się do zysku</span><b>${pl(R.l)}</b></div>` : ''}<div class="finx"><span>Gotówka</span><b>${fmt(S.money)}</b></div></div>
+<p class="hint">${who}Dokładne zapisy od dnia ${S.fin.from}.${f0 < S.fin.from ? ' Wcześniejsze dni odtworzone z historii banku, mogą być niepełne.' : ''}</p></div>`;
+  }
+  function play() {
+    t0 = performance.now(); if (lapRM()) return; const s0 = t0;
+    const f = () => { if (t0 !== s0 || ui.lap !== 'fin') return; const k = clamp((performance.now() - s0 - 80) / 950, 0, 1), e = 1 - Math.pow(1 - k, 3); document.querySelectorAll('.finapp [data-fin]').forEach(b => { const v = Math.round(+b.dataset.fin * e); b.textContent = b.dataset.p ? fmt(v) : pl(v); }); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f);
+  }
+  const redraw = () => { const q = ['.lapov', '.lap', '.lscr', '.lwall'], at = q.map(c => { const e = document.querySelector(c); return e ? e.scrollTop : 0; }); render(); q.forEach((c, i) => { const e = document.querySelector(c); if (e && at[i]) e.scrollTop = at[i]; }); };
+  ACT.finPer = v => { ui.finP = +v; ui.finD = null; play(); sfx('tick'); redraw(); };
+  ACT.finDay = v => { ui.finD = +v; t0 = -1e9; sfx('tick'); redraw(); };
+  const _lw = lapWin; lapWin = function (app) {
+    if (app !== 'fin') return _lw.apply(this, arguments); const A = LAPPS.find(a => a[0] === 'fin'), fx = ui.lapFx || {};
+    return `<div class="lwin ${fx.win === 'fin' ? 'open' : ''} ${fx.closing === 'fin' ? 'closing' : ''}"><div class="lwin-h"><span class="dots"><button data-a="lapApp" data-v="home" aria-label="Zamknij okno"></button><i></i><i></i></span><b>${lapIco(A, 'sm')}Finanse</b><button class="lback" data-a="lapApp" data-v="home">Pulpit</button></div><div class="lwin-b">${html()}</div></div>`;
+  };
+  const _la = ACT.lapApp; ACT.lapApp = function (v) { if (v === 'fin' && ui.lap !== 'fin') { ui.finD = null; t0 = -1e9; const w = ui.lap && ui.lap !== 'home' && !lapRM() ? 200 : 0; if (w) setTimeout(play, w - 5); else { play(); } } return _la.apply(this, arguments); };
+  return api;
 })();
 </script>
 <script>bootEnd();</script>
