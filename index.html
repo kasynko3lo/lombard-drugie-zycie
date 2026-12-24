@@ -15085,7 +15085,8 @@ window.TFIX = (function () {
       const pl = posPL(p);
       return `<div class="poz ${pl >= 0 ? 'up' : 'dn'}"><div class="pz1"><span class="side ${p.side > 0 ? 'l' : 's'}">${p.side > 0 ? 'LONG' : 'SHORT'} ${p.lev}×</span><b>${p.s}</b><button class="pclose" data-a="trClose" data-v="${p.id}">Zamknij</button></div>
 <div class="pz2"><span>Depozyt<b>${pxf(p.margin)}</b></span><span>Wejście<b>${pxa(p.entry)}</b></span><span>SL<b>${p.sl ? pxa(p.sl) : '—'}</b></span><span>TP<b>${p.tp ? pxa(p.tp) : '—'}</b></span></div>
-<div class="pz3"><b class="ppl ${pl >= 0 ? 'up' : 'dn'}" id="trpl-${p.id}">${plf(pl)}</b><em class="proi ${pl >= 0 ? 'up' : 'dn'}" id="trroi-${p.id}">${pct(pl / p.margin * 100)}</em></div></div>`;
+<div class="pz3"><b class="ppl ${pl >= 0 ? 'up' : 'dn'}" id="trpl-${p.id}">${plf(pl)}</b><em class="proi ${pl >= 0 ? 'up' : 'dn'}" id="trroi-${p.id}">${pct(pl / p.margin * 100)}</em></div>
+<div class="pzedit"><input id="trsl-${p.id}" inputmode="decimal" placeholder="SL" value="${p.sl ? (Math.round(p.sl * 100) / 100 + '').replace('.', ',') : ''}"><input id="trtp-${p.id}" inputmode="decimal" placeholder="TP" value="${p.tp ? (Math.round(p.tp * 100) / 100 + '').replace('.', ',') : ''}"><button data-a="trSet" data-v="${p.id}">Zapisz</button></div></div>`;
     }).join('') : '<p class="pzempty">Brak otwartych pozycji. Wybierz aktywo, kwotę i otwórz long albo short.</p>';
     return `<div class="gld">
 <div class="gassets"><div class="awh">Lista obserwowanych</div>${list}</div>
@@ -15149,6 +15150,16 @@ window.TFIX = (function () {
   ACT.trSLq = v => { const px = S.trade.px[S.trade.sel]; setInp('trSL', px * (1 - (+v) / 100)); try { sfx('tick'); } catch (e) { } };
   ACT.trTPq = v => { const px = S.trade.px[S.trade.sel]; setInp('trTP', px * (1 + (+v) / 100)); try { sfx('tick'); } catch (e) { } };
   ACT.trClose = id => { const p = (S.trade.pos || []).find(x => x.id === id); if (!p) return; closePos(p, S.trade.px[p.s], 'zamknięto'); try { sfx('cash'); } catch (e) { } try { save(); } catch (e) { } render(); };
+  ACT.trSet = id => {
+    const p = (S.trade.pos || []).find(x => x.id === id); if (!p) return;
+    const px = S.trade.px[p.s]; let sl = readNum('trsl-' + id), tp = readNum('trtp-' + id);
+    if (sl) { if (p.side > 0 && sl >= px) { toast('SL (long) musi być poniżej aktualnej ceny', 'bad'); return; } if (p.side < 0 && sl <= px) { toast('SL (short) musi być powyżej aktualnej ceny', 'bad'); return; } }
+    if (tp) { if (p.side > 0 && tp <= px) { toast('TP (long) musi być powyżej aktualnej ceny', 'bad'); return; } if (p.side < 0 && tp >= px) { toast('TP (short) musi być poniżej aktualnej ceny', 'bad'); return; } }
+    p.sl = sl || 0; p.tp = tp || 0;
+    try { sfx('stamp'); } catch (e) { }
+    toast('Zapisano SL/TP dla ' + p.s, 'good');
+    if (!checkPositions()) { try { save(); } catch (e) { } render(); }
+  };
   ACT.trOpen = v => {
     trInit();
     if (typeof canBank === 'function' && !canBank()) { toast('Tylko szef lub osoba z dostępem do banku może inwestować', 'bad'); return; }
@@ -15203,8 +15214,9 @@ window.TFIX = (function () {
 .gld .ac{font:800 10px Inter}
 .gld .up{color:#3ddc97}.gld .dn{color:#ff6a5a}
 .gld .gmain{flex:1 1 auto;display:flex;flex-direction:column;min-width:0;min-height:0;gap:8px}
-.gld .ghead{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:linear-gradient(180deg,#131a26,#10151f);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:10px 16px}
-.gld .ghead .gh1{display:flex;flex-direction:column}
+.gld .ghead{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;background:linear-gradient(180deg,#131a26,#10151f);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:12px 16px}
+.gld .ghead .gh1{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.gld .ghead .gh1 small{align-self:baseline}
 .gld .ghead .sym{font:800 22px Inter;letter-spacing:.3px}
 .gld .ghead .gh1 small{color:#7e8795;font-size:11px}
 .gld .ghead .gh2{display:flex;align-items:baseline;gap:10px}
@@ -15216,7 +15228,7 @@ window.TFIX = (function () {
 .gld .trchg{font:800 14px Inter;padding:3px 9px;border-radius:7px}
 .gld .trchg.up{background:rgba(43,210,126,.16);color:#3ddc97}
 .gld .trchg.dn{background:rgba(255,95,87,.16);color:#ff6a5a}
-.gld .gh3{margin-left:auto;display:flex;gap:16px;color:#7e8795;font-size:10.5px;flex-wrap:wrap;justify-content:flex-end}
+.gld .gh3{margin-left:auto;align-self:center;display:flex;gap:16px;color:#7e8795;font-size:10.5px;flex-wrap:wrap;justify-content:flex-end}
 .gld .gh3 span{display:flex;flex-direction:column;gap:1px;text-align:right}
 .gld .gh3 b{color:#cfd6e0;font-weight:800;font-size:12px}
 .gld .gtools{display:flex;align-items:center;gap:6px}
@@ -15292,6 +15304,12 @@ window.TFIX = (function () {
 .gld .poz .pz2 span{font-size:10px;color:#7e8795;display:flex;gap:4px}
 .gld .poz .pz2 b{color:#cfd6e0;font-weight:800}
 .gld .poz .pz3{display:flex;align-items:baseline;gap:9px}
+.gld .pzedit{display:flex;gap:5px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.06)}
+.gld .pzedit input{width:0;flex:1;min-width:0;box-sizing:border-box;background:#0e131c;border:1px solid rgba(255,255,255,.09);outline:0;color:#fff;font:800 11px Inter;padding:7px 8px;border-radius:7px}
+.gld .pzedit input:nth-child(1):focus{border-color:#ff6a5a}
+.gld .pzedit input:nth-child(2):focus{border-color:#2bd27e}
+.gld .pzedit button{flex:0 0 auto;border:0;background:#2a3444;color:#dfe4ec;font:800 10px Inter;padding:7px 11px;border-radius:7px;cursor:pointer}
+.gld .pzedit button:hover{background:#34405280;background:#344052}
 .gld .ppl{font:800 17px Inter}
 .gld .proi{font:800 11px Inter}
 .gld .ghint{color:#5c6474;font-size:9.5px;line-height:1.45;margin:5px 2px 2px}
