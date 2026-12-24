@@ -7514,20 +7514,43 @@ ACT.shareDay = () => {
   const s = S.summ; if (!s) return;
   try { navigator.vibrate && navigator.vibrate(20); } catch (e) { }
   const CW = 1080, CH = 1350, cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; const cx = cv.getContext('2d');
-  const bg = cx.createLinearGradient(0, 0, 0, CH); bg.addColorStop(0, '#20312a'); bg.addColorStop(1, '#10140e'); cx.fillStyle = bg; cx.fillRect(0, 0, CW, CH);
-  cx.strokeStyle = 'rgba(255,198,46,.55)'; cx.lineWidth = 6; cx.strokeRect(28, 28, CW - 56, CH - 56);
+  const pos = s.net >= 0, acc = pos ? '#5fe08a' : '#ff6a5a';
+  const shop = (typeof NET !== 'undefined' && NET.on && NET.shop && NET.shop.name) ? NET.shop.name.slice(0, 22) : '';
+  const RR = (x, y, w, h, r) => { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); };
+  // tło z delikatnym gradientem
+  const bg = cx.createLinearGradient(0, 0, 0, CH); bg.addColorStop(0, '#243a31'); bg.addColorStop(.5, '#16201a'); bg.addColorStop(1, '#0c100b'); cx.fillStyle = bg; cx.fillRect(0, 0, CW, CH);
+  // poświata u góry w kolorze wyniku
+  const gl = cx.createRadialGradient(CW / 2, 230, 40, CW / 2, 230, 640), glc = pos ? 'rgba(95,224,138,' : 'rgba(255,106,90,'; gl.addColorStop(0, glc + '.22)'); gl.addColorStop(1, glc + '0)'); cx.fillStyle = gl; cx.fillRect(0, 0, CW, 760);
+  // znak wodny – romby (jak diamenty z lombardu)
+  cx.save(); cx.globalAlpha = .035; cx.fillStyle = '#ffc62e'; for (let gy = 130; gy < CH; gy += 118) for (let gx = 70; gx < CW; gx += 118) { cx.save(); cx.translate(gx, gy); cx.rotate(Math.PI / 4); cx.fillRect(-13, -13, 26, 26); cx.restore(); } cx.restore();
+  // ramka
+  cx.lineWidth = 5; cx.strokeStyle = 'rgba(255,198,46,.5)'; RR(34, 34, CW - 68, CH - 68, 46); cx.stroke();
   cx.textAlign = 'center';
-  cx.font = '800 92px Inter, Arial, sans-serif'; const gr = cx.createLinearGradient(0, 120, 0, 230); gr.addColorStop(0, '#ffe08a'); gr.addColorStop(1, '#ff9d1e'); cx.fillStyle = gr; cx.fillText('LOMBIX', CW / 2, 190);
-  cx.font = '600 32px Inter, Arial, sans-serif'; cx.fillStyle = '#cdbfa6'; cx.fillText('SYMULATOR LOMBARDU', CW / 2, 240);
-  cx.font = '800 40px Inter, Arial, sans-serif'; cx.fillStyle = '#ffc62e'; cx.fillText('DZIEŃ ' + s.day, CW / 2, 338);
-  cx.font = '70px Arial'; cx.fillStyle = '#ffc62e'; let st = ''; for (let i = 0; i < 3; i++) st += i < s.stars ? '★' : '☆'; cx.fillText(st, CW / 2, 440);
-  cx.font = '600 44px Inter, Arial, sans-serif'; cx.fillStyle = '#cdbfa6'; cx.fillText('WYNIK DNIA', CW / 2, 560);
-  const pos = s.net >= 0; cx.font = '800 168px Inter, Arial, sans-serif'; cx.fillStyle = pos ? '#5fe08a' : '#ff6a5a'; cx.fillText((pos ? '+' : '−') + fmt(Math.abs(s.net)), CW / 2, 718);
-  const rows = [['Sprzedane przedmioty', String(s.sell || 0)], ['Obrót', '+' + fmt(s.earned || 0)], ['Najdłuższa passa', '×' + (S.comboDay || 0)], ['Rekord dnia', fmt(S.best || 0)]];
-  cx.font = '600 42px Inter, Arial, sans-serif'; let y = 858;
-  rows.forEach(r => { cx.textAlign = 'left'; cx.fillStyle = '#cdbfa6'; cx.fillText(r[0], 110, y); cx.textAlign = 'right'; cx.fillStyle = '#fff'; cx.fillText(r[1], CW - 110, y); cx.strokeStyle = 'rgba(255,255,255,.08)'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(110, y + 22); cx.lineTo(CW - 110, y + 22); cx.stroke(); y += 82; });
-  cx.textAlign = 'center'; cx.font = '800 48px Inter, Arial, sans-serif'; cx.fillStyle = '#ffc62e'; cx.fillText('Zagraj w LOMBIX', CW / 2, CH - 150);
-  cx.font = '600 34px Inter, Arial, sans-serif'; cx.fillStyle = '#cdbfa6'; cx.fillText('gra przeglądarkowa · premiera wkrótce', CW / 2, CH - 100);
+  // emblemat sejfu
+  cx.save(); cx.translate(CW / 2 - 258, 86); const sg = cx.createLinearGradient(0, 0, 0, 86); sg.addColorStop(0, '#ffe08a'); sg.addColorStop(1, '#d9891a'); cx.fillStyle = sg; RR(0, 0, 86, 86, 18); cx.fill(); cx.fillStyle = '#1a120a'; cx.beginPath(); cx.arc(43, 43, 23, 0, 7); cx.fill(); cx.strokeStyle = '#ffe08a'; cx.lineWidth = 5; cx.beginPath(); cx.arc(43, 43, 23, 0, 7); cx.stroke(); for (let i = 0; i < 8; i++) { cx.save(); cx.translate(43, 43); cx.rotate(i * Math.PI / 4); cx.fillStyle = '#ffe08a'; cx.fillRect(-2.5, -31, 5, 11); cx.restore(); } cx.fillStyle = '#ffe08a'; cx.beginPath(); cx.arc(43, 43, 6, 0, 7); cx.fill(); cx.restore();
+  // wordmark
+  cx.font = '800 96px Inter, Arial, sans-serif'; const wg = cx.createLinearGradient(0, 70, 0, 180); wg.addColorStop(0, '#ffe8a0'); wg.addColorStop(1, '#ff9d1e'); cx.fillStyle = wg; cx.textAlign = 'left'; cx.fillText('LOMBIX', CW / 2 - 148, 168); cx.textAlign = 'center';
+  cx.font = '600 29px Inter, Arial, sans-serif'; cx.fillStyle = '#b9ad95'; cx.fillText((shop ? shop.toUpperCase() + ' · ' : '') + 'SYMULATOR LOMBARDU', CW / 2, 216);
+  // pill DZIEŃ
+  cx.font = '800 34px Inter, Arial, sans-serif'; const dw = cx.measureText('DZIEŃ ' + s.day).width + 64; cx.fillStyle = 'rgba(255,198,46,.14)'; RR(CW / 2 - dw / 2, 258, dw, 58, 29); cx.fill(); cx.fillStyle = '#ffc62e'; cx.fillText('DZIEŃ ' + s.day, CW / 2, 297);
+  // gwiazdki
+  cx.font = '64px Arial'; let st = ''; for (let i = 0; i < 3; i++) st += i < s.stars ? '★' : '☆'; cx.save(); cx.shadowColor = 'rgba(255,198,46,.6)'; cx.shadowBlur = 24; cx.fillStyle = '#ffc62e'; cx.fillText(st, CW / 2, 408); cx.restore();
+  // pill z wynikiem
+  const px0 = 96, pw = CW - 192, py0 = 456, ph = 258; cx.fillStyle = 'rgba(0,0,0,.26)'; RR(px0, py0, pw, ph, 34); cx.fill(); cx.save(); cx.shadowColor = glc + '.45)'; cx.shadowBlur = 40; cx.lineWidth = 4; cx.strokeStyle = acc; RR(px0, py0, pw, ph, 34); cx.stroke(); cx.restore();
+  cx.font = '700 40px Inter, Arial, sans-serif'; cx.fillStyle = '#cdbfa6'; cx.fillText(pos ? 'ZYSK DNIA' : 'STRATA DNIA', CW / 2, py0 + 74);
+  cx.font = '800 150px Inter, Arial, sans-serif'; cx.save(); cx.shadowColor = glc + '.5)'; cx.shadowBlur = 30; cx.fillStyle = acc; cx.fillText((pos ? '+' : '−') + fmt(Math.abs(s.net)), CW / 2, py0 + 208); cx.restore();
+  // wiersze statystyk z akcentem
+  const rows = [['Sprzedane przedmioty', String(s.sell || 0)], ['Obrót dnia', '+' + fmt(s.earned || 0)], ['Najdłuższa passa', '×' + (S.comboDay || 0)], ['Rekord dnia', fmt(S.best || 0)], ['Stan konta', fmt(S.money)]];
+  let y = 768; const rh = 84;
+  rows.forEach((r, i) => {
+    if (i % 2 === 0) { cx.fillStyle = 'rgba(255,255,255,.035)'; RR(90, y, CW - 180, rh - 10, 16); cx.fill(); }
+    cx.fillStyle = 'rgba(255,198,46,.8)'; RR(90, y + 14, 7, rh - 40, 4); cx.fill();
+    cx.textAlign = 'left'; cx.font = '600 40px Inter, Arial, sans-serif'; cx.fillStyle = '#cdbfa6'; cx.fillText(r[0], 128, y + 54);
+    cx.textAlign = 'right'; cx.font = '800 42px Inter, Arial, sans-serif'; cx.fillStyle = '#fff'; cx.fillText(r[1], CW - 128, y + 54); y += rh;
+  });
+  cx.textAlign = 'center';
+  cx.font = '800 52px Inter, Arial, sans-serif'; cx.fillStyle = '#ffc62e'; cx.fillText('Zagraj w LOMBIX', CW / 2, CH - 112);
+  cx.font = '600 32px Inter, Arial, sans-serif'; cx.fillStyle = '#b9ad95'; cx.fillText('gra przeglądarkowa · premiera wkrótce', CW / 2, CH - 66);
   cv.toBlob(async (blob) => {
     if (!blob) { toast('Nie udało się zrobić obrazka', 'bad'); return; }
     const file = new File([blob], 'lombix-dzien-' + s.day + '.png', { type: 'image/png' });
