@@ -14836,7 +14836,7 @@ window.TFIX = (function () {
 
   const BUF = {}, SPARK = {}, LASTPX = {};
   const CROSS = { x: 0, y: 0, on: false, raf: 0 };
-  let TMR = 0, TC = 0, SILENT = false;
+  let TMR = 0, TC = 0, SILENT = false, GEO = null, DRAG = null;
 
   const gauss = () => { let u = 0, w = 0; while (u === 0) u = Math.random(); while (w === 0) w = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * w); };
 
@@ -14959,6 +14959,7 @@ window.TFIX = (function () {
     const pad = (hi - lo) * .08 || hi * .02; lo -= pad; hi += pad; const span = hi - lo || 1;
     const Y = v => 8 + (hi - v) / span * chartH;
     const n = buf.length, cw = plotW / n, bw = Math.max(1.5, cw * .64);
+    GEO = { plotW, chartH, top: 8, span, hi, W, padR };
     g.font = '10px Inter, system-ui, sans-serif'; g.textBaseline = 'middle';
     // pionowe linie + etykiety czasu
     g.strokeStyle = 'rgba(255,255,255,.035)'; g.lineWidth = 1;
@@ -15001,8 +15002,20 @@ window.TFIX = (function () {
     const vy0 = chartH + 16 + volH;
     buf.forEach((c, i) => { const x = i * cw + cw / 2, h = (c.vol / (mv || 1)) * volH; g.fillStyle = (c.c >= c.o ? 'rgba(43,210,126,.32)' : 'rgba(255,95,87,.32)'); g.fillRect(x - bw / 2, vy0 - h, bw, h); });
     // linie SL/TP/wejścia
-    const dash = (y, col, lab) => { g.save(); g.strokeStyle = col; g.lineWidth = 1; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(0, y); g.lineTo(plotW, y); g.stroke(); g.setLineDash([]); g.fillStyle = col; g.fillRect(plotW, y - 8, padR, 16); g.fillStyle = '#07100b'; g.font = '800 9px Inter, sans-serif'; g.textAlign = 'center'; g.fillText(lab, plotW + padR / 2, y); g.restore(); };
-    pos.forEach(p => { if (p.entry) dash(Y(p.entry), '#c9b68a', 'WE'); if (p.sl) dash(Y(p.sl), DNC, 'SL'); if (p.tp) dash(Y(p.tp), UPC, 'TP'); });
+    const dash = (y, col, lab, grab, active) => {
+      y = Math.max(9, Math.min(chartH + 7, y));
+      g.save(); g.strokeStyle = col; g.lineWidth = active ? 2 : 1; g.globalAlpha = active ? 1 : .9; g.setLineDash(active ? [] : [5, 4]);
+      g.beginPath(); g.moveTo(0, y); g.lineTo(plotW, y); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+      if (active) { g.shadowColor = col; g.shadowBlur = 10; } g.fillStyle = col; g.fillRect(plotW, y - 9, padR, 18); g.shadowBlur = 0;
+      g.fillStyle = '#07100b'; g.font = '800 9px Inter, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(lab, plotW + 5, y);
+      if (grab) for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(plotW + padR - 8, y - 3 + k * 3, 1, 0, 7); g.fill(); }
+      g.restore();
+    };
+    pos.forEach(p => {
+      if (p.entry) dash(Y(p.entry), '#c9b68a', 'WE');
+      if (p.sl) dash(Y(p.sl), DNC, 'SL', true, DRAG && DRAG.pid === p.id && DRAG.kind === 'sl');
+      if (p.tp) dash(Y(p.tp), UPC, 'TP', true, DRAG && DRAG.pid === p.id && DRAG.kind === 'tp');
+    });
     // ostatnia cena + pulsująca kropka
     const px = S.trade.px[sel], ly = Y(px), lcol = buf[n - 1].c >= buf[n - 1].o ? UPC : DNC;
     g.save(); g.strokeStyle = lcol; g.lineWidth = 1; g.globalAlpha = .9; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(0, ly); g.lineTo(plotW, ly); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
@@ -15180,16 +15193,56 @@ window.TFIX = (function () {
     try { save(); } catch (e) { } render();
   };
 
-  // celownik – śledzenie myszy nad wykresem
+  // które linie SL/TP da się chwycić (za etykietą z prawej)
+  function hitLine(x, y) {
+    if (!GEO || x < GEO.plotW - 16) return null;
+    const sel = S.trade.sel, Yof = v => Math.max(9, Math.min(GEO.chartH + 7, GEO.top + (GEO.hi - v) / GEO.span * GEO.chartH));
+    let best = null, bd = 12;
+    (S.trade.pos || []).filter(p => p.s === sel).forEach(p => {
+      ['sl', 'tp'].forEach(k => { if (p[k]) { const d = Math.abs(y - Yof(p[k])); if (d < bd) { bd = d; best = { pid: p.id, kind: k }; } } });
+    });
+    return best;
+  }
+  // celownik + przeciąganie linii SL/TP
   document.addEventListener('pointermove', e => {
     if (ui.lap !== 'gielda') { if (CROSS.on) CROSS.on = false; return; }
-    const cv = document.getElementById('trcv'); if (!cv) return;
+    const cv = document.getElementById('trcv'); if (!cv || !GEO) return;
     const r = cv.getBoundingClientRect();
+    if (DRAG) {
+      let y = Math.max(GEO.top, Math.min(GEO.top + GEO.chartH, e.clientY - r.top));
+      let price = GEO.hi - (y - GEO.top) / GEO.chartH * GEO.span;
+      const p = (S.trade.pos || []).find(x => x.id === DRAG.pid); if (!p) { DRAG = null; return; }
+      const px = S.trade.px[p.s], eps = px * 0.0008;
+      if (DRAG.kind === 'sl') { price = p.side > 0 ? Math.min(price, px - eps) : Math.max(price, px + eps); }
+      else { price = p.side > 0 ? Math.max(price, px + eps) : Math.min(price, px - eps); }
+      if (price < 0) price = 0; p[DRAG.kind] = price; CROSS.on = false;
+      if (!CROSS.raf) CROSS.raf = requestAnimationFrame(() => { CROSS.raf = 0; drawChart(); });
+      return;
+    }
     if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
       CROSS.on = true; CROSS.x = e.clientX - r.left; CROSS.y = e.clientY - r.top;
+      cv.style.cursor = hitLine(CROSS.x, CROSS.y) ? 'ns-resize' : 'crosshair';
       if (!CROSS.raf) CROSS.raf = requestAnimationFrame(() => { CROSS.raf = 0; drawChart(); });
     } else if (CROSS.on) { CROSS.on = false; drawChart(); }
   }, { passive: true });
+  // chwyć linię
+  document.addEventListener('pointerdown', e => {
+    if (ui.lap !== 'gielda' || !GEO) return;
+    const cv = document.getElementById('trcv'); if (!cv) return;
+    const r = cv.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+    const hit = hitLine(e.clientX - r.left, e.clientY - r.top); if (!hit) return;
+    DRAG = hit; CROSS.on = false; cv.style.cursor = 'ns-resize'; try { e.preventDefault(); } catch (z) { } drawChart();
+  });
+  // puść linię – zapisz
+  function endDrag() {
+    if (!DRAG) return; DRAG = null;
+    const cv = document.getElementById('trcv'); if (cv) cv.style.cursor = 'crosshair';
+    try { sfx('stamp'); } catch (e) { }
+    if (!checkPositions()) { try { save(); } catch (e) { } if (typeof render === 'function') render(); }
+  }
+  document.addEventListener('pointerup', endDrag);
+  document.addEventListener('pointercancel', endDrag);
 
   const CSS = `
 .gldwin{max-width:none !important;width:100% !important;height:100% !important;margin:0 !important;display:flex;flex-direction:column}
