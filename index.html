@@ -4054,21 +4054,23 @@ document.addEventListener('visibilitychange', () => { if (!AC) return; if (docum
 /* ===== Interfejs ===== */
 const ui = { catSheet: null, tab: 'lada', phase: 'open', anim: '', reveal: null, summary: null, levelUp: null, eventCard: null, sheet: null, settings: false, intro: false };
 const CDESC = {
-  urgent: ['spieszy się i co chwilę zerka na telefon', 'wygląda na zdenerwowanego – gotówka potrzebna od ręki', 'mówi szybko, jakby ktoś na niego czekał'],
-  trader: ['zna rynek i twardo negocjuje', 'pewny siebie, liczy każdy grosz', 'handluje tym na co dzień – nie da się go łatwo nabrać'],
-  collector: ['ogląda przedmiot z wielką uwagą', 'pasjonat – opowiada o rzeczy z błyskiem w oku', 'zna historię każdej rzeczy, którą przynosi'],
-  ignorant: ['nie bardzo wie, co przyniósł', 'robi porządki i chce się pozbyć gratów', 'pierwszy raz w lombardzie, trochę się rozgląda'],
-  cheater: ['unika patrzenia w oczy', 'nerwowo rozgląda się po sklepie', 'mówi za dużo i za szybko – coś tu nie gra'],
-  regular: ['bywa tu często, wita się jak ze znajomym', 'zna Twój lombard i Twoje ceny'],
-  demanding: ['marudzi i wszystko mu przeszkadza', 'oczekuje traktowania jak VIP'],
-  menel: ['pachnie piwnicą i tanim winem', 'przyszedł prosto spod sklepu']
+  urgent: ['co chwilę zerka na telefon, jakby na coś czekał', 'nerwowo postukuje nogą, chce mieć to z głowy', 'od progu pyta, czy płacisz od ręki', 'rozgląda się w stronę drzwi, wyraźnie mu się śpieszy', 'potrzebuje kasy na już, nie ma głowy do targów', '„ile dasz od razu? reszta mnie nie obchodzi”', 'zerka na zegarek co pół minuty'],
+  trader: ['od razu widać, że robi to na co dzień', 'zna ceny lepiej niż Ty i będzie cisnął', 'liczy każdy grosz, nie da się go nabrać', 'spokojny, pewny siebie, wie ile to warte', 'zaczyna od „wiem, ile to chodzi w sieci”', 'twardo trzyma swoją cenę, nie odpuści', 'obejrzał już pewnie trzy inne lombardy'],
+  collector: ['obraca rzecz w rękach jak relikwię', 'opowiada jej historię, zanim zdążysz spytać', 'zna każdą rysę i każdy detal', 'widać, że żal mu się z tym rozstawać', 'pyta, czy trafi w dobre ręce', 'oczy mu się świecą, gdy o tym mówi', 'zna rok produkcji na pamięć'],
+  ignorant: ['sam nie wie za bardzo, co przyniósł', '„leżało po dziadku na strychu”', 'robi porządki i chce się pozbyć gratów', 'pierwszy raz w lombardzie, rozgląda się niepewnie', 'weźmie tyle, ile dasz, byle szybciej', 'nie ma pojęcia, ile to może kosztować', 'pyta nieśmiało, czy to w ogóle coś warte'],
+  cheater: ['unika patrzenia w oczy', 'gada za dużo i za szybko – coś tu nie gra', 'co chwilę zerka na drzwi', 'poci się, choć w sklepie chłodno', 'przy pytaniu o pochodzenie zmienia temat', 'jego historyjka jakoś się nie klei', 'metka wygląda, jakby ją ktoś odrywał'],
+  regular: ['wita się jak ze starym znajomym', 'zna Twoje ceny na pamięć', 'wpada tu co kilka dni', '„no i jak leci, szefie?”', 'czuje się tu jak u siebie', 'od razu wie, gdzie stanąć przy ladzie'],
+  demanding: ['marudzi, zanim jeszcze cokolwiek powiedziałeś', 'oczekuje traktowania jak VIP', 'wszystko mu nie tak, a i tak zostaje', 'wzdycha i przewraca oczami', '„a u konkurencji dają więcej”', 'stuka palcami w ladę i czeka'],
+  menel: ['pachnie piwnicą i tanim winem', 'przyszedł prosto spod sklepu', 'lekko się chwieje przy ladzie', 'liczy drobne, chyba na piwo', 'mówi niewyraźnie, ale uparcie', 'zagaduje o pogodę i o życie']
 };
-const CMOOD = m => m > 0 ? 'zadowolony' : m < 0 ? 'zirytowany' : '';
+const CMOOD_UP = ['w dobrym humorze', 'uśmiechnięty', 'wyraźnie zadowolony', 'rozluźniony'];
+const CMOOD_DOWN = ['podenerwowany', 'wyraźnie zirytowany', 'naburmuszony', 'w kiepskim nastroju'];
+const CMOOD = (m, r) => m > 0 ? CMOOD_UP[Math.floor((r ? r() : Math.random()) * CMOOD_UP.length)] : m < 0 ? CMOOD_DOWN[Math.floor((r ? r() : Math.random()) * CMOOD_DOWN.length)] : '';
 function custDescHTML(c) {
   if (!c || !c.seed) return '';
-  const r = seeded(hashStr(String(c.seed) + 'desc')), list = CDESC[c.type] || ['zwykły klient z osiedla'], d = list[Math.floor(r() * list.length)];
+  const r = seeded(hashStr(String(c.seed) + 'desc')), list = CDESC[c.type] || ['zwykły klient z osiedla', 'wygląda na kogoś z sąsiedztwa', 'nic szczególnego, zwykła sprawa'], d = list[Math.floor(r() * list.length)];
   let age = ''; try { if (typeof ageOf === 'function') age = 'na oko ' + Math.max(18, Math.round(ageOf(c) / 5) * 5) + ' l.'; } catch (e) { }
-  const mood = CMOOD(c.mood || 0);
+  const mood = CMOOD(c.mood || 0, r);
   return `<small class="cdesc">${[age, d, mood].filter(Boolean).map(esc).join(' · ')}</small>`;
 }
 const TYPE_N = { urgent: 'Pilnie potrzebuje gotówki', trader: 'Handlarz', collector: 'Kolekcjoner', ignorant: 'Nie zna wartości', cheater: 'Podejrzany typ', regular: 'Stały klient', demanding: 'Wymagający' };
