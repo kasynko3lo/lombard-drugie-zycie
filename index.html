@@ -14837,6 +14837,11 @@ window.TFIX = (function () {
   const BUF = {}, SPARK = {}, LASTPX = {};
   const CROSS = { x: 0, y: 0, on: false, raf: 0 };
   let TMR = 0, TC = 0, SILENT = false, GEO = null, DRAG = null;
+  // silnik rynku: czynniki korelacji grup + aktywne wydarzenia
+  const MF = { c: 0, s: 0, i: 0 };
+  const EVENTS = [];
+  const FEE = 0.001;        // prowizja 0,1% od wartości pozycji
+  const FUND = 0.0004;      // dzienny koszt dźwigni (funding)
 
   const gauss = () => { let u = 0, w = 0; while (u === 0) u = Math.random(); while (w === 0) w = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * w); };
 
@@ -14875,6 +14880,59 @@ window.TFIX = (function () {
     if (T.ma == null) T.ma = true;
     if (T.day == null) T.day = S.day;
     if (T.refDay == null) T.refDay = S.day;
+    if (!T.mk) T.mk = {};
+    ASSETS.forEach(a => { if (!T.mk[a.s]) T.mk[a.s] = { tr: (Math.random() - .5) * 0.0025 }; });   // trend (dryf) aktywa
+    if (T.fg == null) T.fg = 50;         // indeks strachu/chciwości 0-100
+    if (!T.news) T.news = [];            // ostatnie nagłówki z wydarzeń
+  }
+
+  // --- wydarzenia rynkowe ---
+  function eventShock(sym) { let s = 0; for (const e of EVENTS) if (e.syms.indexOf(sym) >= 0) s += e.per; return s; }
+  function pushNews(h) { const T = S.trade; T.news.unshift({ h, t: Date.now() }); if (T.news.length > 7) T.news.pop(); }
+  function fireEvent() {
+    const T = S.trade, r = Math.random();
+    let ev, tone = 'good', head;
+    if (r < 0.34) {                       // pojedyncze aktywo – wyniki/news
+      const a = ASSETS[Math.floor(Math.random() * ASSETS.length)], up = Math.random() < 0.5, mag = (0.04 + Math.random() * 0.11) * (up ? 1 : -1);
+      const stk = a.t === 's', txt = stk ? (up ? 'wyniki powyżej oczekiwań' : 'rozczarowujące wyniki') : (up ? 'fala zakupów' : 'fala wyprzedaży');
+      ev = { syms: [a.s], per: mag / 4, left: 4 }; head = (up ? '🚀 ' : '🔻 ') + a.s + ' · ' + txt + ' ' + pct(mag * 100); tone = up ? 'good' : 'bad';
+    } else if (r < 0.60) {                 // sektor krypto
+      const up = Math.random() < 0.5, mag = (0.05 + Math.random() * 0.12) * (up ? 1 : -1), syms = ASSETS.filter(a => a.t === 'c').map(a => a.s);
+      ev = { syms, per: mag / 4, left: 4 }; head = (up ? '🟢 KRYPTO' : '🔴 KRYPTO') + ' · ' + (up ? 'hossa na rynku krypto' : 'przecena krypto') + ' ' + pct(mag * 100); tone = up ? 'good' : 'bad';
+    } else if (r < 0.80) {                 // cały rynek
+      const up = Math.random() < 0.5, mag = (0.04 + Math.random() * 0.08) * (up ? 1 : -1), syms = ASSETS.map(a => a.s);
+      ev = { syms, per: mag / 5, left: 5 }; head = (up ? '📈 RYNEK' : '📉 RYNEK') + ' · ' + (up ? 'optymizm na giełdach' : 'nerwowo na rynkach') + ' ' + pct(mag * 100); tone = up ? 'good' : 'bad';
+    } else if (r < 0.90) {                 // byczy rajd sektora akcji
+      const mag = 0.05 + Math.random() * 0.07, syms = ASSETS.filter(a => a.t === 's').map(a => a.s);
+      ev = { syms, per: mag / 4, left: 4 }; head = '🟢 AKCJE · hossa technologiczna ' + pct(mag * 100); tone = 'good';
+    } else {                              // czarny łabędź – krach
+      const mag = -(0.14 + Math.random() * 0.12), syms = ASSETS.map(a => a.s);
+      ev = { syms, per: mag / 6, left: 6 }; head = '⚫ CZARNY ŁABĘDŹ · krach na rynkach ' + pct(mag * 100); tone = 'bad';
+    }
+    EVENTS.push(ev); pushNews(head);
+    if (!SILENT) {
+      try { toast(head, tone); sfx(tone === 'good' ? 'level' : 'fail'); navigator.vibrate && navigator.vibrate(tone === 'good' ? 20 : [10, 30, 10]); } catch (e) { }
+      const gc = document.querySelector('.gchart'); if (gc) { gc.classList.remove('evflash-up', 'evflash-dn'); void gc.offsetWidth; gc.classList.add(tone === 'good' ? 'evflash-up' : 'evflash-dn'); setTimeout(() => gc.classList.remove('evflash-up', 'evflash-dn'), 850); }
+    }
+  }
+  function fgLabel(v) { return v < 25 ? 'Strach' : v < 45 ? 'Niepewność' : v < 56 ? 'Neutralnie' : v < 75 ? 'Chciwość' : 'Ekstremalna chciwość'; }
+  function fgColor(v) { return v < 25 ? '#ff6a5a' : v < 45 ? '#ffa94d' : v < 56 ? '#c7cedb' : v < 75 ? '#8fd36b' : '#3ddc97'; }
+
+  // jeden krok rynku (scale = mnożnik zmienności)
+  function stepMarket(scale) {
+    const T = S.trade;
+    MF.c += gauss() * 0.0024 - MF.c * 0.05; MF.s += gauss() * 0.0013 - MF.s * 0.05; MF.i += gauss() * 0.0009 - MF.i * 0.05;
+    for (let i = EVENTS.length - 1; i >= 0; i--) { if (--EVENTS[i].left <= 0) EVENTS.splice(i, 1); }
+    let mom = 0;
+    ASSETS.forEach(a => {
+      const m = T.mk[a.s]; m.tr += gauss() * 0.0006 - m.tr * 0.02; if (m.tr > 0.004) m.tr = 0.004; if (m.tr < -0.004) m.tr = -0.004;
+      const corr = a.t === 'c' ? MF.c : a.t === 's' ? MF.s * 0.85 : MF.i * 0.7;
+      const ret = m.tr + corr + gauss() * a.v * scale * 0.5 + eventShock(a.s);
+      T.px[a.s] *= Math.exp(ret); if (T.px[a.s] < a.p * 0.04) T.px[a.s] = a.p * 0.04;
+      mom += m.tr + corr;
+    });
+    const target = Math.max(2, Math.min(98, 50 + (mom / ASSETS.length) * 9000 + (MF.c + MF.s + MF.i) * 500));
+    T.fg += (target - T.fg) * 0.08;
   }
 
   function catchUp() {
@@ -14882,7 +14940,9 @@ window.TFIX = (function () {
     if (!days) return;
     SILENT = true;
     const steps = Math.min(400, days * 8);
-    for (let i = 0; i < steps; i++) { ASSETS.forEach(a => { T.px[a.s] *= Math.exp(gauss() * a.v * 0.9); }); checkPositions(true); }
+    for (let i = 0; i < steps; i++) { stepMarket(1.9); if (Math.random() < 0.05) fireEvent(); checkPositions(true); }
+    // koszt dźwigni (funding) za miniony czas
+    (T.pos || []).forEach(p => { if (p.lev > 1) { const fee = Math.round(p.margin * p.lev * FUND * days); if (fee > 0 && fee < S.money) { S.money -= fee; if (typeof blog === 'function') blog('Giełda: koszt dźwigni ' + p.s, -fee); } } });
     SILENT = false;
     T.day = S.day;
   }
@@ -14908,7 +14968,7 @@ window.TFIX = (function () {
   function posPL(p) { return (S.trade.px[p.s] - p.entry) * p.qty * p.side; }
   function liqPrice(side, lev, entry) { return entry * (1 - side / lev); }
   function closePos(p, px, why) {
-    const pl = (px - p.entry) * p.qty * p.side; let ret = p.margin + pl; if (ret < 0) ret = 0;
+    const pl = (px - p.entry) * p.qty * p.side, fee = Math.round(px * p.qty * FEE); let ret = p.margin + pl - fee; if (ret < 0) ret = 0;
     S.money += ret;
     if (typeof blog === 'function') blog('Giełda: zamknięcie ' + p.s, Math.round(ret));
     S.trade.pos = S.trade.pos.filter(x => x.id !== p.id);
@@ -14933,7 +14993,9 @@ window.TFIX = (function () {
     if (ui.lap !== 'gielda' || !document.querySelector('.lapov')) { stopLoop(); return; }
     trInit();
     const T = S.trade;
-    ASSETS.forEach(a => { T.px[a.s] *= Math.exp(gauss() * a.v * TFV[T.tf] * 0.5); const sp = SPARK[a.s]; if (sp) { sp.push(T.px[a.s]); if (sp.length > SPK) sp.shift(); } });
+    if (Math.random() < 0.05) fireEvent();            // od czasu do czasu coś się dzieje
+    stepMarket(TFV[T.tf]);
+    ASSETS.forEach(a => { const sp = SPARK[a.s]; if (sp) { sp.push(T.px[a.s]); if (sp.length > SPK) sp.shift(); } });
     const sel = T.sel; let buf = BUF[sel]; if (!buf) { backfill(sel); buf = BUF[sel]; }
     const px = T.px[sel], last = buf[buf.length - 1];
     last.c = px; if (px > last.h) last.h = px; if (px < last.l) last.l = px; last.vol = last.vol * .9 + (40 + Math.random() * 120) * .1;
@@ -15075,6 +15137,8 @@ window.TFIX = (function () {
     set('trInv', pxf(inv)); const oe = document.getElementById('trOpen'); if (oe) { oe.textContent = plf(opl); oe.className = 'v ' + (opl >= 0 ? 'up' : 'dn'); }
     const fe = document.getElementById('trFree'); if (fe) fe.textContent = pxf(S.money);
     const eq = document.getElementById('trEq'); if (eq) eq.textContent = pxf(S.money + inv + opl);
+    const fv = document.getElementById('trFgV'); if (fv) { fv.textContent = Math.round(T.fg) + ' · ' + fgLabel(T.fg); fv.style.color = fgColor(T.fg); }
+    const ff = document.getElementById('trFgFill'); if (ff) { ff.style.width = Math.round(T.fg) + '%'; ff.style.background = fgColor(T.fg); }
   }
 
   function assetRow(a) {
@@ -15082,12 +15146,13 @@ window.TFIX = (function () {
     return `<button class="arow ${T.sel === a.s ? 'on' : ''}" data-a="trSel" data-v="${a.s}"><span class="as"><b>${a.s}</b><small>${a.n}</small></span><svg class="spk" viewBox="0 0 46 16" preserveAspectRatio="none"><polyline id="spk-${a.s}" points="${sparkPath(a.s)}" fill="none" stroke="${ch >= 0 ? UPC : DNC}" stroke-width="1.4"/></svg><span class="ap"><b id="tra-${a.s}">${pxf(px)}</b><em class="ac ${ch >= 0 ? 'up' : 'dn'}" id="trc-${a.s}">${pct(ch)}</em></span></button>`;
   }
 
-  const NEWS = ['Rynki reagują na dane makro', 'Inwestorzy ostrożni przed sesją w USA', 'Krypto odbija po nocnej wyprzedaży', 'Fundusze zwiększają ekspozycję na AI', 'Analitycy podnoszą prognozy', 'Zmienność rośnie przed weekendem', 'Napływ kapitału na giełdy', 'Sentyment poprawia się na Wall Street'];
+  const NEWS = ['Rynki reagują na dane makro', 'Inwestorzy czekają na sesję w USA', 'Analitycy aktualizują prognozy', 'Zmienność rośnie przed weekendem', 'Spokojna sesja na parkietach'];
   function newsTicker() {
     const T = S.trade;
     const items = ASSETS.slice().sort(() => Math.random() - .5).slice(0, 6).map(a => { const c = (T.px[a.s] / (T.d0[a.s] || T.px[a.s]) - 1) * 100; return `<span class="ni"><b>${a.s}</b> ${pxa(T.px[a.s])} <em class="${c >= 0 ? 'up' : 'dn'}">${c >= 0 ? '▲' : '▼'} ${pct(c)}</em></span>`; });
-    const heads = NEWS.slice().sort(() => Math.random() - .5).slice(0, 4).map(h => `<span class="ni nh">${h}</span>`);
-    const mix = []; items.forEach((it, i) => { mix.push(it); if (heads[i]) mix.push(heads[i]); });
+    const ev = (T.news || []).slice(0, 4).map(x => `<span class="ni nh">${x.h}</span>`);
+    const fill = ev.length ? [] : NEWS.slice(0, 2).map(h => `<span class="ni nh">${h}</span>`);
+    const mix = []; const heads = ev.concat(fill); items.forEach((it, i) => { mix.push(it); if (heads[i]) mix.push(heads[i]); }); heads.slice(items.length).forEach(h => mix.push(h));
     const row = mix.join('<i class="nd">•</i>');
     return `<div class="gnews"><span class="nlive">● LIVE</span><div class="ntrack"><div class="nseq">${row}<i class="nd">•</i>${row}</div></div></div>`;
   }
@@ -15113,7 +15178,7 @@ window.TFIX = (function () {
 <div class="gmain">
   <div class="ghead"><div class="gh1"><b class="sym">${a.s}</b><small>${a.n}</small></div>
     <div class="gh2"><b class="trpx" id="trPx">${pxf(px)}</b><em class="trchg ${ch >= 0 ? 'up' : 'dn'}" id="trChg">${pct(ch)}</em></div>
-    <div class="gh3"><span>Kup <b class="up" id="trAsk">${pxa(px + spr)}</b></span><span>Sprzedaj <b class="dn" id="trBid">${pxa(px - spr)}</b></span><span>24h max <b id="trHi">${pxa(hi)}</b></span><span>24h min <b id="trLo">${pxa(lo)}</b></span></div>
+    <div class="gh3"><span>Kup <b class="up" id="trAsk">${pxa(px + spr)}</b></span><span>Sprzedaj <b class="dn" id="trBid">${pxa(px - spr)}</b></span><span>24h max <b id="trHi">${pxa(hi)}</b></span><span>24h min <b id="trLo">${pxa(lo)}</b></span><span class="fg">Nastroje <b id="trFgV" style="color:${fgColor(T.fg)}">${Math.round(T.fg)} · ${fgLabel(T.fg)}</b><i class="fgbar"><u id="trFgFill" style="width:${Math.round(T.fg)}%;background:${fgColor(T.fg)}"></u></i></span></div>
   </div>
   <div class="gtools"><div class="tfs">${tf}</div><button class="tglb ${T.ma ? 'on' : ''}" data-a="trMa">MA</button><button class="styb" data-a="trStyle">${styLbl}</button></div>
   <div class="gchart"><canvas id="trcv"></canvas><div class="gmak"><i style="--c:${MA1C}"></i>MA7<i style="--c:${MA2C}"></i>MA25</div></div>
@@ -15186,17 +15251,17 @@ window.TFIX = (function () {
     const side = +v, sel = S.trade.sel, entry = S.trade.px[sel];
     let margin = Math.floor(readNum('trAmt') || S.trade.amt || 0);
     if (margin < 10) { toast('Podaj kwotę inwestycji (min. 10 zł)', 'bad'); return; }
-    if (margin > S.money) { toast('Za mało wolnych środków na koncie', 'bad'); return; }
-    const lev = S.trade.lev || 1, qty = margin * lev / entry;
+    const lev = S.trade.lev || 1, qty = margin * lev / entry, fee = Math.round(margin * lev * FEE);
+    if (margin + fee > S.money) { toast('Za mało wolnych środków (z prowizją ' + pxf(fee) + ')', 'bad'); return; }
     let sl = readNum('trSL'), tp = readNum('trTP');
     if (sl) { if (side > 0 && sl >= entry) sl = 0; if (side < 0 && sl <= entry) sl = 0; }
     if (tp) { if (side > 0 && tp <= entry) tp = 0; if (side < 0 && tp >= entry) tp = 0; }
-    S.money -= margin;
-    if (typeof blog === 'function') blog('Giełda: ' + sel + (side > 0 ? ' long' : ' short'), -margin);
+    S.money -= margin + fee;
+    if (typeof blog === 'function') blog('Giełda: ' + sel + (side > 0 ? ' long' : ' short') + ' (prowizja ' + fee + ' zł)', -(margin + fee));
     S.trade.pos.push({ id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), s: sel, side, margin, lev, qty, entry, sl, tp });
     S.trade.amt = 0;
     try { sfx('cash'); navigator.vibrate && navigator.vibrate(15); } catch (e) { }
-    toast(sel + ' ' + (side > 0 ? 'long' : 'short') + ' ' + lev + '× za ' + pxf(margin), 'good');
+    toast(sel + ' ' + (side > 0 ? 'long' : 'short') + ' ' + lev + '× za ' + pxf(margin) + ' · prowizja ' + pxf(fee), 'good');
     try { save(); } catch (e) { } render();
   };
 
@@ -15291,6 +15356,9 @@ window.TFIX = (function () {
 .gld .gh3{margin-left:auto;align-self:center;display:flex;gap:16px;color:#7e8795;font-size:10.5px;flex-wrap:wrap;justify-content:flex-end}
 .gld .gh3 span{display:flex;flex-direction:column;gap:1px;text-align:right}
 .gld .gh3 b{color:#cfd6e0;font-weight:800;font-size:12px}
+.gld .gh3 .fg{min-width:120px}
+.gld .fgbar{display:block;height:4px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:3px;position:relative;overflow:hidden}
+.gld .fgbar u{position:absolute;left:0;top:0;bottom:0;border-radius:3px;transition:width .5s ease,background .5s ease}
 .gld .gtools{display:flex;align-items:center;gap:6px}
 .gld .tfs{display:flex;gap:3px;background:#10151f;border:1px solid rgba(255,255,255,.06);padding:4px;border-radius:9px}
 .gld .tfb{border:0;background:transparent;color:#8892a0;font:800 11px Inter;padding:5px 11px;border-radius:6px;cursor:pointer;transition:all .12s}
@@ -15304,7 +15372,12 @@ window.TFIX = (function () {
 .gld .gmak{position:absolute;top:8px;left:12px;display:flex;align-items:center;gap:5px;font:800 9.5px Inter;color:#8892a0;pointer-events:none}
 .gld .gmak i{width:12px;height:2.5px;border-radius:2px;background:var(--c);display:inline-block;margin-left:6px}
 .gld .gnews{display:flex;align-items:center;gap:8px;background:#10151f;border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:0 10px;height:30px;overflow:hidden;flex:0 0 auto}
-.gld .nlive{font:800 9px Inter;color:#ff5f57;letter-spacing:.5px;flex:0 0 auto}
+.gld .nlive{font:800 9px Inter;color:#ff5f57;letter-spacing:.5px;flex:0 0 auto;animation:nlivep 1.6s ease-in-out infinite}
+@keyframes nlivep{0%,100%{opacity:.45}50%{opacity:1}}
+.gld .gchart.evflash-up{animation:evfu .85s ease}
+.gld .gchart.evflash-dn{animation:evfd .85s ease}
+@keyframes evfu{0%{box-shadow:inset 0 0 0 2px #2bd27e,0 0 34px rgba(43,210,126,.55)}100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}}
+@keyframes evfd{0%{box-shadow:inset 0 0 0 2px #ff5f57,0 0 34px rgba(255,95,87,.55)}100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}}
 .gld .ntrack{flex:1;overflow:hidden;position:relative;height:100%}
 .gld .nseq{position:absolute;top:0;left:0;height:100%;display:flex;align-items:center;gap:14px;white-space:nowrap;animation:newsmarq 34s linear infinite}
 .gld .ni{font:600 11px Inter;color:#aeb6c2}
