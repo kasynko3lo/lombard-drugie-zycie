@@ -15001,26 +15001,33 @@ window.TFIX = (function () {
     let mv = 0; buf.forEach(c => { if (c.vol > mv) mv = c.vol; });
     const vy0 = chartH + 16 + volH;
     buf.forEach((c, i) => { const x = i * cw + cw / 2, h = (c.vol / (mv || 1)) * volH; g.fillStyle = (c.c >= c.o ? 'rgba(43,210,126,.32)' : 'rgba(255,95,87,.32)'); g.fillRect(x - bw / 2, vy0 - h, bw, h); });
-    // linie SL/TP/wejścia
-    const dash = (y, col, lab, grab, active) => {
-      y = Math.max(9, Math.min(chartH + 7, y));
-      g.save(); g.strokeStyle = col; g.lineWidth = active ? 2 : 1; g.globalAlpha = active ? 1 : .9; g.setLineDash(active ? [] : [5, 4]);
-      g.beginPath(); g.moveTo(0, y); g.lineTo(plotW, y); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
-      if (active) { g.shadowColor = col; g.shadowBlur = 10; } g.fillStyle = col; g.fillRect(plotW, y - 9, padR, 18); g.shadowBlur = 0;
-      g.fillStyle = '#07100b'; g.font = '800 9px Inter, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(lab, plotW + 5, y);
-      if (grab) for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(plotW + padR - 8, y - 3 + k * 3, 1, 0, 7); g.fill(); }
-      g.restore();
-    };
-    pos.forEach(p => {
-      if (p.entry) dash(Y(p.entry), '#c9b68a', 'WE');
-      if (p.sl) dash(Y(p.sl), DNC, 'SL', true, DRAG && DRAG.pid === p.id && DRAG.kind === 'sl');
-      if (p.tp) dash(Y(p.tp), UPC, 'TP', true, DRAG && DRAG.pid === p.id && DRAG.kind === 'tp');
-    });
-    // ostatnia cena + pulsująca kropka
+    // linie poziome (WE/SL/TP/cena) – najpierw same linie, w prawdziwych miejscach
     const px = S.trade.px[sel], ly = Y(px), lcol = buf[n - 1].c >= buf[n - 1].o ? UPC : DNC;
-    g.save(); g.strokeStyle = lcol; g.lineWidth = 1; g.globalAlpha = .9; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(0, ly); g.lineTo(plotW, ly); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
-    g.shadowColor = lcol; g.shadowBlur = 10; g.fillStyle = lcol; g.fillRect(plotW, ly - 9, padR, 18); g.shadowBlur = 0; g.fillStyle = '#07100b'; g.font = '800 10px Inter, sans-serif'; g.textAlign = 'center'; g.fillText(pxa(px), plotW + padR / 2, ly);
-    const pulse = (Math.sin(Date.now() / 260) + 1) / 2; g.fillStyle = lcol; g.globalAlpha = .25 + pulse * .55; g.beginPath(); g.arc((n - 1) * cw + cw / 2, ly, 3 + pulse * 2.5, 0, 7); g.fill(); g.globalAlpha = 1; g.restore();
+    const lineAt = (y, col, dd, wd) => { g.save(); g.strokeStyle = col; g.lineWidth = wd || 1; g.globalAlpha = .9; g.setLineDash(dd); g.beginPath(); g.moveTo(0, y); g.lineTo(plotW, y); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; g.restore(); };
+    const tags = [];
+    pos.forEach(p => {
+      if (p.entry) { const y = Y(p.entry); lineAt(y, '#c9b68a', [5, 4]); tags.push({ y, col: '#c9b68a', lab: 'WE' }); }
+      if (p.sl) { const act = !!(DRAG && DRAG.pid === p.id && DRAG.kind === 'sl'), y = Y(p.sl); lineAt(y, DNC, act ? [] : [5, 4], act ? 2 : 1); tags.push({ y, col: DNC, lab: 'SL', grab: true, active: act }); }
+      if (p.tp) { const act = !!(DRAG && DRAG.pid === p.id && DRAG.kind === 'tp'), y = Y(p.tp); lineAt(y, UPC, act ? [] : [5, 4], act ? 2 : 1); tags.push({ y, col: UPC, lab: 'TP', grab: true, active: act }); }
+    });
+    lineAt(ly, lcol, [3, 3]);
+    const pulse = (Math.sin(Date.now() / 260) + 1) / 2; g.save(); g.fillStyle = lcol; g.globalAlpha = .25 + pulse * .55; g.beginPath(); g.arc((n - 1) * cw + cw / 2, ly, 3 + pulse * 2.5, 0, 7); g.fill(); g.globalAlpha = 1; g.restore();
+    tags.push({ y: ly, col: lcol, lab: pxa(px), price: true });
+    // rozsuń etykiety, by się nie nachodziły, i utrzymaj w granicach wykresu
+    const TH = 18, loY = 9, hiY = chartH + 7;
+    tags.forEach(t => { t.cy = Math.max(loY, Math.min(hiY, t.y)); });
+    tags.sort((a, b) => a.cy - b.cy);
+    for (let i = 1; i < tags.length; i++) if (tags[i].cy - tags[i - 1].cy < TH) tags[i].cy = tags[i - 1].cy + TH;
+    for (let i = tags.length - 1; i > 0; i--) { if (tags[i].cy > hiY) tags[i].cy = hiY; if (tags[i - 1].cy > tags[i].cy - TH) tags[i - 1].cy = tags[i].cy - TH; }
+    tags.forEach(t => {
+      const y = t.cy; g.save();
+      if (t.active) { g.shadowColor = t.col; g.shadowBlur = 10; }
+      g.fillStyle = t.col; g.fillRect(plotW, y - 9, padR, 18); g.shadowBlur = 0;
+      g.fillStyle = '#07100b'; g.font = '800 ' + (t.price ? 10 : 9) + 'px Inter, sans-serif'; g.textBaseline = 'middle';
+      if (t.price) { g.textAlign = 'center'; g.fillText(t.lab, plotW + padR / 2, y); }
+      else { g.textAlign = 'left'; g.fillText(t.lab, plotW + 5, y); if (t.grab) for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(plotW + padR - 8, y - 3 + k * 3, 1, 0, 7); g.fill(); } }
+      g.restore();
+    });
     // celownik + tooltip OHLC
     if (CROSS.on && CROSS.x < plotW && CROSS.x >= 0 && CROSS.y >= 0 && CROSS.y <= chartH + 8) {
       const idx = Math.max(0, Math.min(n - 1, Math.floor(CROSS.x / cw))), c = buf[idx], cx = idx * cw + cw / 2;
