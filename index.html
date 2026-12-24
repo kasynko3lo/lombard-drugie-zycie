@@ -14884,6 +14884,37 @@ window.TFIX = (function () {
     ASSETS.forEach(a => { if (!T.mk[a.s]) T.mk[a.s] = { tr: (Math.random() - .5) * 0.0025 }; });   // trend (dryf) aktywa
     if (T.fg == null) T.fg = 50;         // indeks strachu/chciwości 0-100
     if (!T.news) T.news = [];            // ostatnie nagłówki z wydarzeń
+    if (!T.orders) T.orders = [];        // zlecenia oczekujące (limit)
+    if (!T.alerts) T.alerts = [];        // alerty cenowe
+    if (!T.hist) T.hist = [];            // historia zamkniętych transakcji
+    if (!T.eq) T.eq = [];                // krzywa wartości portfela
+    if (!T.ach) T.ach = {};              // odblokowane osiągnięcia
+    if (!T.panel) T.panel = 'trade';     // aktywna zakładka panelu
+    if (!T.otype) T.otype = 'market';    // typ zlecenia: market/limit/spot
+    if (T.rpnl == null) T.rpnl = 0;      // zrealizowany zysk/strata
+    if (T.streak == null) T.streak = 0;  // seria wygranych
+    if (T.eq0 == null) T.eq0 = S.money;  // kapitał startowy (do x2)
+    if (!T.bots) T.bots = BOTNAMES.map((n, i) => ({ n, p: Math.round((Math.random() - .35) * 8000 * (1 + i * .1)) }));
+  }
+  const BOTNAMES = ['Krypto_Król', 'xXTraderXx', 'Papa_Bull', 'DiamentoweRęce', 'StaryWilk', 'LamaInwestor', 'MiśPolarny', 'SzninkelFX'];
+  const ACHS = [
+    { id: 'first', n: 'Pierwszy raz', d: 'Zamknij pierwszą transakcję' },
+    { id: 'moon', n: 'Na księżyc 🚀', d: 'Zarób +100% na jednej pozycji' },
+    { id: 'win3', n: 'Gorąca ręka', d: '3 wygrane z rzędu' },
+    { id: 't10', n: 'Rekin giełdowy', d: '10 transakcji na koncie' },
+    { id: 'x2', n: 'Podwojone', d: 'Podwój kapitał startowy' },
+    { id: 'crash', n: 'Zimna krew', d: 'Zamknij pozycję na plusie w trakcie krachu' },
+    { id: 'diamond', n: 'Diamentowe ręce 💎', d: 'Trzymaj pozycję na własność 5+ dni' },
+    { id: 'blown', n: 'Boli...', d: 'Zalicz likwidację pozycji' }
+  ];
+  function unlock(id) { if (S.trade.ach[id]) return; S.trade.ach[id] = S.day || 1; const a = ACHS.find(x => x.id === id); if (a && !SILENT) { try { toast('🏆 Osiągnięcie: ' + a.n, 'good'); sfx('level'); } catch (e) { } } }
+  function checkAch() {
+    const T = S.trade, h = T.hist;
+    if (h.length >= 1) unlock('first');
+    if (h.length >= 10) unlock('t10');
+    if (T.streak >= 3) unlock('win3');
+    const inv = (T.pos || []).reduce((s, p) => s + p.margin + posPL(p), 0);
+    if (S.money + inv >= T.eq0 * 2) unlock('x2');
   }
 
   // --- wydarzenia rynkowe ---
@@ -14971,6 +15002,14 @@ window.TFIX = (function () {
     const pl = (px - p.entry) * p.qty * p.side, fee = Math.round(px * p.qty * FEE); let ret = p.margin + pl - fee; if (ret < 0) ret = 0;
     S.money += ret;
     if (typeof blog === 'function') blog('Giełda: zamknięcie ' + p.s, Math.round(ret));
+    const T = S.trade;
+    T.rpnl += pl; T.streak = pl >= 0 ? T.streak + 1 : 0;
+    T.hist.unshift({ s: p.s, side: p.side, lev: p.lev, spot: !!p.spot, margin: p.margin, pl: Math.round(pl), roi: pl / p.margin, day: S.day, why: why || 'ręcznie' }); if (T.hist.length > 60) T.hist.pop();
+    if (pl / p.margin >= 1) unlock('moon');
+    if (why === 'likwidacja') unlock('blown');
+    if (p.spot && (S.day - (p.openDay || S.day)) >= 5 && pl >= 0) unlock('diamond');
+    if (pl > 0 && EVENTS.some(e => e.syms.length >= ASSETS.length - 1 && e.per < 0)) unlock('crash');
+    checkAch();
     S.trade.pos = S.trade.pos.filter(x => x.id !== p.id);
     if (why && !SILENT) { try { toast(p.s + ' · ' + why + ' ' + plf(pl), pl >= 0 ? 'good' : 'bad'); sfx(pl >= 0 ? 'cash' : 'fail'); } catch (e) { } }
     return pl;
@@ -14987,6 +15026,36 @@ window.TFIX = (function () {
     return changed;
   }
 
+  // wspólne otwarcie pozycji (rynek/spot/realizacja limitu)
+  function doOpen(sel, side, margin, lev, sl, tp, spot) {
+    const entry = S.trade.px[sel], qty = margin * lev / entry, fee = Math.round(margin * lev * FEE);
+    S.money -= margin + fee;
+    if (typeof blog === 'function') blog('Giełda: ' + sel + (spot ? ' (na własność)' : side > 0 ? ' long' : ' short'), -(margin + fee));
+    S.trade.pos.push({ id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), s: sel, side, margin, lev, qty, entry, sl: sl || 0, tp: tp || 0, spot: !!spot, openDay: S.day });
+    return fee;
+  }
+  function fillOrders() {
+    const T = S.trade; let filled = false;
+    (T.orders || []).slice().forEach(o => {
+      const px = T.px[o.s], hit = o.side > 0 ? px <= o.price : px >= o.price; if (!hit) return;
+      const fee = Math.round(o.margin * o.lev * FEE);
+      if (o.margin + fee > S.money) { T.orders = T.orders.filter(x => x.id !== o.id); if (!SILENT) { try { toast('Zlecenie ' + o.s + ' anulowane — brak środków', 'bad'); } catch (e) { } } return; }
+      doOpen(o.s, o.side, o.margin, o.lev, o.sl, o.tp, false);
+      T.orders = T.orders.filter(x => x.id !== o.id); filled = true;
+      if (!SILENT) { try { toast('✔ Zlecenie zrealizowane: ' + o.s + ' ' + (o.side > 0 ? 'long' : 'short') + ' @ ' + pxa(o.price), 'good'); sfx('cash'); } catch (e) { } }
+    });
+    return filled;
+  }
+  function checkAlerts() {
+    const T = S.trade;
+    (T.alerts || []).slice().forEach(al => {
+      const px = T.px[al.s], hit = al.dir > 0 ? px >= al.price : px <= al.price;
+      if (hit) { T.alerts = T.alerts.filter(x => x.id !== al.id); if (!SILENT) { try { toast('🔔 ' + al.s + ' ' + (al.dir > 0 ? 'wzrósł do' : 'spadł do') + ' ' + pxa(al.price), 'good'); sfx('level'); navigator.vibrate && navigator.vibrate(30); } catch (e) { } } }
+    });
+  }
+  function recordEquity() { const T = S.trade, inv = (T.pos || []).reduce((s, p) => s + p.margin + posPL(p), 0); T.eq.push({ v: Math.round(S.money + inv) }); if (T.eq.length > 120) T.eq.shift(); }
+  function driftBots() { (S.trade.bots || []).forEach(b => { b.p += gauss() * 420 + 25; }); }
+
   function startLoop() { if (TMR) return; TMR = setInterval(tick, 1100); }
   function stopLoop() { if (TMR) { clearInterval(TMR); TMR = 0; try { save(); } catch (e) { } } }
   function tick() {
@@ -14994,13 +15063,16 @@ window.TFIX = (function () {
     trInit();
     const T = S.trade;
     if (Math.random() < 0.05) fireEvent();            // od czasu do czasu coś się dzieje
+    else if (S.money > 150000 && Math.random() < 0.015) { const a = ASSETS[Math.floor(Math.random() * ASSETS.length)], up = Math.random() < 0.55, mag = (0.05 + Math.random() * 0.08) * (up ? 1 : -1); EVENTS.push({ syms: [a.s], per: mag / 4, left: 4 }); pushNews('💰 Plotka o Twoim bogactwie rozgrzewa ' + a.s + ' ' + pct(mag * 100)); if (!SILENT) { try { toast('💰 Twoje pieniądze ruszyły rynkiem: ' + a.s, up ? 'good' : 'bad'); } catch (e) { } } }
     stepMarket(TFV[T.tf]);
     ASSETS.forEach(a => { const sp = SPARK[a.s]; if (sp) { sp.push(T.px[a.s]); if (sp.length > SPK) sp.shift(); } });
     const sel = T.sel; let buf = BUF[sel]; if (!buf) { backfill(sel); buf = BUF[sel]; }
     const px = T.px[sel], last = buf[buf.length - 1];
     last.c = px; if (px > last.h) last.h = px; if (px < last.l) last.l = px; last.vol = last.vol * .9 + (40 + Math.random() * 120) * .1;
     if (++TC >= TPC) { TC = 0; buf.push({ o: px, h: px, l: px, c: px, vol: 40 + Math.random() * 120 }); if (buf.length > CANDLES) buf.shift(); }
+    const filled = fillOrders(); checkAlerts(); driftBots(); recordEquity();
     if (checkPositions()) return;
+    if (filled) { try { save(); } catch (e) { } if (typeof render === 'function') { render(); return; } }
     drawChart(); updateTexts();
   }
 
@@ -15091,7 +15163,19 @@ window.TFIX = (function () {
       g.restore();
     });
     // celownik + tooltip OHLC
-    if (CROSS.on && CROSS.x < plotW && CROSS.x >= 0 && CROSS.y >= 0 && CROSS.y <= chartH + 8) {
+    // podgląd zysku/straty podczas przeciągania SL/TP
+    if (DRAG) {
+      const p = (S.trade.pos || []).find(x => x.id === DRAG.pid);
+      if (p && p.s === sel && p[DRAG.kind]) {
+        const lvl = p[DRAG.kind], yy = Math.max(9, Math.min(chartH + 7, Y(lvl))), pl = (lvl - p.entry) * p.qty * p.side;
+        const txt = (DRAG.kind === 'tp' ? 'Zysk ' : 'Strata ') + plf(pl);
+        g.save(); g.font = '800 11px Inter, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'middle';
+        const tw = g.measureText(txt).width + 14; g.fillStyle = pl >= 0 ? 'rgba(43,210,126,.96)' : 'rgba(255,95,87,.96)';
+        g.beginPath(); g.rect(plotW - tw - 8, yy - 10, tw, 20); g.fill();
+        g.fillStyle = '#07100b'; g.fillText(txt, plotW - 14, yy); g.restore();
+      }
+    }
+    if (CROSS.on && !DRAG && CROSS.x < plotW && CROSS.x >= 0 && CROSS.y >= 0 && CROSS.y <= chartH + 8) {
       const idx = Math.max(0, Math.min(n - 1, Math.floor(CROSS.x / cw))), c = buf[idx], cx = idx * cw + cw / 2;
       g.save(); g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = 1; g.setLineDash([4, 4]);
       g.beginPath(); g.moveTo(cx, 6); g.lineTo(cx, chartH + 8); g.stroke();
@@ -15139,6 +15223,7 @@ window.TFIX = (function () {
     const eq = document.getElementById('trEq'); if (eq) eq.textContent = pxf(S.money + inv + opl);
     const fv = document.getElementById('trFgV'); if (fv) { fv.textContent = Math.round(T.fg) + ' · ' + fgLabel(T.fg); fv.style.color = fgColor(T.fg); }
     const ff = document.getElementById('trFgFill'); if (ff) { ff.style.width = Math.round(T.fg) + '%'; ff.style.background = fgColor(T.fg); }
+    drawEq();
   }
 
   function assetRow(a) {
@@ -15157,22 +15242,88 @@ window.TFIX = (function () {
     return `<div class="gnews"><span class="nlive">● LIVE</span><div class="ntrack"><div class="nseq">${row}<i class="nd">•</i>${row}</div></div></div>`;
   }
 
+  const TABS = [['trade', 'Handel'], ['orders', 'Zlecenia'], ['hist', 'Historia'], ['rank', 'Ranking'], ['ach', 'Osiągnięcia']];
+  function posCard(p) {
+    const pl = posPL(p), badge = p.spot ? 'WŁASNOŚĆ' : (p.side > 0 ? 'LONG' : 'SHORT') + ' ' + p.lev + '×';
+    return `<div class="poz ${pl >= 0 ? 'up' : 'dn'}"><div class="pz1"><span class="side ${p.spot ? 'w' : p.side > 0 ? 'l' : 's'}">${badge}</span><b>${p.s}</b><button class="pclose" data-a="trClose" data-v="${p.id}">Zamknij</button></div>
+<div class="pz2"><span>Depozyt<b>${pxf(p.margin)}</b></span><span>Wejście<b>${pxa(p.entry)}</b></span><span>SL<b>${p.sl ? pxa(p.sl) : '—'}</b></span><span>TP<b>${p.tp ? pxa(p.tp) : '—'}</b></span></div>
+<div class="pz3"><b class="ppl ${pl >= 0 ? 'up' : 'dn'}" id="trpl-${p.id}">${plf(pl)}</b><em class="proi ${pl >= 0 ? 'up' : 'dn'}" id="trroi-${p.id}">${pct(pl / p.margin * 100)}</em></div>
+<div class="pzedit"><input id="trsl-${p.id}" inputmode="decimal" placeholder="SL" value="${p.sl ? (Math.round(p.sl * 100) / 100 + '').replace('.', ',') : ''}"><input id="trtp-${p.id}" inputmode="decimal" placeholder="TP" value="${p.tp ? (Math.round(p.tp * 100) / 100 + '').replace('.', ',') : ''}"><button data-a="trSet" data-v="${p.id}">Zapisz</button></div></div>`;
+  }
+  function panelTrade() {
+    const T = S.trade, px = T.px[T.sel], spr = px * 0.0004, spot = T.otype === 'spot';
+    let inv = 0, opl = 0; (T.pos || []).forEach(p => { inv += p.margin; opl += posPL(p); });
+    const lev = LEVS.map(l => `<button class="levb ${T.lev === l ? 'on' : ''}" data-a="trLev" data-v="${l}">${l}×</button>`).join('');
+    const seg = [['market', 'Rynek'], ['limit', 'Limit'], ['spot', 'Na własność']].map(([k, l]) => `<button class="${T.otype === k ? 'on' : ''}" data-a="trOType" data-v="${k}">${l}</button>`).join('');
+    const limitRow = T.otype === 'limit' ? `<label class="glab">Cena zlecenia (limit)</label><div class="ginp"><input id="trLimit" inputmode="decimal" placeholder="${pxa(px)}"><span>zł</span></div>` : '';
+    const btns = spot
+      ? `<div class="gbtns"><button class="gbuy wide" data-a="trOpen" data-v="1"><b>💼 Kup na własność</b><small>bez dźwigni, trzymasz długoterminowo</small></button></div>`
+      : `<div class="gbtns"><button class="gbuy" data-a="trOpen" data-v="1"><b>▲ ${T.otype === 'limit' ? 'Kup (limit)' : 'Kup / Long'}</b><small>${pxa(px + spr)}</small></button><button class="gsell" data-a="trOpen" data-v="-1"><b>▼ ${T.otype === 'limit' ? 'Sprzedaj (limit)' : 'Sprzedaj / Short'}</b><small>${pxa(px - spr)}</small></button></div>`;
+    const posList = (T.pos || []).length ? T.pos.map(posCard).join('') : '<p class="pzempty">Brak otwartych pozycji. Wybierz aktywo, kwotę i otwórz long albo short.</p>';
+    return `<div class="gport"><div><small>Wartość portfela</small><b id="trEq">${pxf(S.money + inv + opl)}</b></div></div>
+  <div class="gport3"><div><small>Wolne</small><b id="trFree">${pxf(S.money)}</b></div><div><small>W grze</small><b id="trInv">${pxf(inv)}</b></div><div><small>Otw. P/L</small><b class="v ${opl >= 0 ? 'up' : 'dn'}" id="trOpen">${plf(opl)}</b></div></div>
+  <div class="otseg">${seg}</div>
+  <label class="glab">Kwota inwestycji (depozyt)</label>
+  <div class="ginp"><input id="trAmt" inputmode="numeric" placeholder="np. 1000" value="${T.amt || ''}"><span>zł</span></div>
+  <div class="gquick"><button data-a="trAmt" data-v="25">25%</button><button data-a="trAmt" data-v="50">50%</button><button data-a="trAmt" data-v="100">MAX</button></div>
+  ${limitRow}
+  ${spot ? '' : `<label class="glab">Dźwignia</label><div class="glevs">${lev}</div>`}
+  <div class="gsltp"><div><label class="glab sl">Stop Loss</label><input id="trSL" inputmode="decimal" placeholder="cena"><div class="gqp">${[3, 5, 10].map(x => `<button data-a="trSLq" data-v="${x}">−${x}%</button>`).join('')}</div></div><div><label class="glab tp">Take Profit</label><input id="trTP" inputmode="decimal" placeholder="cena"><div class="gqp">${[5, 10, 20].map(x => `<button data-a="trTPq" data-v="${x}">+${x}%</button>`).join('')}</div></div></div>
+  ${btns}
+  <div class="gpoz"><div class="pozh">Otwarte pozycje</div>${posList}</div>
+  <p class="ghint">Gra, nie porada inwestycyjna. SL/TP i likwidacja działają też między dniami.</p>`;
+  }
+  function panelOrders() {
+    const T = S.trade;
+    const ords = (T.orders || []).length ? T.orders.map(o => `<div class="poz ${o.side > 0 ? 'up' : 'dn'}"><div class="pz1"><span class="side ${o.side > 0 ? 'l' : 's'}">${o.side > 0 ? 'LIMIT LONG' : 'LIMIT SHORT'} ${o.lev}×</span><b>${o.s}</b><button class="pclose" data-a="trCancel" data-v="${o.id}">Anuluj</button></div><div class="pz2"><span>Cena<b>${pxa(o.price)}</b></span><span>Depozyt<b>${pxf(o.margin)}</b></span><span>SL<b>${o.sl ? pxa(o.sl) : '—'}</b></span><span>TP<b>${o.tp ? pxa(o.tp) : '—'}</b></span></div></div>`).join('') : '<p class="pzempty">Brak zleceń oczekujących. W zakładce Handel wybierz typ „Limit", podaj cenę i złóż zlecenie — zrealizuje się, gdy kurs ją osiągnie.</p>';
+    const als = (T.alerts || []).length ? T.alerts.map(al => `<div class="alrow"><b>${al.s}</b><span>${al.dir > 0 ? '≥' : '≤'} ${pxa(al.price)}</span><button class="pclose" data-a="trAlertDel" data-v="${al.id}">Usuń</button></div>`).join('') : '<p class="pzempty">Brak alertów.</p>';
+    return `<div class="pozh">Zlecenia oczekujące (limit)</div>${ords}
+  <div class="pozh">Alert cenowy — ${T.sel}</div>
+  <div class="alform"><div class="ginp"><input id="trAlPrice" inputmode="decimal" placeholder="cena ${pxa(T.px[T.sel])}"><span>zł</span></div><button class="gqbtn" data-a="trAlertAdd">Dodaj</button></div>
+  ${als}`;
+  }
+  function panelHist() {
+    const T = S.trade, h = T.hist || [], n = h.length, wins = h.filter(x => x.pl >= 0).length, wr = n ? Math.round(wins / n * 100) : 0;
+    const tot = h.reduce((s, x) => s + x.pl, 0), best = h.reduce((m, x) => Math.max(m, x.pl), 0), worst = h.reduce((m, x) => Math.min(m, x.pl), 0);
+    const rows = n ? h.slice(0, 26).map(x => `<div class="hrow"><span class="hs"><b>${x.s}</b><em class="side ${x.spot ? 'w' : x.side > 0 ? 'l' : 's'}">${x.spot ? 'WŁ.' : (x.side > 0 ? 'L' : 'S') + x.lev + '×'}</em></span><span class="hp ${x.pl >= 0 ? 'up' : 'dn'}">${plf(x.pl)}</span><span class="hr ${x.pl >= 0 ? 'up' : 'dn'}">${pct(x.roi * 100)}</span></div>`).join('') : '<p class="pzempty">Brak zamkniętych transakcji.</p>';
+    return `<div class="gport3"><div><small>Transakcje</small><b>${n}</b></div><div><small>Skuteczność</small><b class="${wr >= 50 ? 'up' : 'dn'}">${wr}%</b></div><div><small>Suma P/L</small><b class="${tot >= 0 ? 'up' : 'dn'}">${plf(tot)}</b></div></div>
+  <div class="pozh">Wartość portfela w czasie</div><div class="eqwrap"><canvas id="trEqCv"></canvas></div>
+  <div class="gport3"><div><small>Najlepsza</small><b class="up">${plf(best)}</b></div><div><small>Najgorsza</small><b class="dn">${plf(worst)}</b></div><div><small>Zrealiz.</small><b class="${T.rpnl >= 0 ? 'up' : 'dn'}">${plf(Math.round(T.rpnl))}</b></div></div>
+  <div class="pozh">Historia transakcji</div>${rows}`;
+  }
+  function panelRank() {
+    const T = S.trade, me = { n: 'TY', p: Math.round(T.rpnl + (T.pos || []).reduce((s, p) => s + posPL(p), 0)), me: true };
+    const list = (T.bots || []).map(b => ({ n: b.n, p: Math.round(b.p) })).concat([me]).sort((a, b) => b.p - a.p);
+    return `<div class="pozh">Ranking inwestorów — zysk z giełdy</div>` + list.map((r, i) => `<div class="rkrow ${r.me ? 'me' : ''}"><span class="rkpos ${i < 3 ? 'top' : ''}">${i + 1}</span><b>${r.n}</b><span class="rkp ${r.p >= 0 ? 'up' : 'dn'}">${plf(r.p)}</span></div>`).join('');
+  }
+  function panelAch() {
+    const T = S.trade, got = Object.keys(T.ach).length;
+    return `<div class="pozh">Osiągnięcia — ${got}/${ACHS.length}</div>` + ACHS.map(a => { const on = !!T.ach[a.id]; return `<div class="acrow ${on ? 'on' : ''}"><span class="acico">${on ? '🏆' : '🔒'}</span><div class="actx"><b>${a.n}</b><small>${a.d}</small></div></div>`; }).join('');
+  }
+  function panelBody() { const p = S.trade.panel; return p === 'orders' ? panelOrders() : p === 'hist' ? panelHist() : p === 'rank' ? panelRank() : p === 'ach' ? panelAch() : panelTrade(); }
+  function drawEq() {
+    const cv = document.getElementById('trEqCv'); if (!cv) return;
+    const eq = S.trade.eq || [], dpr = Math.min(2, window.devicePixelRatio || 1), r = cv.getBoundingClientRect(), W = Math.max(40, r.width), H = Math.max(30, r.height);
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    if (eq.length < 2) { g.fillStyle = '#6b7686'; g.font = '10px Inter, sans-serif'; g.textAlign = 'center'; g.fillText('Zbieram dane o portfelu…', W / 2, H / 2); return; }
+    let lo = Infinity, hi = -Infinity; eq.forEach(e => { if (e.v < lo) lo = e.v; if (e.v > hi) hi = e.v; });
+    const b0 = S.trade.eq0; if (b0 < lo) lo = b0; if (b0 > hi) hi = b0; const sp = hi - lo || 1;
+    const up = eq[eq.length - 1].v >= eq[0].v, col = up ? UPC : DNC, X = i => i / (eq.length - 1) * W, Y = v => 5 + (hi - v) / sp * (H - 10);
+    const by = Y(b0); g.strokeStyle = 'rgba(255,255,255,.14)'; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(0, by); g.lineTo(W, by); g.stroke(); g.setLineDash([]);
+    g.beginPath(); eq.forEach((e, i) => { const x = X(i), y = Y(e.v); i ? g.lineTo(x, y) : g.moveTo(x, y); });
+    const grad = g.createLinearGradient(0, 0, 0, H); grad.addColorStop(0, up ? 'rgba(43,210,126,.32)' : 'rgba(255,95,87,.28)'); grad.addColorStop(1, 'rgba(10,14,20,0)');
+    g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.fillStyle = grad; g.fill();
+    g.beginPath(); eq.forEach((e, i) => { const x = X(i), y = Y(e.v); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.strokeStyle = col; g.lineWidth = 1.8; g.stroke();
+  }
   function trBody() {
     trInit();
     const T = S.trade, a = AMAP[T.sel], px = T.px[T.sel], ch = (px / (T.d0[T.sel] || px) - 1) * 100, spr = px * 0.0004;
     let lo = Infinity, hi = -Infinity; const buf = BUF[T.sel]; if (buf) buf.forEach(c => { if (c.l < lo) lo = c.l; if (c.h > hi) hi = c.h; }); else { lo = hi = px; }
     const list = GRP.map(([g, nm]) => `<div class="agrp">${nm}</div>${ASSETS.filter(x => x.t === g).map(assetRow).join('')}`).join('');
     const tf = TFS.map(([k, l]) => `<button class="tfb ${T.tf === k ? 'on' : ''}" data-a="trTf" data-v="${k}">${l}</button>`).join('');
-    const lev = LEVS.map(l => `<button class="levb ${T.lev === l ? 'on' : ''}" data-a="trLev" data-v="${l}">${l}×</button>`).join('');
     const styLbl = { candle: '🕯 Świece', line: '📈 Linia', area: '🏔 Obszar' }[T.style];
-    let inv = 0, opl = 0; (T.pos || []).forEach(p => { inv += p.margin; opl += posPL(p); });
-    const posList = (T.pos || []).length ? T.pos.map(p => {
-      const pl = posPL(p);
-      return `<div class="poz ${pl >= 0 ? 'up' : 'dn'}"><div class="pz1"><span class="side ${p.side > 0 ? 'l' : 's'}">${p.side > 0 ? 'LONG' : 'SHORT'} ${p.lev}×</span><b>${p.s}</b><button class="pclose" data-a="trClose" data-v="${p.id}">Zamknij</button></div>
-<div class="pz2"><span>Depozyt<b>${pxf(p.margin)}</b></span><span>Wejście<b>${pxa(p.entry)}</b></span><span>SL<b>${p.sl ? pxa(p.sl) : '—'}</b></span><span>TP<b>${p.tp ? pxa(p.tp) : '—'}</b></span></div>
-<div class="pz3"><b class="ppl ${pl >= 0 ? 'up' : 'dn'}" id="trpl-${p.id}">${plf(pl)}</b><em class="proi ${pl >= 0 ? 'up' : 'dn'}" id="trroi-${p.id}">${pct(pl / p.margin * 100)}</em></div>
-<div class="pzedit"><input id="trsl-${p.id}" inputmode="decimal" placeholder="SL" value="${p.sl ? (Math.round(p.sl * 100) / 100 + '').replace('.', ',') : ''}"><input id="trtp-${p.id}" inputmode="decimal" placeholder="TP" value="${p.tp ? (Math.round(p.tp * 100) / 100 + '').replace('.', ',') : ''}"><button data-a="trSet" data-v="${p.id}">Zapisz</button></div></div>`;
-    }).join('') : '<p class="pzempty">Brak otwartych pozycji. Wybierz aktywo, kwotę i otwórz long albo short.</p>';
+    const tabbar = `<div class="gtabs">${TABS.map(([k, l]) => `<button class="${T.panel === k ? 'on' : ''}" data-a="trTab" data-v="${k}">${l}${k === 'ach' && Object.keys(T.ach).length ? ' <u>' + Object.keys(T.ach).length + '</u>' : ''}</button>`).join('')}</div>`;
     return `<div class="gld">
 <div class="gassets"><div class="awh">Lista obserwowanych</div>${list}</div>
 <div class="gmain">
@@ -15184,18 +15335,7 @@ window.TFIX = (function () {
   <div class="gchart"><canvas id="trcv"></canvas><div class="gmak"><i style="--c:${MA1C}"></i>MA7<i style="--c:${MA2C}"></i>MA25</div></div>
   ${newsTicker()}
 </div>
-<div class="gpanel">
-  <div class="gport"><div><small>Wartość portfela</small><b id="trEq">${pxf(S.money + inv + opl)}</b></div></div>
-  <div class="gport3"><div><small>Wolne</small><b id="trFree">${pxf(S.money)}</b></div><div><small>W grze</small><b id="trInv">${pxf(inv)}</b></div><div><small>Otw. P/L</small><b class="v ${opl >= 0 ? 'up' : 'dn'}" id="trOpen">${plf(opl)}</b></div></div>
-  <label class="glab">Kwota inwestycji (depozyt)</label>
-  <div class="ginp"><input id="trAmt" inputmode="numeric" placeholder="np. 1000" value="${T.amt || ''}"><span>zł</span></div>
-  <div class="gquick"><button data-a="trAmt" data-v="25">25%</button><button data-a="trAmt" data-v="50">50%</button><button data-a="trAmt" data-v="100">MAX</button></div>
-  <label class="glab">Dźwignia</label><div class="glevs">${lev}</div>
-  <div class="gsltp"><div><label class="glab sl">Stop Loss</label><input id="trSL" inputmode="decimal" placeholder="cena"><div class="gqp">${[3, 5, 10].map(x => `<button data-a="trSLq" data-v="${x}">−${x}%</button>`).join('')}</div></div><div><label class="glab tp">Take Profit</label><input id="trTP" inputmode="decimal" placeholder="cena"><div class="gqp">${[5, 10, 20].map(x => `<button data-a="trTPq" data-v="${x}">+${x}%</button>`).join('')}</div></div></div>
-  <div class="gbtns"><button class="gbuy" data-a="trOpen" data-v="1"><b>▲ Kup / Long</b><small>${pxa(px + spr)}</small></button><button class="gsell" data-a="trOpen" data-v="-1"><b>▼ Sprzedaj / Short</b><small>${pxa(px - spr)}</small></button></div>
-  <div class="gpoz"><div class="pozh">Otwarte pozycje</div>${posList}</div>
-  <p class="ghint">Gra, nie porada inwestycyjna. SL/TP i likwidacja działają też między dniami, gdy nie patrzysz.</p>
-</div></div>`;
+<div class="gpanel">${tabbar}<div class="gpbody">${panelBody()}</div></div></div>`;
   }
 
   const ICON = '<rect x="4" y="9" width="2.4" height="8" rx="1" fill="#7dffb4"/><path d="M5.2 6v3M5.2 17v2" stroke="#7dffb4" stroke-width="1.4" stroke-linecap="round"/><rect x="10.8" y="5" width="2.4" height="7" rx="1" fill="#ff8a80"/><path d="M12 3v2M12 12v3" stroke="#ff8a80" stroke-width="1.4" stroke-linecap="round"/><rect x="17.4" y="11" width="2.4" height="7" rx="1" fill="#7dffb4"/><path d="M18.6 8v3M18.6 18v2" stroke="#7dffb4" stroke-width="1.4" stroke-linecap="round"/>';
@@ -15248,22 +15388,39 @@ window.TFIX = (function () {
   ACT.trOpen = v => {
     trInit();
     if (typeof canBank === 'function' && !canBank()) { toast('Tylko szef lub osoba z dostępem do banku może inwestować', 'bad'); return; }
-    const side = +v, sel = S.trade.sel, entry = S.trade.px[sel];
-    let margin = Math.floor(readNum('trAmt') || S.trade.amt || 0);
+    const T = S.trade, ot = T.otype, spot = ot === 'spot', side = spot ? 1 : +v, sel = T.sel, entry = T.px[sel];
+    let margin = Math.floor(readNum('trAmt') || T.amt || 0);
     if (margin < 10) { toast('Podaj kwotę inwestycji (min. 10 zł)', 'bad'); return; }
-    const lev = S.trade.lev || 1, qty = margin * lev / entry, fee = Math.round(margin * lev * FEE);
+    const lev = spot ? 1 : (T.lev || 1), fee = Math.round(margin * lev * FEE);
     if (margin + fee > S.money) { toast('Za mało wolnych środków (z prowizją ' + pxf(fee) + ')', 'bad'); return; }
     let sl = readNum('trSL'), tp = readNum('trTP');
+    if (ot === 'limit') {
+      const price = readNum('trLimit'); if (!price) { toast('Podaj cenę zlecenia limit', 'bad'); return; }
+      if (sl) { if (side > 0 && sl >= price) sl = 0; if (side < 0 && sl <= price) sl = 0; }
+      if (tp) { if (side > 0 && tp <= price) tp = 0; if (side < 0 && tp >= price) tp = 0; }
+      T.orders.push({ id: 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), s: sel, side, margin, lev, price, sl, tp });
+      T.amt = 0; try { sfx('tick'); } catch (e) { }
+      toast('Zlecenie limit: ' + sel + ' ' + (side > 0 ? 'long' : 'short') + ' @ ' + pxa(price), 'good');
+      try { save(); } catch (e) { } render(); return;
+    }
     if (sl) { if (side > 0 && sl >= entry) sl = 0; if (side < 0 && sl <= entry) sl = 0; }
     if (tp) { if (side > 0 && tp <= entry) tp = 0; if (side < 0 && tp >= entry) tp = 0; }
-    S.money -= margin + fee;
-    if (typeof blog === 'function') blog('Giełda: ' + sel + (side > 0 ? ' long' : ' short') + ' (prowizja ' + fee + ' zł)', -(margin + fee));
-    S.trade.pos.push({ id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), s: sel, side, margin, lev, qty, entry, sl, tp });
-    S.trade.amt = 0;
+    doOpen(sel, side, margin, lev, sl, tp, spot);
+    T.amt = 0;
     try { sfx('cash'); navigator.vibrate && navigator.vibrate(15); } catch (e) { }
-    toast(sel + ' ' + (side > 0 ? 'long' : 'short') + ' ' + lev + '× za ' + pxf(margin) + ' · prowizja ' + pxf(fee), 'good');
-    try { save(); } catch (e) { } render();
+    toast((spot ? sel + ' kupione na własność za ' : sel + ' ' + (side > 0 ? 'long' : 'short') + ' ' + lev + '× za ') + pxf(margin) + ' · prowizja ' + pxf(fee), 'good');
+    checkAch(); try { save(); } catch (e) { } render();
   };
+  ACT.trOType = v => { S.trade.otype = v; try { sfx('tick'); } catch (e) { } render(); };
+  ACT.trTab = v => { S.trade.panel = v; try { sfx('tick'); } catch (e) { } render(); };
+  ACT.trCancel = id => { S.trade.orders = (S.trade.orders || []).filter(o => o.id !== id); try { sfx('tick'); save(); } catch (e) { } render(); };
+  ACT.trAlertAdd = () => {
+    const T = S.trade, price = readNum('trAlPrice'); if (!price) { toast('Podaj cenę alertu', 'bad'); return; }
+    const dir = price >= T.px[T.sel] ? 1 : -1;
+    T.alerts.push({ id: 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), s: T.sel, price, dir });
+    try { sfx('tick'); save(); } catch (e) { } toast('Alert: ' + T.sel + (dir > 0 ? ' ≥ ' : ' ≤ ') + pxa(price), 'good'); render();
+  };
+  ACT.trAlertDel = id => { S.trade.alerts = (S.trade.alerts || []).filter(a => a.id !== id); try { sfx('tick'); save(); } catch (e) { } render(); };
 
   // które linie SL/TP da się chwycić (za etykietą z prawej)
   function hitLine(x, y) {
@@ -15386,7 +15543,40 @@ window.TFIX = (function () {
 .gld .ni em{font-weight:800}.gld .ni .up{color:#3ddc97}.gld .ni .dn{color:#ff6a5a}
 .gld .nd{color:#444d5c;font-style:normal}
 @keyframes newsmarq{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
-.gld .gpanel{width:252px;flex:0 0 252px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px}
+.gld .gpanel{width:260px;flex:0 0 260px;overflow:hidden;display:flex;flex-direction:column;gap:8px}
+.gld .gpbody{flex:1 1 auto;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:3px}
+.gld .gtabs{display:flex;gap:2px;background:#10151f;border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:3px;flex:0 0 auto}
+.gld .gtabs button{flex:1;border:0;background:transparent;color:#8892a0;font:800 10px Inter;padding:7px 2px;border-radius:7px;cursor:pointer;transition:all .12s;position:relative}
+.gld .gtabs button.on{background:linear-gradient(180deg,#1f9e74,#157a57);color:#eafff5}
+.gld .gtabs button u{font-size:8px;color:#ffd45e;text-decoration:none}
+.gld .otseg{display:flex;gap:3px;background:#10151f;border:1px solid rgba(255,255,255,.06);border-radius:9px;padding:3px}
+.gld .otseg button{flex:1;border:0;background:transparent;color:#8892a0;font:800 10.5px Inter;padding:7px 2px;border-radius:6px;cursor:pointer}
+.gld .otseg button.on{background:rgba(255,255,255,.12);color:#fff}
+.gld .gbuy.wide{flex:1}
+.gld .alform{display:flex;gap:6px;align-items:stretch}
+.gld .alform .ginp{flex:1}
+.gld .gqbtn{border:0;background:#2a3444;color:#eafff5;font:800 11px Inter;padding:0 14px;border-radius:9px;cursor:pointer}
+.gld .gqbtn:hover{background:#34506a}
+.gld .alrow{display:flex;align-items:center;gap:8px;background:#10151f;border:1px solid rgba(255,255,255,.06);border-radius:9px;padding:8px 10px;margin-bottom:5px}
+.gld .alrow b{font:800 12px Inter}.gld .alrow span{color:#aeb6c2;font:700 11px Inter}.gld .alrow .pclose{margin-left:auto}
+.gld .eqwrap{height:92px;background:#0a0e14;border:1px solid rgba(255,255,255,.06);border-radius:10px;overflow:hidden;position:relative}
+.gld .eqwrap canvas{position:absolute;inset:0;width:100%;height:100%}
+.gld .hrow{display:flex;align-items:center;gap:8px;padding:7px 9px;background:#10151f;border:1px solid rgba(255,255,255,.05);border-radius:8px;margin-bottom:4px}
+.gld .hrow .hs{display:flex;align-items:center;gap:6px;flex:1}.gld .hrow .hs b{font:800 12px Inter}
+.gld .hrow .hs .side{font-size:8px;padding:2px 5px}
+.gld .hrow .hp{font:800 12px Inter;min-width:66px;text-align:right}
+.gld .hrow .hr{font:700 10px Inter;min-width:50px;text-align:right}
+.gld .side.w{background:rgba(120,180,255,.2);color:#8fc0ff}
+.gld .rkrow{display:flex;align-items:center;gap:9px;padding:8px 10px;background:#10151f;border:1px solid rgba(255,255,255,.05);border-radius:9px;margin-bottom:5px}
+.gld .rkrow.me{background:linear-gradient(90deg,rgba(255,212,94,.14),rgba(255,212,94,.02));border-color:rgba(255,212,94,.4)}
+.gld .rkrow b{flex:1;font:800 12px Inter}
+.gld .rkpos{width:22px;height:22px;display:grid;place-items:center;border-radius:6px;background:rgba(255,255,255,.08);font:800 11px Inter;color:#aeb6c2}
+.gld .rkpos.top{background:rgba(255,212,94,.2);color:#ffd45e}
+.gld .rkp{font:800 12px Inter}
+.gld .acrow{display:flex;align-items:center;gap:10px;padding:9px 10px;background:#10151f;border:1px solid rgba(255,255,255,.05);border-radius:9px;margin-bottom:5px;opacity:.55}
+.gld .acrow.on{opacity:1;border-color:rgba(255,212,94,.35);background:linear-gradient(90deg,rgba(255,212,94,.1),rgba(255,212,94,.01))}
+.gld .acico{font-size:20px}
+.gld .acrow .actx{display:flex;flex-direction:column}.gld .acrow .actx b{font:800 12px Inter}.gld .acrow .actx small{color:#8892a0;font-size:10px}
 .gld .gport{background:linear-gradient(180deg,#14202e,#10151f);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:11px 13px;display:flex;flex-direction:column;gap:2px}
 .gld .gport small{color:#6b7686;font-size:9.5px;letter-spacing:.3px;text-transform:uppercase}
 .gld .gport>div>b{font:800 20px Inter}
