@@ -15074,7 +15074,7 @@ window.TFIX = (function () {
     if (app !== 'gielda') return _lw.apply(this, arguments);
     const A = LAPPS.find(a => a[0] === 'gielda'), fx = ui.lapFx || {};
     const body = (typeof canBank === 'function' && !canBank()) ? lapLocked() : trBody();
-    return `<div class="lwin ${fx.win === 'gielda' ? 'open' : ''} ${fx.closing === 'gielda' ? 'closing' : ''}"><div class="lwin-h"><span class="dots"><button data-a="lapApp" data-v="home" aria-label="Zamknij okno"></button><i></i><i></i></span><b>${lapIco(A, 'sm')}Giełda</b><button class="lback" data-a="lapApp" data-v="home">Pulpit</button></div><div class="lwin-b gldwrap">${body}</div></div>`;
+    return `<div class="lwin gldwin ${fx.win === 'gielda' ? 'open' : ''} ${fx.closing === 'gielda' ? 'closing' : ''}"><div class="lwin-h"><span class="dots"><button data-a="lapApp" data-v="home" aria-label="Zamknij okno"></button><i></i><i></i></span><b>${lapIco(A, 'sm')}Giełda</b><button class="lback" data-a="lapApp" data-v="home">Pulpit</button></div><div class="lwin-b gldwrap">${body}</div></div>`;
   };
 
   // otwarcie apki: nadrobienie rynku + świeży wykres + pętla
@@ -15126,6 +15126,9 @@ window.TFIX = (function () {
 
   // --- style ---
   const CSS = `
+.gldwin{max-width:none !important;width:100% !important;height:100% !important;margin:0 !important;display:flex;flex-direction:column}
+.gldwin .lwin-b{flex:1 1 auto;min-height:0;max-height:none}
+.lwall:has(.gldwin){padding:8px 8px 94px}
 .gldwrap{padding:0 !important;overflow:hidden;background:#0b0e14}
 .gld{display:flex;gap:9px;height:100%;min-height:0;padding:10px;box-sizing:border-box;font:13px/1.3 Inter,system-ui,sans-serif;color:#e9edf3;background:radial-gradient(130% 100% at 50% -10%,#141b27 0%,#0b0e14 60%)}
 .gld *::-webkit-scrollbar{width:8px;height:8px}
