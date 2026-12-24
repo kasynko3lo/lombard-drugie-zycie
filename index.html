@@ -1253,6 +1253,7 @@ button.hc.on { border-color: #e0533f; background: rgba(224, 83, 63, .25); }
 .rcpt small { color: #8a7a60; font-size: 10px; } .rcpt b { font: 700 12.5px/1.15 var(--bd, Inter, sans-serif); margin-bottom: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .rcpt span { display: flex; justify-content: space-between; gap: 6px; } .rcpt em { font-style: normal; font-weight: 700; }
 .rcpt .tot { border-top: 1px dashed #b8a888; margin-top: 2px; padding-top: 2px; }
+.rcpt .chk { color: #1f7a43; } .rcpt .chk em { color: #1f7a43; }
 .rcpt.on { border-color: #e0533f; background: repeating-linear-gradient(180deg, #ffe8e2 0 17px, #f8dcd4 17px 18px); }
 .rcpt.on::after { content: 'DO KOREKTY'; align-self: flex-end; margin-top: 3px; font: 800 10px var(--hd); color: #c0392b; border: 2px solid #c0392b; padding: 0 4px; transform: rotate(-6deg); }
 .pchips { display: grid; gap: 6px; margin-top: 8px; }
@@ -8066,9 +8067,9 @@ function inspCardHTML(c) {
   if (c.t === 'tax') {
     const mx = taxMax();
     if (c.stage === 'docs') {
-      return `<div class="talk card inspcard">${intentHTML('tax')}<p class="note">${icon('search')}<span>Zanim urzędnik przejrzy segregator, <b>znajdź paragony z błędem</b> (zła suma albo źle policzony VAT 23%) i zaznacz je do korekty. Dobry paragon oznaczony jako błędny też budzi podejrzenia.</span></p>
+      return `<div class="talk card inspcard">${intentHTML('tax')}<p class="note">${icon('search')}<span>Zanim urzędnik przejrzy segregator, zaznacz do korekty paragony, w których <b>„Netto + VAT" nie zgadza się z kwotą „Razem"</b> (liczby są już policzone – po prostu je porównaj). Dobrze wystawiony paragon oznaczony jako błędny też budzi podejrzenia.</span></p>
 <div class="mtime"><div class="mtbar"><i id="ibar" style="width:${c.left / c.time * 100}%"></i></div><span id="isec">${c.left.toFixed(0)} s</span></div>
-<div class="rcpts">${c.docs.map((d, i) => `<button class="rcpt ${c.sel[i] ? 'on' : ''}" data-a="inspDoc" data-v="${i}"><small>${d.nr}</small><b>${esc(d.n)}</b><span>Netto <em>${fmt(d.net)}</em></span><span>VAT 23% <em>${fmt(d.vat)}</em></span><span class="tot">Razem <em>${fmt(d.sum)}</em></span></button>`).join('')}</div></div>
+<div class="rcpts">${c.docs.map((d, i) => `<button class="rcpt ${c.sel[i] ? 'on' : ''}" data-a="inspDoc" data-v="${i}"><small>${d.nr}</small><b>${esc(d.n)}</b><span>Netto <em>${fmt(d.net)}</em></span><span>VAT 23% <em>${fmt(d.vat)}</em></span><span class="chk">Netto + VAT <em>${fmt(d.net + d.vat)}</em></span><span class="tot">Razem <em>${fmt(d.sum)}</em></span></button>`).join('')}</div></div>
 <div class="actbar"><div class="btns"><button class="btn main wide" data-a="inspDocsDone">Oddaj segregator (${c.sel.filter(Boolean).length} do korekty)</button></div></div>`;
     }
     return `<div class="talk card inspcard">${head}<div class="facts"><div><small>Możliwa kara</small><b>do ${fmt(mx)}</b></div><div><small>Ryczałt od ręki</small><b>${fmt(nice(mx * .45))}</b></div></div>
@@ -8091,7 +8092,7 @@ ACT.inspPay = () => {
 };
 ACT.inspDocs = () => {
   const c = S.cust; if (!c || c.kind !== 'insp' || c.stage !== 'start') return;
-  c.stage = 'docs'; c.docs = taxDocs(); c.sel = c.docs.map(() => false); c.time = diffId() === 'easy' ? 40 : diffId() === 'hard' ? 24 : 32; c.left = c.time; c.t0 = Date.now();
+  c.stage = 'docs'; c.docs = taxDocs(); c.sel = c.docs.map(() => false); c.time = diffId() === 'easy' ? 50 : diffId() === 'hard' ? 32 : 42; c.left = c.time; c.t0 = Date.now();
   clearInterval(INSP_T);
   INSP_T = setInterval(() => {
     const cc = S.cust; if (!cc || cc !== c || c.stage !== 'docs') return clearInterval(INSP_T);
