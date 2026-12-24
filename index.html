@@ -14796,5 +14796,398 @@ window.TFIX = (function () {
   const _a = ACT.lapApp; ACT.lapApp = function () { ui.ivD = null; return _a.apply(this, arguments); };
 })();
 </script>
+<script>
+/* ============================================================
+   GIEŁDA – apka na laptopie firmowym
+   Inwestowanie w krypto, akcje i indeksy. Wykres świecowy,
+   dźwignia, zlecenia SL/TP, pozycje long/short z live P/L.
+   Moduł samodzielny – dokłada się do laptopa jak Finanse.
+   ============================================================ */
+(function () {
+  if (typeof LAPPS === 'undefined') return;
+
+  // --- aktywa (ceny w zł) ---
+  const ASSETS = [
+    { s: 'BTC', n: 'Bitcoin', t: 'c', p: 268000, v: .042 },
+    { s: 'ETH', n: 'Ethereum', t: 'c', p: 12800, v: .048 },
+    { s: 'LTC', n: 'Litecoin', t: 'c', p: 410, v: .052 },
+    { s: 'SOL', n: 'Solana', t: 'c', p: 720, v: .066 },
+    { s: 'XRP', n: 'Ripple', t: 'c', p: 9.4, v: .058 },
+    { s: 'DOGE', n: 'Dogecoin', t: 'c', p: 1.35, v: .085 },
+    { s: 'AAPL', n: 'Apple', t: 's', p: 980, v: .020 },
+    { s: 'TSLA', n: 'Tesla', t: 's', p: 1450, v: .040 },
+    { s: 'NVDA', n: 'NVIDIA', t: 's', p: 720, v: .036 },
+    { s: 'MSFT', n: 'Microsoft', t: 's', p: 1890, v: .018 },
+    { s: 'CDR', n: 'CD Projekt', t: 's', p: 245, v: .032 },
+    { s: 'PKN', n: 'Orlen', t: 's', p: 68, v: .024 },
+    { s: 'WIG20', n: 'WIG20', t: 'i', p: 2450, v: .013 },
+    { s: 'SPX', n: 'S&P 500', t: 'i', p: 24800, v: .010 },
+    { s: 'NDX', n: 'NASDAQ 100', t: 'i', p: 86000, v: .012 }
+  ];
+  const AMAP = {}; ASSETS.forEach(a => AMAP[a.s] = a);
+  const GRP = [['c', 'Kryptowaluty'], ['s', 'Akcje'], ['i', 'Indeksy']];
+  const TFS = [['1m', '1m'], ['5m', '5m'], ['15m', '15m'], ['1h', '1h'], ['1D', '1D']];
+  const TFV = { '1m': .45, '5m': 1, '15m': 1.7, '1h': 2.8, '1D': 4.6 };
+  const LEVS = [1, 2, 3, 5, 10];
+  const CANDLES = 46, TPC = 5;
+  const UPC = '#2bd27e', DNC = '#ff5f57';
+
+  const BUF = {};         // bufory świec (w pamięci, tylko dla wybranego)
+  let TMR = 0, TC = 0, DRAWN = false;
+
+  const gauss = () => { let u = 0, w = 0; while (u === 0) u = Math.random(); while (w === 0) w = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * w); };
+
+  // --- formatowanie ---
+  function pxf(v) {
+    v = Math.abs(v);
+    if (v >= 1000) return Math.round(v).toLocaleString('pl-PL').replace(/,/g, ' ') + ' zł';
+    if (v >= 100) return v.toFixed(1).replace('.', ',') + ' zł';
+    if (v >= 1) return v.toFixed(2).replace('.', ',') + ' zł';
+    return v.toFixed(4).replace('.', ',') + ' zł';
+  }
+  function pxa(v) { // oś – krótko
+    v = Math.abs(v);
+    if (v >= 100000) return (v / 1000).toFixed(0) + 'k';
+    if (v >= 1000) return (v / 1000).toFixed(1).replace('.', ',') + 'k';
+    if (v >= 10) return v.toFixed(0);
+    if (v >= 1) return v.toFixed(1).replace('.', ',');
+    return v.toFixed(3).replace('.', ',');
+  }
+  const pct = x => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(2).replace('.', ',') + '%';
+  const plf = v => (v >= 0 ? '+' : '−') + pxf(v);
+
+  // --- stan ---
+  function trInit() {
+    if (!S.trade) S.trade = {};
+    const T = S.trade;
+    if (!T.px) T.px = {};
+    if (!T.ref) T.ref = {};
+    ASSETS.forEach(a => { if (!(a.s in T.px)) T.px[a.s] = a.p; if (!(a.s in T.ref)) T.ref[a.s] = T.px[a.s]; });
+    if (!T.pos) T.pos = [];
+    if (!T.sel || !AMAP[T.sel]) T.sel = 'BTC';
+    if (!T.tf) T.tf = '5m';
+    if (!T.style) T.style = 'candle';
+    if (!T.lev) T.lev = 1;
+    if (!T.amt) T.amt = 0;
+    if (T.day == null) T.day = S.day;
+    if (T.refDay == null) T.refDay = S.day;
+  }
+
+  // nadrobienie ruchu rynku za dni, w których nie patrzyłeś (SL/TP liczone po drodze)
+  function catchUp() {
+    const T = S.trade, days = Math.max(0, (S.day || 1) - (T.day || S.day));
+    if (!days) return;
+    const steps = Math.min(400, days * 8);
+    for (let i = 0; i < steps; i++) {
+      ASSETS.forEach(a => { T.px[a.s] *= Math.exp(gauss() * a.v * 0.9); });
+      checkPositions(true);
+    }
+    T.day = S.day;
+  }
+
+  function backfill(sym) {
+    const a = AMAP[sym], vol = a.v * TFV[S.trade.tf], arr = new Array(CANDLES);
+    let cur = S.trade.px[sym];
+    for (let i = CANDLES - 1; i >= 0; i--) {
+      const c = cur, o = c / Math.exp(gauss() * vol);
+      const hi = Math.max(o, c) * (1 + Math.abs(gauss()) * vol * .5);
+      const lo = Math.min(o, c) * (1 - Math.abs(gauss()) * vol * .5);
+      arr[i] = { o, h: hi, l: lo, c, vol: 40 + Math.random() * 120 };
+      cur = o;
+    }
+    BUF[sym] = arr;
+  }
+
+  // --- pozycje ---
+  function posPL(p) { return (S.trade.px[p.s] - p.entry) * p.qty * p.side; }
+  function closePos(p, px, why) {
+    const pl = (px - p.entry) * p.qty * p.side;
+    let ret = p.margin + pl; if (ret < 0) ret = 0;
+    S.money += ret;
+    if (typeof blog === 'function') blog('Giełda: zamknięcie ' + p.s, Math.round(ret));
+    S.trade.pos = S.trade.pos.filter(x => x.id !== p.id);
+    if (why) { try { toast(p.s + ' · ' + why + ' ' + plf(pl), pl >= 0 ? 'good' : 'bad'); } catch (e) { } }
+    return pl;
+  }
+  // sprawdź SL/TP/likwidację; w trybie „silent" (nadrabianie dni) nie renderuje
+  function checkPositions(silent) {
+    let changed = false;
+    (S.trade.pos || []).slice().forEach(p => {
+      const px = S.trade.px[p.s], pl = (px - p.entry) * p.qty * p.side;
+      if (pl <= -p.margin) { closePos(p, p.entry - p.side * p.margin / p.qty, 'likwidacja'); changed = true; return; }
+      if (p.sl && ((p.side > 0 && px <= p.sl) || (p.side < 0 && px >= p.sl))) { closePos(p, p.sl, 'stop-loss'); changed = true; return; }
+      if (p.tp && ((p.side > 0 && px >= p.tp) || (p.side < 0 && px <= p.tp))) { closePos(p, p.tp, 'take-profit'); changed = true; return; }
+    });
+    if (changed && !silent) { try { save(); } catch (e) { } if (typeof render === 'function') render(); }
+    return changed;
+  }
+
+  // --- pętla na żywo ---
+  function startLoop() { if (TMR) return; TMR = setInterval(tick, 1100); }
+  function stopLoop() { if (TMR) { clearInterval(TMR); TMR = 0; try { save(); } catch (e) { } } }
+  function tick() {
+    if (ui.lap !== 'gielda' || !document.querySelector('.lapov')) { stopLoop(); return; }
+    trInit();
+    const T = S.trade;
+    ASSETS.forEach(a => { T.px[a.s] *= Math.exp(gauss() * a.v * TFV[T.tf] * 0.5); });
+    const sel = T.sel; let buf = BUF[sel]; if (!buf) { backfill(sel); buf = BUF[sel]; }
+    const px = T.px[sel], last = buf[buf.length - 1];
+    last.c = px; if (px > last.h) last.h = px; if (px < last.l) last.l = px; last.vol = last.vol * .9 + (40 + Math.random() * 120) * .1;
+    if (++TC >= TPC) { TC = 0; buf.push({ o: px, h: px, l: px, c: px, vol: 40 + Math.random() * 120 }); if (buf.length > CANDLES) buf.shift(); }
+    if (checkPositions()) return; // render przejął, przerysuje się przy następnym ticku
+    drawChart(); updateTexts();
+  }
+
+  // --- rysowanie wykresu ---
+  function drawChart() {
+    if (!S.trade) return;
+    const cv = document.getElementById('trcv'); if (!cv) return;
+    const sel = S.trade.sel, buf = BUF[sel]; if (!buf) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1), rect = cv.getBoundingClientRect();
+    const W = Math.max(60, rect.width), H = Math.max(60, rect.height);
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    const padR = 56, padB = 22, plotW = W - padR, volH = Math.min(46, H * .18), chartH = H - padB - volH - 6;
+    const pos = (S.trade.pos || []).filter(p => p.s === sel);
+    let lo = Infinity, hi = -Infinity;
+    buf.forEach(c => { if (c.l < lo) lo = c.l; if (c.h > hi) hi = c.h; });
+    pos.forEach(p => { [p.entry, p.sl, p.tp].forEach(v => { if (v) { if (v < lo) lo = v; if (v > hi) hi = v; } }); });
+    const pad = (hi - lo) * .08 || hi * .02; lo -= pad; hi += pad; const span = hi - lo || 1;
+    const Y = v => 8 + (hi - v) / span * chartH;
+    // siatka pozioma + oś cen
+    g.font = '10px Inter, system-ui, sans-serif'; g.textBaseline = 'middle';
+    for (let i = 0; i <= 4; i++) {
+      const yy = 8 + chartH * i / 4, val = hi - span * i / 4;
+      g.strokeStyle = 'rgba(255,255,255,.06)'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, yy); g.lineTo(plotW, yy); g.stroke();
+      g.fillStyle = 'rgba(210,210,220,.55)'; g.textAlign = 'left'; g.fillText(pxa(val), plotW + 6, yy);
+    }
+    const n = buf.length, cw = plotW / n, bw = Math.max(1.5, cw * .62);
+    if (S.trade.style === 'line') {
+      // linia + wypełnienie
+      g.beginPath(); buf.forEach((c, i) => { const x = i * cw + cw / 2, y = Y(c.c); i ? g.lineTo(x, y) : g.moveTo(x, y); });
+      const grad = g.createLinearGradient(0, 8, 0, chartH + 8); grad.addColorStop(0, 'rgba(90,160,255,.28)'); grad.addColorStop(1, 'rgba(90,160,255,0)');
+      g.lineTo(plotW, chartH + 8); g.lineTo(cw / 2, chartH + 8); g.closePath(); g.fillStyle = grad; g.fill();
+      g.beginPath(); buf.forEach((c, i) => { const x = i * cw + cw / 2, y = Y(c.c); i ? g.lineTo(x, y) : g.moveTo(x, y); });
+      g.strokeStyle = '#5aa0ff'; g.lineWidth = 2; g.stroke();
+    } else {
+      buf.forEach((c, i) => {
+        const x = i * cw + cw / 2, up = c.c >= c.o, col = up ? UPC : DNC;
+        g.strokeStyle = col; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, Y(c.h)); g.lineTo(x, Y(c.l)); g.stroke();
+        const yo = Y(c.o), yc = Y(c.c), top = Math.min(yo, yc), hgt = Math.max(1.4, Math.abs(yc - yo));
+        g.fillStyle = col; g.fillRect(x - bw / 2, top, bw, hgt);
+      });
+    }
+    // wolumen
+    let mv = 0; buf.forEach(c => { if (c.vol > mv) mv = c.vol; });
+    const vy0 = chartH + 14 + volH;
+    buf.forEach((c, i) => { const x = i * cw + cw / 2, h = (c.vol / (mv || 1)) * volH; g.fillStyle = (c.c >= c.o ? 'rgba(43,210,126,.3)' : 'rgba(255,95,87,.3)'); g.fillRect(x - bw / 2, vy0 - h, bw, h); });
+    // linie SL/TP/wejścia
+    const dash = (y, col, lab) => { g.save(); g.strokeStyle = col; g.lineWidth = 1; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(0, y); g.lineTo(plotW, y); g.stroke(); g.setLineDash([]); g.fillStyle = col; g.fillRect(plotW, y - 8, padR, 16); g.fillStyle = '#0b0d0a'; g.font = '700 9px Inter, sans-serif'; g.textAlign = 'center'; g.fillText(lab, plotW + padR / 2, y); g.restore(); };
+    pos.forEach(p => { if (p.entry) dash(Y(p.entry), '#c9b68a', 'WE'); if (p.sl) dash(Y(p.sl), DNC, 'SL'); if (p.tp) dash(Y(p.tp), UPC, 'TP'); });
+    // ostatnia cena
+    const px = S.trade.px[sel], ly = Y(px), lc = buf[buf.length - 1].c >= buf[buf.length - 1].o ? UPC : DNC;
+    g.save(); g.strokeStyle = lc; g.lineWidth = 1; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(0, ly); g.lineTo(plotW, ly); g.stroke(); g.setLineDash([]);
+    g.fillStyle = lc; g.fillRect(plotW, ly - 9, padR, 18); g.fillStyle = '#0b0d0a'; g.font = '700 10px Inter, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(pxa(px), plotW + padR / 2, ly); g.restore();
+  }
+
+  // --- aktualizacja tekstów na żywo (bez pełnego renderu) ---
+  function updateTexts() {
+    if (!S.trade) return;
+    const T = S.trade, sel = T.sel, px = T.px[sel], buf = BUF[sel];
+    const set = (id, t) => { const e = document.getElementById(id); if (e && e.textContent !== t) e.textContent = t; };
+    set('trPx', pxf(px));
+    const ch = (px / (T.ref[sel] || px) - 1) * 100, ce = document.getElementById('trChg');
+    if (ce) { ce.textContent = pct(ch); ce.className = 'trchg ' + (ch >= 0 ? 'up' : 'dn'); }
+    if (buf) { let lo = Infinity, hi = -Infinity; buf.forEach(c => { if (c.l < lo) lo = c.l; if (c.h > hi) hi = c.h; }); set('trHi', pxa(hi)); set('trLo', pxa(lo)); }
+    ASSETS.forEach(a => {
+      set('tra-' + a.s, pxf(T.px[a.s]));
+      const c = (T.px[a.s] / (T.ref[a.s] || T.px[a.s]) - 1) * 100, e = document.getElementById('trc-' + a.s);
+      if (e) { e.textContent = pct(c); e.className = 'ac ' + (c >= 0 ? 'up' : 'dn'); }
+    });
+    let inv = 0, opl = 0;
+    (T.pos || []).forEach(p => { inv += p.margin; const pl = posPL(p); opl += pl; const e = document.getElementById('trpl-' + p.id); if (e) { e.textContent = plf(pl); e.className = 'ppl ' + (pl >= 0 ? 'up' : 'dn'); } const r = document.getElementById('trroi-' + p.id); if (r) { const roi = pl / p.margin * 100; r.textContent = pct(roi); r.className = 'proi ' + (pl >= 0 ? 'up' : 'dn'); } });
+    set('trInv', pxf(inv)); const oe = document.getElementById('trOpen'); if (oe) { oe.textContent = plf(opl); oe.className = 'v ' + (opl >= 0 ? 'up' : 'dn'); }
+    const fe = document.getElementById('trFree'); if (fe) fe.textContent = pxf(S.money);
+  }
+
+  // --- HTML okna ---
+  function assetRow(a) {
+    const T = S.trade, px = T.px[a.s], ch = (px / (T.ref[a.s] || px) - 1) * 100;
+    return `<button class="arow ${T.sel === a.s ? 'on' : ''}" data-a="trSel" data-v="${a.s}"><span class="as"><b>${a.s}</b><small>${a.n}</small></span><span class="ap"><b id="tra-${a.s}">${pxf(px)}</b><em class="ac ${ch >= 0 ? 'up' : 'dn'}" id="trc-${a.s}">${pct(ch)}</em></span></button>`;
+  }
+  function trBody() {
+    trInit();
+    const T = S.trade, a = AMAP[T.sel], px = T.px[T.sel], ch = (px / (T.ref[T.sel] || px) - 1) * 100;
+    let lo = Infinity, hi = -Infinity; const buf = BUF[T.sel]; if (buf) buf.forEach(c => { if (c.l < lo) lo = c.l; if (c.h > hi) hi = c.h; }); else { lo = hi = px; }
+    const list = GRP.map(([g, nm]) => `<div class="agrp">${nm}</div>${ASSETS.filter(x => x.t === g).map(assetRow).join('')}`).join('');
+    const tf = TFS.map(([k, l]) => `<button class="tfb ${T.tf === k ? 'on' : ''}" data-a="trTf" data-v="${k}">${l}</button>`).join('');
+    const lev = LEVS.map(l => `<button class="levb ${T.lev === l ? 'on' : ''}" data-a="trLev" data-v="${l}">${l}×</button>`).join('');
+    let inv = 0, opl = 0; (T.pos || []).forEach(p => { inv += p.margin; opl += posPL(p); });
+    const posList = (T.pos || []).length ? T.pos.map(p => {
+      const pl = posPL(p), A = AMAP[p.s];
+      return `<div class="poz ${pl >= 0 ? 'up' : 'dn'}"><div class="pz1"><span class="side ${p.side > 0 ? 'l' : 's'}">${p.side > 0 ? 'LONG' : 'SHORT'} ${p.lev}×</span><b>${p.s}</b><button class="pclose" data-a="trClose" data-v="${p.id}">Zamknij</button></div>
+<div class="pz2"><span>Depozyt<b>${pxf(p.margin)}</b></span><span>Wejście<b>${pxa(p.entry)}</b></span><span>SL<b>${p.sl ? pxa(p.sl) : '—'}</b></span><span>TP<b>${p.tp ? pxa(p.tp) : '—'}</b></span></div>
+<div class="pz3"><b class="ppl ${pl >= 0 ? 'up' : 'dn'}" id="trpl-${p.id}">${plf(pl)}</b><em class="proi ${pl >= 0 ? 'up' : 'dn'}" id="trroi-${p.id}">${pct(pl / p.margin * 100)}</em></div></div>`;
+    }).join('') : '<p class="pzempty">Brak otwartych pozycji. Wybierz aktywo, kwotę i otwórz long albo short.</p>';
+    return `<div class="gld">
+<div class="gassets">${list}</div>
+<div class="gmain">
+  <div class="ghead"><div class="gh1"><b class="sym">${a.s}</b><small>${a.n}</small></div><div class="gh2"><b class="trpx" id="trPx">${pxf(px)}</b><em class="trchg ${ch >= 0 ? 'up' : 'dn'}" id="trChg">${pct(ch)}</em></div><div class="gh3"><span>H <b id="trHi">${pxa(hi)}</b></span><span>L <b id="trLo">${pxa(lo)}</b></span></div></div>
+  <div class="gtools"><div class="tfs">${tf}</div><button class="styb" data-a="trStyle">${T.style === 'candle' ? '📈 Linia' : '🕯 Świece'}</button></div>
+  <div class="gchart"><canvas id="trcv"></canvas></div>
+</div>
+<div class="gpanel">
+  <div class="gport"><div><small>Wolne środki</small><b id="trFree">${pxf(S.money)}</b></div><div><small>W pozycjach</small><b id="trInv">${pxf(inv)}</b></div><div><small>Otwarty P/L</small><b class="v ${opl >= 0 ? 'up' : 'dn'}" id="trOpen">${plf(opl)}</b></div></div>
+  <label class="glab">Kwota inwestycji (depozyt)</label>
+  <div class="ginp"><input id="trAmt" inputmode="numeric" placeholder="np. 1000" value="${T.amt || ''}"><span>zł</span></div>
+  <div class="gquick"><button data-a="trAmt" data-v="25">25%</button><button data-a="trAmt" data-v="50">50%</button><button data-a="trAmt" data-v="100">MAX</button></div>
+  <label class="glab">Dźwignia</label><div class="glevs">${lev}</div>
+  <div class="gsltp"><div><label class="glab">Stop Loss (cena)</label><input id="trSL" inputmode="decimal" placeholder="opcjonalnie"></div><div><label class="glab">Take Profit (cena)</label><input id="trTP" inputmode="decimal" placeholder="opcjonalnie"></div></div>
+  <div class="gbtns"><button class="gbuy" data-a="trOpen" data-v="1">▲ Kup / Long</button><button class="gsell" data-a="trOpen" data-v="-1">▼ Sprzedaj / Short</button></div>
+  <div class="gpoz"><div class="pozh">Otwarte pozycje</div>${posList}</div>
+  <p class="ghint">Gra, nie porada inwestycyjna. SL/TP i likwidacja działają też między dniami, gdy nie patrzysz.</p>
+</div></div>`;
+  }
+
+  // --- ikona apki (świece) ---
+  const ICON = '<rect x="4" y="9" width="2.4" height="8" rx="1" fill="#7dffb4"/><path d="M5.2 6v3M5.2 17v2" stroke="#7dffb4" stroke-width="1.4" stroke-linecap="round"/><rect x="10.8" y="5" width="2.4" height="7" rx="1" fill="#ff8a80"/><path d="M12 3v2M12 12v3" stroke="#ff8a80" stroke-width="1.4" stroke-linecap="round"/><rect x="17.4" y="11" width="2.4" height="7" rx="1" fill="#7dffb4"/><path d="M18.6 8v3M18.6 18v2" stroke="#7dffb4" stroke-width="1.4" stroke-linecap="round"/>';
+
+  // dołóż apkę za „Finanse" (albo na koniec)
+  const fi = LAPPS.findIndex(a => a[0] === 'fin');
+  LAPPS.splice(fi >= 0 ? fi + 1 : LAPPS.length, 0, ['gielda', 'Giełda', ['#12324a', '#1f9e74'], ICON]);
+
+  // --- okno w laptopie ---
+  const _lw = lapWin;
+  lapWin = function (app) {
+    if (app !== 'gielda') return _lw.apply(this, arguments);
+    const A = LAPPS.find(a => a[0] === 'gielda'), fx = ui.lapFx || {};
+    const body = (typeof canBank === 'function' && !canBank()) ? lapLocked() : trBody();
+    return `<div class="lwin ${fx.win === 'gielda' ? 'open' : ''} ${fx.closing === 'gielda' ? 'closing' : ''}"><div class="lwin-h"><span class="dots"><button data-a="lapApp" data-v="home" aria-label="Zamknij okno"></button><i></i><i></i></span><b>${lapIco(A, 'sm')}Giełda</b><button class="lback" data-a="lapApp" data-v="home">Pulpit</button></div><div class="lwin-b gldwrap">${body}</div></div>`;
+  };
+
+  // otwarcie apki: nadrobienie rynku + świeży wykres + pętla
+  function openGielda() {
+    trInit();
+    catchUp();
+    if (S.trade.refDay !== S.day) { ASSETS.forEach(a => { S.trade.ref[a.s] = S.trade.px[a.s]; }); S.trade.refDay = S.day; }
+    backfill(S.trade.sel); TC = 0;
+    setTimeout(() => { drawChart(); updateTexts(); startLoop(); }, 40);
+  }
+
+  const _la = ACT.lapApp;
+  ACT.lapApp = function (v) {
+    const r = _la.apply(this, arguments);
+    if (ui.lap === 'gielda') openGielda(); else stopLoop();
+    return r;
+  };
+  const _lc = ACT.lapClose;
+  if (_lc) ACT.lapClose = function () { stopLoop(); return _lc.apply(this, arguments); };
+
+  // --- akcje ---
+  function readNum(id) { const e = document.getElementById(id); if (!e) return 0; const v = parseFloat(String(e.value).replace(/\s/g, '').replace(',', '.').replace(/[^0-9.]/g, '')); return isFinite(v) ? v : 0; }
+
+  ACT.trSel = v => { if (!AMAP[v]) return; S.trade.sel = v; TC = 0; backfill(v); try { sfx('tick'); } catch (e) { } render(); };
+  ACT.trTf = v => { if (!TFV[v]) return; S.trade.tf = v; backfill(S.trade.sel); try { sfx('tick'); } catch (e) { } render(); };
+  ACT.trStyle = () => { S.trade.style = S.trade.style === 'candle' ? 'line' : 'candle'; try { sfx('tick'); } catch (e) { } render(); };
+  ACT.trLev = v => { S.trade.lev = +v || 1; try { sfx('tick'); } catch (e) { } render(); };
+  ACT.trAmt = v => { S.trade.amt = Math.floor((S.money * (+v || 0)) / 100); try { sfx('tick'); } catch (e) { } render(); };
+  ACT.trClose = id => { const p = (S.trade.pos || []).find(x => x.id === id); if (!p) return; closePos(p, S.trade.px[p.s], 'zamknięto'); try { sfx('cash'); } catch (e) { } try { save(); } catch (e) { } render(); };
+  ACT.trOpen = v => {
+    trInit();
+    if (typeof canBank === 'function' && !canBank()) { toast('Tylko szef lub osoba z dostępem do banku może inwestować', 'bad'); return; }
+    const side = +v, sel = S.trade.sel, entry = S.trade.px[sel];
+    let margin = Math.floor(readNum('trAmt') || S.trade.amt || 0);
+    if (margin < 10) { toast('Podaj kwotę inwestycji (min. 10 zł)', 'bad'); return; }
+    if (margin > S.money) { toast('Za mało wolnych środków na koncie', 'bad'); return; }
+    const lev = S.trade.lev || 1, qty = margin * lev / entry;
+    let sl = readNum('trSL'), tp = readNum('trTP');
+    if (sl) { if (side > 0 && sl >= entry) sl = 0; if (side < 0 && sl <= entry) sl = 0; }
+    if (tp) { if (side > 0 && tp <= entry) tp = 0; if (side < 0 && tp >= entry) tp = 0; }
+    S.money -= margin;
+    if (typeof blog === 'function') blog('Giełda: ' + sel + (side > 0 ? ' long' : ' short'), -margin);
+    S.trade.pos.push({ id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), s: sel, side, margin, lev, qty, entry, sl, tp });
+    S.trade.amt = 0;
+    try { sfx('cash'); navigator.vibrate && navigator.vibrate(15); } catch (e) { }
+    toast(sel + ' ' + (side > 0 ? 'long' : 'short') + ' ' + lev + '× za ' + pxf(margin), 'good');
+    try { save(); } catch (e) { } render();
+  };
+
+  // --- style ---
+  const CSS = `
+.gldwrap{padding:0 !important;overflow:hidden}
+.gld{display:flex;gap:8px;height:100%;min-height:0;padding:8px;box-sizing:border-box;font:13px/1.3 Inter,system-ui,sans-serif;color:#e8e6df}
+.gld .gassets{width:148px;flex:0 0 148px;overflow-y:auto;background:rgba(0,0,0,.18);border-radius:10px;padding:4px}
+.gld .agrp{font:700 10px/1 Inter;letter-spacing:.6px;text-transform:uppercase;color:#8a93a0;padding:9px 6px 5px}
+.gld .arow{display:flex;justify-content:space-between;align-items:center;width:100%;gap:4px;padding:6px 7px;border:0;border-radius:8px;background:transparent;color:inherit;cursor:pointer;text-align:left;margin-bottom:1px}
+.gld .arow:hover{background:rgba(255,255,255,.05)}
+.gld .arow.on{background:rgba(43,210,126,.14);box-shadow:inset 0 0 0 1px rgba(43,210,126,.4)}
+.gld .arow .as{display:flex;flex-direction:column;min-width:0}
+.gld .arow .as b{font:800 13px Inter}
+.gld .arow .as small{color:#9aa1ad;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70px}
+.gld .arow .ap{display:flex;flex-direction:column;align-items:flex-end}
+.gld .arow .ap b{font:700 11px Inter;white-space:nowrap}
+.gld .ac{font:700 10px Inter}
+.gld .up{color:#3ddc97}.gld .dn{color:#ff6a5a}
+.gld .gmain{flex:1 1 auto;display:flex;flex-direction:column;min-width:0;min-height:0}
+.gld .ghead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:2px 2px 8px}
+.gld .ghead .gh1{display:flex;flex-direction:column}
+.gld .ghead .sym{font:800 20px Inter}
+.gld .ghead .gh1 small{color:#9aa1ad;font-size:11px}
+.gld .ghead .gh2{display:flex;align-items:baseline;gap:8px}
+.gld .trpx{font:800 22px Inter}
+.gld .trchg{font:800 14px Inter}
+.gld .gh3{margin-left:auto;display:flex;gap:12px;color:#9aa1ad;font-size:11px}
+.gld .gh3 b{color:#d7dae0;font-weight:700}
+.gld .gtools{display:flex;align-items:center;gap:6px;padding-bottom:6px}
+.gld .tfs{display:flex;gap:3px;background:rgba(0,0,0,.2);padding:3px;border-radius:8px}
+.gld .tfb{border:0;background:transparent;color:#9aa1ad;font:700 11px Inter;padding:4px 9px;border-radius:6px;cursor:pointer}
+.gld .tfb.on{background:rgba(255,255,255,.12);color:#fff}
+.gld .styb{margin-left:auto;border:0;background:rgba(255,255,255,.08);color:#d7dae0;font:700 11px Inter;padding:6px 11px;border-radius:8px;cursor:pointer}
+.gld .gchart{flex:1 1 auto;min-height:150px;position:relative;background:rgba(0,0,0,.22);border-radius:10px;overflow:hidden}
+.gld .gchart canvas{position:absolute;inset:0;width:100%;height:100%}
+.gld .gpanel{width:236px;flex:0 0 236px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding-right:2px}
+.gld .gport{display:flex;gap:6px;background:rgba(0,0,0,.2);border-radius:10px;padding:8px}
+.gld .gport>div{flex:1;display:flex;flex-direction:column;gap:2px}
+.gld .gport small{color:#8a93a0;font-size:9.5px;letter-spacing:.3px;text-transform:uppercase}
+.gld .gport b{font:800 13px Inter;white-space:nowrap}
+.gld .glab{font:700 10px Inter;letter-spacing:.3px;text-transform:uppercase;color:#8a93a0;margin:2px 0}
+.gld .ginp{display:flex;align-items:center;background:rgba(255,255,255,.07);border-radius:9px;padding:0 10px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.gld .ginp input{flex:1;background:0;border:0;outline:0;color:#fff;font:800 16px Inter;padding:10px 0;min-width:0}
+.gld .ginp span{color:#9aa1ad;font-weight:700}
+.gld .gsltp{display:flex;gap:6px}
+.gld .gsltp>div{flex:1}
+.gld .gsltp input{width:100%;box-sizing:border-box;background:rgba(255,255,255,.07);border:0;outline:0;color:#fff;font:700 13px Inter;padding:8px 9px;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.gld .gquick{display:flex;gap:5px}
+.gld .gquick button,.gld .levb{flex:1;border:0;background:rgba(255,255,255,.07);color:#cdd2da;font:700 11px Inter;padding:7px 0;border-radius:7px;cursor:pointer}
+.gld .glevs{display:flex;gap:5px}
+.gld .levb.on{background:rgba(255,198,46,.2);color:#ffd45e;box-shadow:inset 0 0 0 1px rgba(255,198,46,.5)}
+.gld .gbtns{display:flex;gap:7px;margin-top:3px}
+.gld .gbuy,.gld .gsell{flex:1;border:0;color:#06130d;font:800 13px Inter;padding:13px 0;border-radius:11px;cursor:pointer}
+.gld .gbuy{background:linear-gradient(180deg,#44e59a,#1fb873)}
+.gld .gsell{background:linear-gradient(180deg,#ff8178,#e04b43);color:#1a0806}
+.gld .gbuy:active,.gld .gsell:active{transform:translateY(1px)}
+.gld .gpoz{margin-top:4px}
+.gld .pozh{font:700 10px Inter;letter-spacing:.3px;text-transform:uppercase;color:#8a93a0;margin:4px 0}
+.gld .pzempty{color:#8a93a0;font-size:11px;line-height:1.4;background:rgba(0,0,0,.15);padding:9px;border-radius:9px}
+.gld .poz{background:rgba(0,0,0,.2);border-radius:10px;padding:8px;margin-bottom:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+.gld .poz .pz1{display:flex;align-items:center;gap:6px}
+.gld .poz .pz1 b{font:800 13px Inter}
+.gld .side{font:800 9px Inter;letter-spacing:.4px;padding:3px 6px;border-radius:5px}
+.gld .side.l{background:rgba(43,210,126,.2);color:#3ddc97}
+.gld .side.s{background:rgba(255,95,87,.2);color:#ff7a70}
+.gld .pclose{margin-left:auto;border:0;background:rgba(255,255,255,.1);color:#d7dae0;font:700 10px Inter;padding:5px 9px;border-radius:6px;cursor:pointer}
+.gld .poz .pz2{display:flex;flex-wrap:wrap;gap:4px 10px;margin:6px 0 4px}
+.gld .poz .pz2 span{font-size:10px;color:#8a93a0;display:flex;gap:4px}
+.gld .poz .pz2 b{color:#d7dae0;font-weight:700}
+.gld .poz .pz3{display:flex;align-items:baseline;gap:8px}
+.gld .ppl{font:800 16px Inter}
+.gld .proi{font:700 11px Inter}
+.gld .ghint{color:#6f7681;font-size:9.5px;line-height:1.4;margin:4px 0 2px}
+@media (max-width:860px){.gld{flex-direction:column;overflow-y:auto}.gld .gassets{width:auto;flex:none;display:grid;grid-template-columns:1fr 1fr;max-height:180px}.gld .agrp{grid-column:1/-1}.gld .gpanel{width:auto;flex:none}.gld .gchart{min-height:200px}}
+`;
+  try { const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st); } catch (e) { }
+})();
+</script>
+
 <script>bootEnd();</script>
 </body></html>
