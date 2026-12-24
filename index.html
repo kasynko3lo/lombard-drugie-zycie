@@ -14309,9 +14309,9 @@ input[type=range]::-webkit-slider-thumb { transition: transform .22s cubic-bezie
     dust(x, b.bottom - 2, b.width, 10); if (snd()) tone(105 - r * 5, .14, 'sine', .11, 0, 52);
     if (c.kind === 'buy' || r < 2) return;
     sparks(x, y, COL[r], [0, 0, 14, 30, 48, 75][r], 190 + r * 45); if (snd()) [0, 2, 4, 7, 9, 11].slice(0, r + 1).forEach((d, i) => PAY.bar(d, .042, .05 + i * .075));
-    if (r < 3 || no()) return;
-    const e = document.createElement('div'), top = Math.max(a.top, 54); e.className = 'glmv r' + r; e.style.cssText = `left:${a.left}px;top:${top}px;width:${a.width}px;height:${Math.min(a.bottom, b.bottom + 10) - top}px;--x:${x - a.left}px;--y:${b.bottom - top}px`; e.innerHTML = `<i class="vl"></i><i class="bm"></i><div class="bn"><span><em>${'★'.repeat(r)}</em>${RAR[r].n}</span></div>`; document.body.append(e); setTimeout(() => e.remove(), 1950);
-    if (r === 5) { confetti(70); try { navigator.vibrate && navigator.vibrate([20, 40, 60]); } catch (z) { } } }
+    const kruk = !!(c && c.treasure); if (no()) return; if (r < 3 && !kruk) return;
+    const e = document.createElement('div'), top = Math.max(a.top, 54); e.className = 'glmv r' + (kruk ? 5 : r); e.style.cssText = `left:${a.left}px;top:${top}px;width:${a.width}px;height:${Math.min(a.bottom, b.bottom + 10) - top}px;--x:${x - a.left}px;--y:${b.bottom - top}px`; e.innerHTML = `<i class="vl"></i><i class="bm"></i><div class="bn"><span>${kruk ? '<em>✨</em>Biały kruk' : `<em>${'★'.repeat(r)}</em>${RAR[r].n}`}</span></div>`; document.body.append(e); setTimeout(() => e.remove(), kruk ? 2200 : 1950);
+    if (r === 5 || kruk) { confetti(kruk ? 90 : 70); try { navigator.vibrate && navigator.vibrate(kruk ? [25, 45, 25, 45, 70] : [20, 40, 60]); } catch (z) { } } }
 
   /* zysk: duża kwota nabija się na środku */
   let deal = null; const _s = sell; sell = function (price) { const c = S.cust, it = c && c.item && S.shelf.find(x => x.uid === c.item.uid); deal = it ? { v: price - it.paid, paid: it.paid, at: Date.now() } : null; return _s.apply(this, arguments); };
