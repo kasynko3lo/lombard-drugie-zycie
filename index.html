@@ -3328,10 +3328,12 @@ function fresh() {
     set: { snd: true, music: true }, goal: null, seen: {}, catDone: {}
   };
 }
-function save() { if (typeof NET !== 'undefined' && NET.on) { netSave(); return; } try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { } }
+/* stan wspólnego lombardu poznajemy po znaczniku _shop albo po podziale zarobku ekipy (contrib) – nigdy nie może trafić do zapisu solo */
+function isCoopState(d) { return !!(d && (d._shop || d.contrib)); }
+function save() { if (typeof NET !== 'undefined' && NET.on) { netSave(); return; } if (S && S._shop) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { } }
 function load() {
   try {
-    const d = JSON.parse(localStorage.getItem(SAVE_KEY)); if (!d) return null; if (d.v !== 2) { try { localStorage.setItem(SAVE_KEY + '-backup', JSON.stringify(d)); } catch (e2) { } return null; }
+    const d = JSON.parse(localStorage.getItem(SAVE_KEY)); if (!d) return null; delete d._shop; if (d.v !== 2) { try { localStorage.setItem(SAVE_KEY + '-backup', JSON.stringify(d)); } catch (e2) { } return null; }
     const s = Object.assign(fresh(), d);
     s.up = Object.assign(fresh().up, d.up || {}); s.stats = Object.assign(fresh().stats, d.stats || {}); s.set = Object.assign(fresh().set, d.set || {});
     // usuń duplikaty z półek i połącz klienta z przedmiotem z półki
@@ -4420,6 +4422,7 @@ function overlayHTML() {
   if (ui.daily) return dailyResHTML();
   if (ui.ws && WS) return wsHTML();
   if (ui.au && AU) return auHTML();
+  if (ui.soloMix) return soloMixHTML();
   if (ui.cloudConflict) return cloudConflictHTML();
   if (ui.cloudAsk && !ui.summary) return cloudAskHTML();
   if (INST.sheet) return installSheetHTML();
@@ -4553,7 +4556,7 @@ function boot() {
   // tryb ekipy: od razu pokaż swoją kopię wspólnego lombardu, a nie zapis solo
   const md = typeof readMode === 'function' ? readMode() : null;
   if (md && md.shop && typeof netConfigured === 'function' && netConfigured()) {
-    try { const mine = JSON.parse(localStorage.getItem('lombard-v2-coop-' + md.shop)); if (mine && mine.day) { S = Object.assign(fresh(), mine); S.up = Object.assign(fresh().up, S.up || {}); S.stats = Object.assign(fresh().stats, S.stats || {}); S.set = Object.assign(fresh().set, S.set || {}); } } catch (e) { }
+    try { const mine = JSON.parse(localStorage.getItem('lombard-v2-coop-' + md.shop)); if (mine && mine.day) { S = Object.assign(fresh(), mine); S._shop = md.shop; S.up = Object.assign(fresh().up, S.up || {}); S.stats = Object.assign(fresh().stats, S.stats || {}); S.set = Object.assign(fresh().set, S.set || {}); } } catch (e) { }
     ui.coopWait = Date.now(); ui.intro = false;
     setTimeout(() => { if (ui.coopWait) render(); }, 6500);
   }
@@ -6201,7 +6204,10 @@ async function netNewPass() {
 }
 async function netLogout() { if (NET.on) netExit(); try { await NET.sb.auth.signOut(); } catch (e) { } NET.user = null; NET.shops = null; writeMode(null); clFlag(false); try { localStorage.removeItem(CL_HAD); } catch (e) { } render(); }
 async function netLoadShops() {
-  try { NET.shops = await rpc('my_shops'); } catch (e) { NET.shops = []; if (/banned/.test(e.message || '')) { NET.err = ''; NET.form.msg = plErr(e); NET.form.bad = true; } }
+  try { NET.shops = await rpc('my_shops');
+    /* kopie lombardów, do których już nie należysz, znikają z urządzenia */
+    if (Array.isArray(NET.shops)) Object.keys(localStorage).filter(k => k.startsWith('lombard-v2-coop-') && !NET.shops.some(x => 'lombard-v2-coop-' + x.id === k)).forEach(k => localStorage.removeItem(k));
+  } catch (e) { NET.shops = []; if (/banned/.test(e.message || '')) { NET.err = ''; NET.form.msg = plErr(e); NET.form.bad = true; } }
   try {
     let d = null; const r = await NET.sb.rpc('my_profile');
     if (!r.error && r.data) d = r.data;
@@ -6240,13 +6246,14 @@ async function netEnter(id, quiet) {
   if (NET.on && NET.shop && NET.shop.id === id) return;
   if (NET.on) netExit(true);
   const sh = await rpc('get_shop', { p_shop: id });
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { }
+  if (!isCoopState(S) && !S.challenge) { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { } }
+  ui.cloudConflict = null; ui.soloMix = false;
   let base = sh.state || {};
   if (base.money == null) base = freshShared();
   let mine = {}; try { mine = JSON.parse(localStorage.getItem('lombard-v2-coop-' + id)) || {}; } catch (e) { }
   NET.shop = { id: sh.id, name: sh.name, code: sh.code, owner: sh.owner }; NET.base = base; NET.ver = sh.version; NET.pending = [];
   S = Object.assign(fresh(), mine, clone(base));
-  S.up = Object.assign(fresh().up, S.up || {}); S.stats = Object.assign(fresh().stats, S.stats || {}); S.contrib = S.contrib || {};
+  S.up = Object.assign(fresh().up, S.up || {}); S.stats = Object.assign(fresh().stats, S.stats || {}); S.contrib = S.contrib || {}; S._shop = id;
   if (!S.pday) S.pday = S.day;
   if (S.cust && S.cust.kind === 'buy') { const it = S.shelf.find(x => x.uid === S.cust.item.uid); if (it) S.cust.item = it; else S.cust = null; }
   if (S.cust && S.cust.done) S.cust = null;
@@ -6258,6 +6265,7 @@ async function netEnter(id, quiet) {
   ui.coopWait = 0;
   render();
 }
+function dropCoopCopy(id) { try { localStorage.removeItem('lombard-v2-coop-' + id); } catch (e) { } }
 function netExit(silent) {
   if (NET.ch) { try { NET.sb.removeChannel(NET.ch); } catch (e) { } NET.ch = null; }
   if (NET.on) { try { localStorage.setItem('lombard-v2-coop-' + NET.shop.id, JSON.stringify(S)); } catch (e) { } }
@@ -6271,8 +6279,8 @@ async function netLeave() {
   if (!NET.shop) return; const id = NET.shop.id;
   if (!ui.confirmLeave) { ui.confirmLeave = true; render(); return; }
   ui.confirmLeave = false;
-  try { await rpc('leave_shop', { p_shop: id }); localStorage.removeItem('lombard-v2-coop-' + id); } catch (e) { toast(plErr(e), 'bad'); return; }
-  netExit(); await netLoadShops(); toast('Opuściłeś lombard'); render();
+  try { await rpc('leave_shop', { p_shop: id }); } catch (e) { toast(plErr(e), 'bad'); return; }
+  netExit(); dropCoopCopy(id); await netLoadShops(); toast('Opuściłeś lombard'); render();
 }
 async function netKick(uid) { try { await rpc('kick_member', { p_shop: NET.shop.id, p_user: uid }); NET.sheet = null; netMembers(); toast('Gracz usunięty z lombardu'); } catch (e) { toast(plErr(e), 'bad'); } }
 async function netTransfer(uid) { try { await rpc('transfer_owner', { p_shop: NET.shop.id, p_user: uid }); NET.shop.owner = uid; NET.sheet = null; netMembers(); toast('Przekazano rolę szefa', 'good'); } catch (e) { toast(plErr(e), 'bad'); } }
@@ -6410,7 +6418,7 @@ async function netFlush() {
       }
       await netPull(); // konflikt: ktoś zapisał wcześniej
     } catch (e) {
-      if (/not_member/.test(e.message || '')) { NET.busy = false; toast('Nie należysz już do tego lombardu', 'bad'); netExit(); await netLoadShops(); render(); return; }
+      if (/not_member/.test(e.message || '')) { NET.busy = false; toast('Nie należysz już do tego lombardu', 'bad'); netExit(); dropCoopCopy(shopId); await netLoadShops(); render(); return; }
       setNetStatus('off'); NET.busy = false; netFlushSoon(4000); return;
     }
   }
@@ -6862,7 +6870,7 @@ function clWanted() { try { return localStorage.getItem(CL_KEY) === '1' || local
 function clFresh(s) { return s.day <= 1 && !(s.stats && (s.stats.bought || s.stats.sold)); }
 
 async function cloudPush() {
-  if (!clOn() || CLOUD.busy || CLOUD.checkedFor !== NET.user.id) return;
+  if (!clOn() || CLOUD.busy || CLOUD.checkedFor !== NET.user.id || isCoopState(S)) return;
   CLOUD.busy = true;
   try { await rpc('save_solo', { p_state: S }); CLOUD.last = Date.now(); CLOUD.err = ''; }
   catch (e) { CLOUD.err = /save_solo|function|schema cache/i.test(e.message || '') ? 'Zapis na koncie nie jest jeszcze włączony na serwerze.' : 'Nie udało się zapisać na koncie (sprawdź internet).'; }
@@ -6875,8 +6883,14 @@ async function cloudCheck() {
   const uid = NET.user.id; CLOUD.busy = true; clFlag(true);
   let row = null;
   try { row = await rpc('load_solo'); }
-  catch (e) { CLOUD.busy = false; CLOUD.checkedFor = uid; CLOUD.err = 'Zapis na koncie nie jest jeszcze włączony na serwerze.'; return; }
-  CLOUD.busy = false; CLOUD.checkedFor = uid;
+  catch (e) { CLOUD.busy = false; if (!clOn()) return; CLOUD.checkedFor = uid; CLOUD.err = 'Zapis na koncie nie jest jeszcze włączony na serwerze.'; return; }
+  CLOUD.busy = false;
+  if (!clOn()) return; // w międzyczasie wszedłeś do ekipy – sprawdzimy po powrocie do solo
+  CLOUD.checkedFor = uid;
+  const mix = isCoopState(S);
+  if (mix && (!row || !row.state || isCoopState(row.state))) return; // nie ma czystego zapisu solo – zapyta okno soloMix
+  if (mix) { cloudApply(row.state); toast('Wczytano Twój lombard solo z konta (dzień ' + S.day + ')', 'gold'); return; }
+  if (row && row.state && isCoopState(row.state)) { await cloudPush(); return; }
   if (!row || !row.state) { await cloudPush(); toast('Postęp zapisany na Twoim koncie', 'good'); render(); return; }
   const c = row.state, same = c.day === S.day && Math.round(c.money) === Math.round(S.money) && (c.stats || {}).sold === S.stats.sold;
   if (same) { cloudSoon(1000); return; }
@@ -6884,6 +6898,7 @@ async function cloudCheck() {
   ui.cloudConflict = { day: row.day, money: row.money, at: row.updated_at, state: c }; render();
 }
 function cloudApply(state) {
+  if (NET.on) return;
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { }
   S = load() || S; if (!S.goal) newGoal(); if (!S.seen) S.seen = {}; if (!S.catDone) S.catDone = {};
   ui.summary = S.summ || null; ui.phase = S.summ ? 'closed' : S.cust && !S.cust.done ? 'talk' : 'open'; if (S.cust && S.cust.done) S.cust = null;
@@ -6915,7 +6930,19 @@ function cloudConflictHTML() {
 <div><small>Na tym telefonie</small><b>Dzień ${S.day}</b><span>${fmt(S.money)}</span><em>teraz</em><button class="btn ghost" data-a="clUseLocal">Zostaw ten</button></div></div>
 <p class="hint">Drugi zapis zostanie zastąpiony.</p></div></div>`;
 }
+/* starszy błąd gry mógł zapisać wspólny lombard jako solo: bez czystej kopii na koncie decyduje gracz */
+function soloMixHTML() {
+  return `<div class="ov"><div class="card modal cloudask"><h2>To jest lombard ekipy</h2><p class="clp">Przez błąd gry zapisał się u Ciebie jako gra solo. Jeśli nadal jesteś w ekipie, wspólny lombard czeka w zakładce Ekipa.</p>
+<div class="btns col"><button class="btn main lg" data-a="mixNew">Zacznij solo od nowa</button><button class="btn ghost" data-a="mixKeep">To moje solo, gram dalej</button></div></div></div>`;
+}
+setInterval(() => {
+  if (typeof NET === 'undefined' || ui.soloMix || NET.on || ui.coopWait || NET.loading || !S || S._shop || !S.contrib) return;
+  if (NET.user ? CLOUD.checkedFor !== NET.user.id || CLOUD.busy || (CLOUD.err && !NET.shops) : !NET.ready) return;
+  ui.soloMix = true; render();
+}, 1500);
 Object.assign(ACT, {
+  mixNew: () => { try { localStorage.setItem(SAVE_KEY + '-backup', JSON.stringify(S)); } catch (e) { } const set = S.set; S = fresh(); if (set) S.set = set; rollMarket(); newGoal(); ui.soloMix = false; ui.summary = null; ui.reveal = null; ui.phase = 'open'; ui.tab = 'lada'; ui.intro = true; save(); render(); cloudSoon(500); },
+  mixKeep: () => { ['contrib', 'hb', 'door', 'doorTook', 'votes', 'tfx', 'tday', 'tgDone', 'dvis'].forEach(k => { delete S[k]; }); ui.soloMix = false; save(); render(); cloudSoon(500); },
   clLater: () => { ui.cloudAsk = false; try { localStorage.setItem(CL_NO, String(S.day)); } catch (e) { } render(); },
   clOpen: () => { ui.settings = false; ui.cloudAsk = true; NET.err = ''; NET.form.mode = clWanted() ? 'login' : 'register'; netInit(); render(); },
   clUseCloud: () => { const c = ui.cloudConflict; if (c) { cloudApply(c.state); toast('Wczytano lombard z konta', 'gold'); } },
