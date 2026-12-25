@@ -1253,7 +1253,7 @@ button.hc.on { border-color: #e0533f; background: rgba(224, 83, 63, .25); }
 .rcpt small { color: #8a7a60; font-size: 10px; } .rcpt b { font: 700 12.5px/1.15 var(--bd, Inter, sans-serif); margin-bottom: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .rcpt span { display: flex; justify-content: space-between; gap: 6px; } .rcpt em { font-style: normal; font-weight: 700; }
 .rcpt .tot { border-top: 1px dashed #b8a888; margin-top: 2px; padding-top: 2px; }
-.rcpt .chk { color: #1f7a43; } .rcpt .chk em { color: #1f7a43; }
+.rcpt .nv, .rcpt .nv em { color: #1f7a43; } .rcpt span { align-items: baseline; }
 .rcpt.on { border-color: #e0533f; background: repeating-linear-gradient(180deg, #ffe8e2 0 17px, #f8dcd4 17px 18px); }
 .rcpt.on::after { content: 'DO KOREKTY'; align-self: flex-end; margin-top: 3px; font: 800 10px var(--hd); color: #c0392b; border: 2px solid #c0392b; padding: 0 4px; transform: rotate(-6deg); }
 .pchips { display: grid; gap: 6px; margin-top: 8px; }
@@ -4450,7 +4450,7 @@ ${r.pawn ? `<p class="note">${icon('lock')} Pożyczka pod zastaw. Wykup do ${day
 <p class="sumx">Zarobek to cena sprzedaży minus to, ile sam zapłaciłeś za te rzeczy. Towar, który jeszcze leży, nie obniża wyniku.</p>
 <div class="sumg"><div><small>W kasie</small><b>${fmt(S.money)}</b></div><div><small>Na półkach</small><b>${S.shelf.length} szt.</b></div>${S.goal ? `<div class="${S.goal.done ? 'ok' : ''}"><small>Cel dnia</small><b>${S.goal.done ? 'Wykonany' : 'Nie tym razem'}</b></div>` : ''}</div>
 ${S.money < 300 ? `<p class="note bad">Mało gotówki. Sprzedaj coś hurtownikowi albo zajrzyj do banku w laptopie.</p>` : ''}
-<button class="btn ghost" data-a="shareDay">📲 Pochwal się wynikiem</button>
+<button class="btn ghost" data-a="shareDay">Pochwal się wynikiem</button>
 ${summaryBtn(s)}</div></div>`;
   }
   if (ui.eventCard) { const e = ui.eventCard; return `<div class="ov"><div class="card modal ev ${e.bad ? 'bad' : ''}">${e.art || `<div class="evic">${icon(e.ic)}</div>`}<h2>${esc(e.t)}</h2><p>${esc(e.d)}</p><button class="btn main lg" data-a="closeEv">Rozumiem</button></div></div>`; }
@@ -8176,7 +8176,7 @@ function inspCardHTML(c) {
     if (c.stage === 'docs') {
       return `<div class="talk card inspcard">${intentHTML('tax')}<p class="note">${icon('search')}<span>Zanim urzędnik przejrzy segregator, zaznacz do korekty paragony, w których <b>„Netto + VAT" nie zgadza się z kwotą „Razem"</b> (liczby są już policzone – po prostu je porównaj). Dobrze wystawiony paragon oznaczony jako błędny też budzi podejrzenia.</span></p>
 <div class="mtime"><div class="mtbar"><i id="ibar" style="width:${c.left / c.time * 100}%"></i></div><span id="isec">${c.left.toFixed(0)} s</span></div>
-<div class="rcpts">${c.docs.map((d, i) => `<button class="rcpt ${c.sel[i] ? 'on' : ''}" data-a="inspDoc" data-v="${i}"><small>${d.nr}</small><b>${esc(d.n)}</b><span>Netto <em>${fmt(d.net)}</em></span><span>VAT 23% <em>${fmt(d.vat)}</em></span><span class="chk">Netto + VAT <em>${fmt(d.net + d.vat)}</em></span><span class="tot">Razem <em>${fmt(d.sum)}</em></span></button>`).join('')}</div></div>
+<div class="rcpts">${c.docs.map((d, i) => `<button class="rcpt ${c.sel[i] ? 'on' : ''}" data-a="inspDoc" data-v="${i}"><small>${d.nr}</small><b>${esc(d.n)}</b><span>Netto <em>${fmt(d.net)}</em></span><span>VAT 23% <em>${fmt(d.vat)}</em></span><span class="nv">Netto + VAT <em>${fmt(d.net + d.vat)}</em></span><span class="tot">Razem <em>${fmt(d.sum)}</em></span></button>`).join('')}</div></div>
 <div class="actbar"><div class="btns"><button class="btn main wide" data-a="inspDocsDone">Oddaj segregator (${c.sel.filter(Boolean).length} do korekty)</button></div></div>`;
     }
     return `<div class="talk card inspcard">${head}<div class="facts"><div><small>Możliwa kara</small><b>do ${fmt(mx)}</b></div><div><small>Ryczałt od ręki</small><b>${fmt(nice(mx * .45))}</b></div></div>
@@ -10624,11 +10624,11 @@ ${all.length > 30 ? '<p class="rvmore">Pokazano 30 najnowszych opinii.</p>' : ''
 
   /* ---------- aplikacje w laptopie ---------- */
   LAPPS.push(
-    ['mkt', 'Giełda', ['#0c3b2a', '#17895a'], '<path d="M3 19h18" stroke="#fff" stroke-width="1.6"/><path d="M4 15l4-4 3 3 5-6 4 3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="11" r="1.6" fill="#7dffb4"/>'],
+    ['mkt', 'Notowania', ['#0c3b2a', '#17895a'], '<path d="M3 19h18" stroke="#fff" stroke-width="1.6"/><path d="M4 15l4-4 3 3 5-6 4 3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="11" r="1.6" fill="#7dffb4"/>'],
     ['rev', 'Opinie', ['#c98a00', '#ffcc3a'], '<path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8 6.8 19.5l1-5.8-4.2-4.1 5.8-.8z" fill="#fff"/>'],
     ['crm', 'Klienci', ['#3a2a7a', '#7a5ad8'], '<circle cx="9" cy="9" r="3.4" fill="#fff"/><path d="M3 19c.6-3.6 3-5.4 6-5.4s5.4 1.8 6 5.4z" fill="#fff"/><circle cx="17" cy="8" r="2.6" fill="#fff" opacity=".7"/><path d="M15.5 13.2c2.6 0 4.6 1.6 5.2 4.6h-4" fill="#fff" opacity=".7"/>']
   );
-  const NAMES = { mkt: 'Giełda', rev: 'Opinie', crm: 'Klienci' };
+  const NAMES = { mkt: 'Notowania', rev: 'Opinie', crm: 'Klienci' };
   const _lw = lapWin;
   lapWin = function (app) {
     if (!NAMES[app]) return _lw.apply(this, arguments);
@@ -11326,7 +11326,7 @@ ${B.cams ? `<button class="btn main wide" data-a="biCam">📹 Obejrzyj nagranie 
       const can = S.shelf.filter(it => !listed.has(it.uid));
       body = `${mine || '<div class="wbempty">Nie masz jeszcze ogłoszeń. Wystaw coś poniżej – online dotrzesz do kolekcjonerów z całej Polski.</div>'}
 <h4 style="margin:8px 2px 0;font:700 14px var(--bd)">Wystaw z półki</h4>
-${can.length ? can.map(it => { const mv = marketVal(it) * onlineBoost(it.cat); return `<div class="wbit"><span class="art">${itemArt(it, 'wc' + it.uid)}</span><span><b>${esc(itemName(it))}</b><small>Kupione za ${fmt(it.paid)} · online ~${fmt(Math.round(mv))}${onlineBoost(it.cat) > 1 ? ' · kolekcjonerzy płacą więcej' : ''}</small></span><span class="wbprice">${[[1, 'Rynek'], [1.15, '+15%'], [1.3, '+30%']].map(([f, n]) => `<button ${f > 1 ? 'class="w2"' : ''} data-a="wbList" data-v="${it.uid}:${f}">${n} ${fmt(nice(mv * f))}</button>`).join('')}</span></div>`; }).join('') : '<div class="wbempty">Wszystko z półek jest już wystawione.</div>'}`;
+${can.length ? can.map(it => { const mv = marketVal(it) * onlineBoost(it.cat); return `<div class="wbit"><span class="art">${itemArt(it, 'wc' + it.uid)}</span><span><b>${esc(itemName(it))}</b><small>Kupione za ${fmt(it.paid)} · online ~${fmt(Math.round(mv))}${onlineBoost(it.cat) > 1 ? ' · kolekcjonerzy płacą więcej' : ''}</small></span><span class="wbprice">${[[1, 'Rynek'], [1.15, '+15%'], [1.3, '+30%']].map(([f, n]) => `<button ${f > 1 ? 'class="w2"' : ''} data-a="wbList" data-v="${it.uid}:${f}">${n}<br>${fmt(nice(mv * f))}</button>`).join('')}</span></div>`; }).join('') : '<div class="wbempty">Wszystko z półek jest już wystawione.</div>'}`;
     } else if (tab === 'orders') {
       body = w.orders.length ? w.orders.map(o => `<div class="wbit"><span class="art">${itemArt(o.it, 'wo' + o.id)}</span><span><b>${esc(itemName(o.it))}</b><small>Kupujący: ${esc(o.buyer)} · ${fmt(o.price)}</small><small>${o.st === 'pack' ? 'Czeka na wysyłkę (masz 2 dni)' : o.st === 'sent' ? 'W drodze' + (o.ins ? ' · ubezpieczona' : '') : o.st === 'done' ? 'Odebrana – pieniądze na koncie' : o.st === 'scam' ? 'Kupujący wyłudził zwrot' : 'Anulowane'}</small>${['pack', 'sent', 'done'].includes(o.st) ? `<span class="bnfst">${['Kupione', 'Wysłane', 'Przelew'].map((n, i) => `<i class="${i <= ['pack', 'sent', 'done'].indexOf(o.st) ? 'on' : ''}">${n}</i>`).join('')}</span>` : ''}</span>
 ${o.st === 'pack' ? `<span class="wbacts"><button data-a="wbShip" data-v="${o.id}:1">Wyślij z ubezp. (${fmt(SHIP + INS)})</button><button class="w2" data-a="wbShip" data-v="${o.id}:0">Bez ubezp. (${fmt(SHIP)})</button></span>` : `<span class="pr">${fmt(o.price)}</span>`}</div>`).join('') : '<div class="wbempty">Brak zamówień.</div>';
@@ -11631,7 +11631,7 @@ ${sel != null ? `<div class="rmzoom">${shotSVG(R.team[sel], R.team[sel] === R.th
 <div style="display:flex;justify-content:space-between;align-items:center"><button class="mkback" data-a="calM" data-v="${m - 1}">‹</button><h3>${MN1[(m + 12) % 12]} ${y}</h3><button class="mkback" data-a="calM" data-v="${m + 1}">›</button></div>
 <div class="gcal">${['pn', 'wt', 'śr', 'cz', 'pt', 'sb', 'nd'].map(x => `<span>${x}</span>`).join('')}${cells.join('')}</div>
 <h3>Sezony i okazje</h3><div class="calev">${up.map(({ s, a, now }) => `<div class="${now ? 'now' : ''}"><span>${s[2]}</span><span><b>${s[3]} ${now ? '· trwa teraz' : '· od ' + a.getDate() + ' ' + MN[a.getMonth()]}</b><small>${s[4]}${s[6] ? ' Klienci: ' + (s[6] > 0 ? '+' : '') + s[6] + ' dziennie.' : ''}</small></span></div>`).join('')}</div>
-<p class="sub">Sezony zmieniają popyt na kategorie (widać to też na Giełdzie). Planuj zakupy z wyprzedzeniem.</p></div>`;
+<p class="sub">Sezony zmieniają popyt na kategorie (widać to też w Notowaniach). Planuj zakupy z wyprzedzeniem.</p></div>`;
   }
   ACT.calM = v => { const y = gameDate().getFullYear(); ui.calM = ((+v % 12) + 12) % 12; sfx('tick'); render(); };
   const _lw = lapWin;
@@ -14902,13 +14902,13 @@ window.TFIX = (function () {
 
   const gauss = () => { let u = 0, w = 0; while (u === 0) u = Math.random(); while (w === 0) w = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * w); };
 
-  function pxf(v) {
+  // kurs bez waluty, twarde spacje, żeby się nie łamał
+  function pxn(v) {
     v = Math.abs(v);
-    if (v >= 1000) return Math.round(v).toLocaleString('pl-PL').replace(/,/g, ' ') + ' zł';
-    if (v >= 100) return v.toFixed(1).replace('.', ',') + ' zł';
-    if (v >= 1) return v.toFixed(2).replace('.', ',') + ' zł';
-    return v.toFixed(4).replace('.', ',') + ' zł';
+    if (v >= 1000) return fmt(v).replace('\u00A0zł', '');
+    return v.toFixed(v >= 100 ? 1 : v >= 1 ? 2 : 4).replace('.', ',');
   }
+  const pxf = v => pxn(v) + '\u00A0zł';
   function pxa(v) {
     v = Math.abs(v);
     if (v >= 100000) return (v / 1000).toFixed(0) + 'k';
@@ -14918,7 +14918,9 @@ window.TFIX = (function () {
     return v.toFixed(3).replace('.', ',');
   }
   const pct = x => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(2).replace('.', ',') + '%';
-  const plf = v => (v >= 0 ? '+' : '−') + pxf(v);
+  // kwoty z konta – pełne złote, zero bez znaku
+  const mny = v => fmt(Math.abs(v));
+  const plf = v => { const z = Math.round(v); return (z > 0 ? '+' : z < 0 ? '−' : '') + mny(z); };
   const relT = (back, tf) => { const m = TFMIN[tf] * back; if (m < 60) return '−' + m + 'm'; if (m < 1440) return '−' + (m / 60).toFixed(m % 60 ? 1 : 0).replace('.', ',') + 'h'; return '−' + Math.round(m / 1440) + 'd'; };
 
   function trInit() {
@@ -15157,10 +15159,11 @@ window.TFIX = (function () {
     g.strokeStyle = 'rgba(255,255,255,.035)'; g.lineWidth = 1;
     for (let i = n - 1; i >= 0; i -= 8) { const x = i * cw + cw / 2; g.beginPath(); g.moveTo(x, 6); g.lineTo(x, chartH + 8); g.stroke(); g.fillStyle = 'rgba(150,160,175,.5)'; g.textAlign = 'center'; g.fillText(i === n - 1 ? 'teraz' : relT(n - 1 - i, S.trade.tf), x, H - 9); }
     // poziomy + oś cen
+    const axis = [];
     for (let i = 0; i <= 4; i++) {
       const yy = 8 + chartH * i / 4, val = hi - span * i / 4;
       g.strokeStyle = 'rgba(255,255,255,.055)'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, yy); g.lineTo(plotW, yy); g.stroke();
-      g.fillStyle = 'rgba(190,198,212,.6)'; g.textAlign = 'left'; g.fillText(pxa(val), plotW + 7, yy);
+      axis.push([yy, pxa(val)]);
     }
     const style = S.trade.style;
     if (style === 'candle') {
@@ -15211,6 +15214,8 @@ window.TFIX = (function () {
     tags.sort((a, b) => a.cy - b.cy);
     for (let i = 1; i < tags.length; i++) if (tags[i].cy - tags[i - 1].cy < TH) tags[i].cy = tags[i - 1].cy + TH;
     for (let i = tags.length - 1; i > 0; i--) { if (tags[i].cy > hiY) tags[i].cy = hiY; if (tags[i - 1].cy > tags[i].cy - TH) tags[i - 1].cy = tags[i].cy - TH; }
+    g.font = '10px Inter, system-ui, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = 'rgba(190,198,212,.6)';
+    axis.forEach(([y, t]) => { if (!tags.some(k => Math.abs(k.cy - y) < 16)) g.fillText(t, plotW + 7, Math.max(y, 12)); });
     tags.forEach(t => {
       const y = t.cy; g.save();
       if (t.active) { g.shadowColor = t.col; g.shadowBlur = 10; }
@@ -15266,7 +15271,7 @@ window.TFIX = (function () {
     LASTPX[sel] = px;
     const ch = (px / (T.d0[sel] || px) - 1) * 100, ce = document.getElementById('trChg');
     if (ce) { ce.textContent = pct(ch); ce.className = 'trchg ' + (ch >= 0 ? 'up' : 'dn'); }
-    const spr = px * 0.0004; set('trBid', pxa(px - spr)); set('trAsk', pxa(px + spr));
+    const spr = px * 0.0004; set('trBid', pxn(px - spr)); set('trAsk', pxn(px + spr)); set('trAsk2', pxf(px + spr)); set('trBid2', pxf(px - spr));
     if (buf) { let lo = Infinity, hi = -Infinity; buf.forEach(c => { if (c.l < lo) lo = c.l; if (c.h > hi) hi = c.h; }); set('trHi', pxa(hi)); set('trLo', pxa(lo)); }
     ASSETS.forEach(a => {
       set('tra-' + a.s, pxf(T.px[a.s]));
@@ -15275,10 +15280,10 @@ window.TFIX = (function () {
       const sp = document.getElementById('spk-' + a.s); if (sp) { sp.setAttribute('points', sparkPath(a.s)); sp.setAttribute('stroke', c >= 0 ? UPC : DNC); }
     });
     let inv = 0, opl = 0;
-    (T.pos || []).forEach(p => { inv += p.margin; const pl = posPL(p); opl += pl; const e = document.getElementById('trpl-' + p.id); if (e) { e.textContent = plf(pl); e.className = 'ppl ' + (pl >= 0 ? 'up' : 'dn'); } const r = document.getElementById('trroi-' + p.id); if (r) { r.textContent = pct(pl / p.margin * 100); r.className = 'proi ' + (pl >= 0 ? 'up' : 'dn'); } });
-    set('trInv', pxf(inv)); const oe = document.getElementById('trOpen'); if (oe) { oe.textContent = plf(opl); oe.className = 'v ' + (opl >= 0 ? 'up' : 'dn'); }
-    const fe = document.getElementById('trFree'); if (fe) fe.textContent = pxf(S.money);
-    const eq = document.getElementById('trEq'); if (eq) eq.textContent = pxf(S.money + inv + opl);
+    (T.pos || []).forEach(p => { inv += p.margin; const pl = posPL(p); opl += pl; const e = document.getElementById('trpl-' + p.id); if (e) { e.textContent = plf(pl); e.className = 'ppl ' + (pl >= 0 ? 'up' : 'dn'); const k = e.closest('.poz'); if (k) k.className = 'poz ' + (pl >= 0 ? 'up' : 'dn'); } const r = document.getElementById('trroi-' + p.id); if (r) { r.textContent = pct(pl / p.margin * 100); r.className = 'proi ' + (pl >= 0 ? 'up' : 'dn'); } });
+    set('trInv', mny(inv)); const oe = document.getElementById('trOpen'); if (oe) { oe.textContent = plf(opl); oe.className = 'v ' + (opl >= 0 ? 'up' : 'dn'); }
+    const fe = document.getElementById('trFree'); if (fe) fe.textContent = mny(S.money);
+    const eq = document.getElementById('trEq'); if (eq) eq.textContent = mny(S.money + inv + opl);
     const fv = document.getElementById('trFgV'); if (fv) { fv.textContent = Math.round(T.fg) + ' · ' + fgLabel(T.fg); fv.style.color = fgColor(T.fg); }
     const ff = document.getElementById('trFgFill'); if (ff) { ff.style.width = Math.round(T.fg) + '%'; ff.style.background = fgColor(T.fg); }
     drawEq();
@@ -15305,7 +15310,7 @@ window.TFIX = (function () {
   function posCard(p) {
     const pl = posPL(p), badge = p.spot ? 'WŁASNOŚĆ' : (p.side > 0 ? 'LONG' : 'SHORT') + ' ' + p.lev + '×';
     return `<div class="poz ${pl >= 0 ? 'up' : 'dn'}"><div class="pz1"><span class="side ${p.spot ? 'w' : p.side > 0 ? 'l' : 's'}">${badge}</span><b>${p.s}</b><button class="pclose" data-a="trClose" data-v="${p.id}">Zamknij</button></div>
-<div class="pz2"><span>Depozyt<b>${pxf(p.margin)}</b></span><span>Wejście<b>${pxa(p.entry)}</b></span><span>SL<b>${p.sl ? pxa(p.sl) : '—'}</b></span><span>TP<b>${p.tp ? pxa(p.tp) : '—'}</b></span></div>
+<div class="pz2"><span>Depozyt<b>${mny(p.margin)}</b></span><span>Wejście<b>${pxa(p.entry)}</b></span><span>SL<b>${p.sl ? pxa(p.sl) : '—'}</b></span><span>TP<b>${p.tp ? pxa(p.tp) : '—'}</b></span></div>
 <div class="pz3"><b class="ppl ${pl >= 0 ? 'up' : 'dn'}" id="trpl-${p.id}">${plf(pl)}</b><em class="proi ${pl >= 0 ? 'up' : 'dn'}" id="trroi-${p.id}">${pct(pl / p.margin * 100)}</em></div>
 <div class="pzedit"><input id="trsl-${p.id}" inputmode="decimal" placeholder="SL" value="${p.sl ? (Math.round(p.sl * 100) / 100 + '').replace('.', ',') : ''}"><input id="trtp-${p.id}" inputmode="decimal" placeholder="TP" value="${p.tp ? (Math.round(p.tp * 100) / 100 + '').replace('.', ',') : ''}"><button data-a="trSet" data-v="${p.id}">Zapisz</button></div></div>`;
   }
@@ -15317,10 +15322,10 @@ window.TFIX = (function () {
     const limitRow = T.otype === 'limit' ? `<label class="glab">Cena zlecenia (limit)</label><div class="ginp"><input id="trLimit" inputmode="decimal" placeholder="${pxa(px)}"><span>zł</span></div>` : '';
     const btns = spot
       ? `<div class="gbtns"><button class="gbuy wide" data-a="trOpen" data-v="1"><b>💼 Kup na własność</b><small>bez dźwigni, trzymasz długoterminowo</small></button></div>`
-      : `<div class="gbtns"><button class="gbuy" data-a="trOpen" data-v="1"><b>▲ ${T.otype === 'limit' ? 'Kup (limit)' : 'Kup / Long'}</b><small>${pxa(px + spr)}</small></button><button class="gsell" data-a="trOpen" data-v="-1"><b>▼ ${T.otype === 'limit' ? 'Sprzedaj (limit)' : 'Sprzedaj / Short'}</b><small>${pxa(px - spr)}</small></button></div>`;
+      : `<div class="gbtns"><button class="gbuy" data-a="trOpen" data-v="1"><b>▲ ${T.otype === 'limit' ? 'Kup (limit)' : 'Kup / Long'}</b><small id="trAsk2">${pxf(px + spr)}</small></button><button class="gsell" data-a="trOpen" data-v="-1"><b>▼ ${T.otype === 'limit' ? 'Sprzedaj (limit)' : 'Sprzedaj / Short'}</b><small id="trBid2">${pxf(px - spr)}</small></button></div>`;
     const posList = (T.pos || []).length ? T.pos.map(posCard).join('') : '<p class="pzempty">Brak otwartych pozycji. Wybierz aktywo, kwotę i otwórz long albo short.</p>';
-    return `<div class="gport"><div><small>Wartość portfela</small><b id="trEq">${pxf(S.money + inv + opl)}</b></div></div>
-  <div class="gport3"><div><small>Wolne</small><b id="trFree">${pxf(S.money)}</b></div><div><small>W grze</small><b id="trInv">${pxf(inv)}</b></div><div><small>Otw. P/L</small><b class="v ${opl >= 0 ? 'up' : 'dn'}" id="trOpen">${plf(opl)}</b></div></div>
+    return `<div class="gport"><div><small>Wartość portfela</small><b id="trEq">${mny(S.money + inv + opl)}</b></div></div>
+  <div class="gport3"><div><small>Wolne</small><b id="trFree">${mny(S.money)}</b></div><div><small>W grze</small><b id="trInv">${mny(inv)}</b></div><div><small>Otw. P/L</small><b class="v ${opl >= 0 ? 'up' : 'dn'}" id="trOpen">${plf(opl)}</b></div></div>
   <div class="otseg">${seg}</div>
   <label class="glab">Kwota inwestycji (depozyt)</label>
   <div class="ginp"><input id="trAmt" inputmode="numeric" placeholder="np. 1000" value="${T.amt || ''}"><span>zł</span></div>
@@ -15334,7 +15339,7 @@ window.TFIX = (function () {
   }
   function panelOrders() {
     const T = S.trade;
-    const ords = (T.orders || []).length ? T.orders.map(o => `<div class="poz ${o.side > 0 ? 'up' : 'dn'}"><div class="pz1"><span class="side ${o.side > 0 ? 'l' : 's'}">${o.side > 0 ? 'LIMIT LONG' : 'LIMIT SHORT'} ${o.lev}×</span><b>${o.s}</b><button class="pclose" data-a="trCancel" data-v="${o.id}">Anuluj</button></div><div class="pz2"><span>Cena<b>${pxa(o.price)}</b></span><span>Depozyt<b>${pxf(o.margin)}</b></span><span>SL<b>${o.sl ? pxa(o.sl) : '—'}</b></span><span>TP<b>${o.tp ? pxa(o.tp) : '—'}</b></span></div></div>`).join('') : '<p class="pzempty">Brak zleceń oczekujących. W zakładce Handel wybierz typ „Limit", podaj cenę i złóż zlecenie — zrealizuje się, gdy kurs ją osiągnie.</p>';
+    const ords = (T.orders || []).length ? T.orders.map(o => `<div class="poz ${o.side > 0 ? 'up' : 'dn'}"><div class="pz1"><span class="side ${o.side > 0 ? 'l' : 's'}">${o.side > 0 ? 'LIMIT LONG' : 'LIMIT SHORT'} ${o.lev}×</span><b>${o.s}</b><button class="pclose" data-a="trCancel" data-v="${o.id}">Anuluj</button></div><div class="pz2"><span>Cena<b>${pxa(o.price)}</b></span><span>Depozyt<b>${mny(o.margin)}</b></span><span>SL<b>${o.sl ? pxa(o.sl) : '—'}</b></span><span>TP<b>${o.tp ? pxa(o.tp) : '—'}</b></span></div></div>`).join('') : '<p class="pzempty">Brak zleceń oczekujących. W zakładce Handel wybierz typ „Limit", podaj cenę i złóż zlecenie — zrealizuje się, gdy kurs ją osiągnie.</p>';
     const als = (T.alerts || []).length ? T.alerts.map(al => `<div class="alrow"><b>${al.s}</b><span>${al.dir > 0 ? '≥' : '≤'} ${pxa(al.price)}</span><button class="pclose" data-a="trAlertDel" data-v="${al.id}">Usuń</button></div>`).join('') : '<p class="pzempty">Brak alertów.</p>';
     return `<div class="pozh">Zlecenia oczekujące (limit)</div>${ords}
   <div class="pozh">Alert cenowy — ${T.sel}</div>
@@ -15381,14 +15386,14 @@ window.TFIX = (function () {
     let lo = Infinity, hi = -Infinity; const buf = BUF[T.sel]; if (buf) buf.forEach(c => { if (c.l < lo) lo = c.l; if (c.h > hi) hi = c.h; }); else { lo = hi = px; }
     const list = GRP.map(([g, nm]) => `<div class="agrp">${nm}</div>${ASSETS.filter(x => x.t === g).map(assetRow).join('')}`).join('');
     const tf = TFS.map(([k, l]) => `<button class="tfb ${T.tf === k ? 'on' : ''}" data-a="trTf" data-v="${k}">${l}</button>`).join('');
-    const styLbl = { candle: '🕯 Świece', line: '📈 Linia', area: '🏔 Obszar' }[T.style];
+    const styLbl = { candle: 'Świece', line: 'Linia', area: 'Obszar' }[T.style];
     const tabbar = `<div class="gtabs">${TABS.map(([k, l]) => `<button class="${T.panel === k ? 'on' : ''}" data-a="trTab" data-v="${k}">${l}${k === 'ach' && Object.keys(T.ach).length ? ' <u>' + Object.keys(T.ach).length + '</u>' : ''}</button>`).join('')}</div>`;
     return `<div class="gld">
 <div class="gassets"><div class="awh">Lista obserwowanych</div><div class="asrch"><svg viewBox="0 0 24 24" width="14" height="14"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="trSearch" placeholder="Szukaj aktywa…" value="${T.q || ''}" autocomplete="off"></div>${list}</div>
 <div class="gmain">
   <div class="ghead"><div class="gh1"><b class="sym">${a.s}</b><small>${a.n}</small></div>
     <div class="gh2"><b class="trpx" id="trPx">${pxf(px)}</b><em class="trchg ${ch >= 0 ? 'up' : 'dn'}" id="trChg">${pct(ch)}</em></div>
-    <div class="gh3"><span>Kup <b class="up" id="trAsk">${pxa(px + spr)}</b></span><span>Sprzedaj <b class="dn" id="trBid">${pxa(px - spr)}</b></span><span>24h max <b id="trHi">${pxa(hi)}</b></span><span>24h min <b id="trLo">${pxa(lo)}</b></span><span class="fg">Nastroje <b id="trFgV" style="color:${fgColor(T.fg)}">${Math.round(T.fg)} · ${fgLabel(T.fg)}</b><i class="fgbar"><u id="trFgFill" style="width:${Math.round(T.fg)}%;background:${fgColor(T.fg)}"></u></i></span></div>
+    <div class="gh3"><span>Kup <b class="up" id="trAsk">${pxn(px + spr)}</b></span><span>Sprzedaj <b class="dn" id="trBid">${pxn(px - spr)}</b></span><span>24h max <b id="trHi">${pxa(hi)}</b></span><span>24h min <b id="trLo">${pxa(lo)}</b></span><span class="fg">Nastroje <b id="trFgV" style="color:${fgColor(T.fg)}">${Math.round(T.fg)} · ${fgLabel(T.fg)}</b><i class="fgbar"><u id="trFgFill" style="width:${Math.round(T.fg)}%;background:${fgColor(T.fg)}"></u></i></span></div>
   </div>
   <div class="gtools"><div class="tfs">${tf}</div><button class="tglb ${T.ma ? 'on' : ''}" data-a="trMa">MA</button><button class="styb" data-a="trStyle">${styLbl}</button></div>
   <div class="gchart"><canvas id="trcv"></canvas><div class="gmak"><i style="--c:${MA1C}"></i>MA7<i style="--c:${MA2C}"></i>MA25</div></div>
@@ -15416,6 +15421,10 @@ window.TFIX = (function () {
     backfill(S.trade.sel); TC = 0;
     setTimeout(() => { drawChart(); updateTexts(); startLoop(); }, 40);
   }
+
+  /* render() podmienia płótna na puste, więc wykres rysujemy w tej samej klatce */
+  const _rn = render;
+  render = function () { const r = _rn.apply(this, arguments); if (ui.lap === 'gielda' && S.trade && S.trade.px) { try { drawChart(); drawEq(); } catch (e) { } } return r; };
 
   const _la = ACT.lapApp;
   ACT.lapApp = function (v) { const r = _la.apply(this, arguments); if (ui.lap === 'gielda') openGielda(); else { CROSS.on = false; stopLoop(); } return r; };
@@ -15451,7 +15460,7 @@ window.TFIX = (function () {
     let margin = Math.floor(readNum('trAmt') || T.amt || 0);
     if (margin < 10) { toast('Podaj kwotę inwestycji (min. 10 zł)', 'bad'); return; }
     const lev = spot ? 1 : (T.lev || 1), fee = Math.round(margin * lev * FEE);
-    if (margin + fee > S.money) { toast('Za mało wolnych środków (z prowizją ' + pxf(fee) + ')', 'bad'); return; }
+    if (margin + fee > S.money) { toast('Za mało wolnych środków (z prowizją ' + mny(fee) + ')', 'bad'); return; }
     let sl = readNum('trSL'), tp = readNum('trTP');
     if (ot === 'limit') {
       const price = readNum('trLimit'); if (!price) { toast('Podaj cenę zlecenia limit', 'bad'); return; }
@@ -15467,7 +15476,7 @@ window.TFIX = (function () {
     doOpen(sel, side, margin, lev, sl, tp, spot);
     T.amt = 0;
     try { sfx('cash'); navigator.vibrate && navigator.vibrate(15); } catch (e) { }
-    toast((spot ? sel + ' kupione na własność za ' : sel + ' ' + (side > 0 ? 'long' : 'short') + ' ' + lev + '× za ') + pxf(margin) + ' · prowizja ' + pxf(fee), 'good');
+    toast((spot ? sel + ' kupione na własność za ' : sel + ' ' + (side > 0 ? 'long' : 'short') + ' ' + lev + '× za ') + mny(margin) + ' · prowizja ' + mny(fee), 'good');
     checkAch(); try { save(); } catch (e) { } render();
   };
   ACT.trOType = v => { S.trade.otype = v; try { sfx('tick'); } catch (e) { } render(); };
@@ -15573,7 +15582,7 @@ window.TFIX = (function () {
 .gld .arow .ap{display:flex;flex-direction:column;align-items:flex-end;margin-left:auto}
 .gld .arow .ap b{font:700 11px Inter;white-space:nowrap}
 .gld .ac{font:800 10px Inter}
-.gld .up{color:#3ddc97}.gld .dn{color:#ff6a5a}
+.gld .up{color:#3ddc97;padding:0}.gld .dn{color:#ff6a5a}
 .gld .gmain{flex:1 1 auto;display:flex;flex-direction:column;min-width:0;min-height:0;gap:8px}
 .gld .ghead{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;background:linear-gradient(180deg,#131a26,#10151f);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:12px 16px}
 .gld .ghead .gh1{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
@@ -15601,7 +15610,7 @@ window.TFIX = (function () {
 .gld .tfb.on{background:rgba(255,255,255,.14);color:#fff}
 .gld .tglb{border:1px solid rgba(255,255,255,.08);background:#161d29;color:#8892a0;font:800 11px Inter;padding:7px 12px;border-radius:9px;cursor:pointer}
 .gld .tglb.on{background:rgba(255,212,94,.16);color:#ffd45e;border-color:rgba(255,212,94,.4)}
-.gld .styb{margin-left:auto;border:1px solid rgba(255,255,255,.08);background:#161d29;color:#cfd6e0;font:800 11px Inter;padding:7px 13px;border-radius:9px;cursor:pointer}
+.gld .styb{margin-left:auto;white-space:nowrap;border:1px solid rgba(255,255,255,.08);background:#161d29;color:#cfd6e0;font:800 11px Inter;padding:7px 13px;border-radius:9px;cursor:pointer}
 .gld .styb:hover,.gld .tglb:hover{filter:brightness(1.12)}
 .gld .gchart{flex:1 1 auto;min-height:160px;position:relative;background:#0a0e14;border:1px solid rgba(255,255,255,.06);border-radius:12px;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
 .gld .gchart canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
@@ -15614,7 +15623,7 @@ window.TFIX = (function () {
 .gld .gchart.evflash-dn{animation:evfd .85s ease}
 @keyframes evfu{0%{box-shadow:inset 0 0 0 2px #2bd27e,0 0 34px rgba(43,210,126,.55)}100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}}
 @keyframes evfd{0%{box-shadow:inset 0 0 0 2px #ff5f57,0 0 34px rgba(255,95,87,.55)}100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}}
-.gld .ntrack{flex:1;overflow:hidden;position:relative;height:100%}
+.gld .ntrack{-webkit-mask:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);flex:1;min-width:0;overflow:hidden;position:relative;height:100%}
 .gld .nseq{position:absolute;top:0;left:0;height:100%;display:flex;align-items:center;gap:14px;white-space:nowrap;animation:newsmarq 34s linear infinite}
 .gld .ni{font:600 11px Inter;color:#aeb6c2}
 .gld .ni b{color:#e9edf3;font-weight:800}
@@ -15627,13 +15636,14 @@ window.TFIX = (function () {
 .gld .gtabs{display:flex;gap:2px;background:#10151f;border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:3px;flex:0 0 auto}
 .gld .gtabs button{flex:1;border:0;background:transparent;color:#8892a0;font:800 10px Inter;padding:7px 2px;border-radius:7px;cursor:pointer;transition:all .12s;position:relative}
 .gld .gtabs button.on{background:linear-gradient(180deg,#1f9e74,#157a57);color:#eafff5}
-.gld .gtabs button u{font-size:8px;color:#ffd45e;text-decoration:none}
+.gld .gtabs button{white-space:nowrap}
+.gld .gtabs button u{position:absolute;top:1px;right:3px;font-size:8px;color:#ffd45e;text-decoration:none}
 .gld .otseg{display:flex;gap:3px;background:#10151f;border:1px solid rgba(255,255,255,.06);border-radius:9px;padding:3px}
 .gld .otseg button{flex:1;border:0;background:transparent;color:#8892a0;font:800 10.5px Inter;padding:7px 2px;border-radius:6px;cursor:pointer}
 .gld .otseg button.on{background:rgba(255,255,255,.12);color:#fff}
 .gld .gbuy.wide{flex:1}
 .gld .alform{display:flex;gap:6px;align-items:stretch}
-.gld .alform .ginp{flex:1}
+.gld .alform .ginp{flex:1;min-width:0}
 .gld .gqbtn{border:0;background:#2a3444;color:#eafff5;font:800 11px Inter;padding:0 14px;border-radius:9px;cursor:pointer}
 .gld .gqbtn:hover{background:#34506a}
 .gld .alrow{display:flex;align-items:center;gap:8px;background:#10151f;border:1px solid rgba(255,255,255,.06);border-radius:9px;padding:8px 10px;margin-bottom:5px}
@@ -15656,6 +15666,8 @@ window.TFIX = (function () {
 .gld .acrow.on{opacity:1;border-color:rgba(255,212,94,.35);background:linear-gradient(90deg,rgba(255,212,94,.1),rgba(255,212,94,.01))}
 .gld .acico{font-size:20px}
 .gld .acrow .actx{display:flex;flex-direction:column}.gld .acrow .actx b{font:800 12px Inter}.gld .acrow .actx small{color:#8892a0;font-size:10px}
+.gld .gport>div{display:flex;flex-direction:column;gap:3px}
+.gld .gport3>div{min-width:0}
 .gld .gport{background:linear-gradient(180deg,#14202e,#10151f);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:11px 13px;display:flex;flex-direction:column;gap:2px}
 .gld .gport small{color:#6b7686;font-size:9.5px;letter-spacing:.3px;text-transform:uppercase}
 .gld .gport>div>b{font:800 20px Inter}
@@ -15694,6 +15706,7 @@ window.TFIX = (function () {
 .gld .pozh{font:800 9.5px Inter;letter-spacing:.4px;text-transform:uppercase;color:#6b7686;margin:6px 0 4px}
 .gld .pzempty{color:#7e8795;font-size:11px;line-height:1.45;background:#10151f;border:1px dashed rgba(255,255,255,.1);padding:11px;border-radius:10px}
 .gld .poz{background:#10151f;border:1px solid rgba(255,255,255,.06);border-left:3px solid #2bd27e;border-radius:10px;padding:9px;margin-bottom:7px}
+.gld .poz.up,.gld .poz.dn{color:#e9edf3}
 .gld .poz.dn{border-left-color:#ff6a5a}
 .gld .poz .pz1{display:flex;align-items:center;gap:7px}
 .gld .poz .pz1 b{font:800 13px Inter}
@@ -15715,11 +15728,47 @@ window.TFIX = (function () {
 .gld .ppl{font:800 17px Inter}
 .gld .proi{font:800 11px Inter}
 .gld .ghint{color:#5c6474;font-size:9.5px;line-height:1.45;margin:5px 2px 2px}
-@media (max-width:880px){.gld{flex-direction:column;overflow-y:auto;overflow-x:hidden}.gld .gassets{width:auto;flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:220px}.gld .awh,.gld .agrp,.gld .asrch,.gld .asnone{grid-column:1/-1}.gld .arow{min-width:0}.gld .arow .as{width:auto;flex:1;min-width:0}.gld .arow .spk{display:none}.gld .arow .ap{min-width:0}.gld .arow .ap b{font-size:10px}.gld .gpanel{width:auto;flex:none}.gld .gpbody{overflow-x:hidden}.gld .gchart{min-height:220px}.gld .gh3{width:100%;justify-content:flex-start;gap:12px}}
+@media (max-width:880px){.gld{flex-direction:column;overflow-y:auto;overflow-x:hidden}.gld .gassets{width:auto;flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:220px}.gld .awh,.gld .agrp,.gld .asrch,.gld .asnone{grid-column:1/-1}.gld .arow{min-width:0}.gld .arow .as{width:auto;flex:1;min-width:0}.gld .arow .spk{display:none}.gld .arow .ap{min-width:0}.gld .arow .ap b{font-size:10px}.gld .gpanel{width:auto;flex:none}.gld .gchart{min-height:220px}.gld .gh3{width:100%;margin:0;display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:10px 8px}.gld .gh3 span{text-align:left}.gld .gh3 .fg{grid-column:1/-1}.gld .ghead{padding:12px;gap:10px}.gld .gpanel,.gld .gpbody{overflow:visible;padding-right:0}.gld .tfs{flex:1}.gld .tfb{flex:1;padding:8px 0}.gld .tglb,.gld .styb{padding:10px 12px;margin:0}}
 `;
   try { const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st); } catch (e) { }
 })();
 </script>
 
+<style>
+/* wyrównania układu */
+.lwin-h > b { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.lwin-h .lico.sm { margin: 0; }
+.lwin-h .lback { min-height: 30px; }
+.sfstats > div, .prfx > div { display: flex; flex-direction: column; }
+.sfstats b, .prfx em { margin-top: auto; }
+.tpay.big b { margin-top: auto; }
+.up.br .upf { flex-wrap: wrap; } .up.br .upf .fx { flex: 1; min-width: 0; } .up.br .upf .pips { flex: 1 0 100%; }
+.wxrow { gap: 4px; } .wxrow div { padding: 10px 1px; } .wxrow small { font-size: 10px; letter-spacing: -.2px; white-space: nowrap; }
+.cvapp .llock p { color: #9aa7b4; }
+.card.receipt .btn.ghost { width: 100%; color: var(--ink); background: rgba(70, 48, 18, .07); border: 1px solid rgba(70, 48, 18, .35); box-shadow: none; margin-bottom: 8px; }
+.wbit .wbprice { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } .wbit .wbprice button { padding: 7px 4px; line-height: 1.3; }
+.fastchip { min-height: 32px; }
+@media (max-width: 880px) { .gld .gqp button { padding: 9px 0; } }
+.gld .gpbody { min-height: 0; } .gld .gpbody > * { flex: none; }
+.gld .gtools { flex-wrap: wrap; flex: none; }
+.gld .ghead { flex: none; }
+.gld .gpbody { padding-right: 0; scrollbar-width: none; } .gld .gpbody::-webkit-scrollbar { display: none; }
+.gld .gport3 > div { flex: 1 1 auto; } .gld .gport3 > div:first-child { padding-left: 4px; }
+.gld .gbuy b, .gld .gsell b { font-size: 12px; white-space: nowrap; }
+/* giełda na komputerze: laptop bez klawiatury, za to z dużym ekranem */
+@media (min-width: 881px) {
+  .lap:has(.gldwin) { width: min(96vw, 1500px, calc((100vh - 60px) * 1.6)); }
+  .lap:has(.gldwin) .ldeck, .lap:has(.gldwin) .lfoot, .lap:has(.gldwin) .lhinge { display: none; }
+}
+/* pasek pod sceną trzyma te same krawędzie co scena */
+@media (min-width: 980px) { .dcenter:has(> .scene) > .dstrip { width: min(100%, max(620px, calc((100vh - var(--hudh) - var(--gap) * 3 - var(--strip)) * var(--ar)))); } }
+.centry .rar { margin-bottom: 4px; }
+.idle.card { grid-auto-flow: row dense; }
+.stfhead { margin-bottom: 10px; }
+.inspcard .note { text-align: left; align-items: flex-start; } .inspcard .note .ic { flex: none; margin-top: 2px; }
+.aurivals .aurv { align-items: flex-start; } .aurivals .aurv small { line-height: 1.25; display: block; }
+.card + p.hint.left { margin-top: 12px; }
+@media (max-width: 370px) { .lap .bkcard code { font-size: 11px; } .wbtabs { gap: 3px; padding: 8px 6px; } .wbtabs button { padding: 8px 9px; font-size: 12px; } }
+</style>
 <script>bootEnd();</script>
 </body></html>
