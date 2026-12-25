@@ -14871,18 +14871,58 @@ window.TFIX = (function () {
     { s: 'SOL', n: 'Solana', t: 'c', p: 720, v: .066 },
     { s: 'XRP', n: 'Ripple', t: 'c', p: 9.4, v: .058 },
     { s: 'DOGE', n: 'Dogecoin', t: 'c', p: 1.35, v: .085 },
+    { s: 'BNB', n: 'BNB', t: 'c', p: 2500, v: 0.045 },
+    { s: 'ADA', n: 'Cardano', t: 'c', p: 2.4, v: 0.062 },
+    { s: 'AVAX', n: 'Avalanche', t: 'c', p: 82, v: 0.068 },
+    { s: 'LINK', n: 'Chainlink', t: 'c', p: 58, v: 0.06 },
+    { s: 'DOT', n: 'Polkadot', t: 'c', p: 14.5, v: 0.062 },
+    { s: 'TRX', n: 'Tron', t: 'c', p: 1.15, v: 0.044 },
+    { s: 'XMR', n: 'Monero', t: 'c', p: 1150, v: 0.046 },
     { s: 'AAPL', n: 'Apple', t: 's', p: 980, v: .020 },
     { s: 'TSLA', n: 'Tesla', t: 's', p: 1450, v: .040 },
     { s: 'NVDA', n: 'NVIDIA', t: 's', p: 720, v: .036 },
     { s: 'MSFT', n: 'Microsoft', t: 's', p: 1890, v: .018 },
+    { s: 'AMZN', n: 'Amazon', t: 's', p: 840, v: 0.024 },
+    { s: 'GOOGL', n: 'Alphabet', t: 's', p: 760, v: 0.021 },
+    { s: 'META', n: 'Meta', t: 's', p: 2550, v: 0.027 },
+    { s: 'NFLX', n: 'Netflix', t: 's', p: 430, v: 0.028 },
+    { s: 'AMD', n: 'AMD', t: 's', p: 610, v: 0.038 },
+    { s: 'INTC', n: 'Intel', t: 's', p: 135, v: 0.034 },
+    { s: 'KO', n: 'Coca-Cola', t: 's', p: 255, v: 0.01 },
+    { s: 'MCD', n: 'McDonald’s', t: 's', p: 1120, v: 0.011 },
+    { s: 'DIS', n: 'Disney', t: 's', p: 410, v: 0.019 },
+    { s: 'NKE', n: 'Nike', t: 's', p: 250, v: 0.022 },
     { s: 'CDR', n: 'CD Projekt', t: 's', p: 245, v: .032 },
     { s: 'PKN', n: 'Orlen', t: 's', p: 68, v: .024 },
+    { s: 'PKO', n: 'PKO BP', t: 's', p: 82, v: 0.021 },
+    { s: 'PZU', n: 'PZU', t: 's', p: 64, v: 0.017 },
+    { s: 'KGH', n: 'KGHM', t: 's', p: 185, v: 0.031 },
+    { s: 'ALE', n: 'Allegro', t: 's', p: 34, v: 0.029 },
+    { s: 'DNP', n: 'Dino', t: 's', p: 44, v: 0.024 },
+    { s: 'LPP', n: 'LPP', t: 's', p: 17200, v: 0.026 },
+    { s: 'XTB', n: 'XTB', t: 's', p: 72, v: 0.033 },
     { s: 'WIG20', n: 'WIG20', t: 'i', p: 2450, v: .013 },
     { s: 'SPX', n: 'S&P 500', t: 'i', p: 24800, v: .010 },
-    { s: 'NDX', n: 'NASDAQ 100', t: 'i', p: 86000, v: .012 }
+    { s: 'NDX', n: 'NASDAQ 100', t: 'i', p: 86000, v: .012 },
+    { s: 'DJI', n: 'Dow Jones', t: 'i', p: 168000, v: 0.009 },
+    { s: 'DAX', n: 'DAX', t: 'i', p: 101000, v: 0.011 },
+    { s: 'FTSE', n: 'FTSE 100', t: 'i', p: 46000, v: 0.008 },
+    { s: 'NKX', n: 'Nikkei 225', t: 'i', p: 1180, v: 0.013 },
+    { s: 'XAU', n: 'Złoto (uncja)', t: 'm', p: 15200, v: 0.01 },
+    { s: 'XAG', n: 'Srebro (uncja)', t: 'm', p: 185, v: 0.02 },
+    { s: 'OIL', n: 'Ropa Brent', t: 'm', p: 240, v: 0.024 },
+    { s: 'GAS', n: 'Gaz ziemny', t: 'm', p: 13.5, v: 0.045 },
+    { s: 'CU', n: 'Miedź (funt)', t: 'm', p: 18.5, v: 0.016 },
+    { s: 'CAFE', n: 'Kawa (funt)', t: 'm', p: 12.8, v: 0.022 },
+    { s: 'USD', n: 'Dolar', t: 'f', p: 3.65, v: 0.006 },
+    { s: 'EUR', n: 'Euro', t: 'f', p: 4.25, v: 0.004 },
+    { s: 'GBP', n: 'Funt', t: 'f', p: 4.9, v: 0.006 },
+    { s: 'CHF', n: 'Frank', t: 'f', p: 4.55, v: 0.005 },
+    { s: 'JPY', n: 'Jen (100 szt.)', t: 'f', p: 2.35, v: 0.007 }
   ];
   const AMAP = {}; ASSETS.forEach(a => AMAP[a.s] = a);
-  const GRP = [['c', 'Kryptowaluty'], ['s', 'Akcje'], ['i', 'Indeksy']];
+  const GRP = [['c', 'Kryptowaluty'], ['s', 'Akcje'], ['i', 'Indeksy'], ['m', 'Surowce'], ['f', 'Waluty']];
+  const GSH = { c: 'Krypto', s: 'Akcje', i: 'Indeksy', m: 'Surowce', f: 'Waluty' };
   const TFS = [['1m', '1m'], ['5m', '5m'], ['15m', '15m'], ['1h', '1h'], ['1D', '1D']];
   const TFV = { '1m': .45, '5m': 1, '15m': 1.7, '1h': 2.8, '1D': 4.6 };
   const TFMIN = { '1m': 1, '5m': 5, '15m': 15, '1h': 60, '1D': 1440 };
@@ -14895,7 +14935,7 @@ window.TFIX = (function () {
   const CROSS = { x: 0, y: 0, on: false, raf: 0 };
   let TMR = 0, TC = 0, SILENT = false, GEO = null, DRAG = null;
   // silnik rynku: czynniki korelacji grup + aktywne wydarzenia
-  const MF = { c: 0, s: 0, i: 0 };
+  const MF = { c: 0, s: 0, i: 0, m: 0, f: 0 };
   const EVENTS = [];
   const FEE = 0.001;        // prowizja 0,1% od wartości pozycji
   const FUND = 0.0004;      // dzienny koszt dźwigni (funding)
@@ -14906,10 +14946,11 @@ window.TFIX = (function () {
   function pxn(v) {
     v = Math.abs(v);
     if (v >= 1000) return fmt(v).replace('\u00A0zł', '');
-    return v.toFixed(v >= 100 ? 1 : v >= 1 ? 2 : 4).replace('.', ',');
+    return v.toFixed(v >= 100 ? 1 : v >= 10 ? 2 : v >= 1 ? 3 : 4).replace('.', ',');
   }
   const pxf = v => pxn(v) + '\u00A0zł';
   function pxa(v) {
+    if (Math.abs(v) < 10 && Math.abs(v) >= 1) return v.toFixed(2).replace('.', ',');
     v = Math.abs(v);
     if (v >= 100000) return (v / 1000).toFixed(0) + 'k';
     if (v >= 1000) return (v / 1000).toFixed(1).replace('.', ',') + 'k';
@@ -14978,15 +15019,15 @@ window.TFIX = (function () {
   }
 
   // --- wydarzenia rynkowe ---
-  function eventShock(sym) { let s = 0; for (const e of EVENTS) if (e.syms.indexOf(sym) >= 0) s += e.per; return s; }
+  function eventShock(sym) { let s = 0; const t = AMAP[sym].t, k = t === 'f' ? .15 : t === 'm' ? .5 : 1; for (const e of EVENTS) if (e.syms.indexOf(sym) >= 0) s += e.per * (e.syms.length === 1 && e.k ? 1 : k); return s; }
   function pushNews(h) { const T = S.trade; T.news.unshift({ h, t: Date.now() }); if (T.news.length > 7) T.news.pop(); }
   function fireEvent() {
     const T = S.trade, r = Math.random();
     let ev, tone = 'good', head;
     if (r < 0.34) {                       // pojedyncze aktywo – wyniki/news
-      const a = ASSETS[Math.floor(Math.random() * ASSETS.length)], up = Math.random() < 0.5, mag = (0.04 + Math.random() * 0.11) * (up ? 1 : -1);
+      const a = ASSETS[Math.floor(Math.random() * ASSETS.length)], up = Math.random() < 0.5, mag = (0.04 + Math.random() * 0.11) * (up ? 1 : -1) * (a.t === 'f' ? .15 : a.t === 'm' ? .5 : 1);
       const stk = a.t === 's', txt = stk ? (up ? 'wyniki powyżej oczekiwań' : 'rozczarowujące wyniki') : (up ? 'fala zakupów' : 'fala wyprzedaży');
-      ev = { syms: [a.s], per: mag / 4, left: 4 }; head = (up ? '🚀 ' : '🔻 ') + a.s + ' · ' + txt + ' ' + pct(mag * 100); tone = up ? 'good' : 'bad';
+      ev = { syms: [a.s], per: mag / 4, left: 4, k: 1 }; head = (up ? '🚀 ' : '🔻 ') + a.s + ' · ' + txt + ' ' + pct(mag * 100); tone = up ? 'good' : 'bad';
     } else if (r < 0.60) {                 // sektor krypto
       const up = Math.random() < 0.5, mag = (0.05 + Math.random() * 0.12) * (up ? 1 : -1), syms = ASSETS.filter(a => a.t === 'c').map(a => a.s);
       ev = { syms, per: mag / 4, left: 4 }; head = (up ? '🟢 KRYPTO' : '🔴 KRYPTO') + ' · ' + (up ? 'hossa na rynku krypto' : 'przecena krypto') + ' ' + pct(mag * 100); tone = up ? 'good' : 'bad';
@@ -15012,13 +15053,15 @@ window.TFIX = (function () {
   // jeden krok rynku (scale = mnożnik zmienności)
   function stepMarket(scale) {
     const T = S.trade;
-    MF.c += gauss() * 0.0024 - MF.c * 0.05; MF.s += gauss() * 0.0013 - MF.s * 0.05; MF.i += gauss() * 0.0009 - MF.i * 0.05;
+    MF.c += gauss() * 0.0024 - MF.c * 0.05; MF.s += gauss() * 0.0013 - MF.s * 0.05; MF.i += gauss() * 0.0009 - MF.i * 0.05; MF.m += gauss() * 0.0009 - MF.m * 0.05; MF.f += gauss() * 0.0004 - MF.f * 0.05;
     for (let i = EVENTS.length - 1; i >= 0; i--) { if (--EVENTS[i].left <= 0) EVENTS.splice(i, 1); }
     let mom = 0;
     ASSETS.forEach(a => {
       const m = T.mk[a.s]; m.tr += gauss() * 0.0006 - m.tr * 0.02; if (m.tr > 0.004) m.tr = 0.004; if (m.tr < -0.004) m.tr = -0.004;
-      const corr = a.t === 'c' ? MF.c : a.t === 's' ? MF.s * 0.85 : MF.i * 0.7;
-      const ret = m.tr + corr + gauss() * a.v * scale * 0.5 + eventShock(a.s);
+      const corr = a.t === 'c' ? MF.c : a.t === 's' ? MF.s * 0.85 : a.t === 'i' ? MF.i * 0.7 : MF[a.t];
+      const k = a.t === 'f' ? .22 : a.t === 'm' ? .6 : 1;   // waluty i surowce mają spokojniejszy trend
+      const pull = a.t === 'f' ? .03 : a.t === 'm' ? .008 : 0;   // waluty i surowce wracają w okolice kursu bazowego
+      const ret = m.tr * k + corr + pull * Math.log(a.p / T.px[a.s]) + gauss() * a.v * scale * 0.5 + eventShock(a.s);
       T.px[a.s] *= Math.exp(ret); if (T.px[a.s] < a.p * 0.04) T.px[a.s] = a.p * 0.04;
       mom += m.tr + corr;
     });
@@ -15123,7 +15166,7 @@ window.TFIX = (function () {
     trInit();
     const T = S.trade;
     if (Math.random() < 0.05) fireEvent();            // od czasu do czasu coś się dzieje
-    else if (S.money > 150000 && Math.random() < 0.015) { const a = ASSETS[Math.floor(Math.random() * ASSETS.length)], up = Math.random() < 0.55, mag = (0.05 + Math.random() * 0.08) * (up ? 1 : -1); EVENTS.push({ syms: [a.s], per: mag / 4, left: 4 }); pushNews('💰 Plotka o Twoim bogactwie rozgrzewa ' + a.s + ' ' + pct(mag * 100)); if (!SILENT) { try { toast('💰 Twoje pieniądze ruszyły rynkiem: ' + a.s, up ? 'good' : 'bad'); } catch (e) { } } }
+    else if (S.money > 150000 && Math.random() < 0.015) { const a = ASSETS[Math.floor(Math.random() * ASSETS.length)], up = Math.random() < 0.55, mag = (0.05 + Math.random() * 0.08) * (up ? 1 : -1) * (a.t === 'f' ? .15 : a.t === 'm' ? .5 : 1); EVENTS.push({ syms: [a.s], per: mag / 4, left: 4, k: 1 }); pushNews('💰 Plotka o Twoim bogactwie rozgrzewa ' + a.s + ' ' + pct(mag * 100)); if (!SILENT) { try { toast('💰 Twoje pieniądze ruszyły rynkiem: ' + a.s, up ? 'good' : 'bad'); } catch (e) { } } }
     stepMarket(TFV[T.tf]);
     ASSETS.forEach(a => { const sp = SPARK[a.s]; if (sp) { sp.push(T.px[a.s]); if (sp.length > SPK) sp.shift(); } });
     const sel = T.sel; let buf = BUF[sel]; if (!buf) { backfill(sel); buf = BUF[sel]; }
@@ -15384,12 +15427,12 @@ window.TFIX = (function () {
     trInit();
     const T = S.trade, a = AMAP[T.sel], px = T.px[T.sel], ch = (px / (T.d0[T.sel] || px) - 1) * 100, spr = px * 0.0004;
     let lo = Infinity, hi = -Infinity; const buf = BUF[T.sel]; if (buf) buf.forEach(c => { if (c.l < lo) lo = c.l; if (c.h > hi) hi = c.h; }); else { lo = hi = px; }
-    const list = GRP.map(([g, nm]) => `<div class="agrp">${nm}</div>${ASSETS.filter(x => x.t === g).map(assetRow).join('')}`).join('');
+    const list = GRP.filter(([g]) => T.q || !T.grp || T.grp === g).map(([g, nm]) => `<div class="agrp">${nm}</div>${ASSETS.filter(x => x.t === g).map(assetRow).join('')}`).join('');
     const tf = TFS.map(([k, l]) => `<button class="tfb ${T.tf === k ? 'on' : ''}" data-a="trTf" data-v="${k}">${l}</button>`).join('');
     const styLbl = { candle: 'Świece', line: 'Linia', area: 'Obszar' }[T.style];
     const tabbar = `<div class="gtabs">${TABS.map(([k, l]) => `<button class="${T.panel === k ? 'on' : ''}" data-a="trTab" data-v="${k}">${l}${k === 'ach' && Object.keys(T.ach).length ? ' <u>' + Object.keys(T.ach).length + '</u>' : ''}</button>`).join('')}</div>`;
     return `<div class="gld">
-<div class="gassets"><div class="awh">Lista obserwowanych</div><div class="asrch"><svg viewBox="0 0 24 24" width="14" height="14"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="trSearch" placeholder="Szukaj aktywa…" value="${T.q || ''}" autocomplete="off"></div>${list}</div>
+<div class="gassets"><div class="awh">Lista obserwowanych</div><div class="asrch"><svg viewBox="0 0 24 24" width="14" height="14"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="trSearch" placeholder="Szukaj aktywa…" value="${T.q || ''}" autocomplete="off"></div><div class="agf">${[['', 'Wszystko']].concat(GRP.map(([g]) => [g, GSH[g]])).map(([g, n]) => `<button class="${(T.grp || '') === g ? 'on' : ''}" data-a="trGrp" data-v="${g}">${n}</button>`).join('')}</div>${list}</div>
 <div class="gmain">
   <div class="ghead"><div class="gh1"><b class="sym">${a.s}</b><small>${a.n}</small></div>
     <div class="gh2"><b class="trpx" id="trPx">${pxf(px)}</b><em class="trchg ${ch >= 0 ? 'up' : 'dn'}" id="trChg">${pct(ch)}</em></div>
@@ -15435,6 +15478,7 @@ window.TFIX = (function () {
   function setInp(id, val) { const e = document.getElementById(id); if (e) { e.value = (Math.round(val * 100) / 100).toString().replace('.', ','); } }
 
   ACT.trSel = v => { if (!AMAP[v]) return; S.trade.sel = v; TC = 0; backfill(v); try { sfx('tick'); } catch (e) { } render(); };
+  ACT.trGrp = v => { S.trade.grp = v; S.trade.q = ''; try { sfx('tick'); } catch (e) { } render(); const b = document.querySelector('.gld .gassets'); if (b) b.scrollTop = 0; };
   ACT.trTf = v => { if (!TFV[v]) return; S.trade.tf = v; backfill(S.trade.sel); try { sfx('tick'); } catch (e) { } render(); };
   ACT.trStyle = () => { const i = STYLES.indexOf(S.trade.style); S.trade.style = STYLES[(i + 1) % STYLES.length]; try { sfx('tick'); } catch (e) { } render(); };
   ACT.trMa = () => { S.trade.ma = !S.trade.ma; try { sfx('tick'); } catch (e) { } render(); };
@@ -15554,7 +15598,7 @@ window.TFIX = (function () {
     if (!anyVis && !none) { const d = document.createElement('div'); d.className = 'asnone'; d.textContent = 'Brak wyników'; box.appendChild(d); }
     else if (anyVis && none) none.remove();
   }
-  document.addEventListener('input', e => { if (e.target && e.target.id === 'trSearch') { if (S.trade) S.trade.q = e.target.value || ''; applyFilter(); } });
+  document.addEventListener('input', e => { if (e.target && e.target.id === 'trSearch') { if (!S.trade) return; const w = !!S.trade.q; S.trade.q = e.target.value || ''; if (S.trade.grp && w !== !!S.trade.q) render(); applyFilter(); } });
 
   const CSS = `
 .gldwin{max-width:none !important;width:100% !important;height:100% !important;margin:0 !important;display:flex;flex-direction:column}
@@ -15734,6 +15778,169 @@ window.TFIX = (function () {
 })();
 </script>
 
+<!--NOWE-->
+<script>
+/* ===== Nowe rzeczy w lombardzie: każda z własnym rysunkiem ===== */
+(function () {
+  const add = {
+    moto: [
+      ['Camping „Relaks”', 'Przyczepa kempingowa retro', 14500, 3, 'Firanki oryginalne. W środku pachnie wakacjami z 1974.'],
+      ['Wojsko', 'Kanister metalowy 20 l', 90, 0, 'Bez rdzy w środku, z oryginalną zakrętką.'],
+      ['Złomowisko', 'Reflektor okrągły chromowany', 160, 1, 'Pasuje do połowy aut sprzed 1980 roku.'],
+      ['Urząd', 'Czarna tablica rejestracyjna', 220, 2, 'Kolekcjonerzy polują na takie numery.'],
+      ['Kuźnia', 'Felga aluminiowa 18 cali', 420, 1, 'Jedna sztuka, za to prosta.']
+    ],
+    toys: [
+      ['Blaszak', 'Robot nakręcany z blachy', 1900, 3, 'Po nakręceniu idzie i iskrzy oczami.'],
+      ['Stolarnia', 'Koń na biegunach', 520, 2, 'Trzy pokolenia go ujeżdżały.'],
+      ['Odpust', 'Bączek blaszany', 85, 0, 'Buczy jak dawniej.'],
+      ['Podwórko', 'Latawiec w pasy', 40, 0, 'Ogon doszyty przez babcię.'],
+      ['Kawiarnia', 'Domino w drewnianym pudełku', 70, 0, 'Komplet 28 kostek, policzone.'],
+      ['Stolarnia', 'Pociąg drewniany', 130, 1, 'Lokomotywa i dwa wagoniki.']
+    ],
+    oddities: [
+      ['Kapitan w stanie spoczynku', 'Statek w butelce', 480, 1, 'Nikt nie wie, jak tam wszedł.'],
+      ['Wenecja', 'Maska karnawałowa', 950, 2, 'Złocenia i pióra. Pasuje na każdego.'],
+      ['Jura', 'Amonit wypolerowany', 1300, 2, 'Ma 160 milionów lat i świetny połysk.'],
+      ['Sudety', 'Geoda z ametystem', 2100, 3, 'Z zewnątrz kamień, w środku skarb.'],
+      ['Pirat (rzekomo)', 'Luneta mosiężna', 1700, 2, 'Rozsuwana, soczewki całe.'],
+      ['Alchemik', 'Mikstura w szklanej kolbie', 340, 1, 'Świeci. Lepiej nie próbować.']
+    ],
+    home: [
+      ['Włochy', 'Kawiarka aluminiowa', 95, 0, 'Bulgocze co rano od dwudziestu lat.'],
+      ['Babcia', 'Młynek do kawy z korbką', 180, 1, 'Mieli powoli, ale z charakterem.'],
+      ['Gospodarstwo', 'Waga kuchenna ze wskazówką', 140, 0, 'Pokazuje pół kilo więcej, gdy patrzysz.'],
+      ['Bez marki', 'Gofrownica', 110, 0, 'Gofry w kratkę, jak nad morzem.'],
+      ['Bez marki', 'Lampa stojąca z abażurem', 260, 1, 'Ciepłe światło do czytania.']
+    ],
+    acc: [
+      ['Bez marki', 'Lampa pierścieniowa do nagrywania', 130, 0, 'Twarz świeci się jak u influencera.'],
+      ['Bez marki', 'Tablet graficzny z rysikiem', 380, 1, 'Rysik z zapasowymi końcówkami.'],
+      ['Bez marki', 'Pilot uniwersalny', 25, 0, 'Do wszystkiego oprócz Twojego telewizora.'],
+      ['Szkoła', 'Kalkulator naukowy', 90, 0, 'Zdał już trzy matury.']
+    ],
+    porcelain: [
+      ['Anglia', 'Czajniczek w róże', 640, 2, 'Pokrywka oryginalna, dzióbek cały.'],
+      ['Delft', 'Talerz z wiatrakiem', 780, 2, 'Ręcznie malowany kobaltem.'],
+      ['Odpust', 'Świnka skarbonka', 45, 0, 'Coś w niej brzęczy.'],
+      ['Saksonia', 'Filiżanka ze złotym brzegiem', 520, 1, 'Ze spodkiem, bez wyszczerbień.']
+    ],
+    figurines: [
+      ['Indie', 'Słoń z hebanu', 690, 2, 'Trąba do góry, czyli na szczęście.'],
+      ['Azja', 'Kot szczęścia z machającą łapką', 75, 0, 'Macha nawet bez baterii. Dziwne.'],
+      ['Rzym (kopia)', 'Popiersie z marmuru', 2400, 3, 'Nos sklejany, spojrzenie surowe.']
+    ],
+    antiques: [
+      ['Schwarzwald', 'Zegar z kukułką', 1600, 2, 'Kukułka spóźnia się o dwie minuty.'],
+      ['Apteka', 'Waga szalkowa mosiężna', 890, 2, 'Z kompletem odważników.'],
+      ['Kancelaria', 'Kałamarz z gęsim piórem', 430, 1, 'Atrament dawno wysechł.'],
+      ['Pałac', 'Lustro w złoconej ramie', 5200, 3, 'Hrabina podobno wciąż w nim bywa.'],
+      ['Ratusz', 'Klucz do bram miasta', 3100, 4, 'Bramy już nie ma, klucz został.']
+    ],
+    sport: [
+      ['Bez marki', 'Łyżwy figurowe białe', 210, 1, 'Świeżo naostrzone.'],
+      ['Pub „Pod Strzałką”', 'Tarcza do darta', 120, 0, 'Środek prawie nietknięty.'],
+      ['Klub', 'Puchar mistrzów osiedla', 260, 1, 'Grawer: „Turniej 1996, I miejsce”.'],
+      ['Kręgielnia', 'Kula do kręgli', 190, 1, 'Waży tyle, co wyrzuty sumienia.']
+    ],
+    instruments: [
+      ['Nashville', 'Banjo pięciostrunowe', 1250, 2, 'Naciąg nowy, brzmienie stare.'],
+      ['Filharmonia', 'Harfa koncertowa', 46000, 4, 'Transport po stronie kupującego.'],
+      ['Kuba', 'Bongosy', 290, 1, 'Para, skóra naturalna.'],
+      ['Przedszkole', 'Cymbałki kolorowe', 55, 0, 'Dwie pałeczki w komplecie.']
+    ],
+    vintage: [
+      ['Lata 70.', 'Lampa lawa', 230, 1, 'Rozgrzewa się godzinę, hipnotyzuje pięć.'],
+      ['Ruhla', 'Budzik z dzwonkami', 95, 0, 'Budzi całą klatkę schodową.'],
+      ['Pralnia', 'Żelazko na duszę', 310, 1, 'Ciężkie, z drewnianą rączką.']
+    ]
+  };
+  Object.entries(add).forEach(([k, arr]) => {
+    ITEMS_RAW[k] = (ITEMS_RAW[k] || []).concat(arr);
+    arr.forEach(r => { const i = CAT_ITEMS[k].length, m = { id: k + i, cat: k, idx: i, brand: r[0], model: r[1], base: r[2], rar: r[3], note: r[4] }; MODELS[m.id] = m; CAT_ITEMS[k].push(m); });
+  });
+
+  const D = (u, ...a) => '<defs>' + a.map(([k, x, y, h]) => h === 'r' ? RG(u + k, x, y) : LG(u + k, x, y, h)).join('') + '</defs>';
+  const st = (c, w, e = '') => `stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${e}`;
+  const L = (d, c, w, e = '') => _P(d, 'none', st(c, w, e));
+  const BR = ['#ffe9a6', '#8a5a14'], ST = ['#f4f7fa', '#76828e'], WD = ['#c98a4c', '#5e3414'];
+  const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+  const pol = (cx, cy, r, a) => [(cx + Math.cos(a) * r).toFixed(1), (cy + Math.sin(a) * r).toFixed(1)];
+  const gl = (d, o = .35) => _P(d, '#fff', `opacity="${o}"`);
+
+  Object.assign(IART, {
+    'Przyczepa kempingowa retro': u => D(u, ['a', '#fffaf0', '#d8cdb8'], ['b', '#5cc0b8', '#23786f'], ['c', '#cfeaf4', '#5d8ba0']) + SH(100, 172, 84, 6) + L('M168 150h22', '#59636c', 5) + _C(190, 151, 4, '#30363c') +
+      _P('M22 150V92q0-42 46-42h58q42 0 46 46v54z', `url(#${u}a)`) + _P('M22 112h150v38H22z', `url(#${u}b)`) + _R(22, 109, 150, 4, 0, '#f5c65a') +
+      _R(36, 68, 44, 32, 7, '#7b6a50') + _R(39, 71, 38, 26, 5, `url(#${u}c)`) + _P('M39 71h15q-2 14-15 18zM77 71H62q2 14 15 18z', '#ef7f6b') + _R(94, 66, 32, 80, 6, '#efe6d2', st('#a8987a', 1.5)) + _R(100, 74, 20, 24, 4, `url(#${u}c)`) + _C(120, 112, 2.4, '#8a7a5a') + _R(136, 72, 24, 26, 6, `url(#${u}c)`, st('#7b6a50', 3)) +
+      _P('M44 150a18 18 0 0 1 36 0z', '#1c4d48') + _C(62, 154, 16, '#23272b') + _C(62, 154, 8, '#dfe5ea') + _C(62, 154, 3, '#7b858e') + gl('M30 92q0-34 38-34h54q-60 4-70 12-14 8-14 30z', .5),
+    'Kanister metalowy 20 l': u => D(u, ['a', '#7d8f56', '#3d4a26']) + SH(100, 184, 52, 6) + L('M72 44h40M72 52h40', '#4a5830', 6) + _P('M124 42l16-10 14 12-12 14z', '#59683a') + _R(138, 28, 18, 12, 3, '#2d361c', 'transform="rotate(40 147 34)"') + _P('M56 58q0-8 8-8h66l16 14v112q0 8-8 8H64q-8 0-8-8z', `url(#${u}a)`) +
+      L('M70 72l60 92M130 72l-60 92', '#2f3a1c', 7, 'opacity=".55"') + L('M71 70l60 92M131 70l-60 92', '#9db070', 2, 'opacity=".8"') + _R(80, 106, 40, 22, 3, '#d9c98a') + `<text x="100" y="122" text-anchor="middle" font-size="14" font-weight="800" font-family="Arial" fill="#3a3a1c">20 L</text>` + gl('M60 62q0-7 7-7h8v122h-8q-7 0-7-7z', .16),
+    'Reflektor okrągły chromowany': u => D(u, ['a', '#ffffff', '#6f7c88'], ['b', '#ffffff', '#93b4c6', 'r'], ['c', '#8b98a4', '#3e4852']) + SH(100, 184, 46, 6) + _R(90, 150, 20, 26, 3, `url(#${u}c)`) + _R(70, 172, 60, 10, 4, `url(#${u}c)`) + _C(100, 98, 66, `url(#${u}a)`) + _C(100, 98, 56, '#46525d') + _C(100, 98, 53, `url(#${u}b)`) + rep(9, i => L(`M${60 + i * 10} ${98 - Math.sqrt(53 * 53 - (i * 10 - 40) ** 2) + 3}V${98 + Math.sqrt(53 * 53 - (i * 10 - 40) ** 2) - 3}`, '#6d8ea2', 1.2, 'opacity=".55"')) + _C(100, 98, 13, '#fff3b8') + _C(100, 98, 7, '#fff') + gl('M62 72q14-24 42-24-28 10-36 34z', .8),
+    'Czarna tablica rejestracyjna': u => D(u, ['a', '#33373b', '#0c0e10']) + SH(100, 146, 84, 6) + _R(14, 66, 172, 72, 8, '#e9edf0') + _R(17, 69, 166, 66, 6, `url(#${u}a)`) + `<text x="100" y="118" text-anchor="middle" font-size="42" font-weight="700" textLength="128" lengthAdjust="spacingAndGlyphs" font-family="Arial Narrow,Arial" fill="#f6f8fa">LBX 198</text>` + _C(28, 80, 3.5, '#aab4bd') + _C(172, 80, 3.5, '#aab4bd') + _C(28, 124, 3.5, '#8a5a34') + _C(172, 124, 3.5, '#aab4bd') + gl('M17 75q0-6 6-6h70l-34 66H23q-6 0-6-6z', .09),
+    'Felga aluminiowa 18 cali': u => D(u, ['a', ...ST], ['b', '#ffffff', '#8a96a2']) + SH(100, 184, 60, 6) + _C(100, 104, 78, '#59636d') + _C(100, 104, 75, `url(#${u}a)`) + _C(100, 104, 65, '#1b2026') + rep(5, i => `<g transform="rotate(${i * 72} 100 104)">${_P('M91 94L84 41q16-5 32 0l-7 53z', `url(#${u}b)`)}${L('M100 88V44', '#6c7883', 3)}</g>`) + _C(100, 104, 19, `url(#${u}b)`) + _C(100, 104, 9, '#3d4750') + rep(5, i => { const [x, y] = pol(100, 104, 14, i * 1.2566 + .3); return _C(x, y, 2.3, '#39424b'); }) + L('M40 74a68 68 0 0 1 40-37', '#fff', 4, 'opacity=".7"'),
+
+    'Robot nakręcany z blachy': u => D(u, ['a', '#8fb7c9', '#3b6478'], ['b', '#e8674f', '#97301f']) + SH(100, 186, 48, 5) + L('M100 26v14', '#c9a14a', 4) + _C(100, 24, 5, '#ffcf5c') + _R(68, 38, 64, 46, 8, `url(#${u}a)`) + _R(76, 48, 48, 18, 5, '#16242c') + _C(88, 57, 6, '#ffd95e') + _C(112, 57, 6, '#ffd95e') + rep(5, i => _R(82 + i * 8, 72, 4, 7, 1, '#1d3540')) + _R(90, 84, 20, 8, 1, '#46525a') + _R(58, 92, 84, 56, 8, `url(#${u}b)`) + _R(74, 102, 52, 26, 4, '#f4e7c6') + _C(87, 115, 8, '#fff', st('#7a2a1a', 2)) + L('M87 115l4-5', '#7a2a1a', 2) + _R(101, 107, 18, 5, 2, '#4fae7a') + _R(101, 117, 18, 5, 2, '#e0a83a') + _R(42, 96, 14, 38, 6, `url(#${u}a)`) + _R(144, 96, 14, 38, 6, `url(#${u}a)`) + L('M43 140q0 8 6 8t6-8M145 140q0 8 6 8t6-8', '#c7d0d6', 5) + _R(68, 148, 24, 28, 4, `url(#${u}a)`) + _R(108, 148, 24, 28, 4, `url(#${u}a)`) + _R(62, 174, 34, 11, 4, '#2c4653') + _R(104, 174, 34, 11, 4, '#2c4653') + gl('M72 44q0-3 4-3h12v40H72z', .22),
+    'Koń na biegunach': u => D(u, ['a', '#e3b478', '#8d5423'], ['b', '#d8493a', '#8a1f17']) + SH(100, 186, 80, 5) + L('M22 158q78 42 156 0', '#a3281e', 9) + L('M24 156q76 38 152 0', '#ee7a68', 2.5) + L('M66 126l-14 44M80 128l6 50M126 126l-6 52M136 122l16 46', '#a56a30', 9) + _P('M50 106q0-22 24-22h44q8-30 26-44l6-12 6 12q14 10 24 30l-10 10-20-4q-4 20-8 38-6 20-30 20H76q-26 0-26-28z', `url(#${u}a)`) + _P('M146 34q-26 14-32 54l12 2q2-32 24-46z', '#5a2f12') + _P('M50 100q-20 6-18 44 12-8 12-22z', '#5a2f12') + _P('M74 82h36q4 16-2 30H78q-8-14-4-30z', `url(#${u}b)`) + L('M78 86h28', '#f5c65a', 3) + _C(159, 55, 3, '#26140a') + L('M166 78l-18-24M150 70l-32 22', '#8a1f17', 3),
+    'Bączek blaszany': u => D(u, ['a', '#ffdf7a', '#d2851e', 1], ['b', '#ff7b67', '#a92a20', 1], ['c', '#6fc3e6', '#22638c', 1]) + SH(100, 186, 30, 5) + _R(96, 22, 8, 46, 4, '#c5ced6') + _C(100, 20, 10, '#d8493a') + _P('M36 100q8-38 64-38t64 38z', `url(#${u}b)`) + _P('M32 100h136q0 14-12 26H44q-12-12-12-26z', `url(#${u}a)`) + _P('M44 126h112q-14 26-56 54-42-28-56-54z', `url(#${u}c)`) + rep(7, i => _P(`M${46 + i * 18} 107l3.4 7 7.6.6-6 5 2 7-7-4-7 4 2-7-6-5 7.600-.6z`, '#fff', 'opacity=".85" transform="translate(0 -1)"')) + _P('M94 176h12l-6 10z', '#dfe5ea') + gl('M46 94q10-24 46-28-26 10-32 28z', .55),
+    'Latawiec w pasy': u => D(u, ['a', '#ff8a5c', '#d63d3d'], ['b', '#ffd96a', '#f0a52a']) + `<g transform="rotate(14 100 80)">${_P('M100 14l48 56-48 76-48-76z', `url(#${u}a)`)}${_P('M66 54h68l14 16-8 13H60l-8-13z', `url(#${u}b)`)}${_P('M69 98h62l-9 15H78z', `url(#${u}b)`)}${_P('M100 14l48 56-48 76z', '#000', 'opacity=".1"')}${L('M100 14v132M52 70h96', '#7a4a1c', 2.5)}</g>` + L('M83 144q-24 8-10 22t-8 24', '#6d7c88', 2) + _P('M66 150l10 6-1-12zM87 152l-11 4 10 8zM62 172l11 2-6-10zM82 178l-10-4 4 12z', '#4aa3d8'),
+    'Domino w drewnianym pudełku': u => { const k = (x, y, a, b, r = 0) => { const P = { 1: [[0, 0]], 2: [[-5, -5], [5, 5]], 3: [[-5, -5], [0, 0], [5, 5]], 4: [[-5, -5], [5, 5], [-5, 5], [5, -5]], 5: [[-5, -5], [5, 5], [-5, 5], [5, -5], [0, 0]], 6: [[-5, -6], [5, -6], [-5, 0], [5, 0], [-5, 6], [5, 6]] }, d = (n, cy) => P[n].map(([i, j]) => _C(x + 14 + i, y + cy + j, 2.3, '#1f2326')).join(''); return `<g transform="rotate(${r} ${x + 14} ${y + 27})">${_R(x, y + 2, 28, 54, 5, '#a59c86')}${_R(x, y, 28, 54, 5, '#fbf6e8')}${L(`M${x + 5} ${y + 27}h18`, '#8a8270', 1.6)}${d(a, 14)}${d(b, 40)}</g>`; }; return D(u, ['a', ...WD]) + SH(100, 180, 82, 6) + _R(20, 84, 160, 92, 8, `url(#${u}a)`) + _R(29, 92, 142, 76, 4, '#3a1f0c') + k(36, 101, 6, 4) + k(69, 101, 2, 5) + k(102, 101, 3, 1) + k(135, 101, 5, 6) + k(64, 30, 1, 6, -24) + k(110, 34, 4, 2, 32) + L('M24 87h152', '#e8b27a', 2, 'opacity=".6"'); },
+    'Pociąg drewniany': u => D(u, ['a', '#e8604c', '#9d2a1e'], ['b', '#5bb0dd', '#22658f'], ['c', '#7cc67e', '#33803a'], ['w', '#f1cf98', '#a8703a']) + SH(100, 166, 90, 5) + L('M66 142h12M124 142h12', '#4a3018', 4) + _R(8, 128, 58, 18, 4, `url(#${u}w)`) + _R(12, 94, 24, 36, 4, `url(#${u}a)`) + _R(17, 100, 14, 14, 2, '#d8f0fa') + _R(36, 106, 28, 24, 5, `url(#${u}a)`) + _R(46, 84, 10, 24, 3, `url(#${u}w)`) + _E(51, 84, 8, 4, '#7a4a20') + _R(8, 88, 32, 7, 3, '#7a1f16') + _R(76, 126, 48, 20, 4, `url(#${u}w)`) + _R(80, 102, 40, 26, 4, `url(#${u}b)`) + _R(134, 126, 50, 20, 4, `url(#${u}w)`) + _R(138, 110, 42, 18, 3, `url(#${u}c)`) + _C(148, 106, 9, '#7a4a20') + _C(164, 104, 10, '#94602c') + [20, 50, 88, 112, 147, 171].map(x => _C(x, 152, 12, '#7a4a20') + _C(x, 152, 9, '#d79a55') + _C(x, 152, 3, '#5a3414')).join(''),
+
+    'Statek w butelce': u => D(u, ['a', '#e8f8fc', '#8fc0ce'], ['b', '#3f8fc0', '#134b74'], ['c', ...WD]) + SH(98, 172, 76, 6) + _P('M40 170l14-22h16l-8 22zM118 170l-8-22h16l14 22z', `url(#${u}c)`) + _P('M22 104q0-40 40-40h64q16 0 24 14l12 6h20v40h-20l-12 6q-8 14-24 14H62q-40 0-40-40z', `url(#${u}a)`, 'opacity=".75"') + _P('M26 116q8 24 36 24h64q12 0 18-10-14-8-30-6-20-8-40-2-26-10-48-6z', `url(#${u}b)`) + _R(178, 86, 14, 36, 4, '#b98a52') + _P('M62 116h54l-8 14H70z', '#7a3d18') + L('M78 116V76M98 116V72', '#4a2410', 2.5) + _P('M80 78q16 6 14 32H80zM100 74q16 8 13 36h-13zM76 82q-12 12-12 28h12z', '#fffaf0', st('#c9bfa8', 1)) + _P('M98 72h10l-3 3 3 3H98z', '#d8392e') + L('M36 88q8-16 28-17h50', '#fff', 5, 'opacity=".8"'),
+    'Maska karnawałowa': u => D(u, ['a', '#fff6dc', '#d3b27a'], ['b', '#a53ad0', '#4d1370'], ['g', ...BR]) + SH(100, 180, 40, 5) + rep(5, i => `<g transform="rotate(${-34 + i * 17} 100 92)">${_P('M100 74q-13-34 0-62 13 28 0 62z', i % 2 ? '#e0427a' : `url(#${u}b)`)}${L('M100 74V20', '#fff', 1.3, 'opacity=".5"')}</g>`) + _P('M24 84q34-20 76-8 42-12 76 8 4 38-26 48-30 8-42-14l-8-10-8 10q-12 22-42 14-30-10-26-48z', `url(#${u}a)`, st('#a47a28', 3)) + _P('M44 98q18-14 38 2-6 18-22 16-14-2-16-18zM156 98q-18-14-38 2 6 18 22 16 14-2 16-18z', '#1c1022') + L('M44 98q18-14 38 2M156 98q-18-14-38 2', '#c9962c', 3) + _P('M100 66l9 14-9 14-9-14z', `url(#${u}b)`, st('#f3d27a', 2)) + _C(34, 92, 4, '#d8392e') + _C(166, 92, 4, '#d8392e') + L('M34 122q10 8 24 6M166 122q-10 8-24 6', '#b98a34', 2) + gl('M30 88q28-14 58-6-34 0-54 14z', .55),
+    'Amonit wypolerowany': u => { let d = '', r = ''; for (let i = 0; i <= 130; i++) { const a = i * .15, q = 6 * Math.exp(a * .128), [x, y] = pol(96, 104, q, a); d += (i ? 'L' : 'M') + x + ' ' + y; if (i > 34 && i % 2) { const [x1, y1] = pol(96, 104, q * .99, a), [x2, y2] = pol(96, 104, q * .5, a - .22); r += `M${x1} ${y1}L${x2} ${y2}`; } } const e = pol(96, 104, 6 * Math.exp(19.5 * .128), 19.5); return D(u, ['a', '#f0c58a', '#6b3a16', 'r']) + SH(100, 186, 60, 5) + _C(98, 106, 74, `url(#${u}a)`) + _P(r, 'none', st('#4a240c', 2, 'opacity=".45"')) + _P(d, 'none', st('#3a1b08', 5, 'opacity=".75"')) + _P(d, 'none', st('#ffdfae', 1.6, 'opacity=".6" transform="translate(-1.500 -2)"')) + gl('M42 78q16-34 54-38-34 14-42 44z', .4); },
+    'Geoda z ametystem': u => D(u, ['a', '#9a8f84', '#4b423a'], ['b', '#ecc4ff', '#6a1fa8']) + SH(100, 184, 76, 6) + _P('M22 116q0-40 34-64 34-22 74-10 42 14 50 56 4 40-26 66-20 18-60 18-44 0-60-24-12-20-12-42z', `url(#${u}a)`) + _P('M40 116q2-34 30-50 28-16 58-6 32 12 36 46 2 30-20 48-18 14-48 12-34-2-46-20-10-14-10-30z', '#e9dcc8') + _P('M48 116q2-30 26-42 24-14 50-4 28 10 32 38 0 26-18 40-16 10-42 10-28-2-38-16-10-12-10-26z', '#3c0f66') + [[58, 118, 24, -70], [66, 92, 26, -35], [92, 78, 26, -8], [120, 82, 26, 22], [142, 102, 24, 60], [140, 130, 24, 110], [114, 148, 24, 160], [84, 146, 24, 200], [64, 134, 20, 250], [98, 116, 30, 6], [118, 118, 24, 48], [80, 114, 24, -46]].map(([x, y, h, a]) => `<g transform="rotate(${a} ${x} ${y})">${_P(`M${x - 9} ${y - h * .5}l9 ${h * .2 + 14} 9 -${h * .2 + 14}-3-8h-12z`, `url(#${u}b)`)}${_P(`M${x - 9} ${y - h * .5}l9 ${h * .2 + 14}v-${h * .2 + 22}h-6z`, '#fff', 'opacity=".35"')}</g>`).join('') + _C(92, 92, 2, '#fff') + _C(126, 108, 2.4, '#fff'),
+    'Luneta mosiężna': u => D(u, ['a', '#fff0b8', '#7a4c10'], ['b', '#8a4a22', '#3a1a08']) + SH(100, 170, 78, 6) + `<g transform="rotate(-24 100 104)">${_R(12, 92, 40, 24, 3, `url(#${u}a)`)}${_R(6, 88, 10, 32, 3, `url(#${u}a)`)}${_R(48, 88, 46, 32, 3, `url(#${u}a)`)}${_R(46, 85, 7, 38, 3, '#9a6a1c')}${_R(90, 82, 82, 44, 4, `url(#${u}b)`)}${_R(88, 79, 9, 50, 3, `url(#${u}a)`)}${_R(164, 77, 22, 54, 4, `url(#${u}a)`)}${_E(186, 104, 6, 25, '#9fd0e4')}${_E(187, 98, 2.5, 12, '#fff', 'opacity=".7"')}${L('M100 90h60', '#d08a55', 2, 'opacity=".7"')}</g>`,
+    'Mikstura w szklanej kolbie': u => D(u, ['a', '#a8ffcf', '#128a5a', 'r'], ['b', '#c98a4c', '#6a3a14']) + SH(100, 184, 54, 6) + _P('M84 40h32v34q42 16 42 56 0 50-58 50t-58-50q0-40 42-56z', '#dff6f4', 'opacity=".45"') + _P('M46 122q28-12 54-2t54 2q4 54-54 54t-54-54z', `url(#${u}a)`) + _E(100, 120, 53, 7, '#d6ffe8', 'opacity=".55"') + _C(80, 146, 6, '#e6fff2', 'opacity=".7"') + _C(112, 138, 4, '#e6fff2', 'opacity=".8"') + _C(122, 156, 7, '#e6fff2', 'opacity=".5"') + _C(96, 162, 3, '#fff', 'opacity=".8"') + _R(78, 36, 44, 8, 4, '#eefafa') + _P('M86 16h28l-3 24H89z', `url(#${u}b)`) + L('M56 112q8-22 32-32', '#fff', 5, 'opacity=".75"') + _R(80, 92, 40, 18, 2, '#f3e6c0', 'transform="rotate(-4 100 100)"') + `<text x="100" y="105" text-anchor="middle" font-size="11" font-weight="700" font-family="Georgia" fill="#5a3a1a" transform="rotate(-4 100 100)">nr 7</text>`,
+
+    'Kawiarka aluminiowa': u => D(u, ['a', ...ST, 1], ['b', '#dfe6ec', '#66727e', 1]) + SH(98, 186, 46, 5) + _P('M64 112h72l10 70H54z', `url(#${u}a)`) + _P('M84 112h16l2 70H80z', '#fff', 'opacity=".4"') + _P('M118 112h18l10 70h-22z', '#4b5661', 'opacity=".35"') + _R(60, 102, 80, 11, 3, '#8a96a1') + _P('M56 46l16-6h54l16 6-10 56H66z', `url(#${u}b)`) + _P('M86 40h16l2 62H84z', '#fff', 'opacity=".45"') + _P('M56 46l-12 8 16 12z', '#aab5bf') + _P('M70 40q30-16 58 0z', `url(#${u}a)`) + _R(94, 18, 11, 14, 4, '#1d2023') + _P('M136 50h22q10 0 10 10l-4 40h-12l2-36h-20z', '#1d2023') + _C(100, 146, 5, '#c9a24a'),
+    'Młynek do kawy z korbką': u => D(u, ['a', ...WD], ['b', ...BR]) + SH(100, 186, 58, 5) + _R(50, 104, 100, 72, 4, `url(#${u}a)`) + _R(44, 98, 112, 9, 3, '#6b3b17') + _R(42, 174, 116, 10, 3, '#5a3012') + _R(66, 128, 68, 34, 3, '#7e471d', st('#4a260c', 2)) + _C(100, 145, 6, `url(#${u}b)`) + _P('M62 98q2-42 38-42t38 42z', `url(#${u}b)`) + _E(100, 62, 14, 5, '#6a3d10') + L('M100 62V42M100 42q30-14 58-6', '#b0bac4', 6) + _R(152, 14, 13, 26, 6, '#7a3d18') + _C(100, 42, 6, '#7d8893') + gl('M70 92q4-28 24-32-14 12-14 32z', .55) + L('M56 112v56M144 112v56', '#e8b27a', 1.5, 'opacity=".4"'),
+    'Waga kuchenna ze wskazówką': u => D(u, ['a', '#f7f0de', '#cbbd9c'], ['b', '#6fb7a5', '#276a5b']) + SH(100, 186, 58, 5) + _P('M34 48h132q-6 26-40 26H74q-34 0-40-26z', '#d5dde4') + _E(100, 48, 66, 8, '#eef3f7') + _E(100, 48, 56, 5, '#a8b4be') + _R(92, 72, 16, 14, 2, '#7f8b96') + _P('M56 86h88q8 0 10 8l10 82q0 8-8 8H44q-8 0-8-8l10-82q2-8 10-8z', `url(#${u}b)`) + _C(100, 134, 40, '#23584c') + _C(100, 134, 37, `url(#${u}a)`) + rep(12, i => { const a = i * Math.PI / 6, [x, y] = pol(100, 134, 33, a), [z, w] = pol(100, 134, i % 3 ? 29 : 25, a); return L(`M${x} ${y}L${z} ${w}`, '#3a4046', i % 3 ? 1.4 : 2.4); }) + L('M100 134l16-20', '#d8392e', 3) + _C(100, 134, 4.5, '#23272b') + gl('M50 92q2-3 6-3h10l-12 88H44z', .16),
+    'Gofrownica': u => D(u, ['a', '#d6dde3', '#5e6973'], ['b', '#f7cf82', '#c07a26']) + SH(100, 180, 78, 6) + _P('M28 96q4-62 72-66t72 66z', `url(#${u}a)`) + _P('M42 90q6-46 58-50t58 50z', '#23282d') + rep(5, i => L(`M${60 + i * 20} ${54 + Math.abs(i - 2) * 6}v${34 - Math.abs(i - 2) * 6}`, '#3f474f', 4)) + L('M52 72h96', '#3f474f', 4) + _R(24, 92, 152, 10, 4, '#7b8690') + _P('M24 126h152q-4 48-20 50H44q-16-2-20-50z', `url(#${u}a)`) + _E(100, 126, 76, 17, '#1f2327') + _E(100, 121, 62, 13, '#8a5216') + _E(100, 117, 62, 13, `url(#${u}b)`) + L('M50 111l72 18M68 107l72 17M40 117l40 12M152 111l-72 18M134 107l-72 17M160 117l-40 12', '#9a5c1a', 2.2, 'opacity=".75"') + _R(84, 150, 32, 12, 5, '#23282d') + _C(92, 156, 3, '#e0483a') + _C(108, 156, 3, '#5fd07a') + _P('M168 96h14q8 0 8 8v8h-22z', '#23282d'),
+    'Lampa stojąca z abażurem': u => D(u, ['a', '#fff0c4', '#e0aa52'], ['b', ...BR, 1]) + SH(100, 187, 42, 4) + _R(97, 76, 6, 104, 2, `url(#${u}b)`) + _E(100, 181, 32, 7, '#7a4c10') + _E(100, 178, 32, 7, `url(#${u}b)`) + _P('M72 18h56l24 62H48z', `url(#${u}a)`) + rep(6, i => L(`M${76 + i * 9.6} 20L${56 + i * 17.6} 79`, '#c98f3a', 1.2, 'opacity=".5"')) + L('M72 18h56M48 80h104', '#a86c1e', 3.5) + rep(13, i => L(`M${50 + i * 8.3} 82v7`, '#c98f3a', 2)) + L('M118 88v18', '#d8c48a', 1.6) + _C(118, 109, 3, '#e8c45a'),
+
+    'Lampa pierścieniowa do nagrywania': u => D(u, ['a', '#ffffff', '#ffe7c0'], ['b', '#4a525a', '#14181c']) + SH(100, 187, 50, 4) + L('M100 128v30M100 156l-38 28M100 156l38 28M100 156v26', '#23282d', 6) + _C(100, 72, 48, 'none', 'stroke="#2a3036" stroke-width="20"') + _C(100, 72, 48, 'none', `stroke="url(#${u}a)" stroke-width="13"`) + rep(20, i => { const [x, y] = pol(100, 72, 48, i * .31416); return _C(x, y, 1.7, '#ffc46a'); }) + _R(87, 46, 26, 50, 5, `url(#${u}b)`) + _R(90, 50, 20, 42, 2, '#5a8ad8') + gl('M90 50h14l-14 26z', .3) + _R(94, 96, 12, 28, 3, '#23282d'),
+    'Tablet graficzny z rysikiem': u => D(u, ['a', '#4a525b', '#171b20'], ['b', '#2c343d', '#0f1317']) + SH(100, 168, 84, 6) + _R(16, 46, 164, 114, 11, '#0c0f12') + _R(16, 42, 164, 114, 11, `url(#${u}a)`) + _R(44, 52, 126, 94, 4, `url(#${u}b)`) + L('M54 62h8M54 62v8M160 62h-8M160 62v8M54 136h8M54 136v-8M160 136h-8M160 136v-8', '#8a96a2', 1.6) + rep(5, i => _R(23, 58 + i * 18, 14, 12, 3, '#2b3239')) + L('M70 118q12-44 30-20t30-12', '#5fc3f0', 3) + `<g transform="rotate(38 138 92)">${_R(132, 26, 11, 92, 5, '#e8edf2')}${_R(132, 40, 11, 7, 0, '#8a96a2')}${_P('M132 116h11l-5.500 15z', '#3a424a')}${_R(134, 82, 4, 20, 2, '#a5b0ba')}</g>`,
+    'Pilot uniwersalny': u => D(u, ['a', '#4b535c', '#14181c', 1]) + SH(100, 186, 34, 5) + _R(70, 14, 60, 170, 15, `url(#${u}a)`) + _R(74, 18, 52, 162, 12, '#262c32') + _C(86, 34, 7, '#e0483a') + _R(102, 30, 16, 8, 4, '#4d5660') + _C(100, 72, 21, '#3a424a') + _C(100, 72, 9, '#8b97a3') + _P('M100 54l4 5h-8zM100 90l4-5h-8zM82 72l5-4v8zM118 72l-5-4v8z', '#dfe6ec') + rep(12, i => _R(80 + (i % 3) * 15, 102 + Math.floor(i / 3) * 14, 11, 9, 3, '#59636d')) + ['#d8493a', '#4fae5a', '#e8b83a', '#4a8ad8'].map((c, i) => _R(79 + i * 11.4, 161, 8.5, 6, 2, c)).join('') + gl('M76 28q0-8 8-8h6v156h-6q-8 0-8-8z', .1),
+    'Kalkulator naukowy': u => D(u, ['a', '#3d4650', '#161b20'], ['b', '#cfe0c0', '#93ab88']) + SH(100, 186, 50, 5) + _R(50, 14, 100, 170, 11, `url(#${u}a)`) + _R(60, 26, 80, 38, 5, '#0d1013') + _R(63, 29, 74, 32, 3, `url(#${u}b)`) + `<text x="132" y="42" text-anchor="end" font-size="9" font-family="monospace" fill="#2a3a24">sin(30)=</text><text x="132" y="57" text-anchor="end" font-size="15" font-weight="700" font-family="monospace" fill="#1a2616">0.5</text>` + rep(15, i => _R(61 + (i % 5) * 16.2, 74 + Math.floor(i / 5) * 12, 13, 8, 3, i < 2 ? '#d8a03a' : '#7b8793')) + rep(20, i => _R(61 + (i % 5) * 16.2, 113 + Math.floor(i / 5) * 16, 13, 12, 3, i === 3 || i === 4 ? '#e0633a' : i === 19 ? '#4a8ad8' : '#e8edf2')) + gl('M50 25q0-11 11-11h20v170H61q-11 0-11-11z', .05),
+
+    'Czajniczek w róże': u => D(u, ['a', '#ffffff', '#cfd4da', 'r'], ['g', ...BR]) + SH(100, 180, 62, 6) + L('M146 90q36-4 32 26-4 26-38 28', '#e3e7eb', 11) + L('M146 88q38-4 34 28', '#d2a640', 2.5) + _P('M54 112Q30 108 22 74l14-4q6 22 26 24z', '#eef1f4') + L('M21 73l15-4', '#d2a640', 4) + _P('M100 74q54 0 54 46 0 36-28 50H74q-28-14-28-50 0-46 54-46z', `url(#${u}a)`) + _P('M66 78q6-18 34-18t34 18z', '#f6f8fa') + L('M66 79h68', '#d2a640', 3) + _C(100, 54, 7, `url(#${u}g)`) + L('M74 170h52', '#d2a640', 4) + [[92, 118, 13], [116, 132, 10], [78, 138, 8]].map(([x, y, r]) => _C(x, y, r, '#e8648a') + _C(x - r * .1, y - r * .1, r * .66, '#f49ab4') + L(`M${x - r * .45} ${y}q${r * .45}-${r * .7} ${r * .9} 0q-${r * .4} ${r * .6}-${r * .7} 0`, '#b83260', 1.6)).join('') + _P('M104 110q12-12 22-6-8 12-22 6zM88 146q2 12 14 12-2-12-14-12zM66 128q-10-2-12 8 12 2 12-8z', '#5aa36a') + gl('M60 104q8-20 30-22-18 12-20 34z', .9),
+    'Talerz z wiatrakiem': u => D(u, ['a', '#ffffff', '#d5dce6', 'r']) + SH(100, 186, 50, 5) + _C(100, 100, 82, `url(#${u}a)`) + _C(100, 100, 79, 'none', st('#2a55a8', 3)) + _C(100, 100, 55, 'none', st('#2a55a8', 2)) + rep(12, i => `<g transform="rotate(${i * 30} 100 100)">${_P('M100 24q8 8 0 17-8-9 0-17z', '#3a6ac0')}${L('M112 30q6 2 8 8', '#5a88d4', 2)}</g>`) + _P('M88 136l5-40h14l5 40z', '#3a6ac0') + _P('M91 96q9-13 18 0z', '#1f418a') + _R(97, 120, 7, 16, 2, '#dfe8f6') + `<g transform="rotate(20 100 92)">${rep(4, i => `<g transform="rotate(${i * 90} 100 92)">${_R(100, 58, 9, 30, 1, '#cfdcf2', st('#1f418a', 1.5))}${L('M100 92V58M100 68h9M100 78h9', '#1f418a', 1.6)}</g>`)}</g>` + _C(100, 92, 3.5, '#1f418a') + L('M56 136h88M62 142q10-4 18 0t18 0 18 0 18 0', '#2a55a8', 2.4) + L('M62 70q6-5 10 0 5-5 10 0', '#2a55a8', 1.8) + gl('M36 74q18-40 58-46-34 18-44 52z', .7),
+    'Świnka skarbonka': u => D(u, ['a', '#ffd0da', '#e07a94', 'r']) + SH(100, 180, 62, 6) + _R(60, 146, 18, 32, 7, '#d8708a') + _R(118, 146, 18, 32, 7, '#d8708a') + L('M34 112q-16-4-12-16t12-2-6 12', '#d8708a', 5) + _E(98, 116, 64, 48, `url(#${u}a)`) + _P('M118 74l4-28 26 22z', '#e58aa2') + _P('M124 70l3-14 13 11z', '#f7b9c8') + _E(158, 116, 15, 19, '#ec90a8') + _E(161, 111, 3, 5, '#a8425e') + _E(161, 122, 3, 5, '#a8425e') + _C(136, 98, 5, '#2a1a20') + _C(137.5, 96, 1.7, '#fff') + _C(124, 122, 9, '#f58aa4', 'opacity=".6"') + _R(76, 70, 34, 6, 3, '#8a3a50') + _C(94, 48, 17, '#c98f24') + _C(94, 48, 14.500, '#ffd75e') + `<text x="94" y="54" text-anchor="middle" font-size="16" font-weight="800" font-family="Arial" fill="#9a6a14">5</text>` + gl('M48 104q8-24 36-28-20 12-22 34z', .7),
+    'Filiżanka ze złotym brzegiem': u => D(u, ['a', '#ffffff', '#c8ced6', 1], ['b', '#ffffff', '#d3d9e0']) + SH(98, 176, 78, 6) + _E(98, 160, 80, 17, '#b9c0c8') + _E(98, 156, 80, 17, `url(#${u}b)`) + _E(98, 156, 79, 16, 'none', st('#d2a640', 2.5)) + _E(98, 157, 42, 8, '#c4cad1') + L('M144 84q34-6 32 18-3 22-42 24', '#e8ecf0', 9) + L('M146 82q34-6 33 18', '#d2a640', 2) + _P('M44 70h106q-2 56-32 82H76Q46 126 44 70z', `url(#${u}a)`) + _E(97, 70, 53, 11, '#f4f6f8') + _E(97, 72, 46, 8, '#7a4320') + _E(97, 74, 40, 5, '#a5622e') + _E(97, 70, 53, 11, 'none', st('#d2a640', 3)) + L('M80 150h34', '#d2a640', 3) + L('M58 104q12 10 22 0t22 0 22 0 14 0', '#3a6ac0', 2.5) + rep(4, i => _C(68 + i * 20, 112, 4, '#4a7ad0') + _C(68 + i * 20, 112, 1.6, '#ffd75e')) + gl('M52 82h12q2 34 18 58-26-20-30-58z', .8),
+
+    'Słoń z hebanu': u => D(u, ['a', '#6b5548', '#1c120c'], ['b', '#54423a', '#120a06']) + SH(100, 184, 74, 6) + L('M34 98q-12 16-8 36', '#2a1c14', 5) + _P('M32 178v-60q0-46 52-46h34q26 0 34 22v30q-4 20-14 28v26h-26v-26H64v26z', `url(#${u}a)`) + L('M32 178h32M112 178h26', '#f1e7d2', 4) + _P('M112 72q14-26 40-18 22 8 20 36l-6 22-30 6q-26-6-24-46z', `url(#${u}a)`) + L('M164 94q20 8 20-18 0-18-10-24', '#2f2018', 13) + L('M165 90q15 6 15-14 0-14-7-20', '#6b5548', 3) + _P('M158 112q14 8 26-4-6 18-28 16z', '#f7efdc') + _P('M96 66q34-10 34 24 0 32-20 36-26-6-28-36 0-16 14-24z', `url(#${u}b)`, st('#0e0704', 1.5)) + _C(150, 78, 3.6, '#f4e8c8') + _C(151, 78, 1.8, '#000') + _P('M46 88q18-12 34-12v28q-20 4-36 2z', '#a8842e') + L('M50 90q14-8 26-9M50 100h26', '#f3d27a', 2) + gl('M100 74q16-6 22 8-12-6-24 4z', .2),
+    'Kot szczęścia z machającą łapką': u => D(u, ['a', '#ffffff', '#d9d3c8', 'r'], ['g', ...BR]) + SH(98, 186, 52, 5) + _P('M134 150q22-30 20-78h24q2 60-32 92z', '#efe9df') + _E(166, 60, 16, 20, '#fbf8f2', st('#d8d0c2', 1.5)) + L('M159 50v8M166 48v8M173 50v8', '#e6a0a8', 3) + _E(98, 146, 50, 40, `url(#${u}a)`) + _P('M54 66l2-38 26 18zM142 66l-2-38-26 18z', '#fbf8f2') + _P('M60 58l1-20 15 11zM136 58l-1-20-15 11z', '#e8606a') + _E(98, 78, 50, 38, `url(#${u}a)`) + L('M74 74q7-8 14 0M108 74q7-8 14 0', '#23201c', 3.5) + _P('M94 84h8l-4 5z', '#e8606a') + L('M98 89q-6 7-11 2M98 89q6 7 11 2M58 82h-16M60 90l-14 5M138 82h16M136 90l14 5', '#4a443c', 2) + _P('M58 106q40 18 80 0v11q-40 18-80 0z', '#d8392e') + _C(98, 122, 8, `url(#${u}g)`) + _R(78, 134, 40, 42, 18, `url(#${u}g)`) + L('M88 146h20M88 154h20M98 142v24', '#7a4c10', 2.4) + _E(66, 176, 16, 9, '#fbf8f2') + _E(130, 176, 16, 9, '#fbf8f2') + _E(66, 138, 11, 16, '#fbf8f2', st('#cfc7b8', 1.5)),
+    'Popiersie z marmuru': u => D(u, ['a', '#ffffff', '#a9aeb4', 1], ['b', '#e8ebee', '#878d95', 1]) + SH(100, 187, 46, 4) + _R(66, 170, 68, 15, 3, `url(#${u}b)`) + _R(82, 152, 36, 20, 2, `url(#${u}a)`) + _P('M42 150q0-30 40-34l2-20h32l2 20q40 4 40 34-20 8-58 8t-58-8z', `url(#${u}a)`) + L('M58 122q30 14 38 34M142 126q-20 6-34 30M74 118q24 8 30 30', '#959ba3', 2) + _P('M68 60q0-36 34-36 34 0 32 36-2 44-32 48-32-4-34-48z', `url(#${u}a)`) + _P('M64 62q-6-46 38-48 42 2 36 48-6-18-16-22-22 6-44 0-10 6-14 22z', `url(#${u}b)`) + rep(7, i => _C(70 + i * 10.5, 32 - Math.sin(i / 6 * Math.PI) * 11, 8, i % 2 ? '#d9dde1' : '#eef0f2', st('#a2a8af', 1))) + L('M80 60q7-5 14 0M108 60q7-5 14 0', '#7f868e', 2.6) + _E(87, 66, 6, 3, '#c3c8ce') + _E(115, 66, 6, 3, '#c3c8ce') + _P('M101 60l-6 22h12z', '#c9cdd2') + L('M92 92q9 5 18 0', '#7f868e', 2.6) + _P('M116 30q20 10 14 50-4 20-20 26 14-34 6-76z', '#000', 'opacity=".1"'),
+
+    'Zegar z kukułką': u => D(u, ['a', ...WD], ['g', ...BR]) + SH(100, 190, 34, 3) + L('M86 136v34M114 136v44', '#c9a24a', 2) + _E(86, 174, 6, 11, '#5a3414') + _E(114, 180, 6, 10, '#5a3414') + L('M100 136v26', '#a8782a', 3) + _C(100, 166, 8, `url(#${u}g)`) + _P('M46 62h108v72H46z', `url(#${u}a)`) + _P('M100 8l70 56-12 8-58-46-58 46-12-8z', '#4a260e') + _P('M100 26l46 38H54z', '#8a5428') + _P('M84 40q0-8 16-8t16 8v20H84z', '#1e0f06') + _P('M94 56q0-13 10-13 7 0 8 6l9 1-8 4q-2 7-9 7z', '#4a9ad0') + _C(107, 48, 1.4, '#000') + _C(100, 100, 31, '#3f200a') + _C(100, 100, 28, '#f7ecd2') + rep(12, i => { const [x, y] = pol(100, 100, 23, i * Math.PI / 6); return _C(x, y, i % 3 ? 1.5 : 2.8, '#3a2210'); }) + L('M100 100V83M100 100l12 7', '#23150a', 3) + _C(100, 100, 2.6, '#a8782a') + _P('M44 118q-14 4-14 18 16 4 22-6zM156 118q14 4 14 18-16 4-22-6zM40 78q-12-2-16 10 12 6 20-2zM160 78q12-2 16 10-12 6-20-2z', '#3f7a3a') + _P('M58 134h84l-12 9H70z', '#4a260e'),
+    'Waga szalkowa mosiężna': u => D(u, ['g', ...BR], ['h', '#fff0b8', '#7a4c10', 1]) + SH(100, 186, 60, 5) + _R(50, 172, 100, 12, 4, '#5a3012') + _P('M76 172q6-12 24-12t24 12z', `url(#${u}g)`) + _R(96, 44, 8, 120, 3, `url(#${u}h)`) + L('M30 58q35-14 70-10t70-2', '#c18f2e', 6) + L('M30 56q35-14 70-10t70-2', '#ffedb0', 1.8) + _C(100, 40, 8, `url(#${u}g)`) + _P('M97 50h6l-3 26z', '#7a1f16') + L('M30 58L10 112M30 58l22 54M170 44l-20 54M170 44l20 54', '#9a6a1c', 1.8) + _P('M4 112h54q-4 18-27 18T4 112z', `url(#${u}g)`) + _P('M144 98h52q-4 18-26 18t-26-18z', `url(#${u}g)`) + _E(31, 112, 27, 4, '#7a4c10') + _E(170, 98, 26, 4, '#7a4c10') + _R(22, 96, 17, 15, 2, `url(#${u}h)`) + _R(27, 91, 7, 6, 2, '#a8782a') + _R(66, 166, 11, 7, 1, '#d8a83a') + _R(126, 162, 13, 11, 1, `url(#${u}h)`),
+    'Kałamarz z gęsim piórem': u => D(u, ['a', '#7fa3c4', '#1c3450', 1], ['g', ...BR], ['f', '#ffffff', '#c3cbd4']) + SH(94, 184, 62, 6) + _P('M92 120Q100 48 172 12q8 40-24 72-22 22-52 42z', `url(#${u}f)`) + L('M90 134Q112 66 168 18', '#97a2ae', 2) + L('M112 88l22-2M122 72l24-4M134 56l22-6M118 80l-4-16M130 62l-3-16M144 46l-2-14', '#b3bcc6', 1.6) + _R(36, 168, 108, 14, 5, `url(#${u}g)`) + _P('M52 168v-26q0-14 14-16h48q14 2 14 16v26z', `url(#${u}a)`) + _P('M56 144q2-12 12-14h6v36H56z', '#fff', 'opacity=".3"') + _R(72, 112, 36, 15, 3, `url(#${u}g)`) + _E(90, 113, 18, 5, '#7a4c10') + _E(90, 113, 13, 3.4, '#0c1420') + L('M90 113l3-9', '#4a3a24', 3),
+    'Lustro w złoconej ramie': u => { const b = rep(18, i => { const a = i * Math.PI / 9; return _C((100 + Math.cos(a) * 61).toFixed(1), (104 + Math.sin(a) * 77).toFixed(1), 6.5, i % 2 ? '#c18f2e' : '#e9c465', st('#7a4c10', 1)); }); return D(u, ['g', '#ffe9a6', '#8a5a14', 1], ['m', '#f0f8fc', '#87a3b2']) + SH(100, 189, 40, 4) + b + _E(100, 104, 60, 76, `url(#${u}g)`) + _E(100, 104, 50, 66, '#7a4c10') + _E(100, 104, 47, 63, `url(#${u}m)`) + _P('M70 60q14-16 32-18L64 138q-10-20-10-34 2-28 16-44zM112 44q8 2 14 8L82 158q-6-4-10-10z', '#fff', 'opacity=".5"') + _P('M76 26q10 6 24-14 14 20 24 14-2 16-24 16T76 26z', `url(#${u}g)`, st('#7a4c10', 1.5)) + _C(100, 28, 5, '#d8392e') + _C(98.500, 26.500, 1.500, '#fff'); },
+    'Klucz do bram miasta': u => D(u, ['g', '#ffe9a6', '#7a4c10'], ['r', '#d8392e', '#7a1a12']) + SH(100, 176, 72, 6) + `<g transform="rotate(-36 100 100)">${_R(66, 92, 120, 14, 5, `url(#${u}g)`)}${_P('M150 104h12v14h8v-14h12v30h-9v-8h-8v8h-15z', `url(#${u}g)`)}${_R(62, 86, 10, 26, 3, '#a8782a')}${_P('M36 60q12 0 14 12 14-6 16 10 2 10-6 17 8 7 6 17-2 16-16 10-2 12-14 12t-14-12q-14 6-16-10-2-10 6-17-8-7-6-17 2-16 16-10 2-12 14-12z', `url(#${u}g)`, st('#7a4c10', 1.5))}${_C(36, 99, 12, '#17120c')}${L('M76 95h70', '#fff6d0', 2, 'opacity=".8"')}</g>` + _P('M50 142q-10 16-4 38l10-8 8 10q2-22-2-40z', `url(#${u}r)`),
+
+    'Łyżwy figurowe białe': u => { const s = (o = 0) => _P('M52 30q16-6 34 0l4 52q8 10 34 16 26 6 26 26v10H48q-4-22 2-46z', `url(#${u}a)`, st('#b8c0c8', 1.5)) + _P('M48 134h102v9H48z', '#5a3a22') + _P('M50 142h20v14H50z', '#5a3a22') + L('M66 156v8M112 143v21M138 143v18', '#8b97a3', 5) + L('M40 168h104q14 0 16-14', '#d5dde4', 6) + L('M42 166h100', '#fff', 1.6) + rep(6, i => L(`M${84 + i * 3} ${44 + i * 9}l${-13} 4`, '#8b97a3', 2.4)) + L('M86 82l20 12', '#8b97a3', 2.4) + _E(69, 29, 17, 4, '#dfe4ea'); return D(u, ['a', '#ffffff', '#cdd4db']) + SH(104, 180, 74, 5) + `<g transform="translate(30 -6)" opacity=".92">${s()}</g><g transform="translate(-12 8)">${s()}</g>`; },
+    'Tarcza do darta': u => { const w = (r1, r2, a, c) => { const s = .15708, p = [pol(100, 98, r1, a - s), pol(100, 98, r2, a - s), pol(100, 98, r2, a + s), pol(100, 98, r1, a + s)]; return _P(`M${p[0]}L${p[1]}A${r2} ${r2} 0 0 1 ${p[2]}L${p[3]}z`, c); }; return D(u, ['b', '#3d444b', '#0f1215', 'r']) + SH(100, 187, 50, 4) + _C(100, 98, 84, `url(#${u}b)`) + rep(20, i => { const a = i * .31416 - 1.5708, e = i % 2; return w(6, 66, a, e ? '#f1e4c4' : '#1d2125') + w(38, 43, a, e ? '#2f9a55' : '#d23a30') + w(61, 66, a, e ? '#2f9a55' : '#d23a30'); }) + [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5].map((n, i) => { const [x, y] = pol(100, 98, 75, i * .31416 - 1.5708); return `<text x="${x}" y="${+y + 3.4}" text-anchor="middle" font-size="9.500" font-weight="700" font-family="Arial" fill="#e8edf2">${n}</text>`; }).join('') + _C(100, 98, 8, '#2f9a55') + _C(100, 98, 4, '#d23a30') + `<g transform="rotate(-38 106 92)">${L('M106 92h22', '#cfd7de', 2.5)}${_R(126, 88.500, 22, 7, 3, '#c9a24a')}${L('M148 92h14', '#30363c', 3)}${_P('M160 92l12-10h12l-6 10 6 10h-12z', '#4a8ad8')}</g>`; },
+    'Puchar mistrzów osiedla': u => D(u, ['g', '#fff3bd', '#a8701a', 1], ['b', '#5a3a22', '#25140a']) + SH(100, 187, 46, 4) + L('M58 44q-34-4-28 24 6 24 40 28M142 44q34-4 28 24-6 24-40 28', '#cf9c34', 8) + L('M58 42q-34-4-30 22M142 42q34-4 30 22', '#fff0b0', 2) + _P('M54 26h92q2 66-32 86-14 8-28 0-34-20-32-86z', `url(#${u}g)`) + _E(100, 26, 46, 7, '#ffeeb0') + _E(100, 27, 39, 4.500, '#9a6a1c') + _P('M92 112h16l3 26H89z', `url(#${u}g)`) + _R(76, 136, 48, 9, 3, `url(#${u}g)`) + _P('M68 145h64l6 38H62z', `url(#${u}b)`) + _R(78, 154, 44, 18, 2, '#e9c465') + `<text x="100" y="167" text-anchor="middle" font-size="11" font-weight="800" font-family="Arial" fill="#5a3a10">1996</text>` + _P('M100 46l6 13 14 1.600-10.500 9.400 3 14-12.500-7.200-12.500 7.200 3-14-10.500-9.400 14-1.600z', '#a8701a') + gl('M62 34h12q0 44 14 70-24-18-26-70z', .55),
+    'Kula do kręgli': u => D(u, ['a', '#8f6af0', '#1c0c52', 'r']) + SH(100, 184, 58, 7) + _C(100, 104, 76, `url(#${u}a)`) + _P('M34 84q30 20 62 4t62 14q-22 22-62 10t-62-28zM46 138q32-14 58 4t54-8q-14 34-58 40-34-6-54-36z', '#c9b4ff', 'opacity=".22"') + _C(112, 66, 8.500, '#0c0524') + _C(134, 74, 8.500, '#0c0524') + _C(120, 94, 10, '#0c0524') + _E(113, 69, 6, 4, '#4a2ea0') + _E(135, 77, 6, 4, '#4a2ea0') + _E(121, 98, 7, 4, '#4a2ea0') + gl('M44 82q12-34 44-44-20 18-26 48z', .6),
+
+    'Banjo pięciostrunowe': u => D(u, ['a', '#fffaf0', '#d8ccb4', 'r'], ['w', '#8a4a22', '#3a1a08', 1], ['c', ...ST]) + SH(84, 184, 46, 4) + `<g transform="translate(14 28) scale(.82) rotate(28 100 100)">${_R(93, -4, 14, 116, 2, `url(#${u}w)`)}${rep(9, i => L(`M93 ${14 + i * 9}h14`, '#d8c48a', 1.4))}${_P('M89-26h22l-3 24H92z', '#4a220c')}${[-20, -9].map(y => _C(86, y, 3.500, '#e8edf2') + _C(114, y, 3.500, '#e8edf2')).join('')}${_C(100, 138, 47, `url(#${u}c)`)}${_C(100, 138, 42, '#6a3414')}${_C(100, 138, 39, `url(#${u}a)`)}${rep(16, i => { const [x, y] = pol(100, 138, 45, i * .3927); return _C(x, y, 2.400, '#6d7883'); })}${_R(86, 152, 28, 5, 1, '#6a3414')}${rep(4, i => L(`M${95 + i * 3.400}-10V${174}`, '#a5aeb6', .9))}</g>`,
+    'Harfa koncertowa': u => D(u, ['g', '#fff0b8', '#9a641a', 1], ['w', '#e0a85a', '#8a4e18']) + SH(104, 188, 60, 4) + rep(17, i => { const x = 62 + i * 5.400, t = i < 5 ? 48 + i * 3 : i < 9 ? 62 : 62 - (i - 9) * 1.2, b = 170 - i * 6.700; return L(`M${x} ${t}V${b}`, i % 7 === 0 ? '#d8493a' : i % 7 === 3 ? '#30363c' : '#e8dcc0', 1.300); }) + _P('M48 178L150 54q10-8 16 2-2 10-10 18L84 182z', `url(#${u}w)`) + L('M58 176L154 60', '#ffdf9a', 2, 'opacity=".7"') + _R(46, 34, 13, 146, 5, `url(#${u}g)`) + _P('M44 34q4-24 24-18 14 6 18 28 14 18 36 4 20-14 40 4l-4 12q-18-12-34 0-32 18-50-8-6-20-20-14z', `url(#${u}g)`) + _C(54, 24, 11, `url(#${u}g)`) + _C(54, 24, 5, '#9a641a') + _R(40, 176, 62, 11, 4, '#7a4814') + _R(44, 50, 17, 5, 2, '#fff0b8') + _R(44, 160, 17, 5, 2, '#fff0b8'),
+    'Bongosy': u => { const b = (x, w, h, c) => _P(`M${x} 74h${w}l-9 ${h}h-${w - 18}z`, `url(#${u}${c})`) + _R(x - 3, 84, w + 6, 8, 2, `url(#${u}c)`) + _R(x + 3, 66 + h - 8, w - 6, 7, 2, `url(#${u}c)`) + [.2, .5, .8].map(k => L(`M${x + w * k} 76V${64 + h}`, '#c6cfd7', 2.6)).join('') + _E(x + w / 2, 72, w / 2 + 3, 13, '#8a96a1') + _E(x + w / 2, 70, w / 2, 11.500, '#f4e4c4') + _E(x + w / 2 - 4, 68, w / 4, 4.500, '#fff', 'opacity=".5"'); return D(u, ['a', '#e88a3a', '#8a3510', 1], ['b', '#d8452f', '#741a10', 1], ['c', ...ST, 1]) + SH(100, 180, 84, 6) + _R(78, 104, 36, 22, 3, '#4a260e') + b(16, 78, 104, 'a') + b(110, 66, 100, 'b'); },
+    'Cymbałki kolorowe': u => D(u, ['w', '#eebf85', '#9a602a']) + SH(100, 168, 86, 5) + _P('M12 62l176 20v12L12 82zM12 140l176-20v12L12 160z', `url(#${u}w)`) + ['#e2463c', '#ef8a34', '#f4cc42', '#62b852', '#36a6a8', '#3f78d0', '#7a50c0', '#d054a0'].map((c, i) => { const h = 112 - i * 8, x = 18 + i * 21; return _R(x, 108 - h / 2, 17, h, 4, c) + _R(x + 2, 108 - h / 2 + 3, 4, h - 6, 2, '#fff', 'opacity=".35"') + _C(x + 8.500, 108 - h / 2 + 9, 2.400, '#eef2f5') + _C(x + 8.500, 108 + h / 2 - 9, 2.400, '#eef2f5'); }).join('') + `<g transform="rotate(-20 100 60)">${L('M70 44h100', '#c98a4c', 5)}${_C(66, 44, 9, '#d8392e')}</g>` + `<g transform="rotate(14 100 150)">${L('M50 164h92', '#c98a4c', 5)}${_C(146, 164, 9, '#3f78d0')}</g>`,
+
+    'Lampa lawa': u => D(u, ['a', '#ffb23e', '#d8245e'], ['c', '#eef3f7', '#66727d', 1], ['l', '#fff0a0', '#ff7a2a', 'r']) + SH(100, 188, 44, 4) + _P('M66 126h68l12 58H54z', `url(#${u}c)`) + _P('M80 30h40l22 98H58z', `url(#${u}a)`) + _P('M84 14h32l5 18H79z', `url(#${u}c)`) + _E(102, 58, 11, 13, `url(#${u}l)`) + _C(90, 84, 9, `url(#${u}l)`) + _E(110, 96, 14, 11, `url(#${u}l)`) + _P('M62 126q4-14 20-12 6-10 18-4 14-6 20 4 14-2 18 12z', `url(#${u}l)`) + _C(114, 44, 4, '#fff0a0') + gl('M84 36h7l-15 86h-9z', .4) + _R(60, 124, 80, 6, 2, '#8a96a1'),
+    'Budzik z dzwonkami': u => D(u, ['a', '#58b6a8', '#17574e'], ['c', ...BR]) + SH(100, 187, 50, 4) + L('M66 166l-14 18M134 166l14 18', '#a8782a', 8) + L('M82 34q18-20 36 0', '#c9a24a', 5) + _P('M34 66q-4-32 30-36 14 0 20 12z', `url(#${u}c)`) + _P('M166 66q4-32-30-36-14 0-20 12z', `url(#${u}c)`) + _R(97, 26, 6, 20, 2, '#8a96a1') + _R(91, 20, 18, 9, 4, '#a8b3bd') + _C(100, 112, 66, `url(#${u}a)`) + _C(100, 112, 54, '#0f3d37') + _C(100, 112, 51, '#fbf5e4') + [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n, i) => { const [x, y] = pol(100, 112, 40, i * Math.PI / 6 - 1.5708); return `<text x="${x}" y="${+y + 4}" text-anchor="middle" font-size="11.500" font-weight="700" font-family="Georgia,serif" fill="#23201c">${n}</text>`; }).join('') + L('M100 112L80 98', '#23201c', 4.500) + L('M100 112l20-24', '#23201c', 3) + L('M100 112l4 26', '#d8392e', 1.800) + _C(100, 112, 4, '#23201c') + L('M46 90a58 58 0 0 1 32-31', '#c4f0e8', 4, 'opacity=".7"'),
+    'Żelazko na duszę': u => D(u, ['a', '#7a828a', '#23282d'], ['w', ...WD], ['g', ...BR]) + SH(100, 176, 80, 6) + _P('M20 158q34-60 96-62h50q8 0 8 8v54z', `url(#${u}a)`) + _P('M14 158h162v11H14z', '#b9c3cb') + L('M16 160h156', '#eef3f6', 1.800) + _P('M62 116q22-14 50-15h48v7h-44q-30 0-54 8z', '#fff', 'opacity=".18"') + L('M74 112V62M154 98V58', '#59636c', 8) + _R(62, 46, 106, 20, 10, `url(#${u}w)`) + _R(66, 49, 98, 5, 2.500, '#f0c08a', 'opacity=".6"') + _R(126, 112, 40, 36, 4, '#3a4148', st('#8a96a1', 2)) + _C(158, 130, 4, `url(#${u}g)`) + _C(62, 142, 4, '#14181b') + _C(78, 142, 4, '#14181b') + _C(94, 142, 4, '#14181b') + _C(110, 142, 4, '#14181b')
+  });
+    Object.values(add).forEach(x => x.forEach(r => NOBR.add(r[1])));
+  /* rzeczy bez własnego zdjęcia dostają zdjęcie tego samego rodzaju przedmiotu zamiast ogólnego rysunku kategorii */
+  const AL = {"Kieszonkowy hunter 1900": "Złota cebula z dewizką", "Kieszonkowy kolejowy 1920": "Zegarek kieszonkowy srebrny", "11 5G": "Redmi Note 12", "Xperia 1 V": "Pixel 7", "iPhone SE 2020": "iPhone 11 64 GB", "iPhone 3GS w folii": "iPhone 2G 4 GB w folii", "GT Neo 3": "Redmi Note 12", "K750i": "W810i Walkman", "Big Nine": "Marlin 5", "Orca M20": "Defy Advanced", "Spark RC": "Marlin 5", "Aeroad CFR": "S-Works Tarmac SL7", "Dogma F": "S-Works Tarmac SL7", "Hightower": "Hexagon", "Mariner D8 (składak)": "M6L składak", "Wigry 3 (PRL)": "Jubilat (PRL)", "PX-10 vintage": "Corsa Extra 1974", "Reaction Hybrid": "S5 elektryczny", "Wkrętarka 20V": "Wkrętarka akumulatorowa", "Szlifierka WEV": "Szlifierka kątowa", "Pilarka łańcuchowa": "Piła łańcuchowa MS 180", "Piła MS 261": "Piła łańcuchowa MS 180", "Zestaw szczypiec": "Kombinerki izolowane", "Tool-Check Plus": "Komplet wkrętaków", "Multimetr 87V": "Multimetr cyfrowy", "Wiertnica diamentowa": "TE 30", "Speed MP (rakieta)": "Pro Staff 97", "Narty RC4": "Hero Elite", "Kołowrotek Stradic": "Wędka z kołowrotkiem", "Worek bokserski + rękawice": "Rękawice bokserskie", "Bike+ (rower stacjonarny)": "Rower treningowy", "Piłka NBA oficjalna": "Piłka do koszykówki", "Aspire 5": "Pavilion 15", "Katana (gamingowy)": "ROG Strix (gamingowy)", "Alienware Aurora (desktop)": "Komputer gamingowy RGB", "65XE (komputer)": "Commodore 64", "OM-1 (analog)": "E z Heliosem 44", "K1000": "E z Heliosem 44", "RF 50mm f/1.2L (obiektyw)": "Obiektyw 24-70 mm f/2.8", "24-70 f/2.8 Art (obiektyw)": "Obiektyw 24-70 mm f/2.8", "Z8": "A7 III", "Electro 35": "Aparat dalmierzowy z PRL", "907X 50C": "500C/M + Planar 80", "RZ67": "500C/M + Planar 80", "HD 600": "Słuchawki studyjne drewniane", "ATH-M50x": "WH-1000XM5", "La Scala (para)": "Kolumny podłogowe (para)", "LS50 Meta (para)": "Kolumny podłogowe (para)", "SX-1980": "Model 2270 (1970)", "Soundbar DHT-S517": "Soundbar z subwooferem", "SM7B (mikrofon)": "Mikrofon pojemnościowy", "Planar 3 (gramofon)": "SL-1200MK2", "GX-630D (szpulowy)": "IV-S reporterski", "Amphibia": "Seamaster 300M", "Bambino": "Conquest vintage 1965", "Khaki Field": "Zegarek lotniczy z czarną tarczą", "556 I": "Zegarek lotniczy z czarną tarczą", "Snowflake SBGA211": "5 Sports", "Navitimer": "Chronograf rajdowy „Panda”", "Portugieser Chrono": "Chronograf rajdowy „Panda”", "El Primero": "Chronograf rajdowy „Panda”", "Lange 1": "Conquest vintage 1965", "Telewizor lampowy (PRL)": "Telewizor kineskopowy", "Trinitron KV portable 1980": "Telewizor kineskopowy", "Telewizorek podróżny": "Telewizor kineskopowy", "Adapter walizkowy": "Gramofon Fonica", "Radio samochodowe lampowe": "Radio lampowe Opus", "Naszyjnik z białego złota": "Naszyjnik kryształowy", "Pierścionek Tiara": "Pierścionek z cyrkonią", "Bransoletka pozłacana": "Bransoleta Love", "Bransoleta Move": "Bransoletka tenisowa z brylantami", "Komplet z bursztynem": "Naszyjnik z bursztynem", "Moneta złota 1 oz": "Moneta 1 oz złota", "Dukat złoty": "Moneta złota 1/4 oz", "Stratocaster MX": "Stratocaster Player", "P-125 (pianino cyfrowe)": "P-125", "Juno-DS (syntezator)": "Keyboard CTK", "RG550": "Gitara elektryczna turkusowa", "Torebka Jet Set": "Torebka czerwona ze złotą klamrą", "Pasek z klamrą GG": "Pasek ze złotą klamrą", "Serwis Iris": "Serwis kawowy Cebulowy", "Wazon Studio-Line": "Waza Jasperware", "Flora Danica": "Talerz Flora Danica", "Jasperware wazon": "Waza Jasperware", "Wazon z epoki": "Waza sewrska XIX w.", "Wazon z dynastii": "Waza Qianlong", "Serwis obiadowy": "Serwis obiadowy Maria", "Komplet w pawie oczko": "Dzbanek malowany ręcznie", "Figurka tancerki": "Tancerka z brązu i kości", "Figurka dziecka": "Chłopiec z harmonią", "Pop zestaw": "Pop! Vaulted Edition", "Rzeźba konia": "Jeździec", "Figurka vintage": "Top o' the Hill", "Booster box Innistrad": "Booster Base Set w folii", "Charizard holo 1999": "Charizard Base Set", "Blue-Eyes White Dragon 1st": "Blue-Eyes White Dragon LOB", "Michael Jordan rookie": "Michael Jordan 1986 RC", "Prizm Mbappe rookie": "Rookie Messi (limitowana)", "Black Lotus (reprint)": "Black Lotus (Alpha)", "Pikachu Illustrator (replika)": "Pikachu Base Set", "LeBron James Prizm": "Michael Jordan 1986 RC", "Komplet monet obiegowych": "Zestaw monet obiegowych 1949–1990", "Korona Franciszka Józefa": "Marka 1900", "Morgan Dollar 1890": "5 zł Nike 1928", "Zestaw euro kolekcjonerski": "Zestaw monet obiegowych 1949–1990", "Denar Trajana": "Denar Juliusza Cezara", "Suweren wiktoriański": "20 zł Bolesław Chrobry 1925", "Dukat Zygmunta III": "Dukat Zygmunta III Wazy 1612", "Tetradrachma z sową": "Dekadrachma z Syrakuz", "Big Maple Leaf (replika)": "Moneta 1 oz złota", "Komoda fornirowana": "Komoda orzechowa", "Fotel złocony": "Fotel rokokowy", "Lampa witrażowa": "Lampa nocna z abażurem", "Sekretarzyk z klapą": "Sekretarzyk angielski", "Akwarela (przypisywane)": "Cerkiew", "Grafika sygnowana": "Bez tytułu", "Pejzaż miejski": "Pejzaż olejny", "Praca na papierze": "Abstrakcja na płótnie", "Portret szlachcica XVIII w": "Portret kobiety", "Pejzaż górski": "Pejzaż olejny", "Olej w złotej ramie": "Martwa natura w ramie", "Sygnowana numerem": "Kompozycja M"};
+  Object.entries(AL).forEach(([k, v]) => { if (!RIMG[k] && RIMG[v]) RIMG[k] = RIMG[v]; });
+  IART['Filiżanka ze skrzyżowanymi mieczami'] = IART['Filiżanka ze złotym brzegiem'];
+})();
+</script>
+<!--/NOWE-->
 <style>
 /* wyrównania układu */
 .lwin-h > b { display: flex; align-items: center; justify-content: center; gap: 6px; }
@@ -15749,6 +15956,11 @@ window.TFIX = (function () {
 .wbit .wbprice { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } .wbit .wbprice button { padding: 7px 4px; line-height: 1.3; }
 .fastchip { min-height: 32px; }
 @media (max-width: 880px) { .gld .gqp button { padding: 9px 0; } }
+.gld .agf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 0 4px 4px; }
+.gld .agf button { min-width: 0; padding: 7px 0; border: 1px solid rgba(255, 255, 255, .07); border-radius: 7px; background: #161d29; color: #9aa4b2; font: 700 9.5px Inter; cursor: pointer; white-space: nowrap; }
+.gld .agf button.on { background: rgba(43, 210, 126, .16); border-color: rgba(43, 210, 126, .45); color: #5fe0a0; }
+@media (min-width: 881px) { .gld .gassets { width: 196px; flex-basis: 196px; } .gld .arow .as { width: 66px; } }
+@media (max-width: 880px) { .gld .agf { grid-column: 1 / -1; display: flex; margin: 0 4px; } .gld .agf button { flex: 1 1 auto; } .gld .agf button { padding: 9px 0; } .gld .gassets { max-height: 264px; } }
 .gld .gpbody { min-height: 0; } .gld .gpbody > * { flex: none; }
 .gld .gtools { flex-wrap: wrap; flex: none; }
 .gld .ghead { flex: none; }
