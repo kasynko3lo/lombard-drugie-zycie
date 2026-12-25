@@ -6101,7 +6101,8 @@ async function netInit() {
   try {
     await sbLoadLib();
     NET.sb = window.supabase.createClient(SB_URL || 'https://mock.local', SB_KEY || 'mock', { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
-    const { data } = await NET.sb.auth.getSession();
+    /* bez limitu zawieszona sesja kręciła kółkiem w nieskończoność i blokowała ponowną próbę */
+    let tm; const { data } = await Promise.race([NET.sb.auth.getSession(), new Promise((_, no) => { tm = setTimeout(() => no(new Error('timeout')), 12000); })]).finally(() => clearTimeout(tm));
     NET.user = data && data.session ? data.session.user : null;
     NET.sb.auth.onAuthStateChange((ev, session) => {
       if (ev === 'PASSWORD_RECOVERY') { NET.form.recovery = true; NET.user = session && session.user; ui.tab = 'ekipa'; render(); return; }
@@ -6114,7 +6115,7 @@ async function netInit() {
       const m = readMode();
       if (m && m.shop && NET.shops && NET.shops.some(x => x.id === m.shop)) await netEnter(m.shop, true);
     }
-  } catch (e) { NET.err = 'Nie udało się połączyć z serwerem gry. Sprawdź internet i spróbuj ponownie.'; }
+  } catch (e) { NET.err = e && e.message === 'timeout' ? 'Serwer gry nie odpowiada. Zamknij inne karty z grą, wyłącz blokadę reklam dla tej strony i spróbuj ponownie.' : e && e.message === 'lib' ? 'Przeglądarka nie pobrała części gry potrzebnej do lobby. Wyłącz blokadę reklam dla tej strony i spróbuj ponownie.' : 'Nie udało się połączyć z serwerem gry. Sprawdź internet i spróbuj ponownie.'; }
   NET.loading = false;
   if (ui.coopWait && !NET.on && !NET.err) { // brak sesji lub lombardu – wracamy do zapisu solo
     ui.coopWait = 0; S = load() || fresh(); if (!S.market || !Object.keys(S.market).length) rollMarket(); if (!S.goal) newGoal();
