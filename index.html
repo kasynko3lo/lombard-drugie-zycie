@@ -14948,6 +14948,7 @@ window.TFIX = (function () {
     if (!T.ach) T.ach = {};              // odblokowane osiągnięcia
     if (!T.panel) T.panel = 'trade';     // aktywna zakładka panelu
     if (!T.otype) T.otype = 'market';    // typ zlecenia: market/limit/spot
+    if (T.q == null) T.q = '';           // fraza wyszukiwania aktywów
     if (T.rpnl == null) T.rpnl = 0;      // zrealizowany zysk/strata
     if (T.streak == null) T.streak = 0;  // seria wygranych
     if (T.eq0 == null) T.eq0 = S.money;  // kapitał startowy (do x2)
@@ -15281,6 +15282,7 @@ window.TFIX = (function () {
     const fv = document.getElementById('trFgV'); if (fv) { fv.textContent = Math.round(T.fg) + ' · ' + fgLabel(T.fg); fv.style.color = fgColor(T.fg); }
     const ff = document.getElementById('trFgFill'); if (ff) { ff.style.width = Math.round(T.fg) + '%'; ff.style.background = fgColor(T.fg); }
     drawEq();
+    if (S.trade.q) applyFilter();
   }
 
   function assetRow(a) {
@@ -15382,7 +15384,7 @@ window.TFIX = (function () {
     const styLbl = { candle: '🕯 Świece', line: '📈 Linia', area: '🏔 Obszar' }[T.style];
     const tabbar = `<div class="gtabs">${TABS.map(([k, l]) => `<button class="${T.panel === k ? 'on' : ''}" data-a="trTab" data-v="${k}">${l}${k === 'ach' && Object.keys(T.ach).length ? ' <u>' + Object.keys(T.ach).length + '</u>' : ''}</button>`).join('')}</div>`;
     return `<div class="gld">
-<div class="gassets"><div class="awh">Lista obserwowanych</div>${list}</div>
+<div class="gassets"><div class="awh">Lista obserwowanych</div><div class="asrch"><svg viewBox="0 0 24 24" width="14" height="14"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="trSearch" placeholder="Szukaj aktywa…" value="${T.q || ''}" autocomplete="off"></div>${list}</div>
 <div class="gmain">
   <div class="ghead"><div class="gh1"><b class="sym">${a.s}</b><small>${a.n}</small></div>
     <div class="gh2"><b class="trpx" id="trPx">${pxf(px)}</b><em class="trchg ${ch >= 0 ? 'up' : 'dn'}" id="trChg">${pct(ch)}</em></div>
@@ -15529,6 +15531,21 @@ window.TFIX = (function () {
   }
   document.addEventListener('pointerup', endDrag);
   document.addEventListener('pointercancel', endDrag);
+  // wyszukiwarka aktywów – filtruje listę bez przerysowania (zachowuje focus)
+  function applyFilter() {
+    if (!S.trade) return;
+    const q = (S.trade.q || '').trim().toLowerCase(), box = document.querySelector('.gld .gassets'); if (!box) return;
+    let hdr = null, vis = false; const flush = () => { if (hdr) hdr.style.display = vis ? '' : 'none'; };
+    [...box.children].forEach(el => {
+      if (el.classList.contains('agrp')) { flush(); hdr = el; vis = false; return; }
+      if (el.classList.contains('arow')) { const show = !q || el.textContent.toLowerCase().includes(q); el.style.display = show ? '' : 'none'; if (show) vis = true; }
+    });
+    flush();
+    const none = box.querySelector('.asnone'); const anyVis = !q || [...box.querySelectorAll('.arow')].some(r => r.style.display !== 'none');
+    if (!anyVis && !none) { const d = document.createElement('div'); d.className = 'asnone'; d.textContent = 'Brak wyników'; box.appendChild(d); }
+    else if (anyVis && none) none.remove();
+  }
+  document.addEventListener('input', e => { if (e.target && e.target.id === 'trSearch') { if (S.trade) S.trade.q = e.target.value || ''; applyFilter(); } });
 
   const CSS = `
 .gldwin{max-width:none !important;width:100% !important;height:100% !important;margin:0 !important;display:flex;flex-direction:column}
@@ -15540,6 +15557,11 @@ window.TFIX = (function () {
 .gld *::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:8px}
 .gld .gassets{width:168px;flex:0 0 168px;overflow-y:auto;background:#10151f;border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:5px}
 .gld .awh{font:800 9px Inter;letter-spacing:.6px;text-transform:uppercase;color:#5c6676;padding:8px 7px 3px}
+.gld .asrch{display:flex;align-items:center;gap:6px;margin:2px 4px 6px;padding:0 9px;background:#0e131c;border:1px solid rgba(255,255,255,.09);border-radius:9px;color:#6b7686;transition:border-color .15s,box-shadow .15s}
+.gld .asrch:focus-within{border-color:#2bd27e;box-shadow:0 0 0 3px rgba(43,210,126,.15);color:#2bd27e}
+.gld .asrch svg{flex:0 0 auto}
+.gld .asrch input{flex:1;min-width:0;background:0;border:0;outline:0;color:#fff;font:700 12px Inter;padding:8px 0}
+.gld .asnone{color:#6b7686;font:600 11px Inter;padding:10px 8px;text-align:center}
 .gld .agrp{font:800 9.5px/1 Inter;letter-spacing:.8px;text-transform:uppercase;color:#6b7686;padding:9px 7px 5px}
 .gld .arow{display:flex;align-items:center;gap:6px;width:100%;padding:7px 8px;border:0;border-left:3px solid transparent;border-radius:8px;background:transparent;color:inherit;cursor:pointer;text-align:left;margin-bottom:2px;transition:background .12s}
 .gld .arow:hover{background:rgba(255,255,255,.05)}
