@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="6f2856f6d5">
+<meta name="build" content="c6f9451ae8">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6692,7 +6692,7 @@ document.addEventListener('dblclick', e => e.preventDefault(), { passive: false 
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
 // po każdej zmianie w tym pliku nowy numer tu i w <meta name="build">, inaczej gra u graczy się nie zaktualizuje
-const BUILD = '6f2856f6d5';
+const BUILD = 'c6f9451ae8';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -16973,4 +16973,13 @@ body:has(.dbox2) .mgain { display: none; }
   const hide = () => { if (box) box.classList.remove('on'); }; document.addEventListener('focusout', hide); addEventListener('scroll', e => { if (box && !field(e.target)) hide(); }, true); addEventListener('resize', hide);
 })();
 </script>
+<style>
+/* ===== Lada na szerokim ekranie: scena wypełnia całą kolumnę, bez szpar po bokach ===== */
+@media (min-width: 980px) {
+  /* scena może być do 8% szersza (obcina tylko brzeg lamp i dolną listwę lady), resztę miejsca dostaje prawy panel */
+  body:has(.dcenter > .scene) { --sch: calc(100vh - var(--hudh) - var(--gap) * 3 - var(--strip)); --side: max(clamp(420px, 29vw, 580px), calc(100vw - var(--navw) - var(--gap) * 2 - var(--sch) * 1.663)); }
+  .dcenter > .scene { width: 100%; aspect-ratio: 1.538; max-height: var(--sch); }
+  .dcenter:has(> .scene) > .dstrip { width: 100%; }
+}
+</style>
 </body></html>
