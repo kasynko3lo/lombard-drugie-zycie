@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="c91f04b6e8">
+<meta name="build" content="d27a65c3f1">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6091,25 +6091,28 @@ const fv = k => NET.form.f[k] || '';
 /* ---------- start: biblioteka, sesja, link z zaproszeniem ---------- */
 function sbLoadLib() {
   if (window.supabase && window.supabase.createClient) return Promise.resolve();
-  return new Promise((ok, no) => {
-    const s = document.createElement('script');
-    s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js'; // stała wersja: starsze, zapamiętane w przeglądarce, potrafiły zawiesić logowanie przy kilku kartach
-    s.onload = () => ok(); s.onerror = () => no(new Error('lib'));
-    document.head.appendChild(s); setTimeout(() => no(new Error('timeout')), 15000);
-  });
+  /* dwa niezależne źródła: gdy pierwsze milczy albo jest zablokowane, rusza drugie */
+  const V = '@supabase/supabase-js@2.121.0/dist/umd/supabase.js', one = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = () => window.supabase ? ok() : no(new Error('lib')); s.onerror = () => no(new Error('lib')); document.head.appendChild(s); setTimeout(() => no(new Error('lib')), 7000); });
+  return one('https://cdn.jsdelivr.net/npm/' + V).catch(() => window.supabase ? null : one('https://unpkg.com/' + V));
 }
 /* żadne zapytanie do serwera nie może wisieć bez końca */
 function sbFetch(u, o = {}) { const c = new AbortController(), t = setTimeout(() => c.abort(), /\/auth\/v1\//.test(String(u && u.url || u)) ? 8000 : 25000); if (o.signal) { if (o.signal.aborted) c.abort(); else o.signal.addEventListener('abort', () => c.abort(), { once: true }); } return fetch(u, Object.assign({}, o, { signal: c.signal })).finally(() => clearTimeout(t)); }
-/* ostatnia deska ratunku: kasuje tylko zapamiętane logowanie, zapis gry zostaje */
-function netRelogin() { try { Object.keys(localStorage).filter(k => /^sb-.+-auth-token/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { } NET.err = NET.last = ''; NET.user = null; NET.form.mode = 'login'; netInit(); }
+/* kasuje tylko zapamiętane logowanie i otwiera grę od nowa na ekranie Ekipy; zapis gry zostaje */
+function netRelogin() { try { save(); } catch (e) { } try { Object.keys(localStorage).filter(k => /^sb-.+-auth-token/.test(k)).forEach(k => localStorage.removeItem(k)); sessionStorage.setItem('lombix-ekipa', '1'); } catch (e) { } location.replace(location.pathname + '?v=' + Date.now()); }
+/* błąd rysowania nie może przerwać łączenia (wtedy kółko kręciło się bez końca i bez komunikatu) */
+let netBug = ''; const netDraw = () => { try { render(); } catch (e) { netBug = String(e && e.message || e).slice(0, 110); console.error('netDraw', e); } };
+const NSTEP = ['', 'Pobieram moduł połączenia', 'Sprawdzam logowanie', 'Wczytuję konto'];
+/* strażnik: niezależnie od przyczyny po 22 s pojawia się błąd z przyciskami */
+setInterval(() => { if (!NET.loading || NET.ready) return; const t = Date.now() - NET.t0; if (t > 22000) { NET.loading = false; NET.err = NET.last = 'Łączenie utknęło na kroku: ' + (NSTEP[NET.step] || 'start') + '.'; netDraw(); } else if (t > 4000 && ui.tab === 'ekipa') netDraw(); }, 2000);
 async function netInit() {
   if (NET.ready || NET.loading || !netConfigured()) return;
-  NET.loading = true; render();
+  NET.loading = true; NET.t0 = Date.now(); NET.step = 1; const mine = NET.run = (NET.run || 0) + 1; netDraw();
   try {
-    await sbLoadLib();
+    await sbLoadLib(); NET.step = 2;
     NET.sb = window.supabase.createClient(SB_URL || 'https://mock.local', SB_KEY || 'mock', { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }, global: { fetch: sbFetch } });
     /* bez limitu zawieszona sesja kręciła kółkiem w nieskończoność i blokowała ponowną próbę */
     let tm; const { data } = await Promise.race([NET.sb.auth.getSession(), new Promise((_, no) => { tm = setTimeout(() => no(new Error('timeout')), 12000); })]).finally(() => clearTimeout(tm));
+    if (mine !== NET.run) return; NET.step = 3; NET.err = '';
     NET.user = data && data.session ? data.session.user : null;
     NET.sb.auth.onAuthStateChange((ev, session) => {
       if (ev === 'PASSWORD_RECOVERY') { NET.form.recovery = true; NET.user = session && session.user; ui.tab = 'ekipa'; render(); return; }
@@ -6122,8 +6125,8 @@ async function netInit() {
       const m = readMode();
       if (m && m.shop && NET.shops && NET.shops.some(x => x.id === m.shop)) await netEnter(m.shop, true);
     }
-  } catch (e) { NET.err = e && e.message === 'timeout' ? 'Serwer gry nie odpowiada. Zamknij inne karty z grą, wyłącz blokadę reklam dla tej strony i spróbuj ponownie.' : e && e.message === 'lib' ? 'Przeglądarka nie pobrała części gry potrzebnej do lobby. Wyłącz blokadę reklam dla tej strony i spróbuj ponownie.' : 'Nie udało się połączyć z serwerem gry. Sprawdź internet i spróbuj ponownie.'; }
-  NET.loading = false; if (NET.err) NET.last = NET.err; if (NET.relog && !NET.ready) { NET.relog = false; return netRelogin(); } NET.relog = false;
+  } catch (e) { if (mine !== NET.run) return; console.error('netInit', e); NET.why = String(e && e.message || e).slice(0, 110); NET.err = e && e.message === 'timeout' ? 'Serwer gry nie odpowiada. Zamknij inne karty z grą, wyłącz blokadę reklam dla tej strony i spróbuj ponownie.' : e && e.message === 'lib' ? 'Przeglądarka nie pobrała części gry potrzebnej do lobby. Wyłącz blokadę reklam dla tej strony i spróbuj ponownie.' : 'Nie udało się połączyć z serwerem gry. Sprawdź internet i spróbuj ponownie.'; }
+  NET.loading = false; if (NET.err) NET.last = NET.err;
   if (ui.coopWait && !NET.on && !NET.err) { // brak sesji lub lombardu – wracamy do zapisu solo
     ui.coopWait = 0; S = load() || fresh(); if (!S.market || !Object.keys(S.market).length) rollMarket(); if (!S.goal) newGoal();
     if (S.cust && S.cust.done) S.cust = null; ui.summary = S.summ || null; ui.phase = S.summ ? 'closed' : S.cust ? 'talk' : 'open';
@@ -6133,6 +6136,7 @@ async function netInit() {
 function readMode() { try { return JSON.parse(localStorage.getItem(MODE_KEY)); } catch (e) { return null; } }
 function writeMode(m) { try { if (m) localStorage.setItem(MODE_KEY, JSON.stringify(m)); else localStorage.removeItem(MODE_KEY); } catch (e) { } }
 function netBoot() {
+  try { if (sessionStorage.getItem('lombix-ekipa')) { sessionStorage.removeItem('lombix-ekipa'); ui.tab = 'ekipa'; ui.intro = false; setTimeout(netInit, 0); } } catch (e) { }
   const q = new URLSearchParams(location.search), code = (q.get('join') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
   if (code.length === 6) { NET.joinCode = code; NET.form.f.nCode = code; ui.tab = 'ekipa'; ui.intro = false; }
   if (netConfigured() && (readMode() || NET.joinCode || /type=recovery|access_token/.test(location.hash) || clWanted())) netInit();
@@ -6570,7 +6574,7 @@ function ekipaHTML() {
   if (!netConfigured()) return `<div class="page">${head}<div class="card nbox"><div class="nhero">${icon('users')}</div><h3>Gra ze znajomymi</h3><p>Tryb wymaga podłączenia serwera gry.</p></div></div>`;
   /* ekran Ekipy sam uruchamia łączenie – nie każde wejście tu szło przez zakładkę (np. z laptopa) i kółko kręciło się bez końca */
   if (!NET.ready && !NET.loading && !NET.err) setTimeout(netInit, 0);
-  if (!NET.ready) { const er = NET.err || NET.last; return `<div class="page">${head}<div class="card nbox">${er ? `<div class="fmsg bad">${icon('info')}<span>${esc(er)}</span></div><button class="btn main lg" data-a="netRetry" ${NET.loading ? 'disabled' : ''}>${NET.loading ? 'Łączę ponownie…' : 'Spróbuj ponownie'}</button><button class="btn ghost" style="margin-top:9px" data-a="netRelogin">Zaloguj się od nowa</button><p style="margin-top:12px">Twój zapis solo na tym komputerze jest bezpieczny.</p>` : `<div class="spin"></div><p>Łączenie z serwerem gry…</p>`}</div></div>`; }
+  if (!NET.ready) { const er = NET.err || NET.last; return `<div class="page">${head}<div class="card nbox">${er ? `<div class="fmsg bad">${icon('info')}<span>${esc(er)}</span></div><button class="btn main lg" data-a="netRetry" ${NET.loading ? 'disabled' : ''}>${NET.loading ? 'Łączę ponownie…' : 'Spróbuj ponownie'}</button><button class="btn ghost" style="margin-top:9px" data-a="netRelogin">Zaloguj się od nowa</button><p style="margin-top:12px">Twój zapis solo na tym komputerze jest bezpieczny.</p>` : `<div class="spin"></div><p>Łączenie z serwerem gry…</p>${NET.loading && Date.now() - NET.t0 > 4000 ? `<p style="margin-top:4px">${NSTEP[NET.step] || ''}…</p><button class="btn ghost" style="margin-top:9px" data-a="netRelogin">Zaloguj się od nowa</button>` : ''}`}<p style="margin-top:12px;font-size:12px;opacity:.7">Wersja ${BUILD}${netBug || NET.why ? '. Szczegóły: ' + esc(netBug || NET.why) : ''}</p></div></div>`; }
   if (!NET.user || NET.form.recovery) return `<div class="page">${head}${authHTML()}${!NET.user ? `<div class="feat3"><div>${icon('coin')}<b>Wspólna kasa</b><small>i półki dla całej ekipy</small></div><div>${icon('hand')}<b>Każdy przy swojej ladzie</b><small>klienci przychodzą do każdego</small></div><div>${icon('mega')}<b>Czat i ranking</b><small>kto zarobił najwięcej?</small></div></div>` : ''}</div>`;
   const me = `<div class="card nbox me" data-a="sheetProfile">${avHTML(NET.user.id, NET.nick)}<div><b>${esc(NET.nick)}</b><small>${esc(NET.user.email || '')}</small></div><span class="chev">Profil ›</span></div>`;
   if (!NET.on) {
@@ -6645,7 +6649,7 @@ Object.assign(ACT, {
   netLogout: () => netLogout(), netCreate: () => netCreate(), netJoin: () => netJoin(),
   netEnter: v => { netEnter(v).catch(e => toast(plErr(e), 'bad')); },
   netSolo: () => { netExit(); ui.tab = 'lada'; render(); toast('Grasz solo. Wspólny lombard czeka w zakładce Ekipa.'); },
-  netLeave: () => netLeave(), netShare: () => netShare(), netRetry: () => { NET.err = ''; netInit(); }, netRelogin: () => { if (!NET.loading) netRelogin(); else { NET.relog = true; toast('Kończę poprzednią próbę…'); } },
+  netLeave: () => netLeave(), netShare: () => netShare(), netRetry: () => { NET.err = ''; netInit(); }, netRelogin: () => netRelogin(),
   netKick: v => { if (ui.confirmKick !== v) { ui.confirmKick = v; render(); return; } ui.confirmKick = null; netKick(v); },
   netTransfer: v => netTransfer(v), netRename: () => netRename(), netRegen: () => netRegen(), netSaveProfile: () => netSaveProfile(),
   sheetProfile: () => { NET.form.f.pNick = NET.nick; NET.form.f.pColor = NET.color; NET.sheet = { t: 'profile' }; render(); },
@@ -6673,7 +6677,7 @@ document.addEventListener('dblclick', e => e.preventDefault(), { passive: false 
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
 // po każdej zmianie w tym pliku nowy numer tu i w <meta name="build">, inaczej gra u graczy się nie zaktualizuje
-const BUILD = 'c91f04b6e8';
+const BUILD = 'd27a65c3f1';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
