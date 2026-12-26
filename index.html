@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="5d6111d1af">
+<meta name="build" content="5b21098dc6">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6692,7 +6692,7 @@ document.addEventListener('dblclick', e => e.preventDefault(), { passive: false 
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
 // po każdej zmianie w tym pliku nowy numer tu i w <meta name="build">, inaczej gra u graczy się nie zaktualizuje
-const BUILD = '5d6111d1af';
+const BUILD = '5b21098dc6';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -16604,7 +16604,7 @@ body:has(.dbox2) .mgain { display: none; }
     let s = _bg.apply(this, arguments); const n = cur('neon'), w = cur('wall'), l = cur('light'), p = cur('prop');
     if (n[0] !== 'n0') s = swap(s, 'fill="#ff5a4a" stroke="#ffd2c8"', `fill="${n[3][0]}" stroke="${n[3][1]}"`);
     if (n[0] === 'n4') s = s.replace('stroke-width=".6">LOMBIX', 'stroke-width=".6"><animate attributeName="fill" values="#ff4a5a;#ffb03c;#5cf08a;#3fc4ff;#b06bff;#ff45c0;#ff4a5a" dur="7s" repeatCount="indefinite"/>LOMBIX');
-    if (n[0] === 'nv') s = s.replace('<!-- zegar -->', '<path filter="url(#glow)" class="neon" d="M171 36l-3-13 7 5 4-9 4 9 7-5-3 13z" fill="#ffc93c" stroke="#fff6cf" stroke-width=".8"/><!-- zegar -->');
+    if (n[0] === 'nv') s = s.replace(/(<text x="226" y="38")([^>]*>)/, '$1 textLength="80" lengthAdjust="spacingAndGlyphs"$2').replace('<!-- zegar -->', '<path filter="url(#glow)" class="neon" d="M169.500 36.200l-2.100-9.400 4.900 3.600 2.900-6.700 2.900 6.700 4.900-3.600-2.100 9.400z" fill="#ffc93c" stroke="#fff6cf" stroke-width=".6"/><!-- zegar -->');
     s = s.replace('<!-- neon -->', `<defs><radialGradient id="ngl"><stop offset="0" stop-color="${n[3][0]}" stop-opacity=".42"/><stop offset="1" stop-color="${n[3][0]}" stop-opacity="0"/></radialGradient></defs><ellipse cx="226" cy="34" rx="92" ry="46" fill="url(#ngl)"/><!-- neon -->`);
     if (w[3]) {
       const c = w[3];
