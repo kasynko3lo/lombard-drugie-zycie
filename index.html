@@ -27,7 +27,7 @@
 })();
 </script>
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="527d9fef18">
+<meta name="build" content="cd02e194ec">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6245,6 +6245,7 @@ async function netAuth() {
     if (f.mode === 'register') {
       const { data, error } = await NET.sb.auth.signUp({ email, password: pass, options: { data: { nick }, emailRedirectTo: location.origin + location.pathname } });
       if (error) throw error;
+      if (!data.session && data.user && Array.isArray(data.user.identities) && !data.user.identities.length) { f.mode = 'login'; f.busy = false; return formMsg('Na ten e-mail jest już konto. Zaloguj się albo kliknij „Nie pamiętasz hasła?”.'); }
       if (!data.session) { f.mode = 'login'; f.busy = false; f.f.nPass = ''; return formMsg('Konto utworzone! Wysłaliśmy link na ' + email + '. Kliknij go, a potem zaloguj się tutaj.', false); }
       NET.user = data.session.user;
     } else {
@@ -6715,7 +6716,7 @@ document.addEventListener('dblclick', e => e.preventDefault(), { passive: false 
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
 // po każdej zmianie w tym pliku nowy numer tu i w <meta name="build">, inaczej gra u graczy się nie zaktualizuje
-const BUILD = '527d9fef18';
+const BUILD = 'cd02e194ec';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
