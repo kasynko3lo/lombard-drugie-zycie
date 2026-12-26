@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="a4c80e17d5">
+<meta name="build" content="c91f04b6e8">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6093,17 +6093,21 @@ function sbLoadLib() {
   if (window.supabase && window.supabase.createClient) return Promise.resolve();
   return new Promise((ok, no) => {
     const s = document.createElement('script');
-    s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
+    s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js'; // stała wersja: starsze, zapamiętane w przeglądarce, potrafiły zawiesić logowanie przy kilku kartach
     s.onload = () => ok(); s.onerror = () => no(new Error('lib'));
     document.head.appendChild(s); setTimeout(() => no(new Error('timeout')), 15000);
   });
 }
+/* żadne zapytanie do serwera nie może wisieć bez końca */
+function sbFetch(u, o = {}) { const c = new AbortController(), t = setTimeout(() => c.abort(), /\/auth\/v1\//.test(String(u && u.url || u)) ? 8000 : 25000); if (o.signal) { if (o.signal.aborted) c.abort(); else o.signal.addEventListener('abort', () => c.abort(), { once: true }); } return fetch(u, Object.assign({}, o, { signal: c.signal })).finally(() => clearTimeout(t)); }
+/* ostatnia deska ratunku: kasuje tylko zapamiętane logowanie, zapis gry zostaje */
+function netRelogin() { try { Object.keys(localStorage).filter(k => /^sb-.+-auth-token/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { } NET.err = NET.last = ''; NET.user = null; NET.form.mode = 'login'; netInit(); }
 async function netInit() {
   if (NET.ready || NET.loading || !netConfigured()) return;
   NET.loading = true; render();
   try {
     await sbLoadLib();
-    NET.sb = window.supabase.createClient(SB_URL || 'https://mock.local', SB_KEY || 'mock', { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+    NET.sb = window.supabase.createClient(SB_URL || 'https://mock.local', SB_KEY || 'mock', { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }, global: { fetch: sbFetch } });
     /* bez limitu zawieszona sesja kręciła kółkiem w nieskończoność i blokowała ponowną próbę */
     let tm; const { data } = await Promise.race([NET.sb.auth.getSession(), new Promise((_, no) => { tm = setTimeout(() => no(new Error('timeout')), 12000); })]).finally(() => clearTimeout(tm));
     NET.user = data && data.session ? data.session.user : null;
@@ -6112,14 +6116,14 @@ async function netInit() {
       const u = session ? session.user : null;
       if ((u && u.id) !== (NET.user && NET.user.id)) { NET.user = u; NET.shops = null; if (!u && NET.on) netExit(true); if (u) netLoadShops().then(render); render(); }
     });
-    NET.ready = true;
+    NET.ready = true; NET.last = '';
     if (NET.user) {
       await netLoadShops();
       const m = readMode();
       if (m && m.shop && NET.shops && NET.shops.some(x => x.id === m.shop)) await netEnter(m.shop, true);
     }
   } catch (e) { NET.err = e && e.message === 'timeout' ? 'Serwer gry nie odpowiada. Zamknij inne karty z grą, wyłącz blokadę reklam dla tej strony i spróbuj ponownie.' : e && e.message === 'lib' ? 'Przeglądarka nie pobrała części gry potrzebnej do lobby. Wyłącz blokadę reklam dla tej strony i spróbuj ponownie.' : 'Nie udało się połączyć z serwerem gry. Sprawdź internet i spróbuj ponownie.'; }
-  NET.loading = false;
+  NET.loading = false; if (NET.err) NET.last = NET.err; if (NET.relog && !NET.ready) { NET.relog = false; return netRelogin(); } NET.relog = false;
   if (ui.coopWait && !NET.on && !NET.err) { // brak sesji lub lombardu – wracamy do zapisu solo
     ui.coopWait = 0; S = load() || fresh(); if (!S.market || !Object.keys(S.market).length) rollMarket(); if (!S.goal) newGoal();
     if (S.cust && S.cust.done) S.cust = null; ui.summary = S.summ || null; ui.phase = S.summ ? 'closed' : S.cust ? 'talk' : 'open';
@@ -6566,7 +6570,7 @@ function ekipaHTML() {
   if (!netConfigured()) return `<div class="page">${head}<div class="card nbox"><div class="nhero">${icon('users')}</div><h3>Gra ze znajomymi</h3><p>Tryb wymaga podłączenia serwera gry.</p></div></div>`;
   /* ekran Ekipy sam uruchamia łączenie – nie każde wejście tu szło przez zakładkę (np. z laptopa) i kółko kręciło się bez końca */
   if (!NET.ready && !NET.loading && !NET.err) setTimeout(netInit, 0);
-  if (!NET.ready) return `<div class="page">${head}<div class="card nbox">${NET.err ? `<div class="fmsg bad">${icon('info')}<span>${esc(NET.err)}</span></div><button class="btn main lg" data-a="netRetry">Spróbuj ponownie</button>` : `<div class="spin"></div><p>Łączenie z serwerem gry…</p>`}</div></div>`;
+  if (!NET.ready) { const er = NET.err || NET.last; return `<div class="page">${head}<div class="card nbox">${er ? `<div class="fmsg bad">${icon('info')}<span>${esc(er)}</span></div><button class="btn main lg" data-a="netRetry" ${NET.loading ? 'disabled' : ''}>${NET.loading ? 'Łączę ponownie…' : 'Spróbuj ponownie'}</button><button class="btn ghost" style="margin-top:9px" data-a="netRelogin">Zaloguj się od nowa</button><p style="margin-top:12px">Twój zapis solo na tym komputerze jest bezpieczny.</p>` : `<div class="spin"></div><p>Łączenie z serwerem gry…</p>`}</div></div>`; }
   if (!NET.user || NET.form.recovery) return `<div class="page">${head}${authHTML()}${!NET.user ? `<div class="feat3"><div>${icon('coin')}<b>Wspólna kasa</b><small>i półki dla całej ekipy</small></div><div>${icon('hand')}<b>Każdy przy swojej ladzie</b><small>klienci przychodzą do każdego</small></div><div>${icon('mega')}<b>Czat i ranking</b><small>kto zarobił najwięcej?</small></div></div>` : ''}</div>`;
   const me = `<div class="card nbox me" data-a="sheetProfile">${avHTML(NET.user.id, NET.nick)}<div><b>${esc(NET.nick)}</b><small>${esc(NET.user.email || '')}</small></div><span class="chev">Profil ›</span></div>`;
   if (!NET.on) {
@@ -6641,7 +6645,7 @@ Object.assign(ACT, {
   netLogout: () => netLogout(), netCreate: () => netCreate(), netJoin: () => netJoin(),
   netEnter: v => { netEnter(v).catch(e => toast(plErr(e), 'bad')); },
   netSolo: () => { netExit(); ui.tab = 'lada'; render(); toast('Grasz solo. Wspólny lombard czeka w zakładce Ekipa.'); },
-  netLeave: () => netLeave(), netShare: () => netShare(), netRetry: () => { NET.err = ''; netInit(); },
+  netLeave: () => netLeave(), netShare: () => netShare(), netRetry: () => { NET.err = ''; netInit(); }, netRelogin: () => { if (!NET.loading) netRelogin(); else { NET.relog = true; toast('Kończę poprzednią próbę…'); } },
   netKick: v => { if (ui.confirmKick !== v) { ui.confirmKick = v; render(); return; } ui.confirmKick = null; netKick(v); },
   netTransfer: v => netTransfer(v), netRename: () => netRename(), netRegen: () => netRegen(), netSaveProfile: () => netSaveProfile(),
   sheetProfile: () => { NET.form.f.pNick = NET.nick; NET.form.f.pColor = NET.color; NET.sheet = { t: 'profile' }; render(); },
@@ -6669,7 +6673,7 @@ document.addEventListener('dblclick', e => e.preventDefault(), { passive: false 
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
 // po każdej zmianie w tym pliku nowy numer tu i w <meta name="build">, inaczej gra u graczy się nie zaktualizuje
-const BUILD = 'a4c80e17d5';
+const BUILD = 'c91f04b6e8';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -10445,7 +10449,7 @@ ${c.done ? `<div class="actbar wait"><span>${c.mood > 0 ? 'Policjant dziękuje' 
     const g = NEWS[c.g] || NEWS.ogolne, list = up ? g.up : g.dn, t = list[Math.floor(r() * list.length)].replace('{n}', c.n.toLowerCase());
     return { day, cat: c.id, mul: up ? 1 + mag : 1 / (1 + mag), up, t };
   }
-  const MKC = {};
+  window.mkNews = mkNews; const MKC = {};
   function mkIdx(cat, day) {
     const C = MKC[cat] || (MKC[cat] = [1, 1]);
     for (let d = C.length; d <= day; d++) {
@@ -13364,17 +13368,42 @@ ${A ? `<div class="g2v"><button class="o" data-a="g2v" data-v="0">Oryginał</but
 .talk .intent { --ic: #d6a94a; } .talk .intent.in-sell { --ic: #6fd08c; } .talk .intent.in-buy { --ic: #6ab4ff; } .talk .intent.in-pawn { --ic: #c89aff; } .talk .intent.in-police, .talk .intent.in-cctv { --ic: #5a8ae0; } .talk .intent.in-thug { --ic: #e0533f; }
 .talk:not(.ld2) .facts > div { background: rgba(0, 0, 0, .28); border: 0; }
 @media (min-width: 700px) and (max-width: 979px) { #main > .ld2 .intent { position: static; } }
+/* wiadomości dnia */
+.tk .ni { display: none; } .tk .nt strong { font-weight: 700; color: #fff3da; } .tk .nt > span::before { content: ' · '; } .tk em { margin-left: 2px; font-style: normal; font-weight: 700; } .tk em.p { color: #86e0a5; } .tk em.m { color: #ff9f8f; }
+.tk.open .tki { flex-wrap: wrap; }
 /* komputer */
 @media (min-width: 980px) {
   .dside .tk { white-space: normal; padding: 9px 12px; line-height: 1.4; border: 0; border-radius: 11px; } .dside .tk .tkr { display: grid; width: auto; gap: 7px; animation: none; } .dside .tk .tki { padding: 0; align-items: flex-start; } .dside .tk .tki b { flex: none; margin-top: 1px; } .dside .tk .dup { display: none; } .dside .tk { flex: none; }
   .dside .talk.card, .dside .idle.card { border-radius: 14px; padding: 13px; } .dside > .actbar { flex: none; z-index: 20 !important; border-radius: 14px 14px 0 0; overflow: hidden; padding: 0 12px 13px; } .dside .actbar .vline { display: flex; margin: 0 -12px 10px; } .ld2 .deal .dnums b { font-size: 27px; }
 }
+@media (min-width: 980px) {
+  .dside .tk { padding: 0; border-radius: 14px; background: #1f1912; box-shadow: inset 0 0 0 1px rgba(255, 226, 170, .13); cursor: default; } .dside .tk .tkr { gap: 0; } .dside .tk .tkr0 { display: grid; }
+  .dside .tk .tki { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 0 13px; padding: 11px 14px 11px 12px; border-top: 1px solid rgba(255, 226, 170, .1); white-space: normal; } .dside .tk .tki:first-child { border-top: 0; }
+  .dside .tk .ni { grid-row: 1; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; background: linear-gradient(180deg, #3c5f92, #263f66); } .dside .tk .ni svg { width: 32px; height: 32px; } .dside .tk .ni-storm, .dside .tk .ni-rain { background: linear-gradient(180deg, #3d4c66, #232d40); } .dside .tk .ni-heat { background: linear-gradient(180deg, #a34a24, #6d2a18); } .dside .tk .ni-ss { background: #22412c; } .dside .tk .ni-up { background: #1d3d2a; } .dside .tk .ni-dn { background: #4a231c; }
+  .dside .tk .ni-sun svg { animation: niSun 24s linear infinite; } .dside .tk .ni-storm path:last-child { animation: niBolt 5s infinite; } @keyframes niSun { to { transform: rotate(360deg); } } @keyframes niBolt { 0%, 88%, 93%, 100% { opacity: 1; } 90%, 95% { opacity: .15; } }
+  .dside .tk .nt { grid-column: 2; grid-row: 1; } .dside .tk .nt strong { display: block; font: 700 15px/1.25 var(--bd); } .dside .tk .nt > span { display: block; margin-top: 2px; font: 500 13px/1.35 var(--bd); color: #c9bda6; } .dside .tk .nt > span::before { content: none; }
+  .dside .tk .tki b { display: none; } .dside .tk .tki.wx b { position: relative; grid-column: 3; grid-row: 1; align-self: start; display: block; margin: 0; padding: 0; background: none; font: 800 17px/1.2 var(--bd); color: #fff3da; text-align: right; } .dside .tk em { grid-column: 3; grid-row: 1; justify-self: end; margin: 0; padding: 4px 9px; border-radius: 8px; font: 700 12.5px/1.2 var(--bd); white-space: nowrap; } .dside .tk .wx em { align-self: end; padding: 0; } .dside .tk .ss em.p, .dside .tk .nw em.p { background: rgba(110, 220, 150, .14); } .dside .tk .ss em.m, .dside .tk .nw em.m { background: rgba(255, 130, 110, .15); }
+}
+@media (prefers-reduced-motion: reduce) { .dside .tk .ni svg, .dside .tk .ni path { animation: none !important; } }
 </style>
 <script>
 /* ===== LADA v2 ===== */
 (function () {
   const EM = /[\u{1F300}-\u{1FAFF}\u2600-\u27BF\u2B00-\u2BFF\uFE0F]\s*/gu;
   const CAP = s => s.charAt(0) + s.slice(1).toLowerCase();
+  /* wiadomości dnia: rysunek, tytuł, opis i skutek dla lombardu */
+  const CLD = '<path d="M9 25a6.500 6.500 0 0 1 .6-13A8.500 8.500 0 0 1 26 13.500 5.800 5.800 0 0 1 26 25z" fill="#dfe8f3"/>', NI = {
+    sun: '<circle cx="17" cy="17" r="7" fill="#ffd257"/><path d="M17 3v4M17 27v4M3 17h4M27 17h4M7 7l3 3M24 24l3 3M7 27l3-3M24 10l3-3" stroke="#ffd257" stroke-width="2.600" stroke-linecap="round"/>', heat: '<circle cx="17" cy="17" r="9" fill="#ff9a3c"/><path d="M17 2v4M17 28v4M2 17h4M28 17h4M6 6l3 3M25 25l3 3M6 28l3-3M25 9l3-3" stroke="#ffc05c" stroke-width="2.800" stroke-linecap="round"/>', cloud: CLD,
+    rain: CLD + '<path d="M12 28l-1.500 4M18 28l-1.500 4M24 28l-1.500 4" stroke="#6ab8ff" stroke-width="2.400" stroke-linecap="round"/>', storm: CLD.replace('#dfe8f3', '#aebdd0') + '<path d="M18 19l-5 8h4l-2 6 7-9h-4l2-5z" fill="#ffd257"/>', snow: CLD + '<g fill="#fff"><circle cx="11" cy="30" r="1.800"/><circle cx="17" cy="32" r="1.800"/><circle cx="23" cy="30" r="1.800"/></g>', fog: '<path d="M5 11h20M9 17h21M4 23h19" stroke="#d3dbe6" stroke-width="3" stroke-linecap="round"/>',
+    ss: '<rect x="5" y="7" width="24" height="22" rx="4" fill="#e9f5e6"/><path d="M5 11a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4v3H5z" fill="#4db06a"/><path d="M11 4v6M23 4v6" stroke="#e9f5e6" stroke-width="2.600" stroke-linecap="round"/><path d="M12 21.500l3.500 3.500 6.500-7" fill="none" stroke="#2c7a45" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>',
+    up: '<path d="M4 26l8-9 6 5L29 9" fill="none" stroke="#7fe3a0" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 8h9v9" fill="none" stroke="#7fe3a0" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/>', dn: '<path d="M4 9l8 9 6-5 11 13" fill="none" stroke="#ff9a88" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 27h9v-9" fill="none" stroke="#ff9a88" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/>' };
+  const WV = { sun: 1, rain: -1, storm: -2, snow: -1 }, kl = n => `${n > 0 ? '+' : '−'}${Math.abs(n)} ${Math.abs(n) === 1 ? 'klient' : 'klientów'}`, up1 = s => s.charAt(0).toUpperCase() + s.slice(1);
+  function newsRow(k, b, t) {
+    let ic, fx = 0, ch = '', tag = b, q = /^(.{3,60}?)(\. |: | – )(.+)$/.exec(t), h = q ? q[1] : t, d = q ? up1(q[3]) : '';
+    if (k === 'wx') { ic = wxOf().k; fx = WV[ic] || 0; } else if (k === 'ss') { ic = 'ss'; tag = 'Sezon'; fx = (seasonOf() || [])[6] || 0; } else { const n = window.mkNews && mkNews(S.day); ic = n && !n.up ? 'dn' : 'up'; tag = 'Giełda'; ch = n ? n.up ? 'ceny rosną' : 'ceny spadają' : ''; }
+    if (fx) ch = kl(fx);
+    return `<span class="tki ${k || 'nw'}"><i class="ni ni-${ic}"><svg viewBox="0 0 34 34" aria-hidden="true">${NI[ic] || NI.cloud}</svg></i><b>${tag}</b><span class="nt"><strong>${h}</strong>${d ? `<span>${d}</span>` : ''}</span>${ch ? `<em class="${ch[0] === '−' || ic === 'dn' ? 'm' : 'p'}">${ch}</em>` : ''}</span>`;
+  }
   const _in = intentHTML; intentHTML = function () { return _in.apply(this, arguments).replace(/<b>([^<]*)<\/b>/, (m, t) => `<b>${CAP(t)}</b>`); };
   const _ab = actbarHTML; actbarHTML = function () { return _ab.apply(this, arguments).replace(/(<div class="vline[^>]*><b>)([^<]*)/, (m, a, t) => a + CAP(t.replace(EM, ''))).replace('<span>Nie</span><small>odpraw</small>', '<span>Odpraw</span>').replace('<small>−1 ♥</small>', '<small>za 1 serce</small>').replace(/<span>(KUP|SPRZEDAJ|POŻYCZ)<b>/, (m, t) => `<span>${CAP(t)} za<b>`); };
   const _dl = dealHTML; dealHTML = function (c) {
@@ -13386,7 +13415,7 @@ ${A ? `<div class="g2v"><button class="o" data-a="g2v" data-v="0">Oryginał</but
   ACT.tkOpen = () => { ui.tkO = !ui.tkO; sfx('tick'); render(); };
   const _l = ladaHTML; ladaHTML = function () {
     let h = _l.apply(this, arguments); const it = [];
-    h = h.replace(/<div class="evnews( wx| ss)?"><b>([\s\S]*?)<\/b><span>([\s\S]*?)<\/span><\/div>/g, (m, k, b, t) => { it.push(`<span class="tki${k || ''}"><b>${b.replace(EM, '').trim().replace('SEZON', 'Sezon').replace('NEWS', 'Giełda')}</b>${t}</span>`); return ''; });
+    h = h.replace(/<div class="evnews( wx| ss)?"><b>([\s\S]*?)<\/b><span>([\s\S]*?)<\/span><\/div>/g, (m, k, b, t) => { it.push(newsRow((k || '').trim(), b.replace(EM, '').trim(), t)); return ''; });
     if (it.length) { const s = it.join(''), n = s.replace(/<[^>]*>/g, '').length, d = Math.max(18, Math.round(n * .17)); h = `<button class="tk ${ui.tkO ? 'open' : ''}" data-a="tkOpen" aria-label="Wiadomości"><span class="tkr" style="--d:${d}s;animation-delay:-${((Date.now() / 1000) % d).toFixed(2)}s"><span class="tkr0">${s}</span><span class="dup" aria-hidden="true">${s}</span></span></button>` + h; }
     h = h.replace(/(\d) zł\.<\/p>/, '$1\u00a0zł.</p>'); return h.replace('❓ Jak grać? (30 sekund)', 'Jak grać?<small>30 sekund</small>').replace('🎯 Wyzwanie dnia – ten sam zestaw klientów dla wszystkich', 'Wyzwanie dnia<small>ci sami klienci dla wszystkich</small>');
   };
