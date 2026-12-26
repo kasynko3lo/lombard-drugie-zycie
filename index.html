@@ -72,7 +72,7 @@
 })();
 </script>
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="1d26523d46">
+<meta name="build" content="931981cb4a">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6272,7 +6272,9 @@ function plErr(e) {
   if (/fetch|network|Failed|Load failed/i.test(m)) return 'Brak połączenia z internetem.';
   return 'Coś poszło nie tak: ' + m.slice(0, 80);
 }
-async function rpc(name, args) { const { data, error } = await NET.sb.rpc(name, args || {}); if (error) throw error; return data; }
+/* Dane z serwera pisali też inni gracze, więc nic z nich nie może udawać kodu strony */
+const czysc = (o, d = 0) => { if (typeof o === 'string') return /[<>]/.test(o) || (o.includes('"') && !/^[^"=]*\d"[^"=]*$/.test(o)) ? o.replace(/</g, '‹').replace(/>/g, '›').replace(/"/g, '”') : o; if (!o || typeof o !== 'object') return o; if (d > 60) return null; if (Array.isArray(o)) return o.map(x => czysc(x, d + 1)); const r = {}; for (const k of Object.keys(o)) if (k !== '__proto__') r[czysc(k)] = czysc(o[k], d + 1); return r; };
+async function rpc(name, args) { const { data, error } = await NET.sb.rpc(name, args || {}); if (error) throw error; return czysc(data); }
 
 /* ---------- konto ---------- */
 function formMsg(msg, bad = true) { NET.form.msg = msg; NET.form.bad = bad; NET.form.shake = bad; render(); }
@@ -6565,7 +6567,8 @@ function setNetStatus(s) { if (NET.status === s) return; NET.status = s; const d
 const NOTIFY = ['jackpot', 'level', 'day', 'join', 'leave', 'chat', 'info'];
 function netSubscribe() {
   const id = NET.shop.id;
-  const ch = NET.sb.channel('shop-' + id, { config: { presence: { key: NET.user.id } } });
+  const ch = NET.sb.channel('shop-' + id, { config: { presence: { key: NET.user.id } } }), on0 = ch.on.bind(ch), ps0 = ch.presenceState && ch.presenceState.bind(ch);
+  ch.on = (t, f, cb) => { on0(t, f, p => cb(czysc(p))); return ch; }; if (ps0) ch.presenceState = () => czysc(ps0());
   ch.on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'shops', filter: 'id=eq.' + id }, p => {
     const v = p.new && p.new.version; if (v && v > NET.ver) { if (!NET.busy) netPull().catch(() => { }); else NET.needPull = true; }
     if (p.new && p.new.name && NET.shop && p.new.name !== NET.shop.name) { NET.shop.name = p.new.name; render(); }
@@ -6761,7 +6764,7 @@ document.addEventListener('dblclick', e => e.preventDefault(), { passive: false 
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
 // po każdej zmianie w tym pliku nowy numer tu i w <meta name="build">, inaczej gra u graczy się nie zaktualizuje
-const BUILD = '1d26523d46';
+const BUILD = '931981cb4a';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;

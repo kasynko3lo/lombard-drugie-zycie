@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="build" content="dfbec4324b"><meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#121316">
+<meta name="build" content="8e827bfa62"><meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#121316">
 <title>Panel admina – Lombix</title>
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -189,7 +189,8 @@ let gilR = 0; function gilosz() { const c = $('#gil'); if (!c) return; const x =
     for (const [R, n, a, m, sp, col] of [[1.02, 16, .16, 16, .16, 'rgba(125,180,255,.4)'], [.66, 12, .24, 14, -.22, 'rgba(232,189,106,.5)'], [.36, 8, .36, 11, .3, 'rgba(241,239,228,.5)']]) { x.strokeStyle = col; for (let j = 0; j < m; j++) { x.beginPath(); for (let i = 0; i <= 220; i++) { const q = i / 220 * Math.PI * 2, r = S * R * (1 + a * Math.sin(n * q + j / m * Math.PI * 2 + T * sp) * Math.cos(3 * q - T * sp * .7)); x.lineTo(Math.cos(q) * r, Math.sin(q) * r); } x.stroke(); } } }; if (!gilR) gilR = requestAnimationFrame(f); }
 
 /* ===== Logowanie (ta sama sesja co w grze) ===== */
-const N = { sb: null, uid: null, email: '' }; let rpc = async (n, a) => { const { data, error } = await N.sb.rpc(n, a || {}); if (error) throw error; return data; };
+const N = { sb: null, uid: null, email: '' }; const czysc = (o, d = 0) => { if (typeof o === 'string') return /[<>]/.test(o) || (o.includes('"') && !/^[^"=]*\d"[^"=]*$/.test(o)) ? o.replace(/</g, '‹').replace(/>/g, '›').replace(/"/g, '”') : o; if (!o || typeof o !== 'object') return o; if (d > 60) return null; if (Array.isArray(o)) return o.map(x => czysc(x, d + 1)); const r = {}; for (const k of Object.keys(o)) if (k !== '__proto__') r[czysc(k)] = czysc(o[k], d + 1); return r; };
+let rpc = async (n, a) => { const { data, error } = await N.sb.rpc(n, a || {}); if (error) throw error; return czysc(data); };
 function gate(html) { $('#gate').classList.remove('off'); $('#app').hidden = true; $('#gin').innerHTML = html + '<a class="back" href="./">Wróć do gry</a>'; gilosz(); }
 function login(msg, mail = '') { gate(`<h1>Panel admina</h1><p>Lombix. Zaloguj się tym samym kontem co w grze. Wejdą tylko konta z rangą admina.</p>${msg ? `<div class="err" role="alert">${ic('info')}<span>${esc(msg)}</span></div>` : ''}<form id="lf"><label>E-mail<input id="le" type="email" autocomplete="email" autocapitalize="off" required value="${esc(mail)}"></label><label>Hasło<input id="lp" type="password" autocomplete="current-password" required></label><button class="btn pri w" id="lb">Zaloguj się</button></form>`); $('#lf').onsubmit = async e => { e.preventDefault(); const m = $('#le').value.trim(), b = $('#lb'); b.disabled = true; b.textContent = 'Loguję…'; const { error } = await N.sb.auth.signInWithPassword({ email: m, password: $('#lp').value }); if (error) return login(plErr(error), m); check(); }; if (innerWidth > 820) (mail ? $('#lp') : $('#le')).focus(); }
 async function check() {
