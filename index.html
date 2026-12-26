@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="d1983e60a7">
+<meta name="build" content="6f2856f6d5">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6692,7 +6692,7 @@ document.addEventListener('dblclick', e => e.preventDefault(), { passive: false 
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
 // po każdej zmianie w tym pliku nowy numer tu i w <meta name="build">, inaczej gra u graczy się nie zaktualizuje
-const BUILD = 'd1983e60a7';
+const BUILD = '6f2856f6d5';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -13745,7 +13745,7 @@ ${adm ? `<div class="stl adm">${R('admOpen', 'shield', 'Panel admina', 'Gracze, 
     const a = JSON.stringify([X.ok, X.inbox, X.poll, X.maint, X.ban, X.tk]); X.ok = true; X.inbox = r.inbox || []; X.poll = r.poll || null; X.maint = r.maint || null; X.ban = r.ban || null; X.tk = r.tickets == null ? null : +r.tickets; if (r.unbanned) { NET.banned = false; netLoadShops().then(render); toast('Twoje konto jest znów aktywne', 'good'); } if (JSON.stringify([X.ok, X.inbox, X.poll, X.maint, X.ban, X.tk]) !== a) render(); }
   const tick = () => { const u = NET.user ? NET.user.id : ''; if (u !== who) { who = u; next = 0; } if (Date.now() > next) ping(); }; setTimeout(() => { tick(); setInterval(tick, 5000); }, 2500); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() > next - 6e4) { next = 0; setTimeout(tick, 400); } });
   const maintOn = () => X.maint && X.maint.on, opn = v => { if (v === 'tks') { tid = 0; loadT(); } if (v === 'tnew') { kind = 'bug'; shot = null; } xs = v; still = false; ui.settings = false; ui.sheet = null; render(); };
-  const _an = annHTML; annHTML = function () { let h = ''; if (maintOn() && adm()) h += `<div class="ann anr">${icon('wrench')}<p>Przerwa techniczna jest włączona. Gracze nie mogą teraz grać.</p></div>`; if (X.ban && NET.user) h += `<div class="ann anr">${icon('lock')}<p>Twoje konto jest zablokowane${X.ban.until ? ' do ' + new Date(X.ban.until).toLocaleString('pl-PL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : ''}.${X.ban.reason ? ' Powód: ' + esc(X.ban.reason) : ''}</p></div>`; const m = X.inbox[0], p = X.poll; if (X.tk > 0) h += newsBar('msg', 'tk', 'Odpowiedź na Twoje zgłoszenie', X.tk > 1 ? 'Nowe odpowiedzi: ' + X.tk : 'Sprawdź, co napisał twórca', 'Otwórz', 'xOpen', 'tks'); else if (m) h += newsBar(m.money || m.xp ? 'gift' : 'msg', 'm' + m.id, m.title, X.inbox.length > 1 ? 'Nowe wiadomości: ' + X.inbox.length : m.money || m.xp ? 'Prezent od twórcy gry' : 'Wiadomość od twórcy gry', 'Otwórz', 'xOpen', 'inbox'); else if (p && p.mine == null && LS('lombard-poll') !== String(p.id)) h += newsBar('poll', 'p' + p.id, p.question, 'Ankieta: wybierz jedną z ' + p.options.length + ' odpowiedzi', 'Głosuj', 'xOpen', 'poll', 'xPollNo'); return h + _an.apply(this, arguments); };
+  const _an = annHTML; annHTML = function () { let h = ''; if (maintOn() && adm()) h += `<div class="ann anr">${icon('wrench')}<p>Przerwa techniczna jest włączona. Gracze nie mogą teraz grać.</p></div>`; if (X.ban && NET.user) h += `<div class="ann anr">${icon('lock')}<p>Twoje konto jest zablokowane${X.ban.until ? ' do ' + new Date(X.ban.until).toLocaleString('pl-PL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : ''}.${X.ban.reason ? ' Powód: ' + esc(X.ban.reason) : ''}</p></div>`; const m = X.inbox[0], p = X.poll; if (X.tk > 0) h += newsBar('msg', 'tk', 'Odpowiedź na Twoje zgłoszenie', X.tk > 1 ? 'Nowe odpowiedzi: ' + X.tk : 'Sprawdź, co napisał twórca', 'Otwórz', 'xReply', ''); else if (m) h += newsBar(m.money || m.xp ? 'gift' : 'msg', 'm' + m.id, m.title, X.inbox.length > 1 ? 'Nowe wiadomości: ' + X.inbox.length : m.money || m.xp ? 'Prezent od twórcy gry' : 'Wiadomość od twórcy gry', 'Otwórz', 'xOpen', 'inbox'); else if (p && p.mine == null && LS('lombard-poll') !== String(p.id)) h += newsBar('poll', 'p' + p.id, p.question, 'Ankieta: wybierz jedną z ' + p.options.length + ' odpowiedzi', 'Głosuj', 'xOpen', 'poll', 'xPollNo'); return h + _an.apply(this, arguments); };
   /* tickety: lista, nowe zgłoszenie i rozmowa */
   let T = null, tid = 0, shot = null; const errsLog = []; const keepE = m => { m = String(m || '').slice(0, 160); if (m && !errsLog.includes(m)) { errsLog.push(m); if (errsLog.length > 3) errsLog.shift(); } }; addEventListener('error', e => { if (e.message) keepE(e.message + ' @' + (e.lineno || 0)); }); addEventListener('unhandledrejection', e => keepE(e.reason && e.reason.message || e.reason));
   const KD = { bug: 'Błąd w grze', help: 'Pomoc', account: 'Konto', player: 'Zgłoś gracza', idea: 'Pomysł', other: 'Inne' }, ST = { new: ['Wysłane', 'n'], work: ['W trakcie', 'w'], done: ['Rozwiązane', 'd'] }, PH = { bug: 'Co się stało i co wtedy robiłeś?', help: 'W czym pomóc?', account: 'Co nie działa z kontem? Hasła nie podawaj.', player: 'Podaj nick gracza i co zrobił.', idea: 'Co dodać albo zmienić?' };
@@ -13770,11 +13770,13 @@ ${adm ? `<div class="stl adm">${R('admOpen', 'shield', 'Panel admina', 'Gracze, 
     xSend: once(async () => { const t = document.getElementById('xrep').value.trim(); if (t.length < 5) return toast(E.report_short, 'bad'); await rpc('send_report', { p_kind: kind, p_text: t, p_info: info() }); xs = null; render(); toast('Wysłane. Odpowiedź przyjdzie w grze.', 'good'); }),
     xTake: once(async v => { const m = X.inbox.find(x => String(x.id) === String(v)); if (!m || ((m.money || m.xp) && !solo())) return; const r = await rpc('inbox_take', { p_id: m.id }); X.inbox = X.inbox.filter(x => x !== m); if (!X.inbox.length) xs = null; if (r && (r.money || r.xp)) give(r); else render(); }),
     xKd: v => { kind = v; document.querySelectorAll('[data-a=xKd]').forEach(b => b.classList.toggle('on', b.dataset.v === v)); const t = document.getElementById('ttxt'); if (t) t.placeholder = PH[v]; }, xShotX: () => { shot = null; const b = document.getElementById('tshot'); if (b) b.innerHTML = ''; },
-    xTk: v => { tid = +v; xs = 'tk'; still = true; const t = T.find(x => x.id === tid); if (t && t.user_new) { t.user_new = false; X.tk = Math.max(0, X.tk - 1); rpc('ticket_read', { p_id: tid }).catch(() => { }); } render(); const e = document.querySelector('.tth'); if (e) e.scrollTop = e.scrollHeight; },
+    xTk: v => { const a = (T || []).find(x => x.id === +v); if (a && isA(a) && window.__vip && (a.status !== 'done' || a.user_new)) return window.__vip.chat(); tid = +v; xs = 'tk'; still = true; const t = T.find(x => x.id === tid); if (t && t.user_new) { t.user_new = false; X.tk = Math.max(0, X.tk - 1); rpc('ticket_read', { p_id: tid }).catch(() => { }); } render(); const e = document.querySelector('.tth'); if (e) e.scrollTop = e.scrollHeight; },
     xTnew: once(async () => { const a = document.getElementById('ttit').value.trim(), b = document.getElementById('ttxt').value.trim(); if (a.length < 3 || b.length < 5) return toast(E.report_short, 'bad'); if (window.__blik6 && __blik6(a + ' ' + b)) return; const btn = document.querySelector('[data-a=xTnew]'); btn.disabled = true; try { await rpc('ticket_new', { p_kind: kind, p_title: a, p_text: b, p_info: diag(), p_shot: shot }); } catch (e) { btn.disabled = false; throw e; } shot = null; xs = 'tks'; still = true; T = null; render(); toast('Zgłoszenie wysłane. Odpowiedź przyjdzie w grze.', 'good'); loadT(); }),
     xTrep: once(async () => { const b = document.getElementById('trep').value.trim(); if (!b || (window.__blik6 && __blik6(b))) return; await rpc('ticket_reply', { p_id: tid, p_text: b }); await loadT(); const e = document.querySelector('.tth'); if (e) e.scrollTop = e.scrollHeight; }), xTdone: once(async () => { await rpc('ticket_close', { p_id: tid }); const q = (T || []).find(x => x.id === tid) || {}; toast(isA(q) ? 'Prośba wycofana' : isV(q) ? 'Zamówienie anulowane' : 'Zamknięte. Dzięki!', 'good'); await loadT(); }),
     xVote: once(async v => { const r = await (NET.user && NET.sb ? rpc : restRpc)('vote_poll', { p_poll: X.poll.id, p_option: +v, p_visitor: vis() }); if (!r) throw new Error('fetch'); X.poll = r; still = true; sfx('check'); render(); }) });
   X.openT = async id => { tid = 0; T = null; opn('tks'); await loadT(); if (id && xs === 'tks' && (T || []).some(t => t.id === id)) ACT.xTk(id); };
+  // z powiadomienia prosto do rozmowy, w której jest nowa odpowiedź; prośby o VIP-a mają własne okno
+  ACT.xReply = async () => { sfx('tick'); if (wait) return; wait = true; try { T = await rpc('my_tickets') || []; } catch (e) { wait = false; toast(err(e), 'bad'); return; } wait = false; const t = T.find(t => t.user_new); if (!t) { X.tk = 0; return opn('tks'); } if (isA(t) && window.__vip) return window.__vip.chat(); opn('tk'); ACT.xTk(t.id); };
   X.ping = () => { next = 0; tick(); }; X.shut = () => { xs = null; render(); }; X.solo = solo; Object.defineProperty(X, 'at', { get: () => xs });
 })();
 </script>
@@ -16340,11 +16342,11 @@ body.vip .rcz-s .bf svg, body.vip .bxc .bk svg { filter: sepia(.85) saturate(2.6
 /* ===== VIP: przywileje, zakup BLIK-iem i prezent dnia (baza: supabase_vip.sql, kod BLIK: supabase/functions/vip-pay) ===== */
 (function () {
   const K = 'lombix-vip', get = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, put = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) { } };
-  let on = !!get(K), who = null, next = 0, busy = false, sending = false, tick = 0, tickOf = '', tk = null, tkNext = 0, asking = false, why = 0, said = '', until = null, pick = -1, fresh5 = [], offOnce = false;
+  let on = !!get(K), who = null, next = 0, busy = false, sending = false, tick = 0, tickOf = '', tk = null, tkNext = 0, asking = false, why = 0, said = '', until = null, pick = -1, fresh5 = [], offOnce = false, chat = false;
   // offer: null = jeszcze nie wiem, false = baza bez płatności (stary tryb: zgłoszenie do twórcy)
   let offer = null, ord = null, ordOf = '', ordNext = 0, won = 0, back = 0, opened = 0, step = '';
   const paint = () => document.body.classList.toggle('vip', on), uid = () => NET.user ? NET.user.id : '';
-  window.__vip = { get on() { return on; }, perk: () => on && !(typeof S !== 'undefined' && S.challenge) && !NET.on };
+  window.__vip = { get on() { return on; }, chat: () => { if (window.__px) window.__px.shut(); ACT.vipOpen(); chat = true; render(); }, perk: () => on && !(typeof S !== 'undefined' && S.challenge) && !NET.on };
   async function check() {
     const u = uid(); if (!NET.ready || busy || (u === who && Date.now() < next)) return;
     busy = true; let v = false, fail = false;
@@ -16369,7 +16371,7 @@ body.vip .rcz-s .bf svg, body.vip .bxc .bk svg { filter: sepia(.85) saturate(2.6
   }
   // stare zamówienie przez zgłoszenie (przed wdrożeniem płatności)
   // rozmowa jest na ekranie, więc odpowiedź liczy się jako przeczytana
-  const seen = () => { if (ui.vip && tk && tick && tk.user_new) { tk.user_new = false; rpc('ticket_read', { p_id: tick }).then(() => { if (window.__px) window.__px.ping(); }).catch(() => { }); } };
+  const seen = () => { if (ui.vip && tk && (tick || chat) && tk.user_new) { tk.user_new = false; rpc('ticket_read', { p_id: tk.id }).then(() => { if (window.__px) window.__px.ping(); }).catch(() => { }); } };
   const chatEnd = sm => { const s = document.querySelector('.vsc'); if (s && document.querySelector('.czt')) s.scrollTo({ top: s.scrollHeight, behavior: sm ? 'smooth' : 'auto' }); };
   const askRe = /^(Zamówienie|Prośba o) VIP/;
   async function findTick() {
@@ -16383,7 +16385,7 @@ body.vip .rcz-s .bf svg, body.vip .bxc .bk svg { filter: sepia(.85) saturate(2.6
     if (document.hidden) return; check(); if (uid() && NET.ready && offer === null && !offOnce) { offOnce = true; loadOffer(); } stamps(); if (!ui.vip || !NET.ready) return;
     if (offer === null) return void loadOffer();
     if (uid() && offer && (uid() !== ordOf || ((live() || back) && !on && Date.now() > ordNext))) loadOrder();
-    if (uid() && (uid() !== tickOf || (free() && tick && Date.now() > tkNext))) findTick().catch(() => { tickOf = uid(); });
+    if (uid() && (uid() !== tickOf || ((free() || chat) && tick && Date.now() > tkNext))) findTick().catch(() => { tickOf = uid(); });
     if (back && Date.now() - back > 18e4) { back = 0; render(); }
   }, 1500); paint();
 
@@ -16426,7 +16428,7 @@ body.vip .rcz-s .bf svg, body.vip .bxc .bk svg { filter: sepia(.85) saturate(2.6
   }
   document.addEventListener('input', e => { if (e.target.id === 'vmsg') said = e.target.value; if (e.target.id === 'cmsg') { line = e.target.value; e.target.style.height = ''; e.target.style.height = Math.min(120, e.target.scrollHeight) + 'px'; } });
   const HIRE = 3 * 864e5, lastA = t => t && t.msgs && t.msgs.length && t.msgs[t.msgs.length - 1].a ? t.msgs[t.msgs.length - 1] : null, refused = () => !tick && tk && tickOf === uid() && tk.status === 'done' && lastA(tk) && Date.now() - new Date(tk.updated_at) < HIRE ? tk : null;
-  const ticket = (t, st) => `<div class="bil ${st || ''}"><div class="bil1"><small>Bilet do CEO</small><b>${esc(NET.nick || 'Gracz')}</b><em>${esc(t)}</em><span><i>Poziom ${S.level}</i>${got5().length ? `<i>Pieczątki ${got5().length}/5</i>` : `<i>Dzień ${S.day}</i>`}</span></div><div class="bil2">${CROWN}<small>${tick && st ? 'Nr ' + tick : 'Bilet'}</small></div>${st ? '<div class="bst">Wysłane</div>' : ''}</div>`;
+  const ticket = (t, st) => `<div class="bil ${st || ''}"><div class="bil1"><small>Bilet do CEO</small><b>${esc(NET.nick || 'Gracz')}</b><em>${esc(t)}</em><span><i>Poziom ${S.level}</i>${got5().length ? `<i>Pieczątki ${got5().length}/5</i>` : `<i>Dzień ${S.day}</i>`}</span></div><div class="bil2">${CROWN}<small>${st && tk ? 'Nr ' + tk.id : 'Bilet'}</small></div>${st ? '<div class="bst">Wysłane</div>' : ''}</div>`;
   let line = ''; const ceo = () => `<div class="ceo"><i>${CROWN}</i><span><b>CEO Lombixa</b><small>Twórca gry, odpisuje osobiście</small></span></div>`;
   // kod BLIK w wiadomości: zatrzymaj i ostrzeż
   const code6 = x => /(^|\D)\d{3}[\s.-]?\d{3}(?!\d)/.test(x) && (/blik|kod/i.test(x) || x.replace(/[\d\s.,-]/g, '').length < 6), stop6 = x => { if (!code6(x)) return false; sfx('bad'); toast('Nie wysłane: to wygląda na kod BLIK. Nikomu go nie podawaj, także CEO.', 'bad'); return true; };
@@ -16436,22 +16438,22 @@ body.vip .rcz-s .bf svg, body.vip .bxc .bk svg { filter: sepia(.85) saturate(2.6
   document.addEventListener('submit', e => { if (e.target.closest('[data-czf]')) { e.preventDefault(); sendMsg(); } });
   document.addEventListener('keydown', e => { if (e.target.id === 'cmsg' && e.key === 'Enter' && !e.shiftKey && matchMedia('(hover: hover)').matches) { e.preventDefault(); sendMsg(); } });
   function askView() {
-    if (tick) {
+    if (tick || chat) {
       const t = (tk.title || '').split(': ').slice(1).join(': ') || 'Chcę zostać VIP-em', L = tk.msgs || [], at = x => { const d = new Date(x); return isNaN(d) ? '' : d.toLocaleString('pl-PL', Date.now() - d < 864e5 ? { hour: '2-digit', minute: '2-digit' } : { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }, b = (a, x, d) => `<div class="cz ${a ? 'a' : ''}">${esc(x)}<small>${a ? 'CEO' : 'Ty'}${at(d) ? ', ' + at(d) : ''}</small></div>`;
-      return [`<div class="vpay czt">${ceo()}${ticket(t, 'st')}${tk.body && tk.body !== 'Bez dodatkowej wiadomości.' ? b(0, tk.body, tk.created_at) : ''}${L.map(m => b(m.a, m.body, m.at)).join('')}${L.length && L[L.length - 1].a ? '' : '<p class="czw"><i></i>Wysłane. CEO odpisuje osobiście, więc może to potrwać. Odpowiedź znajdziesz tutaj.</p>'}</div>`, `<div class="vbar one"><form class="czf" data-czf><textarea id="cmsg" rows="1" maxlength="1000" aria-label="Wiadomość do CEO" placeholder="Napisz do CEO">${esc(line)}</textarea><button aria-label="Wyślij" ${sending ? 'disabled' : ''}>${G('<path d="M4 12 20 4l-5 16-3.500-6.500z"/>')}</button></form><button class="vlnk" data-a="vipUnask" ${sending ? 'disabled' : ''}>Zakończ rozmowę</button></div>`];
+      return [`<div class="vpay czt">${ceo()}${ticket(t, 'st')}${tk.body && tk.body !== 'Bez dodatkowej wiadomości.' ? b(0, tk.body, tk.created_at) : ''}${L.map(m => b(m.a, m.body, m.at)).join('')}${!tick || (L.length && L[L.length - 1].a) ? '' : '<p class="czw"><i></i>Wysłane. CEO odpisuje osobiście, więc może to potrwać. Odpowiedź znajdziesz tutaj.</p>'}</div>`, !tick ? '<div class="vbar one"><button class="vbuy alt" data-a="vipBack">Wróć do okna VIP</button></div>' : `<div class="vbar one"><form class="czf" data-czf><textarea id="cmsg" rows="1" maxlength="1000" aria-label="Wiadomość do CEO" placeholder="Napisz do CEO">${esc(line)}</textarea><button aria-label="Wyślij" ${sending ? 'disabled' : ''}>${G('<path d="M4 12 20 4l-5 16-3.500-6.500z"/>')}</button></form><button class="vlnk" data-a="vipUnask" ${sending ? 'disabled' : ''}>Zakończ rozmowę</button></div>`];
     }
     return [`<div class="vpay"><div class="vt"><h2>Napisz do CEO</h2></div>${ceo()}${ticket(WHYS()[why][0])}<div class="bwy${all5() ? ' k5' : ''}" role="radiogroup" aria-label="Temat">${WHYS().map((w, i) => `<button class="${i === why ? 'on' : ''}" style="--i:${i}" data-a="vipWhy" data-v="${i}" role="radio" aria-checked="${i === why}">${G(w[1])}<span>${w[0].replace('VIP-a', '<span style="white-space:nowrap">VIP-a</span>')}</span></button>`).join('')}</div>${WHYS()[why][0] !== WHY0[0][0] ? '' : '<p class="bnt">Sprzedaż ruszy później, CEO da Ci znać kiedy. Kodu BLIK nie wysyłaj nikomu, także CEO.</p>'}<label class="bms">Wiadomość<textarea id="vmsg" maxlength="500" rows="3" placeholder="${[...(all5() ? ['Pochwal się! Co było najtrudniejsze?'] : []), 'Napisz, że chcesz VIP-a i o co chcesz zapytać.', 'Od kiedy grasz i co lubisz w grze?', 'Jakie błędy udało Ci się znaleźć?', 'Jaki to był konkurs i kiedy?'][why]}">${esc(said)}</textarea></label></div>`, `<div class="vbar one"><button class="vbuy" data-a="vipAsk" ${sending ? 'disabled' : ''}>${sending ? 'Wysyłam…' : 'Wyślij do CEO'}</button><button class="vlnk" data-a="vipAskNo">Wróć</button></div>`];
   }
   function screen() {
-    const pay = !on && live() && NET.user, asks = !on && !pay && !!NET.user && free() && tickOf === uid() && (!!tick || asking), fr = !on && free(), rf = fr && NET.user ? refused() : null; let body, bar = '';
+    const pay = !on && live() && NET.user, asks = !on && !pay && !!NET.user && tickOf === uid() && (chat ? !!tk : free() && (!!tick || asking)), fr = !on && free(), rf = fr && NET.user ? refused() : null; let body, bar = '';
     if (pay) [body, bar] = payView(); else if (asks) [body, bar] = askView();
     else {
       const no = !on && ord && ordOf === uid() && ord.status === 'rejected', price = offer && offer.price || 20;
       const btn = !NET.user ? `<button class="vbuy" data-a="vipLogin">Zaloguj się, żeby ${fr ? 'napisać do CEO' : 'kupić'}</button>` : offer === null || (fr && tickOf !== uid()) ? '<button class="vbuy" disabled>Wczytuję…</button>' : rf ? `<button class="vbuy" disabled>Napisz znowu ${new Date(+new Date(rf.updated_at) + HIRE).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' })}</button>` : fr ? `<button class="vbuy${all5() ? '' : ' alt'}" data-a="vipAskOpen">${all5() ? 'Wyślij złoty bilet do CEO' : 'Napisz do CEO'}</button>` : `${offer.blik ? `<button class="vbuy" data-a="vipBuy" data-v="blik" ${sending ? 'disabled' : ''}>${BLIK}Zapłać kodem</button>` : ''}${offer.phone ? `<button class="vbuy ${offer.blik ? 'alt' : ''}" data-a="vipBuy" data-v="phone" ${sending ? 'disabled' : ''}>${BLIK}${offer.blik ? 'Przelew na telefon' : 'Kup VIP-a BLIK-iem'}</button>` : ''}`;
       body = `<div>${won ? card().replace(/<\/div>$/, ENV + '</div>') : card()}<div class="vt"><h2>${won ? 'Witaj w klubie szefów' : on ? 'Jesteś VIP-em' : fr ? 'Zdobądź <span class=nob>VIP-a</span> za granie' : 'Zostań szefem, o którym mówi całe osiedle'}</h2><p>${on ? 'Wszystkie przywileje są włączone na Twoim koncie.' + (until ? ' VIP działa do ' + new Date(until).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' }) + '.' : '') : fr ? all5() ? 'Masz komplet pieczątek. Wyślij złoty bilet, a CEO zdecyduje.' : 'Zbierz 5 pieczątek, wyślij złoty bilet i czekaj na decyzję CEO.' : 'Płacisz raz i masz na zawsze. Bez abonamentu.'}</p>${rf ? `<div class="brep"><small>Odpowiedź CEO</small>${esc(lastA(rf).body)}</div>` : no && !fr ? `<div class="vnt"><b>Nie znaleźliśmy wpłaty do zamówienia ${esc(ord.code)}.</b><br>${ord.note ? esc(ord.note) : 'Sprawdź, czy przelew wyszedł, i napisz w Ustawieniach, Pomoc i zgłoszenia.'}</div>` : ''}</div>${on ? giftBox() : fr ? stampCard() : ''}</div><div><ul class="vpk">${PERKS.map((p, i) => `<li style="--i:${i}"><i>${G(p[0])}</i><span><b>${p[1]}</b><small>${p[2]}</small></span></li>`).join('')}</ul><p class="vfine">Premie działają w grze solo, wystrój i karty też.${on || fr ? '' : ' Masz mniej niż 18 lat? Najpierw zapytaj rodzica.'}</p></div>`;
-      if (!on) bar = `<div class="vbar"><div class="vpr"><b>${fr ? got5().length + ' z 5' : price + ' zł'}</b><span>${fr ? 'pieczątek' : 'jednorazowo'}</span></div><div class="vduo">${btn}</div></div>`;
+      if (!on) bar = `<div class="vbar"><div class="vpr"><b>${fr ? got5().length + ' z 5' : price + ' zł'}</b><span>${fr ? 'pieczątek' : 'jednorazowo'}</span></div><div class="vduo">${btn}${tick && tickOf === uid() && !fr ? '<button class="vlnk" data-a="vipChat">Masz otwartą rozmowę z CEO</button>' : ''}</div></div>`;
     }
-    const st = pay ? 'p' + ord.status : asks ? 'a' + (tick ? 1 : 0) : on ? 'on' : 'of'; if (st !== step) { step = st; opened = Math.max(opened, Date.now() - 600); }
+    const st = pay ? 'p' + ord.status : asks ? 'a' + (tick || chat ? 1 : 0) : on ? 'on' : 'of'; if (st !== step) { step = st; opened = Math.max(opened, Date.now() - 600); }
     return `<div class="ov vov" data-keep="vip"><div class="vw${Date.now() - opened < 1800 ? ' in' : ''}${won ? ' won' : ''}" role="dialog" aria-label="VIP">${DUST}<button class="x" data-a="vipClose" aria-label="Zamknij">${icon('x')}</button><div class="vsc${pay || asks ? '' : ' two'}${fr && !asks && !pay ? ' s5' : ''}">${body}</div>${bar}</div></div>`;
   }
   const ENV = '<div class="kpt gv" aria-hidden="true"><svg viewBox="0 0 270 180"><path d="M0 8q0-8 8-8h254q8 0 8 8v164q0 8-8 8H8q-8 0-8-8z" fill="#f3d37e"/><path d="M0 178 118 88h34l118 90" fill="#dcae45"/></svg><svg class="fl" viewBox="0 0 270 180"><path d="M4 0h262L143 104q-8 7-16 0z" fill="#c48f29"/></svg><svg class="wx" viewBox="0 0 270 180"><circle cx="135" cy="100" r="25" fill="#a3261a"/><circle cx="135" cy="100" r="18" fill="none" stroke="#e0644a" stroke-width="2.500"/><path d="M123 95l5 5 7-10 7 10 5-5-3 14h-18z" fill="#ffd9cf"/></svg></div>';
@@ -16477,11 +16479,12 @@ body.vip .rcz-s .bf svg, body.vip .bxc .bk svg { filter: sepia(.85) saturate(2.6
   const top0 = () => { const s = document.querySelector('.vsc'); if (s) s.scrollTop = 0; };
   const goBlik = async () => { const { data, error } = await NET.sb.functions.invoke('vip-pay', { body: {} }); if (error) { let m = error.message; try { m = (await error.context.json()).error || m; } catch (e) { } throw new Error(/Failed to send|non-2xx/.test(m) ? 'provider' : m); } if (!data || !/^https:\/\/checkout\.stripe\.com\//.test(data.url || '')) throw new Error('provider'); try { save(); } catch (e) { } location.href = data.url; };
   Object.assign(ACT, {
-    vipOpen: () => { ui.vip = true; ui.settings = false; opened = Date.now(); won = 0; next = 0; step = ''; asking = false; line = ''; pick = -1; fresh5 = S.vipNew || []; if (fresh5.length) { S.vipNew = []; save(); } if (!on && free()) slam(); netInit(); sfx('tick'); render(); party(false); if (NET.ready) { loadOffer().then(loadOrder); findTick().then(() => { seen(); chatEnd(); }).catch(() => { }); } },
+    vipOpen: () => { ui.vip = true; ui.settings = false; opened = Date.now(); won = 0; next = 0; step = ''; asking = false; chat = false; line = ''; pick = -1; fresh5 = S.vipNew || []; if (fresh5.length) { S.vipNew = []; save(); } if (!on && free()) slam(); netInit(); sfx('tick'); render(); party(false); if (NET.ready) { loadOffer().then(loadOrder); findTick().then(() => { seen(); chatEnd(); }).catch(() => { }); } },
     vipSt5: v => { pick = +v; sfx('tick'); render(); },
-    vipClose: () => { ui.vip = false; fresh5 = []; if (window.RFX) RFX.clear(); render(); },
+    vipBack: () => { chat = false; sfx('tick'); render(); }, vipChat: () => { chat = true; sfx('tick'); render(); chatEnd(); },
+    vipClose: () => { ui.vip = false; chat = false; fresh5 = []; if (window.RFX) RFX.clear(); render(); },
     vipLogin: () => { ui.vip = false; ACT.clOpen(); },
-    vipTick: openTick,
+    vipTick: () => window.__vip.chat(),
     vipBuy: work(async v => { ord = await rpc('vip_order_start', { p_method: v }); ordOf = uid(); ordNext = Date.now() + 9000; sfx('check'); const s = document.querySelector('.vsc'); if (s) s.scrollTop = 0; }),
     vipBlik: work(goBlik),
     vipPaid: work(async () => { ord = await rpc('vip_order_claim', { p_id: ord.id }); ordNext = Date.now() + 9000; sfx('level'); }),
@@ -16924,6 +16927,50 @@ body:has(.dbox2) .mgain { display: none; }
     catch (e) { next = Date.now() + 6e5; } busy = false;
   }
   setInterval(look, 2500); window.__edits = { now: () => { next = 0; return look(); } };
+})();
+</script>
+<style>:root { --tfx: #ffd45c; }</style>
+<script>window.tfxSnd = k => { try { k ? tone(980 + Math.random() * 240, .035, 'sine', .022) : tone(430, .05, 'sine', .022); } catch (e) { } };</script>
+<style>
+/* ===== Animacja pisania we wszystkich polach ===== */
+.tfo { position: fixed; z-index: 9990; left: 0; top: 0; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity .45s ease-out; box-shadow: inset 0 0 0 2px var(--tfx), inset 0 0 26px -8px var(--tfx); } .tfo.on { opacity: 1; transition: opacity .07s; }
+.tfo i { position: absolute; left: -90px; top: -90px; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle, var(--tfx), transparent 68%); opacity: .3; transition: transform .16s cubic-bezier(.2, .9, .3, 1); } .tfo b { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: linear-gradient(90deg, transparent, var(--tfx) 30% 70%, transparent); transition: transform .18s cubic-bezier(.2, .9, .3, 1); }
+.tfg, .tfs { position: fixed; z-index: 9991; left: 0; top: 0; margin: 0; pointer-events: none; will-change: transform, opacity; } .tfg { white-space: pre; color: var(--tfx); text-shadow: 0 0 14px var(--tfx); transform-origin: 50% 80%; } .tfs { width: 5px; height: 5px; border-radius: 50%; background: var(--tfx); }
+@media (prefers-reduced-motion: reduce) { .tfo, .tfg, .tfs { display: none; } }
+</style>
+<script>
+/* ===== Animacja pisania: litera wskakuje na miejsce, światło jedzie za kursorem, kasowanie zostawia pył ===== */
+(function () {
+  const calm = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, field = e => e && (e.tagName === 'TEXTAREA' || (e.tagName === 'INPUT' && /^(text|search|email|tel|url|password|number)$/.test(e.type))) && !e.readOnly && !e.disabled;
+  const CP = ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing', 'textTransform', 'textAlign', 'textIndent', 'lineHeight', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth'];
+  let box = null, mir = null, prev = '', combo = 0, last = 0, off = 0, live = 0;
+  function make() { if (box) return; box = document.createElement('div'); box.className = 'tfo'; box.setAttribute('aria-hidden', 'true'); box.innerHTML = '<i></i><b></b>'; mir = document.createElement('div'); mir.setAttribute('aria-hidden', 'true'); mir.style.cssText = 'position:fixed;left:-9999px;top:0;visibility:hidden;border-style:solid;box-sizing:border-box;overflow:hidden'; document.body.append(box, mir); }
+  // gdzie na ekranie stoi znak: kopia pola z tym samym krojem pisma
+  function spot(el, at) {
+    const c = getComputedStyle(el), one = el.tagName !== 'TEXTAREA', v = el.type === 'password' ? '•'.repeat(el.value.length) : el.value, r = el.getBoundingClientRect(), k = r.width / (el.offsetWidth || 1);
+    for (const p of CP) mir.style[p] = c[p]; mir.style.width = el.offsetWidth + 'px'; mir.style.whiteSpace = one ? 'pre' : 'pre-wrap'; mir.style.overflowWrap = one ? 'normal' : 'break-word';
+    const s = document.createElement('span'); s.textContent = v[at] && v[at] !== '\n' ? v[at] : '\u200b'; mir.textContent = v.slice(0, at); mir.append(s, v.slice(at + 1));
+    const x = r.left + (s.offsetLeft + parseFloat(c.borderLeftWidth) - el.scrollLeft) * k, y = one ? r.top + r.height / 2 - s.offsetHeight / 2 : r.top + (s.offsetTop + parseFloat(c.borderTopWidth) - el.scrollTop) * k;
+    return { x, y, w: s.offsetWidth * k, h: s.offsetHeight * k, ch: s.textContent, r, c, k, inn: x >= r.left - 2 && x <= r.right + 2 && y >= r.top - 8 && y <= r.bottom + 2 };
+  }
+  function glow(p) { const r = p.r, i = box.firstChild, b = box.lastChild; box.style.width = r.width + 'px'; box.style.height = r.height + 'px'; box.style.transform = `translate(${r.left}px,${r.top}px)`; box.style.borderRadius = p.c.borderRadius; i.style.transform = `translate(${p.x + p.w - r.left}px,${p.y + p.h / 2 - r.top}px) scale(${(.8 + Math.min(combo, 24) / 34).toFixed(2)})`; b.style.transform = `translateX(${p.x + p.w - r.left - r.width / 2}px) scaleX(${(.25 + Math.min(combo, 24) / 32).toFixed(2)})`; box.classList.add('on'); clearTimeout(off); off = setTimeout(() => { box.classList.remove('on'); combo = 0; }, 750); }
+  function put(cls, txt) { if (live > 46) return null; live++; const e = document.createElement('span'); e.className = cls; e.setAttribute('aria-hidden', 'true'); if (txt) e.textContent = txt; document.body.append(e); return e; }
+  const run = (e, K, o) => { e.animate(K, o).onfinish = () => { e.remove(); live--; }; };
+  function dust(x, y, n, down) { for (let i = 0; i < n; i++) { const e = put('tfs'); if (!e) return; const a = down ? Math.PI * (.2 + Math.random() * .6) : -Math.PI * (.1 + Math.random() * .8), d = (down ? 9 : 14) + Math.random() * 20, z = .4 + Math.random() * .7, X = x - 2.5, Y = y - 2.5; run(e, [{ transform: `translate(${X}px,${Y}px) scale(${z})`, opacity: 1 }, { transform: `translate(${X + Math.cos(a) * d}px,${Y + Math.sin(a) * d}px) scale(${z * .2})`, opacity: 0 }], { duration: 340 + Math.random() * 200, easing: 'cubic-bezier(.1,.8,.4,1)' }); } }
+  function hit(el, d) {
+    if (!el.isConnected) { el = document.activeElement; if (!field(el)) return; } make();
+    let at; try { at = el.selectionStart; } catch (e) { } if (at == null) at = el.value.length; const now = performance.now(); combo = now - last < 420 ? combo + 1 : 0; last = now;
+    if (d < 0) { const p = spot(el, at); glow(p); if (p.inn) dust(p.x + 3, p.y + p.h * .6, d < -3 ? 9 : 4, true); if (window.tfxSnd) tfxSnd(0); return; }
+    const p = spot(el, Math.max(0, at - 1)); glow(p); if (window.tfxSnd) tfxSnd(1);
+    if (d > 3) { const b = box.animate([{ filter: 'brightness(2.2)' }, { filter: 'none' }], { duration: 520, easing: 'ease-out' }); if (p.inn) dust(p.x + p.w, p.y + p.h / 2, 12); return b; }
+    if (!p.inn) return; if (p.c.textAlign === 'center') document.querySelectorAll('.tfg').forEach(e => e.getAnimations().forEach(q => q.finish())); if (p.ch.trim() && p.ch !== '\u200b') { const g = put('tfg', p.ch); if (g) { for (const q of ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'textTransform']) g.style[q] = p.c[q]; g.style.lineHeight = p.h / p.k + 'px'; const T = (dy, z, o) => `translate(${p.x}px,${p.y + dy}px) scale(${z * p.k}) rotate(${o}deg)`, tw = (Math.random() - .5) * 16; run(g, [{ transform: T(-15, 2.1, tw), opacity: 0 }, { transform: T(-9, 1.75, tw * .7), opacity: 1, offset: .2 }, { transform: T(0, 1, 0), opacity: .95, offset: .62 }, { transform: T(0, 1, 0), opacity: 0 }], { duration: 330, easing: 'cubic-bezier(.2,.9,.3,1)' }); } }
+    dust(p.x + p.w, p.y + p.h * .75, 2 + Math.min(5, combo >> 2));
+  }
+  document.addEventListener('beforeinput', e => { if (field(e.target)) prev = e.target.value; }, true);
+  document.addEventListener('input', e => { const el = e.target; if (!field(el) || !e.isTrusted || document.hidden || calm()) return; const was = prev; requestAnimationFrame(() => { try { const v = field(el) ? el.value : ''; hit(el, v.length === was.length ? (v === was ? -1 : 1) : v.length - was.length); } catch (x) { } }); prev = el.value; }, true);
+  // wejście w pole: światło przebiega po ramce
+  document.addEventListener('focusin', e => { const el = e.target; if (!field(el) || calm()) return; prev = el.value; requestAnimationFrame(() => { try { if (document.activeElement !== el) return; make(); combo = 0; glow(spot(el, el.value.length)); const w = el.getBoundingClientRect().width, b = box.lastChild; b.animate([{ transform: `translateX(${-w / 2}px) scaleX(.05)` }, { transform: 'translateX(0) scaleX(1)' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' }); } catch (x) { } }); });
+  const hide = () => { if (box) box.classList.remove('on'); }; document.addEventListener('focusout', hide); addEventListener('scroll', e => { if (box && !field(e.target)) hide(); }, true); addEventListener('resize', hide);
 })();
 </script>
 </body></html>
