@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="7d31b9f2a6">
+<meta name="build" content="a4c80e17d5">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6669,7 +6669,7 @@ document.addEventListener('dblclick', e => e.preventDefault(), { passive: false 
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
 // po każdej zmianie w tym pliku nowy numer tu i w <meta name="build">, inaczej gra u graczy się nie zaktualizuje
-const BUILD = '7d31b9f2a6';
+const BUILD = 'a4c80e17d5';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -16394,7 +16394,7 @@ body.vip .rcz-s .bf svg, body.vip .bxc .bk svg { filter: sepia(.85) saturate(2.6
 .dhd { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; } .dhd > div { flex: 1; min-width: 0; } .dhd b { display: block; font: 800 22px/1.1 var(--hd); letter-spacing: .2px; } .dhd small { display: block; margin-top: 1px; font: 500 12.5px/1.3 var(--bd); color: var(--mut); } .dhd em { font: 700 15px var(--bd); font-style: normal; color: #ffd86e; white-space: nowrap; font-variant-numeric: tabular-nums; } .dhd .x { position: static; flex: none; width: 42px; height: 42px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .08); color: inherit; cursor: pointer; }
 .dst { position: relative; overflow: hidden; aspect-ratio: 16 / 10; max-height: 40dvh; width: 100%; background: #000; box-shadow: 0 1px 0 rgba(255, 255, 255, .1), 0 14px 34px rgba(0, 0, 0, .5); z-index: 1; }
 .dcam { position: absolute; inset: 0; transform: scale(var(--s)); transform-origin: var(--x) var(--y); transition: transform .85s cubic-bezier(.5, 0, .15, 1), transform-origin .85s cubic-bezier(.5, 0, .15, 1); }
-.dpv { position: absolute; left: 50%; top: 50%; width: 100%; aspect-ratio: 400 / 250; transform: translate(-50%, -50%); } .dpv > svg { position: absolute; left: 0; width: 100%; height: 100%; top: 0; } .dpv > svg.ctr { top: auto; bottom: 0; height: 32%; } .dpv > .dnight { position: absolute; inset: 0; background: rgba(6, 8, 26, .42); mix-blend-mode: multiply; pointer-events: none; }
+.dpv { position: absolute; left: var(--x); top: var(--y); width: 100%; aspect-ratio: 400 / 250; transform: translate(calc(var(--x) * -1), calc(var(--y) * -1)); transition: left .85s cubic-bezier(.5, 0, .15, 1), top .85s cubic-bezier(.5, 0, .15, 1), transform .85s cubic-bezier(.5, 0, .15, 1); } #dfx .old .dpv { transition: none; } .dpv > svg { position: absolute; left: 0; width: 100%; height: 100%; top: 0; } .dpv > svg.ctr { top: auto; bottom: 0; height: 32%; } .dpv > .dnight { position: absolute; inset: 0; background: rgba(6, 8, 26, .42); mix-blend-mode: multiply; pointer-events: none; }
 .dtl { position: absolute; right: 10px; bottom: 10px; z-index: 3; display: flex; gap: 6px; } .dtl button { min-height: 38px; display: flex; align-items: center; gap: 6px; padding: 0 12px; border: 0; border-radius: 99px; font: 650 13px var(--bd); color: #fff8e6; background: rgba(16, 11, 8, .78); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; } .dtl svg { width: 17px; height: 17px; } .dtl button:active { background: #f2d27f; color: #2a1a06; }
 .dlooks { display: flex; gap: 8px; padding: 12px 14px 4px; overflow-x: auto; scrollbar-width: none; } .dlooks::-webkit-scrollbar { display: none; }
 .dlooks button { flex: none; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px 0 7px; border: 0; border-radius: 99px; font: 650 13px var(--bd); color: #e9dfcf; background: rgba(255, 255, 255, .06); cursor: pointer; } .dlooks button.on { background: #ede2c8; color: #2a1c0c; } .dlooks i { width: 28px; height: 28px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .25); }
@@ -16414,14 +16414,14 @@ body:has(.dbox2) .mgain { display: none; }
 @media (max-height: 700px) and (max-width: 899px) { .dst { max-height: 34dvh; } .dlooks { padding-top: 8px; } .dtabs button { min-height: 46px; padding: 4px 0 6px; } .dfoot .btn, .dfoot .und { min-height: 46px; height: 46px; } }
 @media (min-width: 900px) and (min-height: 520px) { .ov.dov { padding: 24px; background: rgba(10, 7, 5, .86); align-items: center; } .dbox2 { width: min(1240px, 100%); height: min(760px, calc(100dvh - 48px)); padding-top: 0; border-radius: 22px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 40px 90px rgba(0, 0, 0, .6); grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1.5fr) minmax(360px, 1fr); }
   .dhd { grid-area: 1 / 1 / 2 / 3; padding: 14px 16px 14px 22px; border-bottom: 1px solid rgba(255, 255, 255, .1); } .dst { grid-area: 2 / 1 / 4 / 2; max-height: none; aspect-ratio: auto; height: 100%; box-shadow: none; } .dpv { width: auto; height: 100%; min-width: 100%; } .dlooks { grid-area: 4 / 1; padding: 14px 18px; background: #1b1511; border-top: 1px solid rgba(255, 255, 255, .1); align-items: center; } .dbody { grid-area: 2 / 2 / 4 / 3; border-left: 1px solid rgba(255, 255, 255, .1); } .dfoot { grid-area: 4 / 2; border-left: 1px solid rgba(255, 255, 255, .1); } .dopts { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); } .dopt:hover { transform: translateY(-2px); } }
-@media (prefers-reduced-motion: reduce) { [class^="dx-"], .dbox2 { animation: none !important; } .dcam, .dtabs button::after, .dtabs svg, .dopt { transition: none; } }
+@media (prefers-reduced-motion: reduce) { [class^="dx-"], .dbox2 { animation: none !important; } .dcam, .dpv, .dtabs button::after, .dtabs svg, .dopt { transition: none; } }
 </style>
 <script>
 /* ===== Studio wystroju: neon, ściana, lada, światło, ozdoba i kot (tylko wygląd, gra solo) ===== */
 (function () {
   const I = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   // [klucz, nazwa, kamera: powiększenie i punkt sceny w %, ikona]
-  const TABS = [['neon', 'Neon', [1.7, 57, 8], '<path d="M5 19V6l7 11V6M16 6v13M20 6v13"/>'], ['wall', 'Ściana', [1, 50, 50], '<path d="M4 4h13v5H4zM17 6.500h3V12h-9v3M11 15v5"/>'], ['light', 'Światło', [1.12, 50, 0], '<path d="M12 3v4M6 14a6 6 0 0 1 12 0zM10 17.500a2 2 0 0 0 4 0"/>'], ['ctr', 'Lada', [1.4, 50, 100], '<path d="M3 9h18M4 9v10h16V9M9 13h6"/>'], ['prop', 'Ozdoba', [2, 73, 46], '<path d="M8 14h8l-1.500 7h-5zM12 14V8M12 9C12 5 9 4 6 4c0 4 2.500 5.500 6 5M12 11c0-3 2-4.500 6-4.500 0 3.500-2.500 5-6 4.500"/>'], ['cat', 'Kot', [2, 6, 84], '<path d="M5 20V5l4 4h6l4-4v15zM9.500 14h.01M14.500 14h.01M11 17h2"/>']];
+  const TABS = [['neon', 'Neon', [1.7, 57, 8], '<path d="M5 19V6l7 11V6M16 6v13M20 6v13"/>'], ['wall', 'Ściana', [1, 50, 50], '<path d="M4 4h13v5H4zM17 6.500h3V12h-9v3M11 15v5"/>'], ['light', 'Światło', [1.12, 50, 0], '<path d="M12 3v4M6 14a6 6 0 0 1 12 0zM10 17.500a2 2 0 0 0 4 0"/>'], ['ctr', 'Lada', [1.4, 50, 100], '<path d="M3 9h18M4 9v10h16V9M9 13h6"/>'], ['prop', 'Ozdoba', [2, 73, 46], '<path d="M8 14h8l-1.500 7h-5zM12 14V8M12 9C12 5 9 4 6 4c0 4 2.500 5.500 6 5M12 11c0-3 2-4.500 6-4.500 0 3.500-2.500 5-6 4.500"/>'], ['cat', 'Kot', [1.8, 1, 86], '<path d="M5 20V5l4 4h6l4-4v15zM9.500 14h.01M14.500 14h.01M11 17h2"/>']];
   // [id, nazwa, cena w zł (-1 = tylko VIP), kolory]
   const D = {
     neon: [['n0', 'Czerwony', 0, ['#ff5a4a', '#ffd2c8']], ['n1', 'Błękitny', 3000, ['#3fc4ff', '#d6f4ff']], ['n2', 'Zielony', 15000, ['#3dfc84', '#dcffe9']], ['n3', 'Różowy', 60000, ['#ff45c0', '#ffd9f2']], ['n4', 'Tęczowy', 150000, ['#b06bff', '#f4e6ff']], ['nv', 'Złoty z koroną', -1, ['#ffc93c', '#fff6cf']]],
@@ -16566,7 +16566,7 @@ body:has(.dbox2) .mgain { display: none; }
     const b = st.getBoundingClientRect(), W = b.width, H = b.height, id = ++run, L = document.createElement('div'); L.id = 'dfx'; L.setAttribute('aria-hidden', 'true'); L.style.cssText = `left:${b.left}px;top:${b.top}px;width:${W}px;height:${H}px`;
     const O = document.createElement('div'); O.className = 'old'; O.innerHTML = before.replace(/pv-/g, 'ol-'); L.append(O); document.body.append(L);
     const P = dots(L, W, H), at = (x, y) => { const r = pv.getBoundingClientRect(); return [r.left - b.left + x / 400 * r.width, r.top - b.top + y / 250 * r.height, r.width / 400]; };
-    const shade = bg => { const i = document.createElement('i'); i.style.background = bg; L.insertBefore(i, L.lastChild); return i; }, bump = (n = 5) => { const c = $q('.dst .dpv'); if (c) c.animate([{ transform: 'translate(-50%,-50%)' }, { transform: `translate(-50%,calc(-50% + ${n}px))` }, { transform: `translate(-50%,calc(-50% - ${n * .5}px))` }, { transform: 'translate(-50%,-50%)' }], { duration: 260 }); };
+    const shade = bg => { const i = document.createElement('i'); i.style.background = bg; L.insertBefore(i, L.lastChild); return i; }, bump = (n = 5) => { const c = $q('.dst .dpv'); if (c) c.animate([{ translate: '0 0' }, { translate: `0 ${n}px` }, { translate: `0 ${-n * .5}px` }, { translate: '0 0' }], { duration: 260 }); };
     const T = FX[kind] || FX.all, S0 = T[1]({ L, O, P, W, H, at, st, pv, shade, bump }), t0 = performance.now(); let last = t0, over = false;
     const step = now => { if (id !== run || !L.isConnected) return; const p = Math.min(1, (now - t0) / T[0]); if (!over) S0(p); const n = P.step(Math.min(.04, (now - last) / 1000)); last = now; if (p === 1) over = true; if (over && !n) return L.remove(); requestAnimationFrame(step); };
     requestAnimationFrame(step);
