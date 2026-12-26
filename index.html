@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="c90a7471b7">
+<meta name="build" content="64427f932a">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6669,7 +6669,7 @@ document.addEventListener('dblclick', e => e.preventDefault(), { passive: false 
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
 // po każdej zmianie w tym pliku nowy numer tu i w <meta name="build">, inaczej gra u graczy się nie zaktualizuje
-const BUILD = 'c90a7471b7';
+const BUILD = '64427f932a';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -16319,6 +16319,113 @@ body.vip .rcz-s .bf svg, body.vip .bxc .bk svg { filter: sepia(.85) saturate(2.6
       catch (e) { toast(/report_limit/.test(String(e && e.message)) ? 'Wysłałeś dziś za dużo zgłoszeń. Spróbuj jutro.' : 'Nie udało się wysłać. Spróbuj za chwilę.', 'bad'); }
       sending = false; render();
     }
+  });
+})();
+</script>
+<style>
+/* ===== Wystrój lombardu ===== */
+.decoban { display: flex; align-items: center; gap: 12px; width: 100%; margin: 10px 0 4px; padding: 13px 14px; border: 0; border-radius: 16px; text-align: left; color: #f6f0e2; background: linear-gradient(120deg, #3a2a44, #22303a); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); cursor: pointer; }
+.decoban svg { width: 30px; height: 30px; flex: none; color: #ffb6d5; } .decoban span { flex: 1; min-width: 0; } .decoban b { color: #f6f0e2; display: block; font: 800 18px/1.2 var(--hd); } .decoban small { display: block; font: 500 12.5px/1.3 var(--bd); color: #c3bbc9; }
+.ov .dbox2 { position: relative; display: flex; flex-direction: column; width: min(460px, 100%); max-height: calc(100dvh - 24px); margin: auto; border-radius: 20px; overflow: hidden; background: #1a1611; box-shadow: inset 0 0 0 1px var(--line), 0 24px 60px rgba(0, 0, 0, .7); }
+.dbox2 .dhd { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; } .dbox2 .dhd b { flex: 1; min-width: 0; font: 800 20px/1.1 var(--hd); } .dbox2 .dhd em { font: 700 14px var(--bd); font-style: normal; color: #ffd86e; white-space: nowrap; } .dbox2 .dhd .x { position: static; flex: none; width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .08); color: inherit; cursor: pointer; }
+.dbox2 .scene.dpv { flex: none; aspect-ratio: 16 / 9.6; margin: 0; border-radius: 0; } .dbox2 .scene.dpv .ctr { height: 32%; }
+.dtabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 8px 10px 0; } .dtabs button { min-height: 38px; border: 0; border-radius: 10px; font: 700 13.5px var(--bd); color: var(--mut); background: rgba(255, 255, 255, .05); cursor: pointer; } .dtabs button.on { color: #2a1a06; background: linear-gradient(160deg, #f2d27f, #c99a3a); }
+.dgridw { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 10px; } .dopts { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.dopt { display: flex; align-items: center; gap: 9px; min-width: 0; min-height: 56px; padding: 7px 9px; border: 0; border-radius: 12px; text-align: left; color: inherit; background: #262018; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); cursor: pointer; }
+.dopt i { flex: none; width: 32px; height: 32px; border-radius: 9px; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .25); } .dopt span { min-width: 0; } .dopt b { display: block; font: 700 13.5px/1.2 var(--bd); } .dopt small { display: block; font: 600 11.5px/1.3 var(--bd); color: var(--mut); }
+.dopt.sel { box-shadow: inset 0 0 0 2px #f2d27f; background: #342a18; } .dopt.gold { background: linear-gradient(120deg, #4a370c, #262018 70%); } .dopt.gold small { color: #ffd86e; } .dopt.used small { color: #7fd59a; }
+.dfoot { padding: 8px 10px 10px; border-top: 1px solid rgba(255, 255, 255, .08); } .dfoot .btn { width: 100%; }
+@media (max-height: 700px) { .dopt { min-height: 48px; padding: 5px 8px; } }
+</style>
+<script>
+/* ===== Wystrój lombardu: neon, ściana, lada i kot (tylko wygląd, gra solo) ===== */
+(function () {
+  const TABS = [['neon', 'Neon'], ['wall', 'Ściana'], ['ctr', 'Lada'], ['cat', 'Kot']];
+  // [id, nazwa, cena w zł (-1 = tylko VIP), próbka, kolory]
+  const D = {
+    neon: [['n0', 'Czerwony', 0, '#ff5a4a', ['#ff5a4a', '#ffd2c8']], ['n1', 'Błękitny', 3000, '#4ac8ff', ['#3fc4ff', '#d6f4ff']], ['n2', 'Zielony', 15000, '#4dff8e', ['#3dfc84', '#dcffe9']], ['n3', 'Różowy', 60000, '#ff4fc3', ['#ff45c0', '#ffd9f2']], ['nv', 'Złoty z koroną', -1, 'linear-gradient(135deg,#fff3c4,#e3ac3c)', ['#ffc93c', '#fff6cf']]],
+    wall: [['w0', 'Oliwkowa', 0, '#4a4d3c', null], ['w1', 'Granatowa', 5000, '#2e4266', ['#25314d', '#31456b', '#1b2338', '#3b2a22', '#1f140e', '#8c97ad']], ['w2', 'Bordowa', 20000, '#6b2a33', ['#4d1c25', '#6e2a34', '#35121a', '#4a2a1a', '#241208', '#b0784a']], ['w3', 'Czerwona cegła', 80000, '#94503a', ['#7a3f2c', '#94503a', '#4f281c', '#3a2c22', '#1d150f', '#7a5a3a']], ['wv', 'Złota sala', -1, 'linear-gradient(135deg,#2a2012 50%,#d9a93e)', ['#17120a', '#2b210f', '#100c06', '#241a0a', '#0e0a04', '#d9a93e']]],
+    ctr: [['c0', 'Dębowa', 0, '#7a5636', null], ['c1', 'Mahoniowa', 4000, '#7c3424', ['#8e3b28', '#4e1a10', '#d98a6a', '#3d150d', '#2f6a4c', '#173826', '#2a1210', '#120807']], ['c2', 'Biały marmur', 30000, '#e8e6e0', ['#f4f2ee', '#c9c6be', '#ffffff', '#bdbab2', '#5a6f8c', '#2f3d52', '#24303a', '#10161c']], ['c3', 'Czarny granit', 100000, '#2b2d31', ['#3a3d43', '#17181b', '#9aa0aa', '#1c1e22', '#7a2432', '#43121c', '#15161a', '#08090b']], ['cv', 'Złota lada', -1, 'linear-gradient(135deg,#ffe58f,#a9741a)', ['#ffe28a', '#a9741a', '#fff6d0', '#7a5410', '#6a1f3a', '#38101f', '#2a1e06', '#120c02']]],
+    cat: [['k0', 'Rudzik', 0, '#e8a05a', ['#e8a05a', '#4a2c14', '#c87a3a', '#1a1a1a']], ['k1', 'Czarny Węgiel', 2500, '#2a272b', ['#2a272b', '#0e0d10', '#47424a', '#ffd23c']], ['k2', 'Szary Pręgus', 10000, '#8d939b', ['#8d939b', '#3c4046', '#565b63', '#14240f']], ['k3', 'Biała Śnieżka', 40000, '#f1efe9', ['#f1efe9', '#8a867c', '#d3cfc4', '#1f5f9a']], ['kv', 'Złoty król', -1, 'linear-gradient(135deg,#fff3c4,#e3ac3c)', ['#f2bd42', '#8a5f14', '#fff0b0', '#3a2410']]]
+  };
+  const find = (k, id) => D[k].find(o => o[0] === id) || D[k][0];
+  const vip = () => !!(window.__vip && window.__vip.on), solo = () => !S.challenge && !(typeof NET !== 'undefined' && NET.on);
+  const have = o => o[2] === 0 || (o[2] < 0 ? vip() : !!(S.deco && S.deco.own && S.deco.own[o[0]]));
+  const used = k => { if (!solo()) return D[k][0]; const o = find(k, S.deco && S.deco.on && S.deco.on[k]); return have(o) ? o : D[k][0]; };
+  let PV = null, tab = 'neon';
+  const cur = k => PV ? find(k, PV[k]) : used(k);
+  const swap = (s, a, b) => s.split(a).join(b);
+
+  const _bg = sceneBG; sceneBG = function (t, items) {
+    let s = _bg(t, items); const n = cur('neon'), w = cur('wall');
+    if (n[0] !== 'n0') s = swap(s, 'fill="#ff5a4a" stroke="#ffd2c8"', `fill="${n[4][0]}" stroke="${n[4][1]}"`);
+    if (n[0] === 'nv') s = s.replace('<!-- zegar -->', '<path filter="url(#glow)" class="neon" d="M171 36l-3-13 7 5 4-9 4 9 7-5-3 13z" fill="#ffc93c" stroke="#fff6cf" stroke-width=".8"/><!-- zegar -->');
+    if (w[4]) {
+      const c = w[4];
+      s = swap(swap(swap(s, '#3b4033', c[0]), '#4a4d3c', c[1]), '#2d2f25', c[2]);
+      s = swap(swap(swap(swap(s, '#5a3b22', c[3]), '#2e1c10', c[4]), '#6d4a2c', c[5]), '#8a5e38', c[5]);
+      let deco = '';
+      if (w[0] === 'w3') { for (let y = 0, r = 0; y < 148; y += 11, r++) { deco += `M0 ${y}h400`; for (let x = r % 2 ? 13 : 0; x < 400; x += 27) deco += `M${x} ${y}v11`; } deco = `<path d="${deco}" stroke="#e7c9ae" stroke-opacity=".28" stroke-width="1.2" fill="none"/>`; }
+      else if (w[0] === 'wv') deco = Array.from({ length: 14 }, (_, i) => `<path d="M${14 + i * 29} 0v148" stroke="#d9a93e" stroke-opacity=".5" stroke-width="1.4"/><path d="M${14 + i * 29} 20l5 8-5 8-5-8z" fill="#e3ac3c" opacity=".75"/>`).join('');
+      else if (w[0] === 'w2') deco = Array.from({ length: 20 }, (_, i) => `<path d="M${10 + i * 20} 0v148" stroke="#e2a0a8" stroke-opacity=".13" stroke-width="5"/>`).join('');
+      else deco = Array.from({ length: 40 }, (_, i) => `<circle cx="${10 + (i % 10) * 42 + (Math.floor(i / 10) % 2) * 21}" cy="${14 + Math.floor(i / 10) * 38}" r="1.8" fill="#a9bce6" opacity=".35"/>`).join('');
+      s = s.replace('<!-- boazeria -->', deco + '<!-- boazeria -->');
+    }
+    return s;
+  };
+  const _ct = counterSVG; counterSVG = function () {
+    let s = _ct(); const l = cur('ctr'); if (!l[4]) return s;
+    const c = l[4];
+    s = swap(swap(swap(swap(s, '#7a5636', c[0]), '#4a301a', c[1]), '#c49a6a', c[2]), '#2f6a4c', c[4]);
+    s = swap(swap(swap(s, '#173826', c[5]), '#2a1a2e', c[6]), '#140c16', c[7]);
+    s = s.replace('fill="#3a2a1a"/><path d="M0 66h400" stroke="#8a6a40"', `fill="${c[0]}"/><path d="M0 66h400" stroke="${c[2]}"`);
+    let v = '';
+    if (l[0] === 'c2') v = '<path d="M5 66q30 9 52 3t48 11M140 66q18 10 44 6t40 8M262 80q22-12 50-7t60-7M30 8q20 5 44 1M300 9q28 4 60-1" fill="none" stroke="#8f8b82" stroke-width="1" opacity=".7"/>';
+    else if (l[0] === 'c3') v = Array.from({ length: 70 }, (_, i) => `<circle cx="${(i * 37 + 9) % 398}" cy="${67 + (i * 7) % 12}" r=".9" fill="#c9ced8" opacity=".55"/>`).join('');
+    else if (l[0] === 'cv') { s = swap(s, '#8a8f8c', '#e3ac3c'); v = Array.from({ length: 13 }, (_, i) => `<path d="M${16 + i * 31} 68.5l5 4.5-5 4.5-5-4.5z" fill="#fff0b0" opacity=".9"/>`).join(''); }
+    return s.replace('<!-- dzwonek -->', v + '<!-- dzwonek -->');
+  };
+  const catG = o => { const [f, ln, st, ey] = o[4]; return `<g transform="translate(16 172)" class="cat"><ellipse cx="18" cy="16" rx="18" ry="10" fill="${f}" stroke="${ln}" stroke-width="1.5"/><circle cx="34" cy="6" r="9" fill="${f}" stroke="${ln}" stroke-width="1.5"/><path d="M28 -1l2 -7 4 5M36 -2l4 -6 2 7" fill="${f}" stroke="${ln}" stroke-width="1.5"/><path class="eyes" d="M31 6h3M37 6h3" stroke="${ey}" stroke-width="1.8" stroke-linecap="round"/><path class="tail" d="M2 14q-12-2-10-14" fill="none" stroke="${f}" stroke-width="5" stroke-linecap="round"/><path d="M10 12l4 6M20 12l3 6" stroke="${st}" stroke-width="2"/>${o[0] === 'kv' ? '<path d="M28-3l-2-9 5 4 4-7 4 7 5-4-2 9z" fill="#ffe58f" stroke="#8a5f14" stroke-width="1"/>' : ''}</g>`; };
+  // kot z oryginalnej sceny podmieniany na wybranego (kupiony przychodzi od razu, bez czekania na 4. poziom)
+  const _dc = decorHTML; decorHTML = function () {
+    let h = _dc(); const k = cur('cat'); if (k[0] === 'k0') return h;
+    const re = /<g transform="translate\(16 172\)" class="cat">[\s\S]*?<\/g>/;
+    if (re.test(h)) return h.replace(re, catG(k));
+    return h ? h.replace('</svg>', catG(k) + '</svg>') : `<svg class="decor" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${catG(k)}</svg>`;
+  };
+
+  function preview() {
+    // własne identyfikatory gradientów, żeby podgląd nie brał kolorów ze sceny pod spodem
+    const svg = sceneBG(.3, S.shelf) + counterSVG() + `<svg class="decor" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${catG(cur('cat'))}</svg>`;
+    return svg.replace(/ id="(\w+)"/g, ' id="pv-$1"').replace(/url\(#(\w+)\)/g, 'url(#pv-$1)');
+  }
+  function screen() {
+    const sel = find(tab, PV[tab]), on = used(tab)[0], price = o => o[2] < 0 ? (vip() ? 'w Twoim VIP' : 'tylko VIP') : o[2] === 0 ? 'w zestawie' : fmt(o[2]);
+    let btn;
+    if (!solo()) btn = '<button class="btn main" disabled>Wystrój zmienisz w grze solo</button>';
+    else if (sel[0] === on) btn = '<button class="btn main" disabled>Ustawione ✓</button>';
+    else if (have(sel)) btn = `<button class="btn main" data-a="decoUse">Ustaw: ${sel[1]}</button>`;
+    else if (sel[2] < 0) btn = '<button class="btn main" data-a="decoVip">Odblokuj z VIP-em</button>';
+    else btn = S.money >= sel[2] ? `<button class="btn main" data-a="decoBuy">Kup i ustaw za ${fmt(sel[2])}</button>` : `<button class="btn main" disabled>Brakuje ${fmt(sel[2] - S.money)}</button>`;
+    return `<div class="ov" data-a="decoClose"><div class="dbox2" role="dialog" aria-label="Wystrój lombardu"><div class="dhd"><b>Wystrój</b><em>${fmt(S.money)}</em><button class="x" data-a="decoClose" aria-label="Zamknij">${icon('x')}</button></div><div class="scene dpv">${preview()}</div><div class="dtabs">${TABS.map(([k, n]) => `<button class="${tab === k ? 'on' : ''}" data-a="decoTab" data-v="${k}">${n}</button>`).join('')}</div><div class="dgridw"><div class="dopts">${D[tab].map(o => `<button class="dopt${o[0] === sel[0] ? ' sel' : ''}${o[2] < 0 ? ' gold' : ''}${o[0] === on ? ' used' : ''}" data-a="decoPick" data-v="${o[0]}"><i style="background:${o[3]}"></i><span><b>${o[1]}</b><small>${o[0] === on ? 'ustawione' : have(o) ? (o[2] < 0 ? 'w Twoim VIP' : 'masz') : price(o)}</small></span></button>`).join('')}</div></div><div class="dfoot">${btn}</div></div></div>`;
+  }
+  const _ov = overlayHTML; overlayHTML = function () {
+    let h = _ov.apply(this, arguments);
+    if (ui.deco && PV && !h.trim()) h = screen();
+    return h;
+  };
+  const BRUSH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 3l3 3-9 9-4 1 1-4zM7 16c-3 0-2 4-5 5 4 1 8 0 8-3"/></svg>';
+  const _up = upHTML; upHTML = function () { return _up.apply(this, arguments).replace('<h2 class="sec">Wyposażenie</h2>', `<button class="decoban" data-a="decoOpen">${BRUSH}<span><b>Wystrój lombardu</b><small>Neony, ściany, lady i koty</small></span></button><h2 class="sec">Wyposażenie</h2>`); };
+  const set = (k, id) => { S.deco = S.deco || {}; S.deco.on = Object.assign({}, S.deco.on, { [k]: id }); };
+  const close = () => { ui.deco = false; PV = null; render(); };
+  Object.assign(ACT, {
+    decoOpen: () => { PV = {}; TABS.forEach(([k]) => PV[k] = used(k)[0]); ui.deco = true; sfx('tick'); render(); },
+    decoClose: (v, e) => { if (e && e.target.closest('.dbox2') && !e.target.closest('.x')) return; close(); },
+    decoTab: v => { TABS.forEach(([k]) => PV[k] = used(k)[0]); tab = v; sfx('tick'); render(); },
+    decoPick: v => { PV[tab] = v; sfx('tick'); render(); },
+    decoUse: () => { const o = find(tab, PV[tab]); if (!solo() || !have(o)) return; set(tab, o[0]); sfx('check'); save(); render(); },
+    decoBuy: () => { const o = find(tab, PV[tab]); if (!solo() || have(o) || o[2] <= 0 || S.money < o[2]) return; S.money -= o[2]; S.deco = S.deco || {}; S.deco.own = Object.assign({}, S.deco.own, { [o[0]]: 1 }); set(tab, o[0]); sfx('level'); save(); render(); toast('Nowy wystrój: ' + o[1], 'gold'); setTimeout(() => coinBurst(14), 30); },
+    decoVip: () => { close(); ACT.vipOpen(); }
   });
 })();
 </script>
