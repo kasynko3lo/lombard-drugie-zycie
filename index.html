@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="4b2b1e8201">
+<meta name="build" content="82ddd222d2">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6692,7 +6692,7 @@ document.addEventListener('dblclick', e => e.preventDefault(), { passive: false 
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
 // po każdej zmianie w tym pliku nowy numer tu i w <meta name="build">, inaczej gra u graczy się nie zaktualizuje
-const BUILD = '4b2b1e8201';
+const BUILD = '82ddd222d2';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -16866,6 +16866,32 @@ body:has(.dbox2) .mgain { display: none; }
     nwVote: async v => { if (vote >= 0 || !X.poll || X.poll.mine != null) return; vote = +v; sfx('tick'); render(); const id = X.poll.id; try { const net = ACT.xVote(v); await Promise.all([net, drop()]); } catch (e) { } vote = -1; const b = $q('.krt .me'); if (b) b.getAnimations().forEach(a => a.cancel()); render(); if (X.at === 'poll' && X.poll && X.poll.id === id && X.poll.mine != null) countUp(); }
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && (ui.annOpen || X.at === 'poll' || X.at === 'inbox')) ACT.nwShut('1'); });
+})();
+</script>
+<script>
+/* ===== Zmiany od twórcy gry: saldo, doświadczenie, reputacja i dług z panelu (supabase_gracz.sql) ===== */
+(function () {
+  let next = 0, busy = false;
+  const ready = () => !document.hidden && typeof NET !== 'undefined' && NET.user && NET.ready && clOn() && CLOUD.checkedFor === NET.user.id && !CLOUD.busy && !ui.cloudConflict && !ui.cloudAsk && !isCoopState(S) && !S.challenge;
+  function apply(L) {
+    const T = {}; let note = '';
+    for (const e of L.sort((a, b) => a.id - b.id)) {
+      if (!(e.id > (S.adm || 0))) continue; const c = e.chg || {}, val = (k, now) => c[k].op === 'add' ? now + c[k].v : c[k].v;
+      if (c.money) { const o = S.money; S.money = Math.round(c.money.op === 'add' && c.money.v < 0 ? Math.max(Math.min(o, 0), o + c.money.v) : val('money', o)); if (S.money !== o) T.a = 'saldo ' + fmt(Math.round(S.money)); }
+      if (c.xp) { S.xp = Math.max(0, Math.round(val('xp', S.xp))); S.level = levelOf(S.xp); T.b = 'poziom ' + S.level + ', ' + S.xp.toLocaleString('pl-PL') + ' XP'; }
+      if (c.rep) { S.rep = clamp(Math.round(val('rep', S.rep || 0)), 0, 100); T.c = 'reputacja ' + S.rep; }
+      if (c.debt) { S.debt = Math.max(0, Math.round(val('debt', S.debt || 0))); T.d = 'dług ' + fmt(S.debt); }
+      S.adm = e.id; if (e.note) note = e.note;
+    }
+    if (!S.adm || !L.some(e => e.id === S.adm)) return;
+    save(); render(); cloudSoon(300); if (Object.keys(T).length) { sfx('level'); toast('Twórca gry zmienił Twoje konto: ' + Object.values(T).join(', ') + (note ? '. „' + note + '”' : ''), 'gold'); }
+  }
+  async function look() {
+    if (busy || Date.now() < next || !ready()) return; busy = true; next = Date.now() + 40000; const u = NET.user.id;
+    try { const L = await rpc('my_player_edits') || []; if (L.length && NET.user && NET.user.id === u && ready()) { L.some(e => e.id > (S.adm || 0)) ? apply(L) : cloudSoon(300); } else if (L.length) next = Date.now() + 4000; }
+    catch (e) { next = Date.now() + 6e5; } busy = false;
+  }
+  setInterval(look, 2500); window.__edits = { now: () => { next = 0; return look(); } };
 })();
 </script>
 </body></html>
