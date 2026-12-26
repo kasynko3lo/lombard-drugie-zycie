@@ -72,7 +72,7 @@
 })();
 </script>
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="931981cb4a">
+<meta name="build" content="71927ead68">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6764,7 +6764,7 @@ document.addEventListener('dblclick', e => e.preventDefault(), { passive: false 
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
 // po każdej zmianie w tym pliku nowy numer tu i w <meta name="build">, inaczej gra u graczy się nie zaktualizuje
-const BUILD = '931981cb4a';
+const BUILD = '71927ead68';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -17104,8 +17104,12 @@ html.tfx-on :is(input, textarea):focus { -webkit-text-fill-color: transparent !i
   const calm = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, field = e => e && (e.tagName === 'TEXTAREA' || (e.tagName === 'INPUT' && /^(text|search|email|tel|url|password|number)$/.test(e.type))) && !e.readOnly && !e.disabled;
   const CP = ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'fontKerning', 'fontVariantNumeric', 'fontFeatureSettings', 'letterSpacing', 'wordSpacing', 'textTransform', 'textAlign', 'textIndent', 'lineHeight', 'color', 'paddingTop', 'paddingLeft', 'paddingBottom', 'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth'], DUR = 420, root = document.documentElement;
   let glowB = null, lay = null, inn = null, el = null, prev = '', val = '', live = [], combo = 0, last = 0, off = 0, sparks = 0, loop = 0;
+  let zero = null; const org = () => { const b = zero.getBoundingClientRect(); return { x: b.left, y: b.top }; };
+  // ramka obejmuje całe okienko (z „zł” albo lupką), a nie samo pole w środku
+  function box(e) { const c = getComputedStyle(e), r = e.getBoundingClientRect(), p = e.parentElement; if (p && parseFloat(c.borderTopWidth) === 0 && p.querySelectorAll('input,textarea').length === 1 && !p.querySelector('button,a,label')) { const d = getComputedStyle(p), q = p.getBoundingClientRect(); if (q.height <= r.height + 26 && (parseFloat(d.borderTopWidth) > 0 || d.backgroundColor !== 'rgba(0, 0, 0, 0)' || d.backgroundImage !== 'none')) return { r: q, rad: d.borderRadius }; } return { r, rad: c.borderRadius }; }
+  const seat = (x, r) => { const o = org(); x.style.width = r.width + 'px'; x.style.height = r.height + 'px'; x.style.transform = `translate(${r.left - o.x}px,${r.top - o.y}px)`; };
   const show = (e, v) => e.type === 'password' ? '•'.repeat(v.length) : v;
-  function make() { if (glowB) return; glowB = document.createElement('div'); glowB.className = 'tfo'; glowB.innerHTML = '<i></i><b></b>'; lay = document.createElement('div'); lay.className = 'tfm'; inn = document.createElement('div'); lay.append(inn); [glowB, lay].forEach(x => x.setAttribute('aria-hidden', 'true')); document.body.append(lay, glowB); }
+  function make() { if (glowB) return; glowB = document.createElement('div'); glowB.className = 'tfo'; glowB.innerHTML = '<i></i><b></b>'; lay = document.createElement('div'); lay.className = 'tfm'; inn = document.createElement('div'); lay.append(inn); [glowB, lay].forEach(x => x.setAttribute('aria-hidden', 'true')); zero = document.createElement('div'); zero.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;pointer-events:none'; document.body.append(lay, glowB, zero); }
   // kopia tekstu pola z tym samym krojem; litery w ruchu są w niej przezroczyste, bo rysują je osobne elementy
   function copy() {
     const c = getComputedStyle(el), one = el.tagName !== 'TEXTAREA', r = el.getBoundingClientRect(), k = r.width / (el.offsetWidth || 1), v = show(el, val);
@@ -17113,19 +17117,19 @@ html.tfx-on :is(input, textarea):focus { -webkit-text-fill-color: transparent !i
     inn.style.width = el.offsetWidth + 'px'; inn.style.whiteSpace = one ? 'pre' : 'pre-wrap'; inn.style.overflowWrap = one ? 'normal' : 'break-word'; if (one) { inn.style.paddingTop = inn.style.paddingBottom = '0px'; }
     const F = document.createDocumentFragment(); let at = 0; live.sort((a, b) => a.i - b.i); for (const l of live) { if (l.i > at) F.append(v.slice(at, l.i)); const s = document.createElement('s'); s.textContent = v[l.i]; l.s = s; F.append(s); at = l.i + 1; } F.append(v.slice(at) + (v.endsWith('\n') || !v ? '\u200b' : '')); const m = document.createElement('s'); m.textContent = '\u200b'; F.append(m); inn.replaceChildren(F);
     const dy = one ? (el.offsetHeight - inn.offsetHeight) / 2 : -el.scrollTop, dx = -el.scrollLeft; inn.style.transform = `scale(${k}) translate(${dx}px,${dy}px)`;
-    lay.style.width = r.width + 'px'; lay.style.height = r.height + 'px'; lay.style.transform = `translate(${r.left}px,${r.top}px)`; return { c, r, k, m };
+    seat(lay, r); return { c, r, k, m };
   }
   const place = s => { const b = s.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height }; };
-  function glow(p, q) { const r = q.r, i = glowB.firstChild, b = glowB.lastChild, z = Math.min(combo, 24); glowB.style.width = r.width + 'px'; glowB.style.height = r.height + 'px'; glowB.style.transform = `translate(${r.left}px,${r.top}px)`; glowB.style.borderRadius = q.c.borderRadius; const t = [`translate(${p.x + p.w - r.left}px,${p.y + p.h / 2 - r.top}px) scale(${(.8 + z / 34).toFixed(2)})`, `translateX(${p.x + p.w - r.left - r.width / 2}px) scaleX(${(.25 + z / 32).toFixed(2)})`]; [i, b].forEach((e, n) => { e.animate([{ transform: e.style.transform || t[n] }, { transform: t[n] }], { duration: 160, easing: 'cubic-bezier(.2,.9,.3,1)' }); e.style.transform = t[n]; }); glowB.classList.add('on'); clearTimeout(off); off = setTimeout(() => { glowB.classList.remove('on'); combo = 0; }, 750); }
-  function dust(x, y, n, down) { if (calm()) return; for (let i = 0; i < n && sparks < 44; i++) { sparks++; const e = document.createElement('span'); e.className = 'tfsp'; document.body.append(e); const a = down ? Math.PI * (.2 + Math.random() * .6) : -Math.PI * (.1 + Math.random() * .8), d = (down ? 10 : 18) + Math.random() * 26, z = .5 + Math.random() * .8; e.animate([{ transform: `translate(${x - 2.5}px,${y - 2.5}px) scale(${z})`, opacity: 1 }, { transform: `translate(${x - 2.5 + Math.cos(a) * d}px,${y - 2.5 + Math.sin(a) * d}px) scale(${z * .2})`, opacity: 0 }], { duration: 380 + Math.random() * 240, easing: 'cubic-bezier(.1,.8,.4,1)' }).onfinish = () => { e.remove(); sparks--; }; } }
+  function glow(p, q) { const g = box(el), r = g.r, i = glowB.firstChild, b = glowB.lastChild, z = Math.min(combo, 24); seat(glowB, r); glowB.style.borderRadius = g.rad; const t = [`translate(${p.x + p.w - r.left}px,${p.y + p.h / 2 - r.top}px) scale(${(.8 + z / 34).toFixed(2)})`, `translateX(${p.x + p.w - r.left - r.width / 2}px) scaleX(${(.25 + z / 32).toFixed(2)})`]; [i, b].forEach((e, n) => { e.animate([{ transform: e.style.transform || t[n] }, { transform: t[n] }], { duration: 160, easing: 'cubic-bezier(.2,.9,.3,1)' }); e.style.transform = t[n]; }); glowB.classList.add('on'); clearTimeout(off); off = setTimeout(() => { glowB.classList.remove('on'); combo = 0; }, 750); }
+  function dust(x, y, n, down) { if (calm()) return; const o = org(); x -= o.x; y -= o.y; for (let i = 0; i < n && sparks < 44; i++) { sparks++; const e = document.createElement('span'); e.className = 'tfsp'; document.body.append(e); const a = down ? Math.PI * (.2 + Math.random() * .6) : -Math.PI * (.1 + Math.random() * .8), d = (down ? 10 : 18) + Math.random() * 26, z = .5 + Math.random() * .8; e.animate([{ transform: `translate(${x - 2.5}px,${y - 2.5}px) scale(${z})`, opacity: 1 }, { transform: `translate(${x - 2.5 + Math.cos(a) * d}px,${y - 2.5 + Math.sin(a) * d}px) scale(${z * .2})`, opacity: 0 }], { duration: 380 + Math.random() * 240, easing: 'cubic-bezier(.1,.8,.4,1)' }).onfinish = () => { e.remove(); sparks--; }; } }
   function letter(ch, c, k, h) { const g = document.createElement('span'); g.className = 'tfg'; g.setAttribute('aria-hidden', 'true'); g.textContent = ch; for (const q of ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'fontFeatureSettings', 'textTransform', 'color']) g.style[q] = c[q]; g.style.lineHeight = h / k + 'px'; document.body.append(g); return g; }
   function drop(l) { l.g && l.g.remove(); l.g = null; }
   function end() { live.forEach(drop); live = []; cancelAnimationFrame(loop); loop = 0; if (lay) lay.style.display = 'none'; root.classList.remove('tfx-on'); }
   // klatka po klatce: litera spada z góry, odbija się i ze złotej robi się zwykła
   const ease = t => { const s = 1.9, u = t - 1; return 1 + (s + 1) * u * u * u + s * u * u; };
   function frame() {
-    loop = 0; if (!el || !el.isConnected || document.activeElement !== el || el.value !== val) return end(); const now = performance.now(), q = calm(), r = el.getBoundingClientRect(); let chg = false;
-    for (const l of live) { const t = (now - l.t) / DUR; if (t >= 1) { drop(l); if (l.s) l.s.style.color = 'inherit'; l.done = true; chg = true; continue; } if (!l.g) continue; const p = place(l.s), on = p.x + p.w > r.left && p.x < r.right && p.y + p.h > r.top && p.y < r.bottom; if (t < 0 || !on) { l.g.style.opacity = 0; continue; } const e = ease(t), z = q ? 1 : .15 + .85 * e, y = q ? 0 : (1 - Math.min(1, t * 1.7)) * -p.h * .75, rot = q ? 0 : l.r * (1 - e); l.g.style.opacity = Math.min(1, t * 5); l.g.style.transform = `translate(${p.x}px,${p.y + y}px) scale(${l.k}) scale(${z}) rotate(${rot}deg)`; const m = Math.max(0, Math.min(1, (t - .45) / .5)); l.g.style.color = `color-mix(in srgb, ${l.c} ${Math.round(m * 100)}%, var(--tfx))`; l.g.style.textShadow = `0 0 ${Math.round(18 * (1 - m))}px var(--tfx)`; }
+    loop = 0; if (!el || !el.isConnected || document.activeElement !== el || el.value !== val) return end(); const now = performance.now(), q = calm(), r = el.getBoundingClientRect(), o = org(); let chg = false; seat(lay, r); seat(glowB, box(el).r);
+    for (const l of live) { const t = (now - l.t) / DUR; if (t >= 1) { drop(l); if (l.s) l.s.style.color = 'inherit'; l.done = true; chg = true; continue; } if (!l.g) continue; const p = place(l.s), on = p.x + p.w > r.left && p.x < r.right && p.y + p.h > r.top && p.y < r.bottom; if (t < 0 || !on) { l.g.style.opacity = 0; continue; } const e = ease(t), z = q ? 1 : .15 + .85 * e, y = q ? 0 : (1 - Math.min(1, t * 1.7)) * -p.h * .75, rot = q ? 0 : l.r * (1 - e); l.g.style.opacity = Math.min(1, t * 5); l.g.style.transform = `translate(${p.x - o.x}px,${p.y - o.y + y}px) scale(${l.k}) scale(${z}) rotate(${rot}deg)`; const m = Math.max(0, Math.min(1, (t - .45) / .5)); l.g.style.color = `color-mix(in srgb, ${l.c} ${Math.round(m * 100)}%, var(--tfx))`; l.g.style.textShadow = `0 0 ${Math.round(18 * (1 - m))}px var(--tfx)`; }
     if (chg) live = live.filter(l => !l.done); if (live.length) loop = requestAnimationFrame(frame); else end();
   }
   function type(e, was) {
@@ -17138,14 +17142,17 @@ html.tfx-on :is(input, textarea):focus { -webkit-text-fill-color: transparent !i
     const f = live.length ? live[live.length - 1] : null, at = add ? place((live.find(l => l.i === p + n - 1) || f || { s: q.m }).s) : null;
     if (at) { glow(at, q); if (at.x >= q.r.left && at.x <= q.r.right) dust(at.x + at.w / 2, at.y + at.h * .8, many ? 14 : 4 + Math.min(6, combo >> 1)); }
     else { const R = document.createRange(), z = [...inn.childNodes]; let L = p, bx = place(q.m); for (const c of z) { const len = c.textContent.length; if (L < len) { const tn = c.nodeType === 3 ? c : c.firstChild; R.setStart(tn, L); R.setEnd(tn, L); const b = R.getBoundingClientRect(); if (b.height) bx = { x: b.left, y: b.top, w: 0, h: b.height }; break; } L -= len; }
-      glow(bx, q); dust(bx.x + 4, bx.y + bx.h * .6, del > 3 ? 10 : 5, true); if (del === 1 && A[p].trim() && !calm()) { const g = letter(show(el, A)[p], q.c, q.k, bx.h); g.style.color = 'var(--tfx)'; g.animate([{ transform: `translate(${bx.x}px,${bx.y}px) scale(${q.k})`, opacity: .9 }, { transform: `translate(${bx.x + 8}px,${bx.y + bx.h * .8}px) scale(${q.k * .6}) rotate(35deg)`, opacity: 0 }], { duration: 300, easing: 'ease-in' }).onfinish = () => g.remove(); } }
+      glow(bx, q); dust(bx.x + 4, bx.y + bx.h * .6, del > 3 ? 10 : 5, true); if (del === 1 && A[p].trim() && !calm()) { const o = org(), g = letter(show(el, A)[p], q.c, q.k, bx.h); bx = { x: bx.x - o.x, y: bx.y - o.y, h: bx.h }; g.style.color = 'var(--tfx)'; g.animate([{ transform: `translate(${bx.x}px,${bx.y}px) scale(${q.k})`, opacity: .9 }, { transform: `translate(${bx.x + 8}px,${bx.y + bx.h * .8}px) scale(${q.k * .6}) rotate(35deg)`, opacity: 0 }], { duration: 300, easing: 'ease-in' }).onfinish = () => g.remove(); } }
     if (window.tfxSnd) tfxSnd(add ? 1 : 0); if (!loop) frame();
   }
   document.addEventListener('beforeinput', e => { if (field(e.target)) prev = e.target.value; }, true);
   // po obsłudze zdarzenia przez grę (np. odstępy w kwocie), jeszcze przed narysowaniem klatki
   document.addEventListener('input', e => { const t = e.target; if (!field(t) || !e.isTrusted || document.hidden) return; const was = prev; prev = t.value; requestAnimationFrame(() => { try { const x = t.isConnected ? t : document.activeElement; if (field(x) && x.value !== was) { prev = x.value; type(x, was); } } catch (y) { end(); } }); }, true);
   document.addEventListener('focusin', e => { const t = e.target; if (!field(t)) return; prev = t.value; if (calm()) return; requestAnimationFrame(() => { try { if (document.activeElement !== t || live.length) return; make(); end(); el = t; val = t.value; lay.style.display = 'block'; lay.style.visibility = 'hidden'; const q = copy(); glow(place(q.m), q); lay.style.visibility = ''; lay.style.display = 'none'; } catch (x) { } }); });
-  const hide = () => { end(); if (glowB) glowB.classList.remove('on'); }; document.addEventListener('focusout', hide); addEventListener('scroll', e => { if (glowB && !field(e.target)) hide(); }, true); addEventListener('resize', hide);
+  const hide = () => { end(); if (glowB) glowB.classList.remove('on'); }; document.addEventListener('focusout', hide); 
+  // klawiatura telefonu przesuwa i zmniejsza ekran przy pisaniu: litery jadą razem z polem, zamiast znikać
+  const follow = () => { if (!glowB) return; if (!el || !el.isConnected || document.activeElement !== el) return hide(); try { seat(glowB, box(el).r); if (live.length) { copy(); if (!loop) frame(); } } catch (x) { hide(); } };
+  addEventListener('scroll', e => { if (glowB && !field(e.target)) follow(); }, true); addEventListener('resize', follow); if (window.visualViewport) ['scroll', 'resize'].forEach(n => visualViewport.addEventListener(n, follow));
 })();
 </script>
 <style>
