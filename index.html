@@ -26,8 +26,53 @@
     return { auth: { getSession: async () => ({ data: { session: s } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() { } } } }), signOut: async () => ({}), signInWithPassword: no, signUp: no, resetPasswordForEmail: no, updateUser: no }, functions: { invoke: no }, from: () => Q, channel: () => ch, removeChannel() { }, rpc: (n, a) => Promise.resolve().then(() => { if (!R[n]) return { data: null, error: null }; try { const r = R[n](a || {}); return { data: r == null ? r : JSON.parse(JSON.stringify(r)), error: null }; } catch (e) { return { data: null, error: { message: e.message } }; } }) }; } };
 })();
 </script>
+<script>
+/* ===== Przeprowadzka na lombix.pl: zapis gry idzie razem z graczem ===== */
+(function () {
+  var NEW = 'https://lombix.pl/', OLD = 'https://kasynko3lo.github.io', H = '#zapis=', L, T = window.__przen || {}; if (T.NEW) NEW = T.NEW; if (T.OLD) OLD = T.OLD;
+  try { L = window.localStorage; L.getItem('x'); } catch (e) { return; }
+  var SK = 'lombard-v2', FL = 'lombix-przeniesiony', q = location.search;
+  async function pipe(b, S) { return new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(S)).arrayBuffer()); }
+  function b64(u) { var s = ''; for (var i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function un(s) { s = atob(s.replace(/-/g, '+').replace(/_/g, '/')); var u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+  var mine = function (k) { return /^(lombard|lombix)-/.test(k) && !/-backup$|^lombix-test|^lombard-admin|^lombix-przen/.test(k); };
+  if (location.origin === OLD) {
+    if (/[?&]test=/.test(q) || location.hash.length > 1) return;
+    var t0 = Date.now(), im = new Image();
+    im.onload = async function () {
+      if (im.naturalWidth !== 192 || Date.now() - t0 > 8000) return;
+      try {
+        var o = {}, n = 0, h = ''; for (var i = 0; i < L.length; i++) { var k = L.key(i); if (mine(k)) { o[k] = L.getItem(k); n++; } }
+        if (n) { var u = new TextEncoder().encode(JSON.stringify(o)); h = H + (window.CompressionStream ? 'g' + b64(await pipe(u, new CompressionStream('gzip'))) : 'p' + b64(u)); if (h.length > 9e5) return; }
+        location.replace(NEW + q + h);
+      } catch (e) { }
+    };
+    im.src = NEW + 'icon-192.png?p=' + t0; return;
+  }
+  if (L.getItem(FL + '-info')) { L.removeItem(FL + '-info'); window.addEventListener('load', function () { setTimeout(function () { try { toast('Zapis przeniesiony na nową stronę' + (L.getItem('lombard-had-account') ? '. Zaloguj się jeszcze raz' : ''), 'gold'); } catch (e) { } }, 2500); }); }
+  if (location.hash.indexOf(H) !== 0) return;
+  var d = location.hash.slice(H.length), ok = document.referrer.indexOf(OLD + '/') === 0; history.replaceState(null, '', location.pathname + q);
+  if (!ok || L.getItem(FL)) return;
+  var set = Storage.prototype.setItem, rem = Storage.prototype.removeItem, css = document.createElement('style');
+  Storage.prototype.setItem = Storage.prototype.removeItem = function () { };
+  css.textContent = 'body{visibility:hidden!important}html{background:#14120f!important}#przen{visibility:visible;position:fixed;inset:0;z-index:2147483647;display:grid;place-content:center;gap:14px;padding:24px;background:#14120f;color:#f3e6cf;font:17px/1.5 system-ui,sans-serif;text-align:center}#przen b{font-size:24px;line-height:1.25}#przen p{margin:0;max-width:340px}#przen button{min-height:54px;border:0;border-radius:14px;background:#e2b14a;color:#2b1a05;font:700 17px system-ui,sans-serif;cursor:pointer}#przen button+button{background:#33291f;color:#f3e6cf}';
+  document.head.appendChild(css);
+  function info(s) { try { s = JSON.parse(s); return 'dzień ' + (+s.day || 1) + ', ' + Math.round(+s.money || 0).toLocaleString('pl-PL') + ' zł'; } catch (e) { return ''; } }
+  function ask(a, b) { return new Promise(function (y) { var go = function () { if (!document.body) return setTimeout(go, 30); var x = document.createElement('div'); x.id = 'przen'; x.innerHTML = '<b>Który lombard zostawić?</b><p>Masz grę na starej stronie i tutaj. Druga z nich zniknie z tego urządzenia.</p><button></button><button></button>'; var z = x.querySelectorAll('button'); z[0].textContent = 'Ze starej strony: ' + a; z[1].textContent = 'Ten tutaj: ' + b; z[0].onclick = function () { y(true); }; z[1].onclick = function () { y(false); }; document.body.appendChild(x); }; go(); }); }
+  (async function () {
+    try {
+      var u = un(d.slice(1)); if (d[0] === 'g') u = await pipe(u, new DecompressionStream('gzip'));
+      var o = JSON.parse(new TextDecoder().decode(u)), old = L.getItem(SK), take = true;
+      if (old && o[SK] && old !== o[SK]) { var s = {}; try { s = JSON.parse(old); } catch (e) { } if ((+s.day || 1) > 1 || (+s.xp || 0) > 0) take = await ask(info(o[SK]), info(old)); }
+      if (take) for (var k in o) if (mine(k) && typeof o[k] === 'string') set.call(L, k, o[k]);
+      set.call(L, FL, '1'); if (take && o[SK]) set.call(L, FL + '-info', '1');
+    } catch (e) { }
+    location.reload();
+  })();
+})();
+</script>
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="cd02e194ec">
+<meta name="build" content="1d26523d46">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6716,7 +6761,7 @@ document.addEventListener('dblclick', e => e.preventDefault(), { passive: false 
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
 // po każdej zmianie w tym pliku nowy numer tu i w <meta name="build">, inaczej gra u graczy się nie zaktualizuje
-const BUILD = 'cd02e194ec';
+const BUILD = '1d26523d46';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
