@@ -12,6 +12,8 @@
     if (!c) throw new Error('Klient nie przyszedł'); if (c.kind === 'buy') c.offer = c.item.tag; ui.tab = 'lada'; ui.phase = 'talk'; ui.anim = 'enter'; ui.custom = false; ui.my = false; sfx('door'); save(); render();
   }
   const sell = f => guest(c => c.kind === 'sell' && f(c), null, () => makeSeller());
+  // badanie od razu otwarte; złodziej i oszust tylko tam, gdzie o to chodzi
+  const probe = (k, f) => { S.tut = 9; sell(c => !c.pawn && (k === 'ask' || !c.item.stolen) && (!f || f(c))); if (k === 'ask') act('orOpen'); else check(k); };
   const loop = (f, ok) => { const b = [render, save, sfx, toast]; render = () => { }; save = () => { }; sfx = () => { }; toast = () => { }; let r = false; try { for (let i = 0; i < 4000 && !r; i++) { f(); r = ok(); } } finally { [render, save, sfx, toast] = b; } if (!r) throw new Error('Nie udało się wywołać tej sceny'); render(); };
   const staff = id => () => { const n = __work.CASE[id].length, k = Math.floor(Math.random() * n); if (!__work.call(id, k) && !__work.call(id, (k + 1) % n)) throw new Error('Brak sprawy dla tej osoby'); render(); };
   const heist = k => async () => { if (!__nap.begin()) throw new Error('Brak towaru na półkach'); await wait(1000); act('nqGo'); await wait(1800); if (k === 'esc') { __nap.g.b = 60; __nap.g.n = 60; await wait(1200); __nap.g.b = 99; await wait(900); if (__nap.g && !__nap.g.over) __nap.finish('esc'); } else __nap.finish(k); };
@@ -19,6 +21,15 @@
 
   const G = [
     ['Nowości', [
+      ['bad-web', 'Badanie: ile to warte', 'Przesuwasz oferty: w prawo liczy się, w lewo odpada.', () => probe('web')],
+      ['bad-cond', 'Badanie: usterki', 'Trzy lampy i ukryta wada do znalezienia.', () => probe('cond', c => c.item.flaw)],
+      ['bad-perla', 'Badanie: perełka', 'Rentgen pokazuje coś, co podnosi cenę.', () => probe('cond', c => c.item.gem)],
+      ['bad-auth', 'Badanie: podróbka', 'Trzy próby, dwie lub trzy z nich nie pasują.', () => probe('auth', c => c.item.fake)],
+      ['bad-auth-ok', 'Badanie: oryginał', 'To samo badanie, ale rzecz jest prawdziwa.', () => probe('auth', c => !c.item.fake)],
+      ['bad-metal', 'Badanie: złoto z magnesem', 'Podrobiona biżuteria albo moneta.', () => probe('auth', c => c.item.fake && /jewel|gold|coin/.test(c.item.cat))],
+      ['bad-dzwiek', 'Badanie: stukanie', 'Podrobiona porcelana, antyk albo instrument.', () => probe('auth', c => c.item.fake && /porcel|instru|antiq|figur|vintage/.test(c.item.cat))],
+      ['rozmowa-zl', 'Rozmowa ze złodziejem', 'Złap go na dwóch kłamstwach i zdąż z alarmem.', () => probe('ask', c => c.item.stolen)],
+      ['rozmowa-ok', 'Rozmowa z uczciwym', 'Zestresowany, ale mówi prawdę.', () => probe('ask', c => !c.item.stolen)],
       ['napad', 'Napad na lombard', 'Cała minigra od początku: alarm, chowanie towaru i rozmowa.', () => { __nap.begin(); }],
       ['napad-pol', 'Napad: policja zdążyła', 'Od razu zakończenie z zatrzymaniem i nagrodą.', heist('pol')],
       ['napad-put', 'Napad: złodziej odpuścił', 'Od razu zakończenie po udanej rozmowie.', heist('put')],
