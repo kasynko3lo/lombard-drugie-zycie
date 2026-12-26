@@ -115,6 +115,7 @@
       ['ban-stale', 'Blokada na stałe', 'Bez terminu i bez podanego powodu.', async () => { await online(); banSync({ reason: '', until: null }); }],
       ['ban-koniec', 'Koniec blokady', 'Po 5 sekundach blokada znika i lombard się otwiera.', async () => { await online(); banSync({ reason: 'Wyzwiska na czacie', until: new Date(Date.now() + 5000).toISOString() }); setTimeout(() => banSync(null, true), 5400); }],
       ['awatar', 'Avatar', 'Wybór postaci, zdjęcia albo litery.', async () => { await online(); act('awOpen'); }],
+      ['awatar-gif', 'Avatar jako GIF', 'Zakładka zdjęć z VIP-em. Wybierz GIF z telefonu.', async () => { await online(); act('awOpen'); setTimeout(() => act('awTab', 'p'), 700); }, 'vip=1'],
       ['awatar-ranking', 'Avatary w rankingu', 'Twarze graczy przy nickach.', async () => { await online(); ui.upTab = 'postepy'; act('tab', 'up'); act('rkTab', 'week'); setTimeout(() => { const e = document.querySelector('.rankbox'); if (e) e.scrollIntoView({ block: 'center' }); }, 900); }],
       ['zapros', 'Zaproś znajomego', 'Drukarka biletów, samolot i ścieżka znajomych.', async () => { await online(); up(); act('invOpen'); }],
       ['bilet', 'Wejście z zaproszenia', 'To widzi nowa osoba, która kliknie Twój link.', () => { }, 'ref=K7PQ4M']
