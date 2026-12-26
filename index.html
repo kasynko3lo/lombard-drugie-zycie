@@ -74,7 +74,7 @@
 })();
 </script>
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="d02d246781">
+<meta name="build" content="297e8c1946">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -4287,7 +4287,7 @@ function ladaHTML() {
 ${goalHTML()}${questsMiniHTML()}${teamRowHTML()}<h2>${first ? 'Twój lombard jest gotowy' : ui.phase === 'closed' ? 'Lombard zamknięty' : 'Dzień ' + S.day}</h2>
 <p>${first ? 'Kupuj taniej, niż coś jest warte. Sprzedawaj drożej, niż kupiłeś. Różnica to Twój zysk.' : 'Dziś przyjdzie ' + visitorsPerDay() + ' klientów. Na koniec dnia czynsz: ' + fmt(rent()) + '.'}</p><button class="howbtn" data-a="howto">❓ Jak grać? (30 sekund)</button>
 ${auBannerHTML()}${S.tut >= 3 && S.day >= 2 && !S.challenge && !(typeof NET !== 'undefined' && NET.on) && !((dailyDone() || {}).date === warsawDate()) ? `<button class="btn ghost wide dgo" data-a="dailyStart">🎯 Wyzwanie dnia – ten sam zestaw klientów dla wszystkich</button>` : ''}${pawnNewsHTML()}${typeof empNewsHTML === 'function' ? empNewsHTML() : ''}${typeof staffNewsHTML === 'function' ? staffNewsHTML() : ''}${S.event ? `<div class="evbox ${S.event.bad ? 'bad' : ''}">${icon(S.event.ic)}<div><b>${esc(S.event.t)}</b><span>${esc(S.event.d)}</span></div></div>` : ''}
-<button class="btn main lg" data-a="open">${icon('bell')} Wpuść klienta</button></div>`;
+${window.wyjBan && S.tut >= 3 ? wyjBan() : ''}<button class="btn main lg" data-a="open">${icon('bell')} Wpuść klienta</button></div>`;
   }
   if (c.kind === 'quest') return sceneHTML() + questCardHTML(c);
   if (c.kind === 'redeem') return sceneHTML() + redeemCardHTML(c);
@@ -6766,7 +6766,7 @@ document.addEventListener('dblclick', e => e.preventDefault(), { passive: false 
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
 // po każdej zmianie w tym pliku nowy numer tu i w <meta name="build">, inaczej gra u graczy się nie zaktualizuje
-const BUILD = 'd02d246781';
+const BUILD = '297e8c1946';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -18809,7 +18809,7 @@ ${x.p ? '<div class="plkb">Stuknij rzecz, którą chcesz pokazać na wystawie<bu
   const OK = /^c:(trader|collector|regular|demanding|urgent|ignorant|menel):(\d{1,6})$/, PH = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/, C = {}, MEM = {}, Q = { u: new Set(), n: new Set() }; let tm = 0, off = false;
   const STY = [['regular', 'Zwykły'], ['trader', 'Handlarz'], ['collector', 'Kolekcjoner'], ['demanding', 'Elegancki'], ['urgent', 'W biegu'], ['ignorant', 'Na luzie'], ['menel', 'Z ulicy']];
   const calm = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function face(v) { if (!v) return ''; if (MEM[v]) return MEM[v]; const m = OK.exec(v); let h = ''; if (m) h = `<b class="awt">${avatar(+m[2], m[1], 1).replace('viewBox="0 0 200 190"', 'viewBox="44 14 112 112" preserveAspectRatio="xMidYMid slice"')}</b>`; else if (PH.test(v)) h = `<b class="awt"><img src="${v}" alt="" draggable="false"></b>`; if (Object.keys(MEM).length > 160) for (const k in MEM) delete MEM[k]; return MEM[v] = h; }
+  function face(v) { if (!v) return ''; if (MEM[v]) return MEM[v]; const m = OK.exec(v); let h = ''; if (m) h = `<a-v class="awt">${avatar(+m[2], m[1], 1).replace('viewBox="0 0 200 190"', 'viewBox="44 14 112 112" preserveAspectRatio="xMidYMid slice"')}</a-v>`; else if (PH.test(v)) h = `<a-v class="awt"><img src="${v}" alt="" draggable="false"></a-v>`; if (Object.keys(MEM).length > 160) for (const k in MEM) delete MEM[k]; return MEM[v] = h; }
   function ask(k, x) { if (off || !x || !(typeof NET !== 'undefined' && NET.user && NET.sb)) return; Q[k].add(x); clearTimeout(tm); tm = setTimeout(pull, 180); }
   async function pull() {
     const id = /^[0-9a-f]{8}-[0-9a-f-]{27}$/i, u = [...Q.u].slice(0, 40), n = [...Q.n].slice(0, 40); u.forEach(x => Q.u.delete(x)); n.forEach(x => Q.n.delete(x)); const t = Date.now(); [['u:', u], ['n:', n]].forEach(([p, l]) => l.forEach(x => { C[p + x] = { v: (C[p + x] || {}).v || '', t }; }));
@@ -18860,7 +18860,7 @@ ${x.p ? '<div class="plkb">Stuknij rzecz, którą chcesz pokazać na wystawie<bu
   const GV = {}, GU = {}, GR = /^data:image\/gif;base64,R0lGOD[A-Za-z0-9+/]+={0,2}$/, blobOf = d => { const s = atob(d.slice(d.indexOf(',') + 1)), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return URL.createObjectURL(new Blob([u], { type: 'image/gif' })); };
   async function gifOf(id, ver) { const k = id + ':' + ver; if (GU[k] !== undefined) return; GU[k] = ''; const url = location.origin + '/_av/' + encodeURIComponent(k); let d = '', c = null; try { c = window.caches && !window.__TEST ? await caches.open('lombix-av') : null; const h = c && await c.match(url); if (h) d = await h.text(); } catch (e) { c = null; }
     if (!GR.test(d)) { try { d = String(await rpc('av_gif', { p_user: id }) || ''); } catch (e) { delete GU[k]; GU[k] = ''; setTimeout(() => { delete GU[k]; }, 60000); return; } if (GR.test(d) && c) { try { const q = await c.keys(); if (q.length > 30) await c.delete(q[0]); await c.put(url, new Response(d)); } catch (e) { } } } if (!GR.test(d)) return; GU[k] = blobOf(d); render(); if (typeof renderFeed === 'function') renderFeed(); }
-  const move = (id, f) => { const v = GV[id]; if (!f || !v || calm()) return f; const u = GU[id + ':' + v]; if (u === undefined) gifOf(id, v); return u ? `<b class="awt"><img src="${u}" alt="" draggable="false"></b>` : f; };
+  const move = (id, f) => { const v = GV[id]; if (!f || !v || calm()) return f; const u = GU[id + ':' + v]; if (u === undefined) gifOf(id, v); return u ? `<a-v class="awt"><img src="${u}" alt="" draggable="false"></a-v>` : f; };
 
   /* ---------- okno wyboru ---------- */
   const A = { tab: 'c', st: 'regular', g: 0, seeds: [], v: '', me: null, src: null, w: 0, h: 0, z: 1, x: 0, y: 0, busy: false, done: 0, k: 0 }, B = 240;
