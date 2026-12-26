@@ -3324,8 +3324,9 @@ const UPS = [
 const UP_GR = [['Towar i wycena', ['loupe', 'laptop', 'shelf', 'workshop', 'van', 'ac', 'acad']], ['Klienci', ['window', 'ads', 'coffee', 'terminal', 'sofa', 'loyal', 'club', 'sms']], ['Bezpieczeństwo i koszty', ['guard', 'det', 'insur', 'solar']], ['Pudła w ciemno', ['boxes', 'xray']]];
 const boxOdds = () => .035 * (1 + .8 * (S.up.boxes || 0)), boxGap = () => 3 - Math.min(2, S.up.boxes || 0);
 const wsRate = () => .55 + .07 * (S.up.van || 0);
-const slots = () => 6 + S.up.shelf * 3 + lvBonus('s');
-function visitorsPerDay() { return Math.max(3, 6 + S.up.ads + Math.min(3, Math.floor(S.level / 3)) + ((S.event && S.event.vis) || 0)); }
+const vipPerk = () => !!(window.__vip && window.__vip.perk());
+const slots = () => 6 + S.up.shelf * 3 + lvBonus('s') + (vipPerk() ? 3 : 0);
+function visitorsPerDay() { return Math.max(3, 6 + S.up.ads + Math.min(3, Math.floor(S.level / 3)) + ((S.event && S.event.vis) || 0)) + (vipPerk() ? 1 : 0); }
 const rent = () => nice((60 + S.day * 6 + S.up.shelf * 25) * (typeof diffK === 'function' ? diffK('rent') : 1) * (1 - [0, .2, .35, .5][(S.up && S.up.s_acc) || 0]));
 
 /* ---------- stan ---------- */
@@ -3687,7 +3688,7 @@ function sell(price) {
 }
 function closeReveal() { if (!ui.reveal) return; ui.reveal = null; ui.anim = 'leave'; ui.phase = 'gone'; render(); goNext(900); }
 function gainXP(x) {
-  S.xp += Math.round(x * (1 + .1 * (S.up.acad || 0))); const l = levelOf(S.xp);
+  S.xp += Math.round(x * (1 + .1 * (S.up.acad || 0)) * (vipPerk() ? 1.1 : 1)); const l = levelOf(S.xp);
   if (l > S.level) { let cash = 0; for (let k = S.level + 1; k <= l; k++) if (LV_PERK[k]) cash += lvCash(k); if (cash) { S.money += cash; } S.level = l; netLog('level', 'awans lombardu na poziom ' + l + ': ' + TITLES[Math.min(l, TITLES.length) - 1]); const nu = (UNLOCK[l - 1] || []).map(id => CAT[id].n); ui.levelUp = { l, nu }; sfx('level'); }
 }
 function quickSell(uid) {
@@ -4160,12 +4161,14 @@ function render() {
   if (NET.form.shake) setTimeout(() => { NET.form.shake = false; }, 500);
 }
 let lastMoney = null;
+const VIP_CROWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="currentColor"/></svg>';
 function hudHTML() {
   const dm = lastMoney == null ? 0 : Math.round(S.money - lastMoney); lastMoney = S.money;
   const next = LVL_XP[S.level] || S.xp, prev = LVL_XP[S.level - 1] || 0, pct = clamp((S.xp - prev) / Math.max(1, next - prev), 0, 1);
   return `<div class="cash ${dm ? (dm > 0 ? 'up' : 'dn') : ''}">${icon('coin')}<b>${fmt(S.money)}</b>${dm ? `<em>${dm > 0 ? '+' : '−'}${fmt(Math.abs(dm))}</em>` : ''}</div>
 <div class="day"><span>${NET.on ? `<i class="netdot ${NET.status}"></i>` : ''}Dzień ${S.day}</span><small>${NET.on ? esc(NET.shop.name.slice(0, 18)) + ' · ' : ''}${S.cust || ui.phase === 'open' ? 'Klient ' + Math.max(1, S.visit) + '/' + visitorsPerDay() : (NET.on ? 'Zmiana skończona' : 'Zamknięte')}</small></div>
 <button class="lvl" data-a="tab" data-v="up" style="--p:${pct}" aria-label="Poziom ${S.level}"><b>${S.level}</b></button>
+<button class="ico vipb" data-a="vipOpen" aria-label="VIP">${VIP_CROWN}</button>
 <button class="ico" data-a="settings" aria-label="Ustawienia">${icon('gear')}</button>`;
 }
 function navHTML() {
@@ -16214,4 +16217,62 @@ window.TFIX = (function () {
 @media (max-width: 370px) { .lap .bkcard code { font-size: 11px; } .wbtabs { gap: 3px; padding: 8px 6px; } .wbtabs button { padding: 8px 9px; font-size: 12px; } }
 </style>
 <script>bootEnd();</script>
+<style>
+/* ===== VIP ===== */
+.ico.vipb { color: #ffd45c; background: linear-gradient(180deg, #4a3812, #2c2008); box-shadow: inset 0 0 0 1px #b98a2e, 0 0 12px rgba(255, 200, 60, .35); } .ico.vipb svg { width: 20px; height: 20px; }
+.vipban { position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; width: 100%; margin: 12px 0 4px; padding: 14px; border: 0; border-radius: 16px; text-align: left; color: #2a1c02; background: linear-gradient(120deg, #ffeeb0, #e3ac3c 45%, #ffe08a 70%, #b9801f); box-shadow: 0 8px 24px rgba(227, 172, 60, .35); cursor: pointer; }
+.vipban svg { width: 34px; height: 34px; flex: none; } .vipban span { flex: 1; min-width: 0; } .vipban b { display: block; font: 800 19px/1.15 var(--hd); } .vipban small { display: block; font: 600 12.5px/1.3 var(--bd); } .vipban em { font: 800 17px/1 var(--bd); font-style: normal; white-space: nowrap; padding: 8px 10px; border-radius: 99px; background: #2a1c02; color: #ffe08a; }
+.vipban::after, .vipc .vbuy::after { content: ''; position: absolute; top: -40%; bottom: -40%; left: -40%; width: 22%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .65), transparent); transform: skewX(-18deg); animation: vipSh 3.4s ease-in-out infinite; pointer-events: none; } @keyframes vipSh { 0%, 40% { left: -40%; } 75%, 100% { left: 130%; } }
+.ov .vipc { position: relative; width: min(420px, 100%); max-height: calc(100dvh - 24px); overflow-y: auto; margin: auto; padding: 18px 16px 16px; border-radius: 22px; text-align: center; background: radial-gradient(120% 55% at 50% 0, #5a4210, #1c150a 60%, #141008); border: 1.5px solid #d9a93e; box-shadow: 0 0 60px rgba(255, 196, 60, .35), 0 24px 60px rgba(0, 0, 0, .7); animation: vipIn .45s cubic-bezier(.2, 1.3, .4, 1) both; } .ov .vipc.still { animation: none; } @keyframes vipIn { from { transform: scale(.7); opacity: 0; } }
+.vipc .x { position: absolute; right: 10px; top: 10px; width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .4); color: #efe3c2; cursor: pointer; }
+.vipc .crown { width: 70px; height: 70px; margin: 0 auto; color: #ffd45c; filter: drop-shadow(0 0 16px rgba(255, 200, 60, .75)); animation: vipFl 2.6s ease-in-out infinite; } .vipc .crown svg { width: 100%; height: 100%; } @keyframes vipFl { 50% { transform: translateY(-5px) rotate(-3deg); } }
+.vipc h2 { margin: 2px 0 2px; font: 800 30px/1.05 var(--hd); letter-spacing: .5px; background: linear-gradient(180deg, #fff3c4, #e3ac3c); -webkit-background-clip: text; background-clip: text; color: transparent; } .vipc > p { margin: 0 0 12px; color: #cdbf9f; font: 500 13.5px/1.35 var(--bd); }
+.vipc ul { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; text-align: left; } .vipc li { display: flex; gap: 11px; align-items: center; padding: 8px 11px; border-radius: 12px; background: rgba(255, 214, 110, .09); border: 1px solid rgba(255, 214, 110, .2); } .vipc li i { font-style: normal; font-size: 21px; width: 26px; flex: none; text-align: center; } .vipc li b { display: block; font: 700 14.5px/1.2 var(--bd); color: #fff0c8; } .vipc li small { display: block; font: 500 12px/1.3 var(--bd); color: #b9ab88; }
+.vipc .price { margin: 0 0 10px; color: #cdbf9f; font: 600 12.5px var(--bd); } .vipc .price b { display: block; font: 900 40px/1.05 var(--bd); color: #ffe08a; }
+.vipc .vbuy { position: relative; overflow: hidden; width: 100%; min-height: 54px; border: 0; border-radius: 14px; font: 800 18px var(--bd); color: #2a1c02; background: linear-gradient(180deg, #ffe58f, #d9a02c); box-shadow: 0 4px 0 #8a5f14; cursor: pointer; } .vipc .vbuy:disabled { filter: saturate(.5) brightness(.85); cursor: default; }
+.vipc .fine { margin: 10px 0 0; font: 500 11.5px/1.4 var(--bd); color: #9d917a; }
+body.vip .cash { box-shadow: inset 0 0 0 1.5px #e3ac3c, 0 0 14px rgba(255, 200, 60, .4); }
+body.vip .nbox.me b::after { content: 'VIP'; margin-left: 8px; padding: 2px 7px; border-radius: 6px; font: 800 11px var(--bd); vertical-align: middle; color: #2a1c02; background: linear-gradient(180deg, #ffe58f, #d9a02c); }
+body.vip .rcz-s .bf svg, body.vip .bxc .bk svg { filter: sepia(.85) saturate(2.6) hue-rotate(-8deg) brightness(1.2); }
+@media (max-height: 760px) { .ov .vipc { padding-top: 10px; } .vipc .crown { width: 40px; height: 40px; } .vipc h2 { font-size: 24px; } .vipc > p:not(.fine) { display: none; } .vipc ul { gap: 4px; margin-bottom: 8px; } .vipc li { padding: 5px 10px; } .vipc li small { display: none; } .vipc .price { margin-bottom: 8px; } .vipc .price b { font-size: 28px; } .vipc .vbuy { min-height: 48px; } .vipc .fine { margin-top: 8px; font-size: 11px; } }
+@media (prefers-reduced-motion: reduce) { .vipban::after, .vipc .vbuy::after, .vipc, .vipc .crown { animation: none !important; } }
+</style>
+<script>
+/* ===== VIP: ekran z przywilejami, zamówienie przez zgłoszenie, status z bazy (supabase_vip.sql) ===== */
+(function () {
+  const K = 'lombix-vip', KA = 'lombix-vip-asked', get = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, put = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) { } };
+  let on = !!get(K), who = null, next = 0, busy = false, sending = false, drawn = false;
+  const paint = () => document.body.classList.toggle('vip', on);
+  window.__vip = { get on() { return on; }, perk: () => on && !(typeof S !== 'undefined' && S.challenge) && !NET.on };
+  async function check() {
+    const u = NET.user ? NET.user.id : '';
+    if (!NET.ready || busy || (u === who && Date.now() < next)) return;
+    busy = true; let v = false, fail = false;
+    if (u) { try { v = (await rpc('my_vip')) === true; } catch (e) { fail = true; v = get(K) === u; } }
+    busy = false; who = u; next = Date.now() + (fail ? 6e5 : 9e4); put(K, v ? u : '');
+    if (v !== on) { on = v; paint(); render(); if (v) { toast('👑 Masz VIP-a! Dzięki za wsparcie.', 'gold'); sfx('level'); } }
+  }
+  setInterval(() => { if (!document.hidden) check(); }, 3000); paint();
+  const PERKS = [['📦', '+3 miejsca na półkach', 'Więcej towaru, więcej zysku.'], ['🧍', '+1 klient każdego dnia', 'Kolejka u Ciebie jest dłuższa.'], ['💰', 'Premia do kasy co dzień', 'Od 250 zł, rośnie z poziomem.'], ['⚡', '+10% doświadczenia', 'Szybciej awansujesz.'], ['🃏', 'Złote karty', 'Złoty rewers przy każdym odkrywaniu.'], ['👑', 'Odznaka VIP i złota kasa', 'Widać, że wspierasz grę.']];
+  function screen() {
+    const asked = +get(KA) > Date.now() - 864e5, na = drawn ? ' still' : ''; drawn = true;
+    const btn = on ? '<button class="vbuy" disabled>Masz już VIP-a 👑</button>' : !NET.user ? '<button class="vbuy" data-a="vipLogin">Zaloguj się, żeby kupić</button>' : asked ? '<button class="vbuy" disabled>Zamówienie wysłane ✓</button>' : '<button class="vbuy" data-a="vipBuy">Chcę VIP-a za 20 zł</button>';
+    return `<div class="ov" data-a="vipClose"><div class="vipc${na}" role="dialog" aria-label="VIP"><button class="x" data-a="vipClose" aria-label="Zamknij">${icon('x')}</button><div class="crown">${VIP_CROWN}</div><h2>LOMBIX VIP</h2><p>Zostań szefem, o którym mówi całe osiedle.</p><ul>${PERKS.map(p => `<li><i>${p[0]}</i><span><b>${p[1]}</b><small>${p[2]}</small></span></li>`).join('')}</ul><div class="price"><b>20 zł</b>jednorazowo, bez abonamentu</div>${btn}<p class="fine">${asked && !on ? 'Odpowiedź z danymi do płatności przyjdzie w grze.' : 'Po kliknięciu dostaniesz w grze wiadomość, jak zapłacić. VIP włączamy po wpłacie.'}<br>Premie w rozgrywce działają w grze solo. Masz mniej niż 18 lat? Najpierw zapytaj rodzica.</p></div></div>`;
+  }
+  const _ov = overlayHTML; overlayHTML = function () { let h = _ov.apply(this, arguments); if (ui.vip && !h.trim()) h = screen(); return h; };
+  const _up = upHTML; upHTML = function () { const h = _up.apply(this, arguments); const ban = `<button class="vipban" data-a="vipOpen">${VIP_CROWN}<span><b>${on ? 'Jesteś VIP-em' : 'Zostań VIP-em'}</b><small>${on ? 'Zobacz swoje przywileje' : '+3 półki, więcej klientów, codzienna premia'}</small></span>${on ? '' : '<em>20 zł</em>'}</button>`; return h.replace('<h2 class="sec">Wyposażenie</h2>', ban + '<h2 class="sec">Wyposażenie</h2>'); };
+  const _sd = startDay; startDay = function () { _sd.apply(this, arguments); if (window.__vip.perk() && (S.vipDay || 0) < S.day) { const v = 200 + 50 * S.level; S.vipDay = S.day; S.money += v; save(); render(); toast('👑 Premia VIP: +' + fmt(v), 'gold'); } };
+  Object.assign(ACT, {
+    vipOpen: () => { ui.vip = true; ui.settings = false; drawn = false; next = 0; netInit(); sfx('tick'); render(); },
+    vipClose: (v, e) => { if (e && e.target.closest('.vipc') && !e.target.closest('.x')) return; ui.vip = false; render(); },
+    vipLogin: () => { ui.vip = false; ACT.clOpen(); },
+    vipBuy: async () => {
+      if (sending || !NET.user) return; sending = true;
+      try { await rpc('ticket_new', { p_kind: 'other', p_title: 'Zamówienie VIP (20 zł)', p_text: 'Chcę kupić VIP za 20 zł. Proszę o dane do płatności. Nick: ' + (NET.nick || 'Gracz'), p_info: { day: S.day, level: S.level }, p_shot: null }); put(KA, String(Date.now())); sfx('level'); toast('Zamówienie wysłane. Odpowiedź przyjdzie w grze.', 'gold'); if (window.__px) window.__px.ping(); }
+      catch (e) { toast(/report_limit/.test(String(e && e.message)) ? 'Wysłałeś dziś za dużo zgłoszeń. Spróbuj jutro.' : 'Nie udało się wysłać. Spróbuj za chwilę.', 'bad'); }
+      sending = false; render();
+    }
+  });
+})();
+</script>
 </body></html>
