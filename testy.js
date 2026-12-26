@@ -16,6 +16,8 @@
   const probe = (k, f) => { S.tut = 9; sell(c => !c.pawn && (k === 'ask' || !c.item.stolen) && (!f || f(c))); if (k === 'ask') act('orOpen'); else check(k); };
   const papers = f => { S.tut = 9; window.__docs = 1; sell(c => !c.pawn && !c.item.stolen && c.cur < S.money && f(idOf(c))); ui.ctr = { step: 'id', price: S.cust.cur, pawn: false, sig: [] }; render(); };
   const till = k => { S.tut = 9; window.__docs = 1; guest(c => c.kind === 'buy', null, () => makeBuyer()); S.cust.payWith = k; window.sell(S.cust.cur); };
+  // zepsuta rzecz z wybranej kategorii od razu na warsztacie
+  const napraw = cat => { S.tut = 9; S.money = 60000; S.wsDay = S.day; S.wsCount = 0; const M = CAT_ITEMS[cat], it = genItem({ model: M[Math.floor(M.length * .3)], real: true }); it.uid = 'naprawa' + cat; it.cond = 42; it.fake = it.stolen = false; it.flaw = { n: 'Ukryta wada', mult: .7 }; it.paid = Math.max(1, Math.round(marketVal(it) * .6)); it.tag = marketVal(it); it.days = 0; S.shelf.unshift(it); save(); act('tab', 'polki'); act('wsStart', it.uid); };
   // półki z różnym towarem: za drogie, zakurzone, podróbka, coś na wystawie
   const regal = () => { S.tut = 9; S.money = 60000; if (S.shelf.length < 7) throw new Error('Za mało towaru'); S.shelf.forEach((it, i) => { it.fake = it.stolen = false; it.days = [0, 1, 3, 8, 2, 12, 4][i % 7]; it.tag = Math.max(1, Math.round(marketVal(it) * [1.05, 1.2, 1.6, 1, 1.1, 1.3, .9][i % 7])); it.paid = Math.max(1, Math.round(marketVal(it) * [.6, .5, .7, 1.2, .4, .8, .6][i % 7])); }); S.shelf[6].fake = true; S.wys = S.shelf[1].uid; save(); };
   // kolekcja w połowie drogi: różne gabloty, kilka świeżych rzeczy pod płótnem
@@ -34,6 +36,34 @@
   const street = async (nick) => { await online(); up(); if (nick) act('sasNick', nick); else act('sasOpen'); };
 
   const G = [
+    ['Warsztat (minigry)', [
+      ['naprawa-phones', 'Naprawa: smartfon', 'Wymiana szybki.', () => { napraw('phones'); }],
+      ['naprawa-consoles', 'Naprawa: konsola', 'Test pada.', () => { napraw('consoles'); }],
+      ['naprawa-laptops', 'Naprawa: laptop', 'Podłączanie taśm.', () => { napraw('laptops'); }],
+      ['naprawa-cameras', 'Naprawa: aparat', 'Ostrość.', () => { napraw('cameras'); }],
+      ['naprawa-hifi', 'Naprawa: sprzęt grający', 'Korektor.', () => { napraw('hifi'); }],
+      ['naprawa-home', 'Naprawa: AGD', 'Przeciek.', () => { napraw('home'); }],
+      ['naprawa-acc', 'Naprawa: akcesoria', 'Splątane kable.', () => { napraw('acc'); }],
+      ['naprawa-bikes', 'Naprawa: rower', 'Łatanie i pompowanie.', () => { napraw('bikes'); }],
+      ['naprawa-tools', 'Naprawa: narzędzia', 'Szlifierka.', () => { napraw('tools'); }],
+      ['naprawa-sport', 'Naprawa: sport', 'Zszywanie piłki.', () => { napraw('sport'); }],
+      ['naprawa-watches', 'Naprawa: zegarek', 'Koła zębate.', () => { napraw('watches'); }],
+      ['naprawa-jewelry', 'Naprawa: biżuteria', 'Kamienie.', () => { napraw('jewelry'); }],
+      ['naprawa-goldsilver', 'Naprawa: złoto', 'Odlewanie.', () => { napraw('goldsilver'); }],
+      ['naprawa-coins', 'Naprawa: moneta', 'Prasa.', () => { napraw('coins'); }],
+      ['naprawa-instruments', 'Naprawa: instrument', 'Melodia.', () => { napraw('instruments'); }],
+      ['naprawa-luxury', 'Naprawa: luksus', 'Barwienie skóry.', () => { napraw('luxury'); }],
+      ['naprawa-moto', 'Naprawa: motoryzacja', 'Hamownia.', () => { napraw('moto'); }],
+      ['naprawa-porcelain', 'Naprawa: porcelana', 'Sklejanie złotem.', () => { napraw('porcelain'); }],
+      ['naprawa-figurines', 'Naprawa: figurka', 'Malowanie.', () => { napraw('figurines'); }],
+      ['naprawa-cards', 'Naprawa: karta', 'Prasa na gorąco.', () => { napraw('cards'); }],
+      ['naprawa-antiques', 'Naprawa: antyk', 'Renowacja.', () => { napraw('antiques'); }],
+      ['naprawa-paintings', 'Naprawa: obraz', 'Składanie płótna.', () => { napraw('paintings'); }],
+      ['naprawa-oddities', 'Naprawa: osobliwość', 'Klątwa.', () => { napraw('oddities'); }],
+      ['naprawa-toys', 'Naprawa: zabawka', 'Łapanie części.', () => { napraw('toys'); }],
+      ['naprawa-vintage', 'Naprawa: vintage', 'Maszyna do pisania.', () => { napraw('vintage'); }],
+      ['naprawa-zlom', 'Naprawa: złom', 'Wyklepywanie.', () => { napraw('zlom'); }],
+    ]],
     ['Nowości', [
       ['polki', 'Półki', 'Regał z towarem, wystawa, filtry i ceny naraz.', () => { regal(); act('tab', 'polki'); }],
       ['polki-karta', 'Półki: karta rzeczy', 'Strzałki między rzeczami i stawianie na wystawie.', () => { regal(); act('tab', 'polki'); act('sheet', S.shelf[1].uid); }],
