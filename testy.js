@@ -16,6 +16,14 @@
   const probe = (k, f) => { S.tut = 9; sell(c => !c.pawn && (k === 'ask' || !c.item.stolen) && (!f || f(c))); if (k === 'ask') act('orOpen'); else check(k); };
   const papers = f => { S.tut = 9; window.__docs = 1; sell(c => !c.pawn && !c.item.stolen && c.cur < S.money && f(idOf(c))); ui.ctr = { step: 'id', price: S.cust.cur, pawn: false, sig: [] }; render(); };
   const till = k => { S.tut = 9; window.__docs = 1; guest(c => c.kind === 'buy', null, () => makeBuyer()); S.cust.payWith = k; window.sell(S.cust.cur); };
+  // laptop pełen danych: tydzień operacji, faktury, opinie, stali klienci i sprzedaż w internecie
+  const laptop = () => {
+    S.tut = 9; bInit(); const D = S.day, T = [['Sprzedaż: Rower górski', 1450], ['Skup: Zegarek kieszonkowy', -620], ['Sprzedaż: Konsola', 980], ['Czynsz za lokal', -750], ['Hurtownia Biuro-Max', -149], ['Sprzedaż: Gitara', 2300], ['Skup: Aparat', -430]]; S.blog = []; S.fin = { v: 1, from: D - 9, d: {} };
+    for (let d = D - 9; d <= D; d++) { const a = 1200 + (d * 7919) % 2600, o = 500 + (d * 104729) % 1700; S.fin.d[d] = { i: { sale: a, other: d % 3 ? 0 : 200 }, o: { buy: o, rent: 150, bills: d % 4 ? 0 : 220 }, l: 0 }; T.slice(d % 3, d % 3 + 3).forEach(([t, x], i) => S.blog.push({ d, h: (9 + i * 3) + ':2' + i, t, a: x })); } S.blog = S.blog.slice(-24);
+    invAdd('power', 138, D + 2); invAdd('net', 79, D + 1); invAdd('guard', 190, D + 3); S.bank.inv[0].paid = true; S.bank.inv[0].pd = D - 1; invAdd('tax', 640, D - 1); S.bank.inv[3].late = true; S.bank.rc = 46; S.bank.nr = 3; S.bank.tax.last = (S.stats.profit || 0) - 5300;
+    S.loans = [{ id: 'K1', n: 'Kredyt obrotowy', amt: 20000, total: 22400, inst: 2240, left: 6, paid: 8960, late: 0, start: D - 4 }];
+    const b = [render, toast]; render = () => { }; toast = () => { }; try { for (let i = 0; i < 40; i++) { const c = makeSeller(); if (!c || !c.item) continue; const mv = marketVal(c.item); c.done = true; c.deal = { k: 'bought', price: mv * (i % 4 ? .6 : .25), mv }; __featA.recordPerson(c); __featA.recordReview(c); } S.shelf.slice(0, 3).forEach((it, i) => { act('wbList', it.uid + ':1'); S.web.list[i].views = 20 + i * 17; }); S.web.msgs.unshift({ id: 1, uid: S.shelf[0].uid, b: 'retro_maniak', k: 'offer', v: 500, t: 'Biorę za {v} z wysyłką, pasuje?' }); S.web.orders.unshift({ id: 2, it: JSON.parse(JSON.stringify(S.shelf[3])), price: 640, buyer: 'ania.k', st: 'pack', day: D }); } finally { [render, toast] = b; } S.cust = null; ui.phase = 'open'; S.dayLog.profit = 1240; save(); render();
+  };
   const loop = (f, ok) => { const b = [render, save, sfx, toast]; render = () => { }; save = () => { }; sfx = () => { }; toast = () => { }; let r = false; try { for (let i = 0; i < 4000 && !r; i++) { f(); r = ok(); } } finally { [render, save, sfx, toast] = b; } if (!r) throw new Error('Nie udało się wywołać tej sceny'); render(); };
   const staff = id => () => { const n = __work.CASE[id].length, k = Math.floor(Math.random() * n); if (!__work.call(id, k) && !__work.call(id, (k + 1) % n)) throw new Error('Brak sprawy dla tej osoby'); render(); };
   const heist = k => async () => { if (!__nap.begin()) throw new Error('Brak towaru na półkach'); await wait(1000); act('nqGo'); await wait(1800); if (k === 'esc') { __nap.g.b = 60; __nap.g.n = 60; await wait(1200); __nap.g.b = 99; await wait(900); if (__nap.g && !__nap.g.over) __nap.finish('esc'); } else __nap.finish(k); };
@@ -23,6 +31,10 @@
 
   const G = [
     ['Nowości', [
+      ['laptop-dane', 'Laptop z danymi', 'Nowy pulpit i wszystkie programy: faktury, przelewy, opinie, klienci. Dane są zmyślone.', () => { laptop(); act('lapOpen'); }],
+      ['laptop-bank', 'Laptop: bank', 'Karta, wykres tygodnia, operacje i kredyty.', () => { laptop(); ui.lapBooted = 1; act('lapOpen'); setTimeout(() => act('lapApp', 'bank'), 900); }],
+      ['laptop-faktury', 'Laptop: faktury', 'Zapłać jedną albo wszystkie naraz.', () => { laptop(); ui.lapBooted = 1; act('lapOpen'); setTimeout(() => act('lapApp', 'inv'), 900); }],
+      ['laptop-hurt', 'Laptop: hurtownia', 'Kup coś i zobacz dostawę.', () => { laptop(); ui.lapBooted = 1; act('lapOpen'); setTimeout(() => act('lapApp', 'shop'), 900); }],
       ['dowod-ok', 'Dowód i umowa', 'Sprawdź dowód, podpisz, przybij pieczątkę i wypłać.', () => papers(d => !d.prob)],
       ['dowod-zly', 'Dowód z haczykiem', 'Nieletni, nieważny albo cudzy dowód. Znajdź, co jest nie tak.', () => papers(d => d.prob)],
       ['dowod-twarz', 'Cudzy dowód', 'Zdjęcie i nazwisko nie pasują do klienta.', () => papers(d => d.prob === 'name')],
