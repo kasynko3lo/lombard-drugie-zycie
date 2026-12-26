@@ -16,6 +16,8 @@
   const probe = (k, f) => { S.tut = 9; sell(c => !c.pawn && (k === 'ask' || !c.item.stolen) && (!f || f(c))); if (k === 'ask') act('orOpen'); else check(k); };
   const papers = f => { S.tut = 9; window.__docs = 1; sell(c => !c.pawn && !c.item.stolen && c.cur < S.money && f(idOf(c))); ui.ctr = { step: 'id', price: S.cust.cur, pawn: false, sig: [] }; render(); };
   const till = k => { S.tut = 9; window.__docs = 1; guest(c => c.kind === 'buy', null, () => makeBuyer()); S.cust.payWith = k; window.sell(S.cust.cur); };
+  // kolekcja w połowie drogi: różne gabloty, kilka świeżych rzeczy pod płótnem
+  const zbior = () => { S.tut = 9; S.level = Math.max(S.level, 8); S.seen = Object.assign({}, S.seen); S.catDone = {}; S.kol = { rec: {}, nw: {}, hunt: null, hn: 0 }; const P = { phones: .55, consoles: .3, watches: .56, cameras: .2, toys: .8, coins: .4, jewelry: .12, tools: .27 }; Object.keys(P).forEach(c => CAT_ITEMS[c].slice().sort((a, b) => a.rar - b.rar || a.base - b.base).forEach((m, i, a) => { if (i / a.length > P[c]) return; const k = c + ':' + m.model; S.seen[k] = 1; S.kol.rec[k] = { d: 1 + i % 11, n: 1 + i % 3, p: Math.round(m.base * .5), s: Math.round(m.base * 1.1) }; if (c === 'watches' && i > a.length * P[c] - 4) S.kol.nw[k] = 1; })); S.kol.hunt = 'cameras:' + CAT_ITEMS.cameras.filter(m => !S.seen['cameras:' + m.model])[0].model; save(); };
   // laptop pełen danych: tydzień operacji, faktury, opinie, stali klienci i sprzedaż w internecie
   const laptop = () => {
     S.tut = 9; bInit(); const D = S.day, T = [['Sprzedaż: Rower górski', 1450], ['Skup: Zegarek kieszonkowy', -620], ['Sprzedaż: Konsola', 980], ['Czynsz za lokal', -750], ['Hurtownia Biuro-Max', -149], ['Sprzedaż: Gitara', 2300], ['Skup: Aparat', -430]]; S.blog = []; S.fin = { v: 1, from: D - 9, d: {} };
@@ -31,6 +33,12 @@
 
   const G = [
     ['Nowości', [
+      ['kolekcja', 'Katalog kolekcji', 'Sala z gablotami, nagrody do odebrania i polowanie.', () => { zbior(); act('kolOpen'); }],
+      ['kolekcja-gablota', 'Kolekcja: gablota', 'Zdejmij czerwone płótna i odbierz medal.', () => { zbior(); act('kolOpen', 'watches'); }],
+      ['kolekcja-karta', 'Kolekcja: karta modelu', 'Rzadka karta, która się mieni. Przeciągaj palcem.', () => { zbior(); act('kolOpen', 'watches'); const m = CAT_ITEMS.watches.find(x => x.rar >= 4); S.seen['watches:' + m.model] = 1; act('kolOne', 'watches:' + m.model); }],
+      ['kolekcja-nowy', 'Kolekcja: nowy model', 'Dymek po zakupie czegoś, czego jeszcze nie było.', () => { zbior(); const m = CAT_ITEMS.cameras[7]; delete S.seen['cameras:' + m.model]; logSeen({ cat: 'cameras', model: m.model, brand: m.brand, paid: 120, uid: 'kx' }); render(); }],
+      ['kolekcja-komplet', 'Kolekcja: komplet', 'Ostatni brakujący model i puchar.', () => { zbior(); CAT_ITEMS.toys.forEach(m => { S.seen['toys:' + m.model] = 1; }); const m = CAT_ITEMS.toys[2]; delete S.seen['toys:' + m.model]; S.catDone = {}; logSeen({ cat: 'toys', model: m.model, brand: m.brand, paid: 40, uid: 'ky' }); render(); }],
+      ['kolekcja-polowanie', 'Kolekcja: polowanie', 'Klient przynosi model, na który polujesz.', () => { zbior(); const m = CAT_ITEMS.phones.find(x => x.rar <= 2 && !S.seen['phones:' + x.model] && !S.shelf.some(y => y.model === x.model)); S.kol.hunt = 'phones:' + m.model; guest(c => c.klh, null, () => { S.kol.hn = 1e4; return makeSeller(); }); }],
       ['laptop-dane', 'Laptop z danymi', 'Nowy pulpit i wszystkie programy: faktury, przelewy, opinie, klienci. Dane są zmyślone.', () => { laptop(); act('lapOpen'); }],
       ['laptop-bank', 'Laptop: bank', 'Karta, wykres tygodnia, operacje i kredyty.', () => { laptop(); ui.lapBooted = 1; act('lapOpen'); setTimeout(() => act('lapApp', 'bank'), 900); }],
       ['laptop-faktury', 'Laptop: faktury', 'Zapłać jedną albo wszystkie naraz.', () => { laptop(); ui.lapBooted = 1; act('lapOpen'); setTimeout(() => act('lapApp', 'inv'), 900); }],
