@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="8bf8223704">
+<meta name="build" content="164c14f8a6">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6692,7 +6692,7 @@ document.addEventListener('dblclick', e => e.preventDefault(), { passive: false 
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
 // po każdej zmianie w tym pliku nowy numer tu i w <meta name="build">, inaczej gra u graczy się nie zaktualizuje
-const BUILD = '8bf8223704';
+const BUILD = '164c14f8a6';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -17755,6 +17755,7 @@ ${v.by ? `<p class="tx">Do gry zaprosił Cię <b>${esc(v.by.nick)}</b>.${v.by.pa
   const _sh = staffHTML; staffHTML = function () { let h = _sh.apply(this, arguments); STAFF.forEach(s => { if (lv(s.id)) h = h.replace(`<b>${s.n}</b>`, `<b>${s.n}</b>${hearts(ser(s.id))}`); }); return h.replace('najdroższy pracownik odchodzi.', 'najdroższy pracownik odchodzi. Co kilka dni ktoś przyjdzie z jakąś sprawą. Zbierz 5 serc, a awansuje za darmo.'); };
   const _fi = ACT.stFire; ACT.stFire = function (id) { const r = _fi.apply(this, arguments); if (!lv(id)) { delete S.up['m_' + id]; save(); render(); } return r; };
   if (typeof coopDoorFailed === 'function') { const _cf = coopDoorFailed; coopDoorFailed = function (f) { if (f && f.some && f.some(o => o.day)) S.work = null; return _cf.apply(this, arguments); }; }
+  if (S.nap || S.work || S.rem) render(); // niedokończona scena po odświeżeniu strony
   window.__work = { call, daily, CASE };
 })();
 </script>
