@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="build" content="d04a7c5307"><meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#121316">
+<meta name="build" content="f52bf16cc9"><meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#121316">
 <title>Panel admina – Lombix</title>
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -176,7 +176,7 @@ const IC = { home: '<path d="M4 20V10l8-6 8 6v10h-5v-6H9v6z"/>', users: '<circle
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), nf = new Intl.NumberFormat('pl-PL', { useGrouping: 'always' }), num = v => nf.format(Math.round(+v || 0)), zl = v => num(v) + '\u00a0zł', short = v => { v = +v || 0; const a = Math.abs(v); return a >= 1e6 ? nf.format(+(v / 1e6).toFixed(1)) + '\u00a0mln zł' : a >= 1e4 ? nf.format(Math.round(v / 1e3)) + '\u00a0tys. zł' : zl(v); };
 const pl = (n, a, b, c) => n === 1 ? a : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? b : c, hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
-const COL = ['#8fdcae', '#f0c25e', '#8fbdf7', '#f2a3b8', '#c3a7f0', '#f0a878', '#7fd6cf', '#d6d27a'], av = (id, n, c = '') => `<span class="av ${c}" style="background:${COL[hash(id || n || 'x') % COL.length]}" aria-hidden="true">${esc((String(n || '?').trim()[0] || '?').toUpperCase())}</span>`;
+const COL = ['#8fdcae', '#f0c25e', '#8fbdf7', '#f2a3b8', '#c3a7f0', '#f0a878', '#7fd6cf', '#d6d27a'], av = (id, n, c = '') => `<span class="av ${c}" style="background:${COL[hash(id || n || 'x') % COL.length]}" aria-hidden="true">${window.AVI ? AVI(id) : ''}${esc((String(n || '?').trim()[0] || '?').toUpperCase())}</span>`;
 const dt = t => t ? new Date(t).toLocaleString('pl-PL', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'nigdy', ago = t => { if (!t) return 'nigdy'; const s = Math.max(0, (Date.now() - new Date(t)) / 1000); return s < 60 ? 'teraz' : s < 3600 ? Math.floor(s / 60) + ' min temu' : s < 86400 ? Math.floor(s / 3600) + ' godz. temu' : s < 172800 ? 'wczoraj' : s < 2592000 ? Math.floor(s / 86400) + ' dni temu' : new Date(t).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short', year: 'numeric' }); };
 const day = u => u && Date.now() - new Date(u) < 864e5, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function toast(t, bad) { const e = document.createElement('div'); if (bad) e.className = 'bad'; e.innerHTML = ic(bad ? 'info' : 'ok'); e.append(t); const b = $('#toast'); b.append(e); while (b.children.length > 3) b.firstChild.remove(); setTimeout(() => e.remove(), 3400); }
@@ -914,6 +914,26 @@ html.tfx-on :is(input, textarea):focus { -webkit-text-fill-color: transparent !i
     if (!await ask(`Usunąć konto: ${esc(w)}?`, `Zniknie konto, zapis gry, VIP i wiadomości gracza. Wspólny lombard przejmie ktoś z ekipy, a jeśli nikogo w nim nie ma, też zniknie. <b>Tego nie da się cofnąć.</b> Przepisz <b>${esc(w)}</b>, żeby potwierdzić.`, 'Usuń na zawsze', true, w)) return;
     try { await rpc('admin_delete_user', { p_user: id, p_nick: w }); toast('Konto usunięte'); closeDr(); await load(['users', 'o', 'shops']); } catch (x) { if (/Could not find the function|does not exist|schema cache/i.test(String(x && x.message))) need(); else toast(plErr(x), true); }
   });
+})();
+</script>
+<style>
+.av { position: relative; } .av > img.avi { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.avq { margin-bottom: 18px; padding: 16px; border-radius: 16px; background: var(--pan); border: 1px solid var(--ln); } .avq h2 { margin: 0 0 4px; font-size: 17px; } .avq p { margin: 0 0 14px; color: var(--mut); font-size: 14px; } .avq > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.avk { display: grid; gap: 10px; justify-items: center; padding: 14px; border-radius: 14px; background: var(--pan2); } .avk img { width: 112px; height: 112px; border-radius: 50%; } .avk b { font-size: 15px; overflow-wrap: anywhere; text-align: center; } .avk > div { display: flex; gap: 8px; width: 100%; } .avk .btn { flex: 1; padding: 0 8px; justify-content: center; } .avk button.avb { border: 0; background: none; color: var(--mut); font-size: 13.500px; min-height: 36px; cursor: pointer; text-decoration: underline; }
+</style>
+<script>
+/* ===== Zdjęcia graczy do sprawdzenia (supabase_avatary.sql) ===== */
+(function () {
+  const PH = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/, S = { pend: [], img: {}, block: [], at: 0, on: false }; let busy = false;
+  window.AVI = id => { const i = S.img[id]; return i && PH.test(i) ? `<img class="avi" src="${i}" alt="">` : ''; };
+  const box = () => { document.querySelectorAll('.avq').forEach(e => e.remove()); const v = $('#view'); if (!v || !S.pend.length || !['skrzynka', 'gracze', 'start'].includes(D.tab)) return; const e = document.createElement('section'); e.className = 'avq'; e.innerHTML = `<h2>Zdjęcia do sprawdzenia: ${S.pend.length}</h2><p>Gracze zobaczą je dopiero, gdy klikniesz „Pokaż”.</p><div>${S.pend.slice(0, 12).map(p => `<div class="avk"><img src="${PH.test(p.img) ? p.img : ''}" alt="Zdjęcie gracza"><b>${esc(p.nick)}</b><div><button class="btn pri" data-avs="ok" data-u="${esc(p.id)}">Pokaż</button><button class="btn dng" data-avs="no" data-u="${esc(p.id)}">Odrzuć</button></div><button class="avb" data-avs="block" data-u="${esc(p.id)}">Odrzuć i zabroń dodawać zdjęcia</button></div>`).join('')}</div>`; v.prepend(e); };
+  async function pull(f) { if (busy || !N.uid || document.hidden || !f && Date.now() - S.at < 60000) return; busy = true; S.at = Date.now(); try { const r = await rpc('admin_avatars') || {}; S.pend = r.pend || []; S.img = r.img || {}; S.block = r.block || []; S.on = true; box(); } catch (e) { if (/function|schema cache/i.test(String(e && e.message))) S.at = Date.now() + 6e5; } busy = false; }
+  const _p = paint; paint = function () { const r = _p.apply(this, arguments); box(); pull(); return r; }; setInterval(pull, 15000);
+  // przyciski w karcie gracza
+  const drw = () => { const d = $('#dr'), u = drk && String(drk).split(':').pop(), a = d && d.querySelector('[data-ban],[data-banf]'); if (!S.on || !a || d.querySelector('[data-avs]')) return; const id = a.dataset.ban || a.dataset.banf, bl = S.block.includes(id); let h = ''; if (S.img[id]) h += `<button class="btn" data-avs="del" data-u="${esc(id)}">Usuń zdjęcie z avatara</button>`; h += `<button class="btn" data-avs="${bl ? 'unblock' : 'block'}" data-u="${esc(id)}">${bl ? 'Pozwól dodawać zdjęcia' : 'Zabroń dodawać zdjęcia'}</button>`; a.insertAdjacentHTML('beforebegin', h); };
+  new MutationObserver(drw).observe(document.getElementById('dr'), { childList: true, subtree: true });
+  document.addEventListener('click', async e => { const b = e.target.closest('[data-avs]'); if (!b || b.disabled) return; const a = b.dataset.avs, u = b.dataset.u; b.disabled = true;
+    try { await rpc('admin_avatar_set', { p_user: u, p_act: a }); toast({ ok: 'Zdjęcie widoczne dla graczy', no: 'Zdjęcie odrzucone', del: 'Zdjęcie usunięte', block: 'Ten gracz nie doda już zdjęć', unblock: 'Gracz może znowu dodawać zdjęcia' }[a]); await pull(true); reDr(); } catch (x) { b.disabled = false; toast(plErr(x), true); } });
 })();
 </script>
 <script>

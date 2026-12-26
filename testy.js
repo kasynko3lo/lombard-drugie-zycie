@@ -111,6 +111,8 @@
       ['wizyta', 'Wizyta u gracza', 'Drzwi, właściciel, kot, neon, półki i serce.', () => street('Kasia')],
       ['zamkniete', 'Zamknięty lombard', 'Gracz, który nie wpuszcza gości.', () => street('Bolo')],
       ['zdjecie', 'Zdjęcie i film', 'Wizjer, trzy style zdjęcia i nagrywanie filmu.', async () => { await online(); act('fotOpen'); }],
+      ['awatar', 'Avatar', 'Wybór postaci, zdjęcia albo litery.', async () => { await online(); act('awOpen'); }],
+      ['awatar-ranking', 'Avatary w rankingu', 'Twarze graczy przy nickach.', async () => { await online(); ui.upTab = 'postepy'; act('tab', 'up'); act('rkTab', 'week'); setTimeout(() => { const e = document.querySelector('.rankbox'); if (e) e.scrollIntoView({ block: 'center' }); }, 900); }],
       ['zapros', 'Zaproś znajomego', 'Drukarka biletów, samolot i ścieżka znajomych.', async () => { await online(); up(); act('invOpen'); }],
       ['bilet', 'Wejście z zaproszenia', 'To widzi nowa osoba, która kliknie Twój link.', () => { }, 'ref=K7PQ4M']
     ]],
