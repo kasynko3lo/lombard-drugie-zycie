@@ -1,0 +1,106 @@
+/* Lista rzeczy do sprawdzenia w panelu administratora (sekcja Testy).
+   Gra wczytuje ten plik tylko w trybie testowym, na osobnej kopii: bez prawdziwego zapisu, konta i serwera.
+   Nowa rzecz w grze = jeden wiersz tutaj: [klucz, nazwa, co ma się wydarzyć, funkcja]. */
+(function () {
+  const wait = ms => new Promise(q => setTimeout(q, ms)), act = (k, ...a) => ACT[k](...a), up = t => { ui.tab = 'up'; ui.upTab = t || 'sklep'; render(); };
+  const see = async (q, ms = 250) => { await wait(ms); const e = document.querySelector(q); if (e) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); return e; };
+  const online = async () => { netInit(); for (let i = 0; i < 80 && !(NET.ready && NET.user); i++) await wait(50); };
+  // klient, który normalnie przychodzi losowo: losowanie powtarza się po cichu, aż przyjdzie właściwy
+  function guest(ok, prep, make) {
+    const b = [render, save, sfx, toast], R0 = Math.random; let c = null; render = () => { }; save = () => { }; sfx = () => { }; toast = () => { };
+    try { for (let i = 0; i < 4000 && !c; i++) { S.cust = null; S.visit = 2; S.nb = 0; S.boxDay = S.cctvDay = S.napDay = S.day; S.insp = null; S.pawns = S.pawns || []; if (prep) prep(); if (make) S.cust = make(); else nextVisitor(); if (S.cust && ok(S.cust)) c = S.cust; } } finally { [render, save, sfx, toast] = b; }
+    if (!c) throw new Error('Klient nie przyszedł'); if (c.kind === 'buy') c.offer = c.item.tag; ui.tab = 'lada'; ui.phase = 'talk'; ui.anim = 'enter'; ui.custom = false; ui.my = false; sfx('door'); save(); render();
+  }
+  const sell = f => guest(c => c.kind === 'sell' && f(c), null, () => makeSeller());
+  const loop = (f, ok) => { const b = [render, save, sfx, toast]; render = () => { }; save = () => { }; sfx = () => { }; toast = () => { }; let r = false; try { for (let i = 0; i < 4000 && !r; i++) { f(); r = ok(); } } finally { [render, save, sfx, toast] = b; } if (!r) throw new Error('Nie udało się wywołać tej sceny'); render(); };
+  const staff = id => () => { const n = __work.CASE[id].length, k = Math.floor(Math.random() * n); if (!__work.call(id, k) && !__work.call(id, (k + 1) % n)) throw new Error('Brak sprawy dla tej osoby'); render(); };
+  const heist = k => async () => { if (!__nap.begin()) throw new Error('Brak towaru na półkach'); await wait(1000); act('nqGo'); await wait(1800); if (k === 'esc') { __nap.g.b = 60; __nap.g.n = 60; await wait(1200); __nap.g.b = 99; await wait(900); if (__nap.g && !__nap.g.over) __nap.finish('esc'); } else __nap.finish(k); };
+  const street = async (nick) => { await online(); up(); if (nick) act('sasNick', nick); else act('sasOpen'); };
+
+  const G = [
+    ['Nowości', [
+      ['napad', 'Napad na lombard', 'Cała minigra od początku: alarm, chowanie towaru i rozmowa.', () => { __nap.begin(); }],
+      ['napad-pol', 'Napad: policja zdążyła', 'Od razu zakończenie z zatrzymaniem i nagrodą.', heist('pol')],
+      ['napad-put', 'Napad: złodziej odpuścił', 'Od razu zakończenie po udanej rozmowie.', heist('put')],
+      ['napad-esc', 'Napad: złodziej uciekł', 'Od razu zakończenie z ucieczką i stratą.', heist('esc')],
+      ['prac-seller', 'Sprawa: sprzedawca', 'Losowa sprawa tej osoby. „Od nowa” może pokazać inną.', staff('seller')],
+      ['prac-buyer', 'Sprawa: skupowiec', 'Okazja z giełdy albo zepsuty bus.', staff('buyer')],
+      ['prac-appr', 'Sprawa: rzeczoznawca', 'Czyszczenie rzeczy albo kurs.', staff('appr')],
+      ['prac-acc', 'Sprawa: księgowa', 'Nadpłata w podatkach albo praca z domu.', staff('acc')],
+      ['prac-clean', 'Sprawa: sprzątaczka', 'Znalezisko za regałem albo legowisko dla kota.', staff('clean')],
+      ['prac-social', 'Sprawa: social media', 'Film z kotem albo wizyta youtubera.', staff('social')],
+      ['prac-awans', 'Pięć serc i awans', 'Ktoś ma już 4 serca. Każda miła odpowiedź daje awans.', () => { STAFF.forEach(s => { S.up['m_' + s.id] = 4; S.up['s_' + s.id] = 1; }); staff('clean')(); }]
+    ]],
+    ['Ulica i znajomi', [
+      ['ulica', 'Ulica lombardów', 'Śnieg, auta, medale. Gracze są tu zmyśleni.', () => street()],
+      ['wizyta', 'Wizyta u gracza', 'Drzwi, właściciel, kot, neon, półki i serce.', () => street('Kasia')],
+      ['zamkniete', 'Zamknięty lombard', 'Gracz, który nie wpuszcza gości.', () => street('Bolo')],
+      ['zdjecie', 'Zdjęcie i film', 'Wizjer, trzy style zdjęcia i nagrywanie filmu.', async () => { await online(); act('fotOpen'); }],
+      ['zapros', 'Zaproś znajomego', 'Drukarka biletów, samolot i ścieżka znajomych.', async () => { await online(); up(); act('invOpen'); }],
+      ['bilet', 'Wejście z zaproszenia', 'To widzi nowa osoba, która kliknie Twój link.', () => { }, 'ref=K7PQ4M']
+    ]],
+    ['Wygląd i VIP', [
+      ['studio', 'Studio wystroju', 'Własny napis na neonie, ściany, światła i kot.', () => { up(); act('decoOpen'); }],
+      ['vip', 'Zakup VIP-a', 'Okno VIP-a i zakup przez ticket. Nic się nie wysyła.', async () => { await online(); act('vipOpen'); }],
+      ['vip-on', 'VIP włączony', 'Złoty wystrój, prezent dnia i przywileje.', async () => { await online(); up(); act('vipOpen'); }, 'vip=1'],
+      ['otwarcie', 'Pierwsze wejście do gry', 'Neon, metki z radami i podnoszona roleta.', () => { }, 'nowy=1']
+    ]],
+    ['Klienci', [
+      ['sprzedaje', 'Klient sprzedaje', 'Badanie, targowanie, umowa i płatność.', () => sell(c => !c.pawn && !c.item.fake && !c.item.stolen)],
+      ['podrobka', 'Klient z podróbką', 'Sprawdź, czy badanie ją wykryje.', () => sell(c => c.item.fake)],
+      ['kradzione', 'Klient z kradzionym', 'Towar jest kradziony.', () => sell(c => c.item.stolen)],
+      ['skarb', 'Skarb przy ladzie', 'Rzadki przedmiot za ułamek ceny.', () => guest(c => c.treasure || c.item.rar >= 3, null, () => makeSeller({ treasure: true }))],
+      ['kupuje', 'Klient kupuje', 'Sprzedaż z półki, terminal albo gotówka.', () => guest(c => c.kind === 'buy', null, () => makeBuyer())],
+      ['zastaw', 'Klient zastawia', 'Pożyczka pod zastaw i umowa.', () => guest(c => c.pawn, () => { S.pawns = []; }, () => makePawnSeller())],
+      ['wykup', 'Wykup zastawu', 'Klient oddaje pieniądze i odbiera rzecz.', () => guest(c => c.kind === 'redeem', () => { const it = S.shelf[0]; S.pawns = [{ item: JSON.parse(JSON.stringify(it)), loan: 400, repay: 500, since: S.day - 5, due: S.day, days: 5, type: 'regular', seed: 4242, name: newName(4242) }]; })],
+      ['pudlo', 'Pudło w ciemno', 'Kupujesz karton i odkrywasz karty.', () => guest(c => c.kind === 'box', () => { S.boxDay = null; })],
+      ['zlecenie', 'Zlecenie specjalne', 'Ktoś przychodzi z zadaniem i nagrodą.', () => guest(c => c.kind === 'quest')]
+    ]],
+    ['Policja i kłopoty', [
+      ['kontrola', 'Kontrola policji', 'Policjant sprawdza towar na półkach.', () => guest(c => c.kind === 'insp', () => { S.insp = { t: 'police', at: 1 }; })],
+      ['skarbowka', 'Kontrola skarbówki', 'Inspektor prosi o paragony.', () => guest(c => c.kind === 'insp', () => { S.insp = { t: 'tax', at: 1 }; })],
+      ['nagranie', 'Policja prosi o nagranie', 'Szukasz sprawcy na kamerach w laptopie.', () => guest(c => c.kind === 'cctv', () => { S.cctvDay = -9; })],
+      ['haracz', 'Haracz i pojedynek nerwów', 'Pan od „ochrony”. Odmów i patrz mu w oczy.', () => guest(c => c.kind === 'thug', () => { S.thug = null; })],
+      ['wlamanie', 'Włamanie w nocy', 'Lista strat i okazanie podejrzanych.', () => { S.up.guard = 1; loop(() => { S.biDay = -9; __featC.burglary(); }, () => !!S.burg); }],
+      ['konkurencja', 'Konkurencja naprzeciwko', 'Otwiera się lombard „Złoty Róg”.', () => { S.day = 20; loop(() => { S.rival = null; ui.eventCard = null; __featD.rivalDaily(); }, () => !!ui.eventCard); }]
+    ]],
+    ['Dzień i nagrody', [
+      ['poranek', 'Nowy dzień', 'Słońce, kartka z kalendarza i tabliczka.', () => { startDay(); }],
+      ['koniec', 'Koniec dnia', 'Roleta, raport i podsumowanie.', () => { Object.assign(S.dayLog, { buy: 3, sell: 4, spent: 1800, earned: 4200, profit: 1500 }); S.visit = visitorsPerDay(); endDay(); }],
+      ['awans', 'Awans na poziom', 'Medal, konfetti i fontanny monet.', () => { up(); ui.levelUp = { l: 9, nu: ['Monety'] }; render(); }],
+      ['ulepszenie', 'Kupione ulepszenie', 'Karta z promieniami wlatuje na miejsce.', async () => { S.up.loupe = 0; up(); await see('[data-a=up][data-v=loupe]', 700); await wait(900); act('up', 'loupe'); }],
+      ['gotowe', 'Zlecenie wykonane', 'Pieczątka, nagroda i monety.', () => { ui.questDone = { id: QUESTS[0].id }; render(); }],
+      ['odznaka', 'Nowa odznaka', 'Medal spada z góry ekranu.', () => { toast('🏆 Odznaka: Test medalu', 'gold'); }],
+      ['zdarzenie', 'Zdarzenie dnia', 'Losowe, np. moda albo zalanie. „Od nowa” losuje inne.', () => { const L = EV2.filter(e => e.ok()), e = L[Math.floor(Math.random() * L.length)]; S.event = Object.assign({ id: e.id }, e.run()); ui.eventCard = S.event; render(); }]
+    ]],
+    ['Licytacje i laptop', [
+      ['licytacja', 'Licytacja rzadkiej rzeczy', 'Ty i dwóch rywali, kto da więcej.', () => { S.auction = { day: S.day }; act('auOpen'); }],
+      ['moja-licytacja', 'Własna licytacja', 'Wystawiasz towar z półek pod młotek.', () => { S.laDay = -99; ui.tab = 'polki'; render(); act('laOpen'); }],
+      ['wyzwanie', 'Wyzwanie dnia', 'Sześciu klientów i jedno podejście.', () => { act('dailyStart'); }],
+      ['laptop', 'Laptop firmowy', 'Bank, giełda, kamery, sklep i drukarka.', () => { act('lapOpen'); }]
+    ]],
+    ['Wiadomości od Ciebie', [
+      ['ogloszenie', 'Ogłoszenie', 'Kręcąca się gazeta z wydarzeniem.', async () => { window.__MOCK_ANN__ = { active: true, text: 'Weekend podwójnego XP! Awansuj dwa razy szybciej. [[x2,t' + Math.round(Date.now() / 6e4 + 2880).toString(36) + ']]' }; await loadAnnouncement(); await wait(200); act('nwAnn'); }],
+      ['ankieta', 'Ankieta', 'Karty do głosowania i urna.', async () => { await online(); __px.ok = true; __px.poll = { id: 1, question: 'Co dodać w następnej kolejności?', options: ['Handel między graczami', 'Seria dni', 'Fajerwerki'], votes: [12, 7, 21], mine: null }; render(); act('xOpen', 'poll'); }],
+      ['prezent', 'List z prezentem', 'Koperta z wiadomością, pieniędzmi i doświadczeniem.', async () => { await online(); __px.ok = true; __px.inbox = [{ id: 1, title: 'Dzięki, że grasz!', body: 'Tak wygląda list, który wysyłasz graczom z panelu.', money: 2000, xp: 150 }]; render(); act('xOpen', 'inbox'); }]
+    ]]
+  ];
+  window.TESTY = G.map(([n, L]) => ({ n, items: L.map(t => ({ k: t[0], n: t[1], d: t[2], f: t[3], url: t[4] || '' })) }));
+  if (!window.__TEST) return;
+
+  /* ---------- w grze: zapis na niby i start wybranej sceny ---------- */
+  const q = new URLSearchParams(location.search), me = window.TESTY.flatMap(g => g.items).find(t => t.k === window.__TEST), say = (s, m) => { try { if (parent !== window) parent.postMessage({ lombixTest: s, k: window.__TEST, m: m || '' }, location.origin); } catch (e) { } };
+  addEventListener('error', e => say('err', e.message)); addEventListener('unhandledrejection', e => say('err', String(e.reason && e.reason.message || e.reason)));
+  function base() {
+    S = fresh(); S.tut = 3; S.level = 8; S.xp = LVL_XP[7] + 100; S.money = 60000; S.day = 12; S.visit = 2; S.rep = 60; S.seen = { howto: 1, passa: 1 }; S.catDone = {}; S.market = {}; rollMarket(); newGoal(); S.napDay = S.workDay = S.biDay = S.cctvDay = S.boxDay = S.day;
+    Object.assign(S.up, { loupe: 1, laptop: 1, shelf: 2, guard: 1, terminal: 1, s_seller: 1, s_buyer: 1, s_appr: 1, s_acc: 2, s_clean: 1, s_social: 1, m_seller: 2, m_clean: 1 }); S.deco = { on: { neon: 'n1', wall: 'w3', light: 'l1', prop: 'p1', sign: 't1', shape: 's1' }, own: { n1: 1, w3: 1, l1: 1, p1: 1, t1: 1, s1: 1 }, txt: 'TESTOWY' };
+    const L = []; for (let i = 0; i < 400 && L.length < 7; i++) { const it = genItem({ real: true }); if (it.fake || it.stolen || (L.length < 3 && it.rar < 2 && i < 200)) continue; it.fake = it.stolen = false; const v = marketVal(it); it.paid = Math.max(20, Math.round(v * .6)); it.tag = Math.round(v * 1.1); it.days = 2; if (L.length === 4) it.cond = 60; L.push(it); } S.shelf = L; S.stats = Object.assign(S.stats, { bought: 60, sold: 52, profit: 18000 });
+    S.ach = {}; ACH.forEach(a => { S.ach[a[0]] = 1; }); ui.intro = false; ui.summary = null; ui.tab = 'lada'; ui.phase = 'open'; ui.levelUp = ui.eventCard = null; save(); render();
+  }
+  (async () => {
+    if (!me) return say('err', 'Nie ma takiego testu'); try {
+      if (parent === window) { const b = document.createElement('div'), A = 'padding:11px 13px;border-radius:9px;color:#fff;text-decoration:none;'; b.style.cssText = 'position:fixed;z-index:2147483000;left:0;top:42%;display:flex;align-items:center;gap:6px;border-radius:0 13px 13px 0;background:rgba(16,18,24,.94);box-shadow:0 0 0 1px rgba(255,255,255,.22);font:650 13.5px system-ui,sans-serif'; b.innerHTML = `<button style="${A}min-height:44px;border:0;background:none;font:inherit">Test</button><span hidden style="padding:6px 6px 6px 0"><a href="" style="${A}background:#2f6fe0">Od nowa</a> <a href="admin.html#testy" style="${A}background:#343944">Panel</a></span>`; b.firstChild.onclick = () => { b.lastChild.hidden = !b.lastChild.hidden; }; document.body.append(b); }
+      if (!q.get('nowy') && !q.get('ref')) { base(); await wait(500); } await me.f(); say('ok');
+    } catch (e) { console.error(e); say('err', e && e.message || String(e)); }
+  })();
+})();

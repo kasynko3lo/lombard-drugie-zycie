@@ -1,8 +1,33 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>
+/* Tryb testowy z panelu administratora (?test=…): osobna pamięć i udawany serwer, więc prawdziwy zapis i konto są nietknięte */
+(function () {
+  const q = new URLSearchParams(location.search), k = q.get('test'); if (!k) return; let ok = false; try { ok = Date.now() - (+localStorage.getItem('lombix-test') || 0) < 432e5; } catch (e) { }
+  if (!ok) { location.replace(location.pathname); return; }
+  const mem = () => { const m = new Map(), o = { getItem: a => m.has(String(a)) ? m.get(String(a)) : null, setItem: (a, b) => { m.set(String(a), String(b)); }, removeItem: a => { m.delete(String(a)); }, clear: () => m.clear(), key: i => [...m.keys()][i] || null }; Object.defineProperty(o, 'length', { get: () => m.size }); return o; };
+  try { Object.defineProperty(window, 'localStorage', { value: mem(), configurable: true }); Object.defineProperty(window, 'sessionStorage', { value: mem(), configurable: true }); } catch (e) { }
+  let safe = false; try { localStorage.setItem('x', '1'); safe = window.localStorage.length === 1; localStorage.removeItem('x'); } catch (e) { } if (!safe) { document.write('<p style="font:18px system-ui;padding:24px;color:#fff;background:#14120f">Ta przeglądarka nie pozwala na bezpieczny test. Użyj Chrome albo Safari w nowszej wersji.</p>'); window.stop && window.stop(); return; }
+  window.__TEST = k; window.__SB_MOCK__ = 1; localStorage.setItem('lombard-visitor', 'test');
+  const f0 = window.fetch; window.fetch = function (u) { return /supabase\.co/.test(String(u && u.url || u)) ? Promise.reject(new Error('test')) : f0.apply(this, arguments); };
+  const guest = !!q.get('ref'), C = (on, txt, lv, vip) => ({ on, txt, lv, day: lv * 3, vip: !!vip }), P = [['Kasia', { neon: 'n3', wall: 'w1', light: 'l2', ctr: 'c4', prop: 'p3', cat: 'k1', shape: 's3', sign: 't1' }, 'KASIA & CO', 14], ['MarekPL', { neon: 'n1', wall: 'w3', light: 'l1', prop: 'p1', shape: 's1', sign: 't1' }, 'LOMBARD U MARKA', 11], ['Bolo', {}, null, 6], ['Ania88', { neon: 'nv', wall: 'wv', light: 'lv', ctr: 'cv', prop: 'pv', cat: 'kv', shape: 'sv', sign: 't1' }, 'ZŁOTY RÓG', 22, 1], ['zlotyrower', { neon: 'n2', wall: 'w4', prop: 'p2', shape: 's4' }, null, 9], ['Tomek', { neon: 'n4', wall: 'w2', prop: 'p4', cat: 'k3', shape: 's2', sign: 't1' }, 'TOMEK', 17]].map((r, i) => ({ id: 't-' + i, nick: r[0], card: C(r[1], r[2], r[3], r[4]), likes: 84 - i * 13, visits: 300 - i * 31, liked: i === 1, me: false }));
+  const me = { id: 'test', nick: 'Testowy', card: C({}, null, 8), likes: 12, visits: 41, liked: false, me: true, fresh: 3, closed: false }, now = () => new Date().toISOString(), T = [], O = { on: !!q.get('vip') };
+  const shelf = () => { try { return Object.keys(CAT_ITEMS).slice(2, 9).map((c, i) => { const m = CAT_ITEMS[c][3] || CAT_ITEMS[c][0]; return { uid: 'v' + i, brand: m.brand, model: m.model, cat: c, ci: i, cond: 92 - i * 8, tag: 900 + i * 770 }; }); } catch (e) { return []; } };
+  const R = {
+    my_shops: () => [], my_profile: () => ({ nick: 'Testowy', color: 2 }), is_admin: () => false, my_vip: () => O.on, my_vip_until: () => O.on ? new Date(Date.now() + 2e9).toISOString() : null, vip_offer: () => ({ open: true, price: 20, phone: true, blik: false }), vip_order_mine: () => null, load_solo: () => null, save_solo: () => null, my_player_edits: () => [], submit_score: () => ({ top: [], me: null }),
+    leaderboard: () => ({ top: P.map((p, i) => ({ pos: i + 1, nick: p.nick, score: 9000 - i * 1100 })) }), game_ping: () => null, vote_poll: a => { const v = [12, 7, 21]; v[a.p_option]++; return { id: 1, question: 'Co dodać w następnej kolejności?', options: ['Handel między graczami', 'Seria dni', 'Fajerwerki'], votes: v, mine: a.p_option }; }, inbox_take: () => ({}), get_announcement: () => null,
+    my_tickets: () => T, ticket_new: a => { T.unshift({ id: T.length + 1, kind: a.p_kind || 'other', title: a.p_title || 'VIP', body: a.p_text || a.p_body || '', status: 'new', created_at: now(), updated_at: now(), msgs: [] }); return { id: T[0].id }; }, ticket_reply: a => { const t = T.find(x => x.id === a.p_id); if (t) t.msgs.push({ body: a.p_text || a.p_body || '', admin: false, created_at: now() }); return null; }, ticket_read: () => null, ticket_close: () => null, send_report: () => null,
+    vis_me: a => { if (a && a.p_closed != null) me.closed = a.p_closed; return me; }, vis_list: a => a.p_kind === 'liked' ? P.filter(p => p.liked) : P, vis_open: a => { const p = a.p_user === 'test' ? me : P.find(x => x.id === a.p_user || x.nick === a.p_nick); if (!p) throw new Error('vis_none'); if (p.nick === 'Bolo') throw new Error('vis_closed'); return Object.assign({}, p, { shelf: shelf(), items: 15, sold: 211 }); }, vis_like: a => { const p = P.find(x => x.id === a.p_user); p.liked = !p.liked; p.likes += p.liked ? 1 : -1; return { liked: p.liked, likes: p.likes }; },
+    ref_me: () => ({ code: 'TEST42', prize: 3000, need: 3, left: 9, by: null, list: [{ nick: 'Zosia', lv: 3, paid: true }, { nick: 'Bartek_2010', lv: 2, paid: false }] }), ref_who: () => 'KubaZLublina', ref_use: () => ({ nick: 'KubaZLublina' })
+  };
+  window.supabase = { createClient() {
+    const u = { id: 'test', email: 'test@lombix.pl', user_metadata: { nick: 'Testowy' } }, s = guest ? null : { user: u, access_token: 't' }, Q = {}; ['select', 'eq', 'order', 'limit', 'in', 'update', 'insert', 'upsert'].forEach(n => { Q[n] = () => Q; }); Q.maybeSingle = Q.single = async () => ({ data: { nick: 'Testowy', color: 2, banned: false, is_admin: false }, error: null }); const ch = { on: () => ch, subscribe: () => ch, track() { }, send() { }, presenceState: () => ({}) }, no = async () => ({ data: {}, error: { message: 'W trybie testowym konto jest wyłączone.' } });
+    return { auth: { getSession: async () => ({ data: { session: s } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() { } } } }), signOut: async () => ({}), signInWithPassword: no, signUp: no, resetPasswordForEmail: no, updateUser: no }, functions: { invoke: no }, from: () => Q, channel: () => ch, removeChannel() { }, rpc: (n, a) => Promise.resolve().then(() => { if (!R[n]) return { data: null, error: null }; try { const r = R[n](a || {}); return { data: r == null ? r : JSON.parse(JSON.stringify(r)), error: null }; } catch (e) { return { data: null, error: { message: e.message } }; } }) }; } };
+})();
+</script>
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="164c14f8a6">
+<meta name="build" content="afb3536485">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6692,7 +6717,7 @@ document.addEventListener('dblclick', e => e.preventDefault(), { passive: false 
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
 // po każdej zmianie w tym pliku nowy numer tu i w <meta name="build">, inaczej gra u graczy się nie zaktualizuje
-const BUILD = '164c14f8a6';
+const BUILD = 'afb3536485';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -17643,7 +17668,7 @@ ${v.by ? `<p class="tx">Do gry zaprosił Cię <b>${esc(v.by.nick)}</b>.${v.by.pa
   /* ---------- rozgrywka ---------- */
   const el = i => document.getElementById(i), cls = (c, on) => { const e = el('nq'); if (e) e.classList.toggle(c, on); }, xy = e => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
   function sayR(t) { const y = el('nqY'); if (!y) return; y.textContent = t; if (!off()) y.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.06)', opacity: 1, offset: .6 }, { transform: 'none' }], { duration: 300, easing: 'ease-out' }); for (let i = 0; i < 4; i++) tone([150, 190, 235][S.nap.ty] + Math.random() * 40, .07, 'triangle', .05, i * .085); }
-  function shake() { if (off()) return; cls('bum', false); const e = el('nq'); void e.offsetWidth; cls('bum', true); buzz([30, 30, 60]); }
+  function shake() { if (off()) return; cls('bum', false); const e = el('nq'); if (!e) return; void e.offsetWidth; cls('bum', true); buzz([30, 30, 60]); }
   function look(on, t) { G.on = on; G.t = t || (on ? R(1.25, 2.1) : R(1.7, 2.6)) / G.sp; G.g = .14; cls('on', on); cls('warn', false); if (on) { tone(82, .16, 'sine', .16, 0, 52); if (G.hold) caught(); } }
   function caught() { if (!G || G.over) return; G.hold = false; const a = el('nqA'); if (a) a.classList.remove('h'); G.al *= .45; G.n += 24; sayR(pick1(CAU)); shake(); tone(130, .3, 'sawtooth', .07, 0, 70); }
   function start() { S.nap.st = 'play'; G = { L: list(), n: 62, ty: S.nap.ty, b: 0, al: 0, pol: 0, on: true, t: 2.2, g: 1, sp: 1 + Math.min(.3, (S.stats.nap || 0) * .05), gr: 0, ok: 0, cd: 0, hold: false, q: 0, id: Math.random() }; save(); render(); sayR(pick1(TY[S.nap.ty].i)); shake(); sfx('stamp'); last = performance.now(); requestAnimationFrame(step); }
@@ -17683,10 +17708,10 @@ ${v.by ? `<p class="tx">Do gry zaprosił Cię <b>${esc(v.by.nick)}</b>.${v.by.pa
     if (lost && S.up.insur && k === 'esc') { r.ins = nice(lost * .35 * S.up.insur); S.money += r.ins; } if (k === 'pol') { r.rew = nice(400 + 200 * (S.level || 1)); r.xp = 250; r.rep = 4; } if (k === 'put') { r.xp = 200; r.rep = 3; } if (k === 'esc' && !lost) r.xp = 80;
     S.money = Math.max(0, S.money + r.rew); S.rep = clamp((S.rep || 0) + r.rep, 0, 100); S.stats.nap = (S.stats.nap || 0) + 1; if (k === 'pol' || k === 'put') S.stats.napWin = (S.stats.napWin || 0) + 1; S.nap = { st: 'res', ty: S.nap.ty, uids: [], cash: 0, res: r }; save();
     const e = el('nq'), b = el('nqR'), me = G, end = () => { if (G !== me) return; G = null; render(); fx(k); if (r.xp) { gainXP(r.xp); save(); render(); } }; if (!e || !b || off()) return end();
-    e.classList.remove('on', 'warn'); const nr = el('nqL'); if (nr) nr.remove(); [...e.querySelectorAll('.nqe,.nqp,.nqg')].forEach(x => { x.style.display = 'none'; }); const st = (t, c, d) => setTimeout(() => { const s = document.createElement('div'); s.className = 'nqz'; s.style.color = c; s.textContent = t; $q('.nqs').append(s); const Z = 'translate(-50%,-50%) rotate(-7deg) '; s.animate([{ transform: Z + 'scale(3.4)', opacity: 0 }, { transform: Z + 'scale(.9)', opacity: 1, offset: .5 }, { transform: Z + 'scale(1)' }], { duration: 380, easing: 'ease-in', fill: 'forwards' }); setTimeout(() => { sfx('stamp'); tone(80, .24, 'sine', .2, 0, 40); shake(); const [x, y] = xy(s); if (window.RFX) { RFX.burst(x, y, c, 44, 520); RFX.ring(x, y, c, 320, 0, 14); } }, 200); }, d);
+    e.classList.remove('on', 'warn'); const nr = el('nqL'); if (nr) nr.remove(); [...e.querySelectorAll('.nqe,.nqp,.nqg')].forEach(x => { x.style.display = 'none'; }); const st = (t, c, d) => setTimeout(() => { const s = document.createElement('div'); s.className = 'nqz'; s.style.color = c; s.textContent = t; const h = $q('.nqs'); if (!h) return; h.append(s); const Z = 'translate(-50%,-50%) rotate(-7deg) '; s.animate([{ transform: Z + 'scale(3.4)', opacity: 0 }, { transform: Z + 'scale(.9)', opacity: 1, offset: .5 }, { transform: Z + 'scale(1)' }], { duration: 380, easing: 'ease-in', fill: 'forwards' }); setTimeout(() => { sfx('stamp'); tone(80, .24, 'sine', .2, 0, 40); shake(); const [x, y] = xy(s); if (window.RFX) { RFX.burst(x, y, c, 44, 520); RFX.ring(x, y, c, 320, 0, 14); } }, 200); }, d);
     if (k === 'pol') { e.classList.add('pol'); sayR('Dobra, dobra! Poddaję się!'); setTimeout(() => { b.classList.add('rece'); b.animate([{ transform: 'translateY(8%) scale(1.04,.94)' }, { transform: 'translateY(-4%)', offset: .6 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' }); sfx('stamp'); }, 420); for (let i = 0; i < 3; i++) { tone(620, .4, 'sine', .06, i * .8, 900); tone(900, .4, 'sine', .06, i * .8 + .4, 620); } st('ZATRZYMANY', '#8fb8ff', 1150); }
     else if (k === 'put') { sayR('Przepraszam. Nie wiem, co mi odbiło.'); const lm = b.querySelector('.lom'); lm.style.animation = 'none'; lm.animate([{ transform: 'none' }, { transform: 'translate(-30px,120px) rotate(-120deg)', opacity: 1 }], { duration: 620, delay: 500, easing: 'cubic-bezier(.5,0,1,.7)', fill: 'forwards' }); [1.08, 1.2, 1.29].forEach((d, i) => tone(900 - i * 120, .12, 'triangle', .07, d)); b.animate([{ transform: 'none' }, { transform: 'translateY(6%)', offset: .4 }, { transform: 'translateX(-190%) translateY(3%)' }], { duration: 1500, delay: 1250, easing: 'ease-in-out', fill: 'forwards' }); st('ODPUŚCIŁ', '#8ff0b5', 1500); setTimeout(() => sfx('door'), 2300); }
-    else { sayR(k === 'giv' ? 'I o to chodziło.' : 'Spadam stąd!'); b.animate([{ transform: 'none' }, { transform: 'translateX(-8%) scale(1.05,.95)', offset: .25 }, { transform: 'translateX(240%) rotate(9deg)' }], { duration: 760, delay: 480, easing: 'cubic-bezier(.6,0,.9,.5)', fill: 'forwards' }); setTimeout(() => { sfx('door'); if (k === 'esc' && window.RFX) { const q = $q('.nqs').getBoundingClientRect(); RFX.glass(q.right - 30, q.top + q.height * .5, 40); tone(2400, .2, 'triangle', .07, 0, 900); shake(); } }, 1080); st(k === 'giv' ? 'POSZEDŁ' : 'UCIEKŁ', k === 'giv' ? '#ffd45c' : '#ff6a5a', 1350); }
+    else { sayR(k === 'giv' ? 'I o to chodziło.' : 'Spadam stąd!'); b.animate([{ transform: 'none' }, { transform: 'translateX(-8%) scale(1.05,.95)', offset: .25 }, { transform: 'translateX(240%) rotate(9deg)' }], { duration: 760, delay: 480, easing: 'cubic-bezier(.6,0,.9,.5)', fill: 'forwards' }); setTimeout(() => { sfx('door'); if (k === 'esc' && window.RFX && $q('.nqs')) { const q = $q('.nqs').getBoundingClientRect(); RFX.glass(q.right - 30, q.top + q.height * .5, 40); tone(2400, .2, 'triangle', .07, 0, 900); shake(); } }, 1080); st(k === 'giv' ? 'POSZEDŁ' : 'UCIEKŁ', k === 'giv' ? '#ffd45c' : '#ff6a5a', 1350); }
     setTimeout(end, k === 'put' ? 3200 : 2800);
   }
   function fx(k) { if (off() || !window.RFX) return; if (k === 'pol' || k === 'put') { sfx('level'); RFX.fount(innerWidth * .15, innerHeight, 22, 860); RFX.fount(innerWidth * .85, innerHeight, 22, 860); } else sfx('fail'); }
@@ -17694,7 +17719,7 @@ ${v.by ? `<p class="tx">Do gry zaprosił Cię <b>${esc(v.by.nick)}</b>.${v.by.pa
   /* ---------- podpięcie ---------- */
   const _ov = overlayHTML; overlayHTML = function () {
     const n = S.nap; if (!n || !solo()) { html = hk = ''; return _ov.apply(this, arguments); } if (ui.levelUp || ui.eventCard) return _ov.apply(this, arguments);
-    if (n.st === 'play' && !G) { n.st = 'intro'; } const k = n.st + (G ? G.id : ''); if (k !== hk || !html) { hk = k; html = n.st === 'intro' ? intro() : n.st === 'play' ? play() : result(); } return html; };
+    if (G && G.over && html) return html; /* finał leci do końca, nawet gdy gra odświeży ekran */ if (n.st === 'play' && !G) { n.st = 'intro'; } const k = n.st + (G ? G.id : ''); if (k !== hk || !html) { hk = k; html = n.st === 'intro' ? intro() : n.st === 'play' ? play() : result(); } return html; };
   const _us = updateSafe; updateSafe = function () { return !S.nap && _us.apply(this, arguments); };
   Object.assign(ACT, { nqGo: () => { if (S.nap && S.nap.st === 'intro' && !G) start(); }, nqGive: () => { if (G && !G.over) finish('giv'); }, nqEnd: () => { if (!S.nap || S.nap.st !== 'res') return; S.nap = null; G = null; save(); nextVisitor(); } });
   const cat = (e, f) => { const t = e.target.closest && e.target.closest('#nq button'); if (t && G && !G.over) f(t, e); };
@@ -17758,5 +17783,8 @@ ${v.by ? `<p class="tx">Do gry zaprosił Cię <b>${esc(v.by.nick)}</b>.${v.by.pa
   if (S.nap || S.work || S.rem) render(); // niedokończona scena po odświeżeniu strony
   window.__work = { call, daily, CASE };
 })();
+</script>
+<script>
+if (window.__TEST) { const s = document.createElement('script'); s.src = 'testy.js?t=' + Date.now(); document.body.append(s); }
 </script>
 </body></html>
