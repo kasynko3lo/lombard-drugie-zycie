@@ -6561,6 +6561,8 @@ ${f.unconfirmed ? `<button class="btn ghost wide" data-a="netResend">Wyślij lin
 function ekipaHTML() {
   const head = `<header class="ph"><h1>Ekipa</h1><span>${NET.on ? esc(NET.shop.name) : 'Lombard dla 2–4 graczy'}</span></header>`;
   if (!netConfigured()) return `<div class="page">${head}<div class="card nbox"><div class="nhero">${icon('users')}</div><h3>Gra ze znajomymi</h3><p>Tryb wymaga podłączenia serwera gry.</p></div></div>`;
+  /* ekran Ekipy sam uruchamia łączenie – nie każde wejście tu szło przez zakładkę (np. z laptopa) i kółko kręciło się bez końca */
+  if (!NET.ready && !NET.loading && !NET.err) setTimeout(netInit, 0);
   if (!NET.ready) return `<div class="page">${head}<div class="card nbox">${NET.err ? `<div class="fmsg bad">${icon('info')}<span>${esc(NET.err)}</span></div><button class="btn main lg" data-a="netRetry">Spróbuj ponownie</button>` : `<div class="spin"></div><p>Łączenie z serwerem gry…</p>`}</div></div>`;
   if (!NET.user || NET.form.recovery) return `<div class="page">${head}${authHTML()}${!NET.user ? `<div class="feat3"><div>${icon('coin')}<b>Wspólna kasa</b><small>i półki dla całej ekipy</small></div><div>${icon('hand')}<b>Każdy przy swojej ladzie</b><small>klienci przychodzą do każdego</small></div><div>${icon('mega')}<b>Czat i ranking</b><small>kto zarobił najwięcej?</small></div></div>` : ''}</div>`;
   const me = `<div class="card nbox me" data-a="sheetProfile">${avHTML(NET.user.id, NET.nick)}<div><b>${esc(NET.nick)}</b><small>${esc(NET.user.email || '')}</small></div><span class="chev">Profil ›</span></div>`;
