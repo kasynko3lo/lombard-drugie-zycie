@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="761b327aba">
+<meta name="build" content="6131f2c45a">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6692,7 +6692,7 @@ document.addEventListener('dblclick', e => e.preventDefault(), { passive: false 
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
 // po każdej zmianie w tym pliku nowy numer tu i w <meta name="build">, inaczej gra u graczy się nie zaktualizuje
-const BUILD = '761b327aba';
+const BUILD = '6131f2c45a';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -17092,6 +17092,7 @@ html.tfx-on :is(input, textarea):focus { -webkit-text-fill-color: transparent !i
 .sbt { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 50px; padding: 0 18px; border: 0; border-radius: 13px; font: 700 16px var(--bd); color: #221604; background: #ffcf6b; cursor: pointer; transition: transform .15s; } .sbt:active { transform: scale(.97); } .sbt svg { flex: none; width: 21px; height: 21px; } .sbt.g { color: #eef2fb; background: rgba(255, 255, 255, .11); } .sbt:disabled { opacity: .5; }
 /* ulica: niebo, latarnie, fasady wyrastające z chodnika, jezdnia z autami */
 .ov.sasv, .ov.sasv > .sasb { animation: none; }
+.sasslow .wsc, .wsc:has(.gone) { perspective: none; } .sasslow :is(.dnk, .chm, .refl) { mix-blend-mode: normal; animation: none; } .sasslow .wsc * { will-change: auto !important; translate: none !important; } .sasslow .wsc :is(.neon, .wla, .wla .avatar) { animation: none !important; filter: none; }
 #sasfx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1170; pointer-events: none; }
 .sasv .shd { position: relative; z-index: 3; } .ov.sasv.nul .shd { background: linear-gradient(rgba(9, 14, 32, .96), rgba(9, 14, 32, .72)); }
 .ulw { position: relative; flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; background: linear-gradient(#0c1430, #1d2a57 300px, #1a2347 480px, #10172e 760px); }
@@ -17293,16 +17294,16 @@ ${v.by ? `<p class="tx">Do gry zaprosił Cię <b>${esc(v.by.nick)}</b>.${v.by.pa
   function paid() { const n = X.inv.list.filter(f => f.paid).length, o = +(LSG('lombix-paid') || 0); LSS('lombix-paid', String(n)); if (n <= o || calm()) return; setTimeout(() => { if (X.v !== 'inv') return; const e = document.createElement('div'); e.className = 'plu'; e.textContent = '+' + fmt((n - o) * X.inv.prize); document.body.append(e); const Z = 'translate(-50%,-50%) '; e.animate([{ transform: Z + 'scale(.2) rotate(-14deg)', opacity: 0 }, { transform: Z + 'scale(1.2) rotate(3deg)', opacity: 1, offset: .16 }, { transform: Z + 'scale(1)', offset: .26 }, { transform: Z + 'scale(1)', opacity: 1, offset: .8 }, { transform: Z + 'translateY(-90px) scale(.8)', opacity: 0 }], { duration: 2300, easing: 'ease-out', fill: 'forwards' }).onfinish = () => e.remove(); sfx('cash'); sfx('level'); if (window.RFX) { RFX.rain(60, 1.4); RFX.fount(innerWidth * .2, innerHeight, 18, 800); RFX.fount(innerWidth * .8, innerHeight, 18, 800); RFX.ring(innerWidth / 2, innerHeight * .42, '#ffd84a', innerWidth * .6); } }, 2900); }
 
   /* ---------- jedna pętla: śnieg lub kurz, ruch kamery, przechylanie biletu, wyrastanie fasad ---------- */
-  let cvx = null, gx = null, FL = [], on = 0, fr = 0, lt = 0, px = 0, py = 0, tx = 0, ty = 0, ptr = 0;
+  let av = .016, slow = false, cvx = null, gx = null, FL = [], on = 0, fr = 0, lt = 0, px = 0, py = 0, tx = 0, ty = 0, ptr = 0;
   addEventListener('pointermove', e => { if (!X.v) return; tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; ptr = performance.now(); }, { passive: true });
   function loop(now) {
-    if (!X.v || document.hidden) { on = 0; if (cvx) cvx.remove(); return; } requestAnimationFrame(loop); const dt = Math.min(.05, (now - lt) / 1000); lt = now; fr++;
+    if (!X.v || document.hidden) { on = 0; if (cvx) cvx.remove(); return; } requestAnimationFrame(loop); const dt = Math.min(.05, (now - lt) / 1000); lt = now; fr++; av += (dt - av) * .03; if (!slow && fr % 60 === 0 && av > .04) { slow = true; document.documentElement.classList.add('sasslow'); } // słaby sprzęt: bez śniegu i ruchu kamery
     if (now - ptr > 1600) { tx = Math.sin(now / 2300) * .7; ty = Math.sin(now / 3100) * .5; } px += (tx - px) * Math.min(1, dt * 5); py += (ty - py) * Math.min(1, dt * 5);
     const st = X.v === 'ul', inn = X.v === 'in' && X.open && !X.err;
     if (st) { const u = $q('.ulw'); if (u) { const y = u.scrollTop; if (X.sy !== y || fr % 40 === 0) { X.sy = y; u.querySelectorAll('.sky .mia,.sky .ksi').forEach((m, i) => { m.style.translate = `0 ${(y * [.36, .2, .1][i]).toFixed(1)}px`; }); } if (fr % 8 === 0) u.querySelectorAll('.rzd:not(.on)').forEach(e => { if (e.getBoundingClientRect().top < innerHeight * .86) { X.seen.add(e.dataset.r); e.classList.add('on'); [0, 1].forEach(i => tone(110 + i * 30, .09, 'sine', .05, .1 + i * .1, 70)); } }); } }
-    if (inn || (X.v === 'fot' && X.ph === 'cam')) { const w = $q('.wsc'); if (w) { w.style.setProperty('--mx', (-px).toFixed(3)); w.style.setProperty('--my', (-py * .6).toFixed(3)); } }
+    if (inn || (X.v === 'fot' && X.ph === 'cam')) { const w = !slow && $q('.wsc'); if (w) { w.style.setProperty('--mx', (-px).toFixed(3)); w.style.setProperty('--my', (-py * .6).toFixed(3)); } }
     if (X.v === 'inv' || X.v === 'hi') { const z = $q('.zas .zbl'); if (z) { z.style.setProperty('--rx', (-py * 9).toFixed(2) + 'deg'); z.style.setProperty('--ry', (px * 12).toFixed(2) + 'deg'); z.style.setProperty('--fx', (50 + px * 45).toFixed(1) + '%'); z.style.setProperty('--fy', (50 + py * 45).toFixed(1) + '%'); } }
-    if (!(st || inn)) { if (cvx.isConnected) cvx.remove(); FL = []; return; }
+    if (slow || !(st || inn)) { if (cvx.isConnected) cvx.remove(); FL = []; return; }
     if (!cvx.isConnected) { cvx.width = innerWidth; cvx.height = innerHeight; document.body.append(cvx); } if (cvx.width !== innerWidth || cvx.height !== innerHeight) { cvx.width = innerWidth; cvx.height = innerHeight; }
     const W = cvx.width, H = cvx.height; gx.clearRect(0, 0, W, H); gx.save(); let R0 = { left: 0, top: 0, width: W, height: H }; if (inn) { const w = $q('.wsc'); if (w) R0 = w.getBoundingClientRect(); gx.beginPath(); gx.rect(R0.left, R0.top, R0.width, R0.height); gx.clip(); }
     const key = st ? 's' : 'd'; if (X.fk !== key) { X.fk = key; FL = []; } const n = st ? (WIN ? 70 : 22) : 34; while (FL.length < n) FL.push({ x: Math.random(), y: Math.random(), z: R(.35, 1), p: R(0, 6.3) });
