@@ -14,6 +14,8 @@
   const sell = f => guest(c => c.kind === 'sell' && f(c), null, () => makeSeller());
   // badanie od razu otwarte; złodziej i oszust tylko tam, gdzie o to chodzi
   const probe = (k, f) => { S.tut = 9; sell(c => !c.pawn && (k === 'ask' || !c.item.stolen) && (!f || f(c))); if (k === 'ask') act('orOpen'); else check(k); };
+  const papers = f => { S.tut = 9; window.__docs = 1; sell(c => !c.pawn && !c.item.stolen && c.cur < S.money && f(idOf(c))); ui.ctr = { step: 'id', price: S.cust.cur, pawn: false, sig: [] }; render(); };
+  const till = k => { S.tut = 9; window.__docs = 1; guest(c => c.kind === 'buy', null, () => makeBuyer()); S.cust.payWith = k; window.sell(S.cust.cur); };
   const loop = (f, ok) => { const b = [render, save, sfx, toast]; render = () => { }; save = () => { }; sfx = () => { }; toast = () => { }; let r = false; try { for (let i = 0; i < 4000 && !r; i++) { f(); r = ok(); } } finally { [render, save, sfx, toast] = b; } if (!r) throw new Error('Nie udało się wywołać tej sceny'); render(); };
   const staff = id => () => { const n = __work.CASE[id].length, k = Math.floor(Math.random() * n); if (!__work.call(id, k) && !__work.call(id, (k + 1) % n)) throw new Error('Brak sprawy dla tej osoby'); render(); };
   const heist = k => async () => { if (!__nap.begin()) throw new Error('Brak towaru na półkach'); await wait(1000); act('nqGo'); await wait(1800); if (k === 'esc') { __nap.g.b = 60; __nap.g.n = 60; await wait(1200); __nap.g.b = 99; await wait(900); if (__nap.g && !__nap.g.over) __nap.finish('esc'); } else __nap.finish(k); };
@@ -21,6 +23,13 @@
 
   const G = [
     ['Nowości', [
+      ['dowod-ok', 'Dowód i umowa', 'Sprawdź dowód, podpisz, przybij pieczątkę i wypłać.', () => papers(d => !d.prob)],
+      ['dowod-zly', 'Dowód z haczykiem', 'Nieletni, nieważny albo cudzy dowód. Znajdź, co jest nie tak.', () => papers(d => d.prob)],
+      ['dowod-twarz', 'Cudzy dowód', 'Zdjęcie i nazwisko nie pasują do klienta.', () => papers(d => d.prob === 'name')],
+      ['pieczatka', 'Sama pieczątka', 'Sześć wzorów, dwa nowe: lakowa i gwiazda.', () => { papers(d => !d.prob); Object.assign(ui.ctr, { step: 'sign', wst: 1, sig: SIGN.get() }); render(); }],
+      ['terminal', 'Terminal: karta', 'Kwota, karta, PIN i paragon.', () => till('card')],
+      ['blik', 'Terminal: BLIK', 'Przepisujesz kod z telefonu klienta.', () => { till('card'); act('term2Pay', 'card'); ui.term.blik = '482913'; ui.term.say = 'A mogę BLIKiem? Zaraz podam kod.'; render(); }],
+      ['gotowka', 'Kasa: gotówka', 'Liczenie banknotów, reszta i paragon.', () => till('cash')],
       ['bad-web', 'Badanie: ile to warte', 'Przesuwasz oferty: w prawo liczy się, w lewo odpada.', () => probe('web')],
       ['bad-cond', 'Badanie: usterki', 'Trzy lampy i ukryta wada do znalezienia.', () => probe('cond', c => c.item.flaw)],
       ['bad-perla', 'Badanie: perełka', 'Rentgen pokazuje coś, co podnosi cenę.', () => probe('cond', c => c.item.gem)],
