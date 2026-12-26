@@ -16,6 +16,8 @@
   const probe = (k, f) => { S.tut = 9; sell(c => !c.pawn && (k === 'ask' || !c.item.stolen) && (!f || f(c))); if (k === 'ask') act('orOpen'); else check(k); };
   const papers = f => { S.tut = 9; window.__docs = 1; sell(c => !c.pawn && !c.item.stolen && c.cur < S.money && f(idOf(c))); ui.ctr = { step: 'id', price: S.cust.cur, pawn: false, sig: [] }; render(); };
   const till = k => { S.tut = 9; window.__docs = 1; guest(c => c.kind === 'buy', null, () => makeBuyer()); S.cust.payWith = k; window.sell(S.cust.cur); };
+  // półki z różnym towarem: za drogie, zakurzone, podróbka, coś na wystawie
+  const regal = () => { S.tut = 9; S.money = 60000; if (S.shelf.length < 7) throw new Error('Za mało towaru'); S.shelf.forEach((it, i) => { it.fake = it.stolen = false; it.days = [0, 1, 3, 8, 2, 12, 4][i % 7]; it.tag = Math.max(1, Math.round(marketVal(it) * [1.05, 1.2, 1.6, 1, 1.1, 1.3, .9][i % 7])); it.paid = Math.max(1, Math.round(marketVal(it) * [.6, .5, .7, 1.2, .4, .8, .6][i % 7])); }); S.shelf[6].fake = true; S.wys = S.shelf[1].uid; save(); };
   // kolekcja w połowie drogi: różne gabloty, kilka świeżych rzeczy pod płótnem
   const zbior = () => { S.tut = 9; S.level = Math.max(S.level, 8); S.seen = Object.assign({}, S.seen); S.catDone = {}; S.kol = { rec: {}, nw: {}, hunt: null, hn: 0 }; const P = { phones: .55, consoles: .3, watches: .56, cameras: .2, toys: .8, coins: .4, jewelry: .12, tools: .27 }; Object.keys(P).forEach(c => CAT_ITEMS[c].slice().sort((a, b) => a.rar - b.rar || a.base - b.base).forEach((m, i, a) => { if (i / a.length > P[c]) return; const k = c + ':' + m.model; S.seen[k] = 1; S.kol.rec[k] = { d: 1 + i % 11, n: 1 + i % 3, p: Math.round(m.base * .5), s: Math.round(m.base * 1.1) }; if (c === 'watches' && i > a.length * P[c] - 4) S.kol.nw[k] = 1; })); S.kol.hunt = 'cameras:' + CAT_ITEMS.cameras.filter(m => !S.seen['cameras:' + m.model])[0].model; save(); };
   // laptop pełen danych: tydzień operacji, faktury, opinie, stali klienci i sprzedaż w internecie
@@ -33,6 +35,9 @@
 
   const G = [
     ['Nowości', [
+      ['polki', 'Półki', 'Regał z towarem, wystawa, filtry i ceny naraz.', () => { regal(); act('tab', 'polki'); }],
+      ['polki-karta', 'Półki: karta rzeczy', 'Strzałki między rzeczami i stawianie na wystawie.', () => { regal(); act('tab', 'polki'); act('sheet', S.shelf[1].uid); }],
+      ['polki-pusto', 'Półki: pusto', 'Tak widzi to ktoś, kto dopiero zaczyna.', () => { S.tut = 9; S.shelf = []; S.wys = null; save(); act('tab', 'polki'); }],
       ['kolekcja', 'Katalog kolekcji', 'Sala z gablotami, nagrody do odebrania i polowanie.', () => { zbior(); act('kolOpen'); }],
       ['kolekcja-gablota', 'Kolekcja: gablota', 'Zdejmij czerwone płótna i odbierz medal.', () => { zbior(); act('kolOpen', 'watches'); }],
       ['kolekcja-karta', 'Kolekcja: karta modelu', 'Rzadka karta, która się mieni. Przeciągaj palcem.', () => { zbior(); act('kolOpen', 'watches'); const m = CAT_ITEMS.watches.find(x => x.rar >= 4); S.seen['watches:' + m.model] = 1; act('kolOne', 'watches:' + m.model); }],
