@@ -22,7 +22,8 @@ export default {
     if (!UUID.test(shop) || name !== 'lombix' || !token || token.length > 6000) return new Response('', { status: 400 });
     const uid = await member(env, token, shop); if (!uid) return new Response('', { status: 401 });
     const h = new Headers(req.headers); h.set('x-gracz', uid); h.delete('Sec-WebSocket-Protocol');
-    return env.POKOJ.get(env.POKOJ.idFromName(shop)).fetch(new Request('https://pokoj/gra', { headers: h }));
+    /* wyprawa busem ma własny pokój, żeby nie mieszała się z Zadymą */
+    return env.POKOJ.get(env.POKOJ.idFromName(u.searchParams.get('g') === 'w' ? shop + ':w' : shop)).fetch(new Request('https://pokoj/gra', { headers: h }));
   }
 };
 
