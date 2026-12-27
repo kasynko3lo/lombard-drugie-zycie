@@ -11,6 +11,8 @@
     try { for (let i = 0; i < 4000 && !c; i++) { S.cust = null; S.visit = 2; S.nb = 0; S.boxDay = S.cctvDay = S.napDay = S.day; S.insp = null; S.pawns = S.pawns || []; if (prep) prep(); if (make) S.cust = make(); else nextVisitor(); if (S.cust && ok(S.cust)) c = S.cust; } } finally { [render, save, sfx, toast] = b; }
     if (!c) throw new Error('Klient nie przyszedł'); if (c.kind === 'buy') c.offer = c.item.tag; ui.tab = 'lada'; ui.phase = 'talk'; ui.anim = 'enter'; ui.custom = false; ui.my = false; sfx('door'); save(); render();
   }
+  const targ = async () => { S.tut = 9; S.level = Math.max(S.level, 6); S.money = 60000; ui.tab = 'polki'; await online(); for (let i = 0; i < 60 && !(__hnd.on && CLOUD.checkedFor); i++) await wait(150); await __hnd.me(); };
+  const nowy = () => { window.__KRO = 1; const k = fresh(); S.kro = { o: {}, s: 0 }; Object.assign(S, { day: 1, tut: 0, level: 1, xp: 0, money: 1500, shelf: [], stats: k.stats, up: k.up, visit: 0, cust: null }); ui.tab = 'lada'; ui.phase = 'open'; __kro.tick(); render(); };
   const sell = f => guest(c => c.kind === 'sell' && f(c), null, () => makeSeller());
   // badanie od razu otwarte; złodziej i oszust tylko tam, gdzie o to chodzi
   const probe = (k, f) => { S.tut = 9; sell(c => !c.pawn && (k === 'ask' || !c.item.stolen) && (!f || f(c))); if (k === 'ask') act('orOpen'); else check(k); };
@@ -109,6 +111,18 @@
       ['prac-clean', 'Sprawa: sprzątaczka', 'Znalezisko za regałem albo legowisko dla kota.', staff('clean')],
       ['prac-social', 'Sprawa: social media', 'Film z kotem albo wizyta youtubera.', staff('social')],
       ['prac-awans', 'Pięć serc i awans', 'Ktoś ma już 4 serca. Każda miła odpowiedź daje awans.', () => { STAFF.forEach(s => { S.up['m_' + s.id] = 4; S.up['s_' + s.id] = 1; }); staff('clean')(); }]
+    ]],
+    ['Handel z graczami', [
+      ['handel', 'Handel: oferty graczy', 'Lista ofert. Możesz kupić, zaproponować wymianę i wystawić swoje.', async () => { await targ(); act('hndOpen'); }],
+      ['handel-waga', 'Handel: wymiana na wadze', 'Wybierz rzecz i przesuń dopłatę, waga się przechyli.', async () => { await targ(); act('hndOpen'); await wait(900); act('hndIt', __hnd.X.list[1].id); act('hndBid'); await wait(500); const it = S.shelf.find(q => !q.fake && !q.stolen); act('hndPick', it.uid); }],
+      ['handel-propozycja', 'Handel: ktoś proponuje wymianę', 'Baner na ladzie, dwie propozycje do przyjęcia albo odrzucenia.', async () => { await targ(); const it = S.shelf[0]; __TR().g.push(it.uid); __TR().o = [{ id: 900, item: it, price: Math.round(marketVal(it)), ends: new Date(Date.now() + 2e8).toISOString(), bids: [] }]; __trBid(1, 350); __trBid(0, 900); await __hnd.me(); ui.tab = 'lada'; render(); }],
+      ['handel-sprzedane', 'Handel: ktoś kupił', 'Ekran dobitego targu z pieniędzmi.', async () => { await targ(); __hnd.party({ k: 'sold', it: null, was: S.shelf[0], nick: 'Kasia', m: 1425, cash: 0, price: 1500 }); }]
+    ]],
+    ['Pierwsze dni gracza', [
+      ['start-gracza', 'Pierwszy dzień', 'Kroki z nagrodami i kłódki na zakładkach.', () => nowy()],
+      ['start-klodka', 'Zamknięta zakładka', 'Co widzi nowy gracz, gdy stuknie Rozwój.', () => { nowy(); act('kroNo', 'up'); }],
+      ...[['polki', 'półki'], ['up', 'rozwój'], ['lap', 'laptop'], ['ekipa', 'ekipa i Zadyma'], ['dom', 'wystrój i ulica']].map(q => ['start-' + q[0], 'Odblokowanie: ' + q[1], 'Kłódka spada i pokazuje się nowość.', () => { nowy(); setTimeout(() => __kro.show(q[0]), 400); }]),
+      ['start-koniec', 'Wszystkie kroki zrobione', 'Puchar i premia 500 zł.', () => { nowy(); setTimeout(() => __kro.show('kon'), 400); }]
     ]],
     ['Ulica i znajomi', [
       ['ulica', 'Ulica lombardów', 'Śnieg, auta, medale. Gracze są tu zmyśleni.', () => street()],
