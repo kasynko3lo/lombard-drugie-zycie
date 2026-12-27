@@ -181,6 +181,7 @@
       ['kartka-doba', 'Czat: doba ciszy', 'Trzecia i każda następna kara.', async () => { await crew(); ui.tab = 'ekipa'; __czat.C.until = Date.now() + 864e5; __czat.open('d1'); }],
       ['zglos-gracza', 'Zgłoś gracza', 'Wybór powodu i wysłanie zgłoszenia.', async () => { await crew(); ui.tab = 'ekipa'; act('czRep', 't-1'); }],
       ['zapis-cofniety', 'Cofnięty zapis', 'To widzi gracz, któremu admin przywrócił zapis.', () => { __czat.open('ok', { day: S.day }); }],
+      ['przerwa', 'Przerwa techniczna', 'Ekran dla graczy, gdy zamkniesz grę. Przycisk pokazuje powrót.', () => { __mnt('Poprawiamy grę. Wróć za chwilę.'); }],
       ['nick-usuniety', 'Usunięty nick', 'To widzi gracz, któremu Guard skasował nick.', async () => { await online(); __nkw.demo(); }],
       ['film-logowanie', 'Karta: logowanie', 'Złota karta gracza, skaner i deszcz monet, jak przy VIP-ie.', () => { __wjPlay('sejf'); }],
       ['film-zle-haslo', 'Karta: złe hasło', 'Karta dostaje pieczątkę „Odmowa”.', () => { __film.start('sejf'); __film.end('bad'); }],
