@@ -44,7 +44,7 @@
   const G = [
     ['Warsztat (minigry)', [
       ['naprawa-phones', 'Naprawa: smartfon', 'Wymiana szybki.', () => { napraw('phones'); }],
-      ['naprawa-consoles', 'Naprawa: konsola', 'Test pada.', () => { napraw('consoles'); }],
+      ['naprawa-consoles', 'Naprawa: konsola', 'Test pada. Nowy wygląd: przyciski nie nachodzą na siebie, pasek postępu między nimi.', () => { napraw('consoles'); }],
       ['naprawa-laptops', 'Naprawa: laptop', 'Podłączanie taśm.', () => { napraw('laptops'); }],
       ['naprawa-cameras', 'Naprawa: aparat', 'Ostrość.', () => { napraw('cameras'); }],
       ['naprawa-hifi', 'Naprawa: sprzęt grający', 'Korektor.', () => { napraw('hifi'); }],
