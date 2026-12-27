@@ -135,6 +135,7 @@
       ['awatar-gif', 'Avatar jako GIF', 'Zakładka zdjęć z VIP-em. Wybierz GIF z telefonu.', async () => { await online(); act('awOpen'); setTimeout(() => act('awTab', 'p'), 700); }, 'vip=1'],
       ['awatar-ranking', 'Avatary w rankingu', 'Twarze graczy przy nickach.', async () => { await online(); ui.upTab = 'postepy'; act('tab', 'up'); act('rkTab', 'week'); setTimeout(() => { const e = document.querySelector('.rankbox'); if (e) e.scrollIntoView({ block: 'center' }); }, 900); }],
       ['ekipa-okno', 'Ekipa: klienci za oknem', 'Klienci podchodzą, wybierasz jednego i wpuszczasz.', queue],
+      ['ekipa-zadyma', 'Ekipa: przejście do Zadymy i powrót', 'Wspólnik gra w Zadymę. Stuknij „Dołącz”, a potem „Wracam do lombardu”.', async () => { await queue(); NET.pres['t-1'][0].status = 'gra w Zadymę'; render(); }],
       ['ekipa-zabrany', 'Ekipa: ktoś bierze klienta', 'Pieczątka z avatarem i klient wchodzi do kogoś z ekipy.', async () => { await queue(); await wait(1600); const d = S.door.shift(); S.doorTook = { [d.id]: { by: 't-1', t: Date.now(), n: d.c.name, k: 'sell', sd: d.c.seed, ty: d.c.type } }; render(); }],
       ['ekipa-dzien', 'Ekipa: nowy dzień', 'Poranek i karta wydarzenia u każdego z ekipy.', async () => { await queue(); await wait(900); S.day++; S.event = { ic: 'sparkle', t: 'Festyn na osiedlu', d: 'Ludzie mają gotówkę i dobry humor. Dziś przyjdzie więcej osób.' }; doorShiftSync(); }],
       ['ekipa-wlamanie', 'Ekipa: włamanie u wspólnika', 'Karta z rysunkiem i avatarem osoby, która zgłasza.', news('burg', 12400)],
