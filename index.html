@@ -86,7 +86,7 @@
 })();
 </script>
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="551264f37a">
+<meta name="build" content="65da5254ce">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6403,7 +6403,7 @@ function dropCoopCopy(id) { try { localStorage.removeItem('lombard-v2-coop-' + i
 function netExit(silent) {
   if (NET.ch) { try { NET.sb.removeChannel(NET.ch); } catch (e) { } NET.ch = null; }
   if (NET.on) { try { localStorage.setItem('lombard-v2-coop-' + NET.shop.id, JSON.stringify(S)); } catch (e) { } }
-  NET.on = false; NET.shop = null; NET.pending = []; writeMode(null); ui.coopWait = 0;
+  if (NET.on) { netKeep(); if (NET.pending.length) netLast(NET.shop.id, NET.pending.slice()); } NET.on = false; NET.shop = null; NET.pending = []; NET.busy = false; NET.lk++; writeMode(null); ui.coopWait = 0;
   S = load() || fresh(); if (!S.market || !Object.keys(S.market).length) rollMarket(); if (!S.goal) newGoal();
   if (S.cust && S.cust.done) S.cust = null;
   ui.summary = S.summ || null; ui.phase = S.summ ? 'closed' : S.cust ? 'talk' : 'open';
@@ -6477,7 +6477,8 @@ function applyOp(st0, op) {
   (op.qadd || []).forEach(e => { if (!st.door.some(x => x.id === e.id) && st.door.length < 6) st.door.push(clone(e)); });
   for (const k in op.up) if ((st.up[k] || 0) !== op.up[k][0]) return null;
   const buying = op.add.length || Object.keys(op.up).length;
-  if (buying && (op.num.money || 0) < 0 && st.money + op.num.money < 0) return null;
+  if ((buying || (op.padd || []).length || (op.badd || []).length) && (op.num.money || 0) < 0 && st.money + op.num.money < 0) return null;
+  if ((op.num.money || 0) > 0 && (op.prm || []).some(u => !(st.pawns || []).some(p => p.item.uid === u))) return null; // ten sam zastaw wykupiony dwa razy
   if (op.day) { st.dvis = 0; st.tday = {}; }
   if (op.hb) { st.hb = Object.assign({}, st.hb || {}); for (const k in op.hb) st.hb[k] = Math.max(st.hb[k] || 0, op.hb[k]); }
   if (op.xadd || op.xans) {
@@ -6528,41 +6529,72 @@ function netSave() {
   const dl = S.dayLog || {}, prev = NET.snapDL || {}; const pdl = {};
   Object.keys(dl).forEach(k => { const d = (dl[k] || 0) - (prev[k] || 0); if (d && typeof d === 'number') pdl[k] = d; });
   NET.snap = cur; NET.snapDL = clone(dl);
-  if (op) { op.pdl = pdl; NET.pending.push(op); netFlushSoon(); }
+  if (op) { op.pdl = pdl; op.c = NET.cid; op.n = ++NET.sn; NET.pending.push(op); netKeep(); netFlushSoon(); }
 }
 let flushT = 0;
 function netFlushSoon(ms = 250) { clearTimeout(flushT); flushT = setTimeout(netFlush, ms); }
+/* Każda akcja ma numer (NET.cid + n). Serwer pamięta ostatni numer każdego gracza, więc ponowiona po zerwaniu sieci akcja nie policzy się drugi raz */
+NET.cid = Math.random().toString(36).slice(2, 10); NET.sn = 0; NET.lk = 0;
+const PEND_KEY = 'lombard-v2-oczek-';
+function netStillIn(id) { return !!(NET.on && NET.shop && NET.shop.id === id); }
+function netKeep() { if (!NET.on || !NET.shop || !NET.user) return; const k = PEND_KEY + NET.shop.id; try { if (NET.pending.length) localStorage.setItem(k, JSON.stringify({ u: NET.user.id, t: Date.now(), ops: NET.pending })); else localStorage.removeItem(k); } catch (e) { } }
+function netKept(id) { try { const d = JSON.parse(localStorage.getItem(PEND_KEY + id)); return d && NET.user && d.u === NET.user.id && Date.now() - d.t < 216e5 && Array.isArray(d.ops) ? d.ops : []; } catch (e) { return []; } }
+function netWait(p, ms = 15000) { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error('Failed: timeout')), ms); })]).finally(() => clearTimeout(t)); }
+function netKicked(shopId) { if (!netStillIn(shopId)) return; toast('Nie należysz już do tego lombardu', 'bad'); NET.pending = []; netKeep(); netExit(); dropCoopCopy(shopId); netLoadShops().then(() => render()); render(); }
 async function netFlush() {
   if (!NET.on || NET.busy || !NET.pending.length) return;
-  NET.busy = true; setNetStatus('sync');
-  const shopId = NET.shop.id;
-  for (let attempt = 0; attempt < 6 && NET.on && NET.shop && NET.shop.id === shopId; attempt++) {
+  const shopId = NET.shop.id, lk = ++NET.lk, mine = () => NET.lk === lk && netStillIn(shopId); NET.busy = true; setNetStatus('sync');
+  for (let attempt = 0; attempt < 8 && mine(); attempt++) {
     const ops = NET.pending.slice(); let st = NET.base; const failed = [];
     ops.forEach(op => { const r = applyOp(st, op); if (r) st = r; else failed.push(op); });
     try {
-      const v = await rpc('save_shop', { p_shop: shopId, p_state: st, p_version: NET.ver });
+      const v = await netWait(rpc('save_shop', { p_shop: shopId, p_state: st, p_version: NET.ver }));
+      if (!mine()) return;
       if (v != null) {
-        NET.base = st; NET.ver = v; NET.pending = NET.pending.filter(o => !ops.includes(o));
-        if (failed.length) { failed.forEach(op => { Object.keys(op.pdl || {}).forEach(k => { S.dayLog[k] = (S.dayLog[k] || 0) - op.pdl[k]; }); }); NET.snapDL = clone(S.dayLog); if (!(typeof coopDoorFailed === 'function' && coopDoorFailed(failed))) toast('Ktoś z ekipy był szybszy – część Twojej akcji cofnięto', 'bad'); netRebase(); }
+        NET.base = st; NET.ver = v; NET.pending = NET.pending.filter(o => !ops.includes(o)); netKeep();
+        if (failed.length) {
+          failed.forEach(op => { Object.keys(op.pdl || {}).forEach(k => { S.dayLog[k] = (S.dayLog[k] || 0) - op.pdl[k]; }); }); NET.snapDL = clone(S.dayLog);
+          if (!(typeof coopDoorFailed === 'function' && coopDoorFailed(failed))) toast(failed.some(o => o.day) ? 'Ktoś z ekipy otworzył już ten dzień' : 'Ktoś z ekipy był szybszy – część Twojej akcji cofnięto', failed.some(o => o.day) ? 'gold' : 'bad'); netRebase();
+        }
         setNetStatus('ok'); NET.busy = false;
         if (typeof bcSend === 'function') bcSend('ping');
         if (NET.pending.length) netFlushSoon(50);
         else if (NET.needPull) { NET.needPull = false; netPull().catch(() => { }); }
         return;
       }
-      await netPull(); // konflikt: ktoś zapisał wcześniej
+      await netPull(true); // konflikt: ktoś zapisał wcześniej
+      if (attempt > 1) await new Promise(r => setTimeout(r, Math.random() * 120 * attempt));
     } catch (e) {
-      if (/not_member/.test(e.message || '')) { NET.busy = false; toast('Nie należysz już do tego lombardu', 'bad'); netExit(); dropCoopCopy(shopId); await netLoadShops(); render(); return; }
-      setNetStatus('off'); NET.busy = false; netFlushSoon(4000); return;
+      if (!mine()) return; NET.busy = false;
+      if (/not_member/.test(e && e.message || '')) { netKicked(shopId); return; }
+      setNetStatus('off'); netFlushSoon(4000); return;
     }
   }
-  NET.busy = false; netFlushSoon(1000);
+  if (NET.lk === lk) { NET.busy = false; netFlushSoon(1000); }
 }
-async function netPull() {
-  const sh = await rpc('get_shop', { p_shop: NET.shop.id });
-  if (sh.version > NET.ver || NET.ver == null) { NET.base = sh.state; NET.ver = sh.version; netRebase(); }
+/* najpierw sam numer wersji (kilka bajtów), a cały lombard dopiero, gdy coś się zmieniło */
+async function netPull(full) {
+  if (!NET.on || !NET.shop) return; const id = NET.shop.id;
+  if (!full && NET.verOk !== false && NET.ver != null && NET.sb && NET.sb.from) {
+    let r = null; try { r = await netWait(NET.sb.from('shops').select('version').eq('id', id).maybeSingle(), 10000); } catch (e) { if (netStillIn(id)) throw e; return; }
+    if (!netStillIn(id)) return;
+    if (r && !r.error && r.data && r.data.version != null) { if (NET.status === 'off' && !NET.pending.length) setNetStatus('ok'); NET.verBad = 0; if (r.data.version <= NET.ver) return; } else NET.verTry = 1;
+  }
+  let sh; try { sh = await netWait(rpc('get_shop', { p_shop: id })); } catch (e) { if (/not_member/.test(e && e.message || '') && !full) { netKicked(id); return; } throw e; }
+  if (!netStillIn(id) || !sh) return; // wyjście w trakcie pobierania nie może nadpisać gry solo
+  if (NET.verTry) { NET.verTry = 0; if ((NET.verBad = (NET.verBad || 0) + 1) > 2) { NET.verBad = 0; NET.verOk = false; setTimeout(() => { NET.verOk = null; }, 6e5); } }
+  if (NET.status === 'off' && !NET.pending.length) setNetStatus('ok');
+  if (sh.version > NET.ver || NET.ver == null) { if (NET.snap && !S.challenge) netSave(); NET.base = sh.state; NET.ver = sh.version; netRebase(); }
+}
+/* wyjście: ostatnie akcje dopisują się w tle, już bez udziału gry */
+async function netLast(id, ops) {
+  for (let i = 0; i < 6 && ops.length; i++) {
+    try { const sh = await netWait(rpc('get_shop', { p_shop: id })); let st = sh.state; ops.forEach(op => { const r = applyOp(st, op); if (r) st = r; }); const v = await netWait(rpc('save_shop', { p_shop: id, p_state: st, p_version: sh.version })); if (v != null) { const a = netKept(id); if (!a.length || a.every(o => ops.some(q => q.c === o.c && q.n === o.n))) localStorage.removeItem(PEND_KEY + id); return; } }
+    catch (e) { if (/not_member/.test(e && e.message || '')) { localStorage.removeItem(PEND_KEY + id); return; } await new Promise(r => setTimeout(r, 1500)); }
+  }
 }
 function netRebase() {
+  if (!NET.shop || !netStillIn(NET.shop.id)) return;
   let v = NET.base; NET.pending.forEach(op => { const r = applyOp(v, op); if (r) v = r; });
   const lv0 = S.level;
   SHARED.forEach(k => { S[k] = clone(v[k]); }); FIN.base();
@@ -6779,7 +6811,7 @@ document.addEventListener('dblclick', e => e.preventDefault(), { passive: false 
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
 // po każdej zmianie w tym pliku nowy numer tu i w <meta name="build">, inaczej gra u graczy się nie zaktualizuje
-const BUILD = '551264f37a';
+const BUILD = '65da5254ce';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -7844,7 +7876,7 @@ function voteTick() {
     const alive = typeof onlineAll === 'function' ? onlineAll() : Object.keys(on); const exec = alive.includes(v.by) ? v.by === me : v.voters.filter(u => alive.includes(u)).sort()[0] === me;
     if (!exec) return;
     let res = null;
-    if (v.no.length) res = 'no'; else if (v.voters.every(u => v.yes.includes(u))) res = 'yes'; else if (Date.now() - v.at > VOTE_T) res = 'timeout';
+    if (v.no.length) res = 'no'; else if (v.voters.every(u => v.yes.includes(u) || !alive.includes(u))) res = 'yes'; else if (Date.now() - v.at > VOTE_T) res = 'timeout';
     if (!res) return;
     VOTE.busy[v.id] = 1; v.done = true; v.res = res;
     if (res === 'yes') { voteRun(v); toast('✅ Ekipa się zgodziła: ' + voteLabel(v), 'good'); }
@@ -7891,9 +7923,10 @@ ${mine ? `<small>Czekamy na: ${wait.map(u => esc(nick(u))).join(', ') || '–'}<
 })();
 
 /* ---------- Ekipa: więcej wspólnej zabawy ---------- */
-const TF = { ch: null, myAsk: null, hide: {}, seenAns: {} };
+const TF = { hb: {}, ch: null, myAsk: null, hide: {}, seenAns: {} };
 function teamBcBind(ch) {
-  TF.ch = ch;
+  TF.ch = ch; TF.hb = {};
+  ch.on('broadcast', { event: 'hb' }, m => { const u = m && m.payload && m.payload.u; if (u) TF.hb[u] = Date.now(); });
   ch.on('broadcast', { event: 'ping' }, () => { if (NET.on && !NET.busy) netPull().catch(() => { }); else NET.needPull = true; });
 }
 function bcSend(event, payload) { try { if (TF.ch && TF.ch.send) TF.ch.send({ type: 'broadcast', event, payload: payload || {} }); } catch (e) { } }
@@ -7902,19 +7935,19 @@ const ANS = { buy: '👍 Bierz!', no: '👎 Nie bierz', low: '💸 Zbij cenę', 
 /* kto jest w grze: obecność z kanału + sygnał życia zapisany we wspólnym stanie */
 function onlineAll() {
   const ids = new Set(Object.keys(online())), hb = S.hb || {}, now = Date.now();
-  Object.keys(hb).forEach(k => { if (now - hb[k] < 70000) ids.add(k); });
+  Object.keys(hb).forEach(k => { if (now - hb[k] < 70000) ids.add(k); }); Object.keys(TF.hb).forEach(k => { if (now - TF.hb[k] < 45000) ids.add(k); });
   if (NET.user) ids.add(NET.user.id);
   return [...ids];
 }
 function nickOf(u) { const p = online()[u], m = (NET.members || []).find(x => x.user_id === u); return u === NET.user.id ? 'Ty' : (p && p.nick) || (m && m.nick) || 'gracz'; }
-function teamBeat() { if (!coopOn()) return; S.hb = Object.assign({}, S.hb || {}, { [NET.user.id]: Date.now() }); save(); }
-setInterval(teamBeat, 20000); setTimeout(teamBeat, 3000);
+function teamBeat() { if (!coopOn()) return; const live = TF.ch && TF.ch === NET.ch && TF.ch.state === 'joined'; if (live) { bcSend('hb', { u: NET.user.id }); if (Date.now() - ((S.hb || {})[NET.user.id] || 0) < 3e5) return; } S.hb = Object.assign({}, S.hb || {}, { [NET.user.id]: Date.now() }); save(); }
+setInterval(teamBeat, 15000); setTimeout(teamBeat, 3000);
 function tfxAdd(x) { S.tfx = (S.tfx || []).filter(y => Date.now() - y.at < 120000).concat([x]); save(); netFlushSoon(30); teamPing(); }
 function tfxSet(id, v) { const x = (S.tfx || []).find(y => y.id === id); if (!x) return; x.ans = Object.assign({}, x.ans || {}, { [NET.user.id]: v }); save(); netFlushSoon(30); teamPing(); }
 
 /* 1) Zapytaj ekipę o radę */
 function teamAskBtnHTML(c) {
-  if (!coopOn() || !c || ui.phase !== 'talk' || onlineAll().length < 2) return '';
+  if (!coopOn() || !c || !c.item || !/^(sell|buy)$/.test(c.kind) || ui.phase !== 'talk' || onlineAll().length < 2) return '';
   const x = TF.myAsk && TF.myAsk.cid === c.seed && (S.tfx || []).find(y => y.id === TF.myAsk.id);
   if (TF.myAsk && TF.myAsk.cid === c.seed) {
     const ans = Object.entries((x && x.ans) || {});
@@ -7923,7 +7956,7 @@ function teamAskBtnHTML(c) {
   return `<div class="tadv"><button class="btn ghost wide" data-a="teamAsk">🗣️ Zapytaj ekipę o radę</button></div>`;
 }
 ACT.teamAsk = () => {
-  const c = S.cust; if (!c || !coopOn()) return;
+  const c = S.cust; if (!c || !c.item || !coopOn()) return;
   const sell = c.kind === 'sell', id = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   TF.myAsk = { id, cid: c.seed };
   tfxAdd({ id, type: 'ask', by: NET.user.id, nick: NET.nick, at: Date.now(), kind: sell ? (c.pawn ? 'pawn' : 'sell') : 'buy', item: clone(c.item), price: c.cur, est: sell ? priceGuess(c) : c.item.paid, ans: {} });
@@ -7965,7 +7998,7 @@ function teamGoalHTML() {
 }
 function teamGoalCheck() {
   if (!coopOn() || (S.tgDone || 0) >= S.day || teamProfit() < teamGoal()) return;
-  S.tgDone = S.day; gainXP(300); S.rep = clamp(S.rep + 3, 0, 100);
+  save(); S.tgDone = S.day; gainXP(300); S.rep = clamp(S.rep + 3, 0, 100);
   netLog('info', '🎉 Ekipa osiągnęła cel dnia!'); toast('🎉 Cel ekipy osiągnięty! +300 XP dla lombardu', 'gold'); sfx('level'); save();
 }
 setInterval(() => { if (coopOn() && (S.tgDone || 0) >= S.day && TF.goalSeen !== S.day) { TF.goalSeen = S.day; } }, 3000);
@@ -7979,7 +8012,7 @@ function mvpHTML() {
 
 /* 5) Przekaż klienta ekipie */
 function handBtnHTML(c) {
-  if (!coopOn() || !c || ui.phase !== 'talk' || c.kind === 'redeem' || c.kind === 'quest' || c.kind === 'cctv' || c.done) return '';
+  if (!coopOn() || !c || ui.phase !== 'talk' || c.kind === 'redeem' || c.kind === 'quest' || c.kind === 'cctv' || c.kind === 'insp' || c.kind === 'thug' || c.done) return '';
   return `<button class="btn ghost wide hand" data-a="teamHand">🤝 Przekaż klienta ekipie</button>`;
 }
 ACT.teamHand = () => {
@@ -17351,7 +17384,7 @@ ${v.by ? `<p class="tx">Do gry zaprosił Cię <b>${esc(v.by.nick)}</b>.${v.by.pa
   const sync = r => { for (const k in X.list) X.list[k].forEach(q => { if (q.id === r.id) { q.likes = r.likes; q.liked = r.liked; } }); };
 
   /* ---------- zaproszenia ---------- */
-  const link = () => (location.protocol.startsWith('http') && !/claude/.test(location.host) ? location.origin + location.pathname : 'https://kasynko3lo.github.io/lombard-drugie-zycie/') + '?ref=' + X.inv.code;
+  const link = () => (location.protocol.startsWith('http') && !/claude/.test(location.host) ? location.origin + location.pathname : 'https://lombix.pl/') + '?ref=' + X.inv.code;
   async function loadInv() { X.err = ''; X.nolog = false; try { await net(); if (!NET.user) { X.nolog = true; if (X.v === 'inv') render(); return; } const v = await rpc('ref_me'); X.inv = { code: String(v.code), prize: N(v.prize), need: N(v.need), left: N(v.left), by: v.by, list: (v.list || []).map(f => ({ nick: String(f.nick), lv: Math.min(3, N(f.lv)), paid: !!f.paid })) }; } catch (e) { X.err = why(e); } if (X.v === 'inv' || X.v === 'fot') render(); }
   async function useRef(c, quiet) {
     try { const r = await rpc('ref_use', { p_code: c }); LSS('lombix-ref', null); LSS('lombix-ref3', '1'); toast('Bilet od gracza ' + r.nick + ' przyjęty. Dobij do 3. poziomu po nagrodę!', 'gold'); sfx('level'); return true; }
@@ -17422,7 +17455,7 @@ ${v.by ? `<p class="tx">Do gry zaprosił Cię <b>${esc(v.by.nick)}</b>.${v.by.pa
     g.restore();
   }
   // wspólne klocki obrazka: ściana, odbitka, podpis, lada (współrzędne 1080 × 1920)
-  const W9 = 1080, H9 = 1920, HD = "'Barlow Condensed','Arial Narrow',Arial,sans-serif", BD = 'Inter,Arial,sans-serif', LINK = 'kasynko3lo.github.io/lombard-drugie-zycie';
+  const W9 = 1080, H9 = 1920, HD = "'Barlow Condensed','Arial Narrow',Arial,sans-serif", BD = 'Inter,Arial,sans-serif', LINK = 'lombix.pl';
   async function prep() {
     if (X.im) return X.im; const me = myCard(), L = DECO.look(me);
     try { await Promise.all(['700 80px "Barlow Condensed"', '800 80px "Barlow Condensed"', '500 30px Inter', '600 30px Inter', '700 30px Inter'].map(f => document.fonts.load(f, 'ŁÓDŹ Ab'))); } catch (e) { }
@@ -20188,6 +20221,34 @@ body.kr-lap .lapbtn, body.kr-lap [data-a="lapOpen"], body.kr-dom .vipb, body.kr-
 })();
 </script>
 <style>.summ .rows .ekmy { opacity: .85; }</style>
+<style>
+.ekoff { position: fixed; z-index: 1400; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 9px; box-sizing: border-box; width: max-content; max-width: min(92vw, 430px); padding: 10px 16px; border-radius: 99px; background: #3a1a16; box-shadow: inset 0 0 0 1.5px #ff8a76, 0 8px 22px rgba(0, 0, 0, .5); color: #ffe2dc; font: 650 14px/1.3 var(--bd, system-ui); transform: translateX(-50%); pointer-events: none; animation: ekoffI .3s ease-out; } .ekoff i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #ff8a76; animation: ekoffP 1.1s ease-in-out infinite alternate; } @keyframes ekoffP { to { opacity: .3; } } @keyframes ekoffI { from { opacity: 0; } } @media (min-width: 900px) { .ekoff { bottom: 22px; } } @media (prefers-reduced-motion: reduce) { .ekoff, .ekoff i { animation: none; } }
+</style>
+<script>
+/* ===== Ekipa: akcja liczy się dokładnie raz, a zerwana sieć niczego nie gubi ===== */
+(function () {
+  const _ap = applyOp; applyOp = function (st, op) {
+    if (!op || !op.c) return _ap.apply(this, arguments);
+    const q = st.sq && st.sq[op.c]; if (q && op.n <= q[0]) return op.rj ? null : st;
+    const o = _ap.apply(this, arguments); op.rj = o ? 0 : 1; if (!o) return null;
+    const m = Object.assign({}, o.sq), k = Object.keys(m); m[op.c] = [op.n, Date.now()]; if (k.length > 30) k.filter(x => x !== op.c).sort((a, b) => m[a][1] - m[b][1]).slice(0, k.length - 30).forEach(x => delete m[x]); o.sq = m; return o;
+  };
+  /* wejście: jedno naraz, a niedokończone akcje z poprzedniego razu wracają */
+  let going = null; const _e = netEnter; netEnter = function (id) {
+    if (going) return going; const A = arguments, T = this;
+    going = (async () => { const was = NET.on && NET.shop && NET.shop.id === id, kept = was ? [] : netKept(id), r = await _e.apply(T, A); if (!was && kept.length && netStillIn(id)) { const n = kept.filter(o => !((NET.base.sq || {})[o.c] && NET.base.sq[o.c][0] >= o.n)); if (n.length) { NET.pending = n.concat(NET.pending); netKeep(); netRebase(); netFlushSoon(20); } else netKeep(); } return r; })().finally(() => { going = null; });
+    return going;
+  };
+  /* pasek, gdy połączenie padło na dłużej */
+  let off = 0, was = false, el = null; setInterval(() => {
+    const on = NET.on && NET.shop, st = navigator.onLine === false ? 'off' : NET.status; if (!on || st === 'ok') off = 0; else if (st === 'off') off = off || Date.now(); const bad = !!off;
+    const show = bad && Date.now() - off > 5000, n = NET.pending ? NET.pending.length : 0;
+    if (show) { if (!el) { el = document.createElement('div'); el.className = 'ekoff'; el.setAttribute('role', 'status'); document.body.append(el); } const h = '<i></i><span>' + (n ? 'Brak internetu. Zapiszę wszystko, gdy wróci.' : 'Brak połączenia z ekipą. Łączę ponownie…') + '</span>'; if (el._h !== h) { el._h = h; el.innerHTML = h; } was = true; }
+    else if (el) { el.remove(); el = null; if (was && NET.on && !bad) toast('Połączenie wróciło, wszystko zapisane', 'good'); was = false; }
+  }, 1000);
+  addEventListener('online', () => { if (NET.on) { if (NET.pending.length) netFlushSoon(100); else netPull().catch(() => { }); } }); addEventListener('pagehide', () => { try { if (NET.on) netKeep(); } catch (e) { } });
+})();
+</script>
 <style>
 /* ===== Warsztat: osobna minigra dla każdej kategorii, pełny ekran ===== */
 .ov.wgo { display: block; padding: 0; overflow: hidden; background: #17110c; backdrop-filter: none; -webkit-backdrop-filter: none; animation: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
