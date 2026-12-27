@@ -12,6 +12,8 @@ create table if not exists public.avatars (
 alter table public.avatars add column if not exists gif text;    -- ruszający się avatar VIP-a, zatwierdzony
 alter table public.avatars add column if not exists pgif text;   -- GIF czekający na sprawdzenie
 alter table public.avatars add column if not exists ver int not null default 0;
+alter table public.avatars add column if not exists fr text not null default '';    -- ramka VIP-a
+alter table public.avatars add column if not exists nc text not null default '';    -- kolor nicku VIP-a
 drop function if exists public.av_set(text, text);
 
 create or replace function public.av_vip(p_user uuid) returns boolean language plpgsql stable security definer set search_path = public, pg_temp as
@@ -53,7 +55,17 @@ $$ begin
   return jsonb_build_object(
     'u', (select coalesce(jsonb_object_agg(a.user_id, case when a.v = 'p' then coalesce(a.img, '') else a.v end), '{}') from avatars a join profiles p on p.id = a.user_id where a.user_id = any(p_ids) and p.banned is not true),
     'n', (select coalesce(jsonb_object_agg(q.nick, q.v), '{}') from (select distinct on (p.nick) p.nick, case when a.v = 'p' then coalesce(a.img, '') else a.v end v from avatars a join profiles p on p.id = a.user_id where p.nick = any(p_nicks) and p.banned is not true order by p.nick, p.last_seen desc nulls last) q),
-    'g', (select coalesce(jsonb_object_agg(a.user_id, a.ver), '{}') from avatars a join profiles p on p.id = a.user_id where a.user_id = any(p_ids) and p.banned is not true and a.v = 'p' and a.gif is not null and av_vip(a.user_id)));
+    'g', (select coalesce(jsonb_object_agg(a.user_id, a.ver), '{}') from avatars a join profiles p on p.id = a.user_id where a.user_id = any(p_ids) and p.banned is not true and a.v = 'p' and a.gif is not null and av_vip(a.user_id)),
+    's', (select coalesce(jsonb_object_agg(a.user_id, a.fr || '|' || a.nc), '{}') from avatars a join profiles p on p.id = a.user_id where a.user_id = any(p_ids) and p.banned is not true and a.fr || a.nc <> '' and av_vip(a.user_id)),
+    'sn', (select coalesce(jsonb_object_agg(q.nick, q.s), '{}') from (select distinct on (p.nick) p.nick, a.fr || '|' || a.nc s from avatars a join profiles p on p.id = a.user_id where p.nick = any(p_nicks) and p.banned is not true and a.fr || a.nc <> '' and av_vip(a.user_id) order by p.nick, p.last_seen desc nulls last) q));
+end $$;
+
+create or replace function public.av_style(p_fr text, p_nc text) returns void language plpgsql security definer set search_path = public, pg_temp as
+$$ declare u uuid := auth.uid(); begin
+  if u is null then raise exception 'not_authenticated'; end if;
+  if not av_vip(u) then raise exception 'av_vip'; end if;
+  if coalesce(p_fr, '') !~ '^(|gold|neon|fire|ice|emer|ruby|dia|rain)$' or coalesce(p_nc, '') !~ '^(|gold|pink|sky|fire|mint|viol|rain)$' then raise exception 'av_bad'; end if;
+  insert into avatars(user_id, fr, nc) values (u, coalesce(p_fr, ''), coalesce(p_nc, '')) on conflict (user_id) do update set fr = excluded.fr, nc = excluded.nc;
 end $$;
 
 -- sam GIF, pobierany osobno i tylko tam, gdzie się rusza; po końcu VIP-a zostaje zwykłe zdjęcie
@@ -80,7 +92,7 @@ $$ begin perform adm_check();
 create or replace function public.admin_avatar_gif(p_user uuid) returns text language plpgsql stable security definer set search_path = public, pg_temp as
 $$ begin perform adm_check(); return (select pgif from avatars where user_id = p_user); end $$;
 
-revoke all on function public.av_vip(uuid), public.av_gif(uuid), public.admin_avatar_gif(uuid), public.av_me(), public.av_set(text, text, text), public.av_many(uuid[], text[]), public.admin_avatars(), public.admin_avatar_set(uuid, text) from public, anon, authenticated;
-grant execute on function public.av_gif(uuid), public.admin_avatar_gif(uuid), public.av_me(), public.av_set(text, text, text), public.av_many(uuid[], text[]), public.admin_avatars(), public.admin_avatar_set(uuid, text) to authenticated;
+revoke all on function public.av_vip(uuid), public.av_gif(uuid), public.av_style(text, text), public.admin_avatar_gif(uuid), public.av_me(), public.av_set(text, text, text), public.av_many(uuid[], text[]), public.admin_avatars(), public.admin_avatar_set(uuid, text) from public, anon, authenticated;
+grant execute on function public.av_gif(uuid), public.av_style(text, text), public.admin_avatar_gif(uuid), public.av_me(), public.av_set(text, text, text), public.av_many(uuid[], text[]), public.admin_avatars(), public.admin_avatar_set(uuid, text) to authenticated;
 notify pgrst, 'reload schema';
 select 'Gotowe! Avatary włączone.' as wynik;
