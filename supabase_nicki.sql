@@ -9,44 +9,49 @@ alter table public.guard_words enable row level security; alter table public.gua
 revoke all on public.guard_words, public.guard_nicks from anon, authenticated;
 delete from public.guard_words where not own and kind <> 'cfg';
 insert into public.guard_words(w, kind) values
-  ('admin','bad'), ('administrator','bad'), ('adolfh','bad'), ('alkaida','bad'), ('amfetam','bad'), ('anus','bad'), ('asfaltow','bad'), ('ashole','bad'), ('aushwitz','bad'), ('bith','bad'),
-  ('blowjob','bad'), ('bobs','bad'), ('burdel','bad'), ('ceolombix','bad'), ('cfel','bad'), ('ciapat','bad'), ('ciota','bad'), ('ciote','bad'), ('cioty','bad'), ('cipa','bad'),
-  ('cipe','bad'), ('cipeczk','bad'), ('cipk','bad'), ('cipsko','bad'), ('cipy','bad'), ('cock','bad'), ('cpun','bad'), ('cumshot','bad'), ('cumslut','bad'), ('cunt','bad'),
-  ('cwel','bad'), ('cycat','bad'), ('cycki','bad'), ('cyckow','bad'), ('cycuh','bad'), ('czarnuh','bad'), ('dick','bad'), ('dik','bad'), ('dildo','bad'), ('dupa','bad'),
-  ('dupcz','bad'), ('dupek','bad'), ('dupsk','bad'), ('dupy','bad'), ('dzifk','bad'), ('dziwk','bad'), ('erotic','bad'), ('erotyk','bad'), ('fagot','bad'), ('fck','bad'),
-  ('fijut','bad'), ('fiut','bad'), ('fuck','bad'), ('fuk','bad'), ('gazowac','bad'), ('gazujz','bad'), ('gestapo','bad'), ('gobels','bad'), ('goebels','bad'), ('gowna','bad'),
-  ('gowni','bad'), ('gowno','bad'), ('gwalc','bad'), ('gwalci','bad'), ('gwalt','bad'), ('handjob','bad'), ('heil','bad'), ('hentai','bad'), ('heroina','bad'), ('heroinis','bad'),
-  ('himler','bad'), ('hitler','bad'), ('holocaust','bad'), ('holokaust','bad'), ('horny','bad'), ('huiow','bad'), ('huj','bad'), ('jeb','bad'), ('jerkof','bad'), ('kilyourself','bad'),
-  ('kokain','bad'), ('korwa','bad'), ('korwica','bad'), ('krw','bad'), ('kurew','bad'), ('kurw','bad'), ('kutac','bad'), ('kutaf','bad'), ('kutas','bad'), ('lahociag','bad'),
-  ('lahonar','bad'), ('lehtaczk','bad'), ('lombixoficial','bad'), ('lombixpomoc','bad'), ('lombixteam','bad'), ('marihuan','bad'), ('masturb','bad'), ('mefedron','bad'), ('milf','bad'), ('moderacj','bad'),
-  ('moderator','bad'), ('motherf','bad'), ('murzyn','bad'), ('napalon','bad'), ('naplet','bad'), ('narkoman','bad'), ('nazi','bad'), ('naziol','bad'), ('negro','bad'), ('nekrofil','bad'),
-  ('niga','bad'), ('niger','bad'), ('nigr','bad'), ('obciag','bad'), ('obciong','bad'), ('odbyt','bad'), ('odbytnic','bad'), ('onlyfans','bad'), ('orgasm','bad'), ('orgazm','bad'),
+  ('admin','bad'), ('administrator','bad'), ('adolfh','bad'), ('alkaida','bad'), ('amfetam','bad'), ('anus','bad'), ('asfaltow','bad'), ('ashole','bad'), ('aushwitz','bad'), ('banderow','bad'),
+  ('binladen','bad'), ('bith','bad'), ('blowjob','bad'), ('bobs','bad'), ('burdel','bad'), ('ceolombix','bad'), ('cfel','bad'), ('cfwel','bad'), ('ciapat','bad'), ('ciota','bad'),
+  ('ciote','bad'), ('cioty','bad'), ('cipa','bad'), ('cipe','bad'), ('cipeczk','bad'), ('cipk','bad'), ('cipolizk','bad'), ('cipsko','bad'), ('cipy','bad'), ('cock','bad'),
+  ('cpun','bad'), ('ctulej','bad'), ('cumshot','bad'), ('cumslut','bad'), ('cunt','bad'), ('cwel','bad'), ('cweluh','bad'), ('cwiel','bad'), ('cycat','bad'), ('cycki','bad'),
+  ('cyckow','bad'), ('cycuh','bad'), ('czarnuh','bad'), ('czfel','bad'), ('czwel','bad'), ('debil','bad'), ('dick','bad'), ('dik','bad'), ('dildo','bad'), ('downiarz','bad'),
+  ('dupa','bad'), ('dupcz','bad'), ('dupek','bad'), ('dupsk','bad'), ('dupy','bad'), ('dzifk','bad'), ('dziwk','bad'), ('erotic','bad'), ('erotyk','bad'), ('fagot','bad'),
+  ('fck','bad'), ('fijut','bad'), ('fiuci','bad'), ('fiut','bad'), ('frajer','bad'), ('fuck','bad'), ('fuk','bad'), ('gazowac','bad'), ('gazujz','bad'), ('gestapo','bad'),
+  ('gobels','bad'), ('goebels','bad'), ('gowna','bad'), ('gowni','bad'), ('gowno','bad'), ('gwalc','bad'), ('gwalci','bad'), ('gwalciciel','bad'), ('gwalt','bad'), ('handjob','bad'),
+  ('heil','bad'), ('hentai','bad'), ('heroina','bad'), ('heroinis','bad'), ('himler','bad'), ('hitler','bad'), ('holocaust','bad'), ('holokaust','bad'), ('horny','bad'), ('huiow','bad'),
+  ('huj','bad'), ('huy','bad'), ('imbecyl','bad'), ('jeb','bad'), ('jebn','bad'), ('jerkof','bad'), ('kilyourself','bad'), ('kokain','bad'), ('korwa','bad'), ('korwica','bad'),
+  ('kretyn','bad'), ('krw','bad'), ('kuhwa','bad'), ('kurew','bad'), ('kurewk','bad'), ('kurf','bad'), ('kurw','bad'), ('kutac','bad'), ('kutaf','bad'), ('kutang','bad'),
+  ('kutas','bad'), ('lafirynd','bad'), ('lahociag','bad'), ('lahonar','bad'), ('lampucer','bad'), ('lehtaczk','bad'), ('lesba','bad'), ('lezba','bad'), ('lodzik','bad'), ('lombixoficial','bad'),
+  ('lombixpomoc','bad'), ('lombixteam','bad'), ('marihuan','bad'), ('masturb','bad'), ('mefedron','bad'), ('milf','bad'), ('minecior','bad'), ('minetk','bad'), ('moderacj','bad'), ('moderator','bad'),
+  ('motherf','bad'), ('murzyn','bad'), ('napalon','bad'), ('naplet','bad'), ('narkoman','bad'), ('nazi','bad'), ('naziol','bad'), ('negro','bad'), ('nekrofil','bad'), ('niga','bad'),
+  ('niger','bad'), ('nigr','bad'), ('obciag','bad'), ('obciagara','bad'), ('obciong','bad'), ('odbyt','bad'), ('odbytnic','bad'), ('onlyfans','bad'), ('orgasm','bad'), ('orgazm','bad'),
   ('osral','bad'), ('pedal','bad'), ('pedof','bad'), ('pedofil','bad'), ('pedryl','bad'), ('pedzio','bad'), ('pejsat','bad'), ('penis','bad'), ('pierd','bad'), ('pierdz','bad'),
-  ('pizd','bad'), ('pojeb','bad'), ('porn','bad'), ('powiesie','bad'), ('prostytut','bad'), ('przeruha','bad'), ('pusy','bad'), ('rapist','bad'), ('retard','bad'), ('robieloda','bad'),
-  ('robilod','bad'), ('robiloda','bad'), ('rubulod','bad'), ('rudolfhes','bad'), ('ruhac','bad'), ('ruhad','bad'), ('ruhal','bad'), ('ruham','bad'), ('ruhan','bad'), ('samoboj','bad'),
-  ('shit','bad'), ('sijko','bad'), ('sijpal','bad'), ('skurw','bad'), ('slut','bad'), ('sperm','bad'), ('sperma','bad'), ('spermi','bad'), ('srajd','bad'), ('srajt','bad'),
-  ('srak','bad'), ('sraka','bad'), ('stoleik','bad'), ('striptiz','bad'), ('stulej','bad'), ('suka','bad'), ('sukinsyn','bad'), ('suportlombix','bad'), ('swastyk','bad'), ('systemlombix','bad'),
-  ('szczoh','bad'), ('szczyny','bad'), ('szmata','bad'), ('szmaty','bad'), ('teamlombix','bad'), ('teroryst','bad'), ('trzepiekon','bad'), ('trzepkon','bad'), ('wagina','bad'), ('walekonia','bad'),
-  ('walimkonia','bad'), ('waliszkonia','bad'), ('walkonia','bad'), ('wanker','bad'), ('whore','bad'), ('wibrator','bad'), ('wlascicielgry','bad'), ('wulwa','bad'), ('wyruha','bad'), ('wytrysk','bad'),
-  ('xhamster','bad'), ('xwideos','bad'), ('zabijsie','bad'), ('zasran','bad'), ('zesral','bad'), ('zjeb','bad'), ('zofil','bad'), ('zrobloda','bad'), ('zruha','bad'), ('zydek','bad'),
-  ('zydow','bad'), ('zydzi','bad'),
+  ('pindol','bad'), ('pisior','bad'), ('pizd','bad'), ('pizdz','bad'), ('pohwa','bad'), ('pojeb','bad'), ('porn','bad'), ('powiesie','bad'), ('prostytut','bad'), ('przeruha','bad'),
+  ('pusy','bad'), ('rapist','bad'), ('retard','bad'), ('robieloda','bad'), ('robilod','bad'), ('robiloda','bad'), ('rubulod','bad'), ('rudolfhes','bad'), ('ruhac','bad'), ('ruhad','bad'),
+  ('ruhaj','bad'), ('ruhal','bad'), ('ruham','bad'), ('ruhan','bad'), ('samoboj','bad'), ('shit','bad'), ('sijko','bad'), ('sijpal','bad'), ('siusiak','bad'), ('skurw','bad'),
+  ('slut','bad'), ('sperm','bad'), ('sperma','bad'), ('spermi','bad'), ('srac','bad'), ('srajd','bad'), ('srajt','bad'), ('srak','bad'), ('sraka','bad'), ('sralem','bad'),
+  ('stoleik','bad'), ('striptiz','bad'), ('stulej','bad'), ('suka','bad'), ('sukinsyn','bad'), ('suportlombix','bad'), ('sutek','bad'), ('swastyk','bad'), ('systemlombix','bad'), ('szczoh','bad'),
+  ('szczyny','bad'), ('szmata','bad'), ('szmaty','bad'), ('szonowat','bad'), ('teamlombix','bad'), ('teroryst','bad'), ('trzepiekon','bad'), ('trzepkon','bad'), ('tzwel','bad'), ('wagina','bad'),
+  ('walekonia','bad'), ('walgruh','bad'), ('walimkonia','bad'), ('waliszkonia','bad'), ('walkonia','bad'), ('wanker','bad'), ('whore','bad'), ('wibrator','bad'), ('wlascicielgry','bad'), ('wulwa','bad'),
+  ('wyruha','bad'), ('wytrysk','bad'), ('xhamster','bad'), ('xwideos','bad'), ('zabijsie','bad'), ('zaruh','bad'), ('zasran','bad'), ('zboczen','bad'), ('zboku','bad'), ('zdzira','bad'),
+  ('zesral','bad'), ('zjeb','bad'), ('zofil','bad'), ('zrobloda','bad'), ('zruha','bad'), ('zydek','bad'), ('zydow','bad'), ('zydzi','bad'),
   ('ashita','ok'), ('asuka','ok'), ('badminton','ok'), ('bambo','ok'), ('bambusow','ok'), ('bobsled','ok'), ('bobslej','ok'), ('cockpit','ok'), ('cocktail','ok'), ('coctail','ok'),
   ('dickens','ok'), ('dickson','ok'), ('dikobraz','ok'), ('fagoty','ok'), ('fukuoka','ok'), ('fukushima','ok'), ('hancock','ok'), ('hojn','ok'), ('hojrak','ok'), ('jebus','ok'),
   ('kohoj','ok'), ('kokard','ok'), ('kokon','ok'), ('kokos','ok'), ('kokoszk','ok'), ('kokoszn','ok'), ('kokot','ok'), ('montenegro','ok'), ('nazir','ok'), ('nigerczyk','ok'),
   ('nigeria','ok'), ('oporn','ok'), ('peacock','ok'), ('poporn','ok'), ('recipe','ok'), ('ruhami','ok'), ('scunthorpe','ok'), ('shitake','ok'), ('sporn','ok'), ('spustosz','ok'),
   ('sukiyaki','ok'), ('therapist','ok'), ('uporn','ok'),
-  ('anal','tok'), ('anus','tok'), ('as','tok'), ('cip','tok'), ('cipa','tok'), ('cock','tok'), ('cok','tok'), ('cum','tok'), ('cums','tok'), ('cyc','tok'),
-  ('cyce','tok'), ('cycek','tok'), ('dick','tok'), ('fag','tok'), ('fagot','tok'), ('hoe','tok'), ('hoj','tok'), ('hoje','tok'), ('isis','tok'), ('k','tok'),
-  ('kys','tok'), ('loda','tok'), ('penis','tok'), ('pipa','tok'), ('pipka','tok'), ('rape','tok'), ('seks','tok'), ('seksi','tok'), ('sex','tok'), ('sexi','tok'),
-  ('sexy','tok'), ('sman','tok'), ('suka','tok'), ('suki','tok'), ('tit','tok'), ('titi','tok'), ('tits','tok'),
+  ('anal','tok'), ('anus','tok'), ('as','tok'), ('cip','tok'), ('cipa','tok'), ('ciul','tok'), ('ciule','tok'), ('cock','tok'), ('cok','tok'), ('cum','tok'),
+  ('cums','tok'), ('cwl','tok'), ('cyc','tok'), ('cyce','tok'), ('cycek','tok'), ('czwl','tok'), ('dick','tok'), ('fag','tok'), ('fagot','tok'), ('gej','tok'),
+  ('geje','tok'), ('hoe','tok'), ('hoj','tok'), ('hoje','tok'), ('isis','tok'), ('k','tok'), ('kwel','tok'), ('kys','tok'), ('lesbijka','tok'), ('loda','tok'),
+  ('pedzi','tok'), ('penis','tok'), ('pipa','tok'), ('pipka','tok'), ('rape','tok'), ('seks','tok'), ('seksi','tok'), ('sex','tok'), ('sexi','tok'), ('sexy','tok'),
+  ('sman','tok'), ('suka','tok'), ('suki','tok'), ('szon','tok'), ('szonek','tok'), ('szony','tok'), ('tit','tok'), ('titi','tok'), ('tits','tok'), ('zyd','tok'),
   ('1488','raw'), ('hh88','raw'), ('88hh','raw')
 on conflict do nothing;
 
 /* sprowadza nick do gołych liter: cyfry zamiast liter, kropki, powtórzenia i obce alfabety nic nie dadzą */
 create or replace function public.guard_canon(t text, p1 text default 'i', pv text default 'w') returns text language sql immutable set search_path = public, pg_temp as
-$$ select regexp_replace(replace(replace(replace(replace(regexp_replace(translate(replace(lower(coalesce(t, '')), '1', p1), 'ąćęłńóśźżäáàâãåéèëêíìïîöôõøüúùûýñçšžčřßавсенкмортухіјѕԁһӏαεικορτυνлйбгджзипфцчшщыэюяё03456789@$€£!|¡+', 'acelnoszzaaaaaaeeeeiiiioooouuuuyncszcrsabcenkmoptuxijsdhlaeikoptuvljbgdzzipfccssyeuaeoeasgtbgaseliiit'), '[^a-z*]', '', 'g'), 'ch', 'h'), 'ph', 'f'), 'v', pv), 'q', 'k'), '(.)\1+', '\1', 'g') $$;
+$$ select regexp_replace(replace(replace(replace(replace(regexp_replace(translate(replace(lower(normalize(coalesce(t, ''), NFKC)), '1', p1), 'ąćęłńóśźżäáàâãåéèëêíìïîöôõøüúùûýñçšžčřßавсенкмортухіјѕԁһӏαεικορτυνлйбгджзипфцчшщыэюяё03456789@$€£!|¡+', 'acelnoszzaaaaaaeeeeiiiioooouuuuyncszcrsabcenkmoptuxijsdhlaeikoptuvljbgdzzipfccssyeuaeoeasgtbgaseliiit'), '[^a-z*]', '', 'g'), 'ch', 'h'), 'ph', 'f'), 'v', pv), 'q', 'k'), '(.)\1+', '\1', 'g') $$;
 create or replace function public.guard_nick_bad(p text) returns boolean language plpgsql stable security definer set search_path = public, pg_temp as
-$$ declare n text; k text; f record; begin
+$$ declare n text; k text; f record; begin p := normalize(coalesce(p, ''), NFKC);
   if exists (select 1 from guard_words where kind = 'raw' and position(w in regexp_replace(lower(p), '[^0-9a-z]', '', 'g')) > 0) then return true; end if;
   for k in select guard_canon(x) from regexp_split_to_table(lower(p), '[^[:alpha:]]+') x union select guard_canon(regexp_replace(lower(p), '\d+$', '')) loop
     if k <> '' and exists (select 1 from guard_words where kind = 'tok' and w in (k, ltrim(k, 'x'), rtrim(k, 'x'))) then return true; end if; end loop;
@@ -69,6 +74,7 @@ $$ begin
   if guard_nick_bad(new.nick) or guard_is_none(new.nick) then
     if tg_op = 'INSERT' then insert into guard_nicks(user_id, old) values (new.id, left(new.nick, 60)); new.nick := guard_nick_free(); return new; end if;
     raise exception 'Ten nick jest niedozwolony. Wybierz inny.'; end if;
+  if tg_op = 'UPDATE' and length(btrim(new.nick)) < 3 then raise exception 'Ten nick jest za krótki. Wpisz co najmniej 3 znaki.'; end if;
   if tg_op = 'UPDATE' then update guard_nicks set fixed = left(new.nick, 60), fixed_at = now() where user_id = new.id and fixed_at is null; end if;
   return new; end $$;
 drop trigger if exists guard_nick on public.profiles;
