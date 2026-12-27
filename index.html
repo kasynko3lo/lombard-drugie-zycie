@@ -86,7 +86,7 @@
 })();
 </script>
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="3a2789277e">
+<meta name="build" content="72723a8616">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6779,7 +6779,7 @@ document.addEventListener('dblclick', e => e.preventDefault(), { passive: false 
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
 // po każdej zmianie w tym pliku nowy numer tu i w <meta name="build">, inaczej gra u graczy się nie zaktualizuje
-const BUILD = '3a2789277e';
+const BUILD = '72723a8616';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -19030,6 +19030,7 @@ ${tk ? `<div class="an"><small>${mine ? '💬 Odpowiedź admina' : '✅ Odwołan
 .jze { text-align: center; } .jze .bus { width: 210px; height: 120px; margin: 4px auto 6px; display: block; animation: jzBi 1s cubic-bezier(.2, .9, .3, 1.1) both; } @keyframes jzBi { from { transform: translateX(-90vw); } } .jzf { display: grid; gap: 9px; margin: 16px 0; padding: 0; list-style: none; text-align: left; } .jzf li { display: flex; align-items: center; gap: 12px; padding: 9px 13px 9px 9px; border-radius: 16px; background: rgba(255, 255, 255, .08); animation: jzK .45s calc(.6s + var(--i) * .16s) cubic-bezier(.2, 1.1, .3, 1) both; } .jzf .art { flex: none; width: 56px; height: 56px; border-radius: 12px; background: rgba(255, 255, 255, .1); } .jzf li > div { flex: 1; min-width: 0; } .jzf b { display: block; font-size: 15.5px; line-height: 1.25; } .jzf small { font-size: 13.5px; color: #b9c4d6; } .jzf em { font: 800 17px/1 var(--hd); font-style: normal; color: #9af0b0; white-space: nowrap; } .jzf em.b { color: #ff9d8f; } .jzz { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9px; margin-bottom: 18px; } .jzz div { padding: 11px 4px; border-radius: 15px; background: rgba(0, 0, 0, .32); font-size: 13.5px; color: #b9c4d6; } .jzz b { display: block; margin-top: 3px; font: 800 20px/1.1 var(--hd); color: #fff; }
 .jzban { position: relative; overflow: hidden; display: flex; align-items: center; gap: 13px; width: 100%; min-height: 66px; margin: 10px 0 4px; padding: 9px 14px 9px 10px; border: 0; border-radius: 16px; text-align: left; color: #e9f3ff; background: radial-gradient(120% 180% at 0 50%, #1f5b73, #0e1b28 62%); box-shadow: inset 0 0 0 1.5px #4c9ab5; cursor: pointer; } .jzban svg.bus { flex: none; width: 78px; height: 46px; animation: jzJ .5s ease-in-out infinite alternate; } @keyframes jzJ { to { transform: translateY(-2px); } } .jzban span { flex: 1; min-width: 0; } .jzban b { display: block; font: 800 19px/1.15 var(--hd); color: #d9f4ff; } .jzban small { display: block; margin-top: 2px; font: 500 13px/1.3 var(--bd); color: #a9c8d8; } .jzban em { font: 800 15px/1 var(--bd); font-style: normal; color: #ffd45c; }
 @media (prefers-reduced-motion: reduce) { #jz *, .jzban svg { animation-duration: .01s !important; animation-iteration-count: 1 !important; } }
+.jzbus { display: flex; align-items: center; gap: 13px; width: 100%; margin: 0 0 14px; padding: 12px 14px; border: 0; border-radius: 18px; text-align: left; color: #fff3d6; background: linear-gradient(120deg, #5a4312, #2c2008); box-shadow: inset 0 0 0 1.5px #d9a441; } .jzbus svg { flex: none; width: 74px; height: 44px; } .jzbus span { flex: 1; min-width: 0; } .jzbus b { display: block; font-size: 17px; } .jzbus small { display: block; margin-top: 3px; font-size: 14px; color: #dccb9f; } .jzbus em { font-style: normal; font-weight: 800; color: #ffd45c; } .jzf.jzro li { flex-wrap: wrap; } .jzro li > p { display: grid; grid-template-columns: 1fr 1.35fr; gap: 9px; width: 100%; margin: 3px 0 4px !important; } .jzro .jzg { min-height: 48px; padding: 0 8px; font-size: 15px; }
 </style>
 <script>
 /* ===== Wyjazdy po towar: mapa, droga busem i cztery miejsca ===== */
@@ -19045,6 +19046,11 @@ ${tk ? `<div class="an"><small>${mine ? '💬 Odpowiedź admina' : '✅ Odwołan
   };
   let GOT = [], el = null, T = null, raf = 0, last = 0;
   const $j = s => el && el.querySelector(s), left = () => S.money - (T ? T.cost : 0), used = () => ((S.trp || {}).d === S.day ? S.trp.n : 0), lim = () => window.__vip && window.__vip.on ? 2 : 1;
+  /* bus: co nie zmieściło się na półkach, czeka w nim, aż zrobisz miejsce. W ekipie widzą to wszyscy */
+  const wol = () => Math.max(0, slots() - S.shelf.length), room = () => wol() - (T ? T.loot.length : 0), kto = () => NET.on && NET.user ? NET.user.id : '', bus = () => S.bus || [], moje = () => bus().filter(x => !NET.on || !x.bw || x.bw === kto()), rz = n => n === 1 ? 'rzecz' : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? 'rzeczy' : 'rzeczy', ms = n => n === 0 ? 'Brak wolnych miejsc' : 'Wolne miejsca: ' + n;
+  SHARED.push('bus');
+  const _df = diffShared; diffShared = function (a, b) { const A = a.bus || [], B = b.bus || [], add = B.filter(x => !A.some(y => y.uid === x.uid)), rm = A.filter(x => !B.some(y => y.uid === x.uid)).map(x => x.uid); if (!add.length && !rm.length) return _df(a, b); const op = _df(Object.assign({}, a, { best: -1 }), b); if (add.length) op.badd = clone(add); if (rm.length) op.brm = rm; return op; };
+  const _ap = applyOp; applyOp = function (st, op) { const B = st.bus || []; if ((op.brm || []).some(u => !B.some(x => x.uid === u))) return null; const o = _ap(st, op); if (o && (op.badd || op.brm)) o.bus = (o.bus || []).filter(x => !(op.brm || []).includes(x.uid)).concat(clone((op.badd || []).filter(x => !B.some(y => y.uid === x.uid)))); return o; };
   // typowa wartość towaru na tym poziomie: od niej zależą paliwo i ceny
   const typ = () => { const a = Array.from({ length: 15 }, () => marketVal(genItem({ real: true }))).sort((x, y) => x - y); return Math.max(60, a[7]); };
   const find = (M, lo, hi, o) => { let b = null, bd = 1e9; for (let i = 0; i < 60; i++) { const it = genItem(Object.assign({ real: true }, o)), v = marketVal(it) / M; if (v >= lo && v <= hi) return it; const d = Math.abs(Math.log(v / ((lo + hi) / 2))); if (d < bd) { bd = d; b = it; } } return b; };
@@ -19063,12 +19069,12 @@ ${tk ? `<div class="an"><small>${mine ? '💬 Odpowiedź admina' : '✅ Odwołan
     const M = open.M && open.d === S.day ? open.M : (open.d = S.day, open.M = typ()), u = used(), L = lim(), full = S.shelf.length >= slots();
     el.innerHTML = `<div class="jzt"><div><b>Wyjazdy po towar</b><small>${u >= L ? 'Na dziś koniec. Bus rusza znowu jutro.' : `Dziś: ${L - u} ${L - u === 1 ? 'wyjazd' : 'wyjazdy'} · wolne miejsca: ${Math.max(0, slots() - S.shelf.length)}`}</small></div><span class="jzc">${fmt(S.money)}</span><button class="x" data-jz="x" aria-label="Zamknij">${icon('x')}</button></div>
 <div class="jzy"><div class="jzw"><div class="jzm"><svg viewBox="0 0 760 196" aria-hidden="true"><defs><linearGradient id="jzsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1420"/><stop offset=".5" stop-color="#2f5378"/><stop offset="1" stop-color="#f0a25e"/></linearGradient></defs><rect width="760" height="150" fill="url(#jzsk)"/><circle cx="520" cy="116" r="34" fill="#ffe2a0"/><path d="M0 128l90-46 80 40 96-62 120 66 90-42 104 48 90-36 90 30v70H0z" fill="#223a4f"/><path d="M0 148q190-34 380-6t380-8v62H0z" fill="#35563f"/><path d="M0 164h760v32H0z" fill="#2c323c"/><path d="M0 180h760" stroke="#ffd45c" stroke-width="3" stroke-dasharray="26 20"/></svg>${BUS()}</div>
-<div class="jzl">${Object.entries(PL).map(([k, p], i) => { const lo = S.level < p.lv, c = nice(M * p.f); return `<button class="jzk ${lo || u >= L ? 'off' : ''}" style="--i:${i}" data-jz="go" data-v="${k}">${p.art}<div><b>${p.n}</b><p>${p.d}</p>${lo ? `<span>🔒 Od ${p.lv}. poziomu</span>` : `<span>⛽ ${fmt(c)}</span><span>${p.t}</span>`}</div></button>`; }).join('')}</div>
-<p class="jzn">${full ? 'Półki są pełne: nadmiar sprzedasz od ręki za pół ceny.' : L > 1 ? 'Masz VIP-a, więc możesz jechać 2 razy dziennie.' : 'VIP jeździ 2 razy dziennie.'}</p></div></div>`;
+${bus().length ? `<button class="jzbus" data-jz="roz">${BUS()}<span><b>W busie ${bus().length === 1 ? 'czeka 1 rzecz' : `czeka ${bus().length} ${rz(bus().length)}`}</b><small>${wol() ? 'Masz miejsce, możesz rozładować' : 'Zrób miejsce na półkach albo sprzedaj'}</small></span><em>Rozładuj</em></button>` : ''}<div class="jzl">${Object.entries(PL).map(([k, p], i) => { const lo = S.level < p.lv, c = nice(M * p.f); return `<button class="jzk ${lo || u >= L ? 'off' : ''}" style="--i:${i}" data-jz="go" data-v="${k}">${p.art}<div><b>${p.n}</b><p>${p.d}</p>${lo ? `<span>🔒 Od ${p.lv}. poziomu</span>` : `<span>⛽ ${fmt(c)}</span><span>${p.t}</span>`}</div></button>`; }).join('')}</div>
+<p class="jzn">${full ? 'Półki są pełne. Co się nie zmieści, poczeka w busie.' : L > 1 ? 'Masz VIP-a, więc możesz jechać 2 razy dziennie.' : 'VIP jeździ 2 razy dziennie.'}</p></div></div>`;
   }
   function go(k, free) {
-    const p = PL[k], M = open.M || typ(), c = nice(M * p.f); if (!free) { if (S.level < p.lv) return toast(`To miejsce odblokujesz na ${p.lv}. poziomie`, 'bad'); if (used() >= lim()) return toast('Na dziś koniec wyjazdów. Wróć jutro!', 'bad'); if (S.money < c) return toast('Nie masz na paliwo', 'bad'); }
-    S.money -= c; S.dayLog.spent = (S.dayLog.spent || 0) + c; S.dayLog.profit -= c; S.trp = { d: S.day, n: used() + 1 }; save(); T = { k, p, M, fuel: c, cost: 0, loot: [], hit: 0, coin: 0, t: 0 }; road();
+    const p = PL[k], M = open.M || typ(), c = nice(M * p.f); if (!free) { if (S.level < p.lv) return toast(`To miejsce odblokujesz na ${p.lv}. poziomie`, 'bad'); if (used() >= lim()) return toast('Na dziś koniec wyjazdów. Wróć jutro!', 'bad'); if (moje().length) { toast('Najpierw rozładuj busa', 'info'); return rozl(); } if (k === 'gielda' && !wol()) return toast('Półki są pełne. Najpierw zrób miejsce, bo nic tu nie kupisz.', 'bad'); if (S.money < c) return toast('Nie masz na paliwo', 'bad'); }
+    S.money -= c; S.dayLog.spent = (S.dayLog.spent || 0) + c; S.dayLog.profit -= c; S.trp = Object.assign({}, S.trp, { d: S.day, n: used() + 1 }); save(); T = { k, p, M, fuel: c, cost: 0, loot: [], hit: 0, coin: 0, t: 0 }; road();
   }
 
   /* ---------- droga: trzy pasy, dziury i monety ---------- */
@@ -19099,13 +19105,13 @@ ${tk ? `<div class="an"><small>${mine ? '💬 Odpowiedź admina' : '✅ Odwołan
   function gielda() {
     const M = T.M, L = Array.from({ length: 8 }, (_, i) => { const it = find(M, .35, 2.4, i === 2 || i === 5 ? { real: false, fakeMul: 9 } : i === 7 ? { gemP: .8 } : {}), v = marketVal(Object.assign({}, it, { fake: false })); return { it, p: nice(v * (it.fake ? R(.35, .55) : pk([.45, .55, .7, .85, 1.05, 1.25])) + 1), st: '' }; }).sort(() => Math.random() - .5); T.L = L; T.t = 45; T.nx = 9; T.hot = -1; T.ck = 0;
     const COL = ['#c23b3b', '#3b78b8', '#4f9d5a', '#d98a2b'];
-    const draw = () => { el.innerHTML = top('Giełda staroci', 'Stuknij rzecz, żeby ją obejrzeć', 1) + `<div class="jzy" style="background:linear-gradient(#0d1420,#5b4a3c)"><div class="jzw"><div class="jzs" style="padding-top:14px">${L.map((o, i) => `<button class="jzi" style="--i:${i};--k:${COL[i % 4]}" data-jz="gi" data-v="${i}">${itemArt(o.it, 'jz' + i)}<b>${esc(itemName(o.it))}</b><em>${fmt(o.p)}</em></button>`).join('')}</div><button class="jzg" style="margin-top:22px" data-jz="end">Wracam do lombardu</button></div></div>`; };
+    const draw = () => { el.innerHTML = top('Giełda staroci', ms(Math.max(0, room())), 1) + `<div class="jzy" style="background:linear-gradient(#0d1420,#5b4a3c)"><div class="jzw"><div class="jzs" style="padding-top:14px">${L.map((o, i) => `<button class="jzi" style="--i:${i};--k:${COL[i % 4]}" data-jz="gi" data-v="${i}">${itemArt(o.it, 'jz' + i)}<b>${esc(itemName(o.it))}</b><em>${fmt(o.p)}</em></button>`).join('')}</div><button class="jzg" style="margin-top:22px" data-jz="end">Wracam do lombardu</button></div></div>`; };
     draw(); T.mark = (i, st) => { L[i].st = st; const e = el.querySelectorAll('.jzi')[i]; e.classList.remove('hot'); e.classList.add('gone'); e.dataset.t = st; };
     T.tick = dt => { T.t -= dt; T.nx -= dt; bar(T.t, 45); if (T.t < 6 && Math.ceil(T.t) !== T.ck) { T.ck = Math.ceil(T.t); beep(880, .06, 'sine', .05); } if (T.hot < 0 && T.nx < 3) { const f = L.map((o, i) => o.st ? -1 : i).filter(i => i >= 0 && i !== T.sel); if (f.length) { T.hot = pk(f); el.querySelectorAll('.jzi')[T.hot].classList.add('hot'); } } if (T.nx < 0) { if (T.hot >= 0 && !L[T.hot].st) { if (T.sel === T.hot) { dlg(0); toast('Ktoś Cię uprzedził!', 'bad'); } T.mark(T.hot, 'SPRZEDANE'); sfx('bad'); } T.hot = -1; T.nx = R(6, 8.5); } if (T.t <= 0) end(); };
   }
   function dlg(i) {
-    const d = $j('.jzd'); if (d) d.remove(); T.sel = -1; if (i === 0 || i == null) return; i--; const o = T.L[i]; if (o.st) return; T.sel = i; const it = o.it, e = document.createElement('div'); e.className = 'jzd'; const ok = left() >= o.p;
-    e.innerHTML = `<div><div class="a">${itemArt(it, 'jzd')}<div><b>${esc(itemName(it))}</b><p>Stan: ${condTxt(it.cond)} (${it.cond}%)</p><p>Warte ${guess(it)}</p></div></div><p class="q">${o.h || (o.h = hint(it))}${o.no ? '<br><b>„Nie, to nie. Cena stoi.”</b>' : o.yes ? '<br><b>„Dobra, niech stracę!”</b>' : ''}</p><div class="bt"><button class="jzg g" data-jz="buy" data-v="${i}" ${ok ? '' : 'disabled'}>${ok ? 'Kupuję za ' + fmt(o.p) : 'Nie masz tyle: ' + fmt(o.p)}</button>${o.no || o.yes ? '' : `<button class="jzg" data-jz="hag" data-v="${i}">Targuj się</button>`}<button class="jzg s" data-jz="back">Oglądam dalej</button></div></div>`; el.append(e);
+    const d = $j('.jzd'); if (d) d.remove(); T.sel = -1; if (i === 0 || i == null) return; i--; const o = T.L[i]; if (o.st) return; T.sel = i; const it = o.it, e = document.createElement('div'); e.className = 'jzd'; const ok = left() >= o.p && room() > 0;
+    e.innerHTML = `<div><div class="a">${itemArt(it, 'jzd')}<div><b>${esc(itemName(it))}</b><p>Stan: ${condTxt(it.cond)} (${it.cond}%)</p><p>Warte ${guess(it)}</p></div></div><p class="q">${o.h || (o.h = hint(it))}${o.no ? '<br><b>„Nie, to nie. Cena stoi.”</b>' : o.yes ? '<br><b>„Dobra, niech stracę!”</b>' : ''}</p><div class="bt"><button class="jzg g" data-jz="buy" data-v="${i}" ${ok ? '' : 'disabled'}>${ok ? 'Kupuję za ' + fmt(o.p) : room() <= 0 ? 'Brak miejsca na półkach' : 'Nie masz tyle: ' + fmt(o.p)}</button>${o.no || o.yes ? '' : `<button class="jzg" data-jz="hag" data-v="${i}">Targuj się</button>`}<button class="jzg s" data-jz="back">Oglądam dalej</button></div></div>`; el.append(e);
   }
 
   /* ---------- 2. garaż ---------- */
@@ -19149,24 +19155,35 @@ ${tk ? `<div class="an"><small>${mine ? '💬 Odpowiedź admina' : '✅ Odwołan
   /* ---------- powrót ---------- */
   function end() {
     if (!T || T.done) return; T.done = 1; T.tick = null; if (T.off) T.off(); if (T.k === 'niemcy') T.P.filter(p => p.x >= 0).forEach(p => T.loot.push({ it: p.it, paid: 0 })); if (T.k === 'niemcy') T.loot.forEach(l => { l.paid = Math.round(T.fuel / T.loot.length); });
-    const own = T.k === 'niemcy' || T.k === 'dziadek'; let sold = 0, val = 0; S.money -= T.cost; const rows = T.loot.map(l => { const it = l.it; if (T.hit) T.hit = Math.min(4, T.hit); if (T.hit && !it.fake) it.cond = Math.max(8, it.cond - T.hit * 5); const v = marketVal(it); val += v; it.paid = l.paid; it.tag = nice(Math.max(l.paid * 1.1, v * 1.05)); if (it.fake) it.tag = nice(Math.max(l.paid * 1.3, 5)); it.days = 0; it.bv = S.vc || 0; it.bt = Date.now(); let q = 'na półce'; if (S.shelf.length < slots()) { S.shelf.unshift(it); } else { const g = nice(v * .5); S.money += g; S.dayLog.earned += g; S.dayLog.profit += g - (own ? 0 : l.paid); sold += g; q = 'sprzedane od ręki za ' + fmt(g); } return { it, v, l, q }; });
+    const own = T.k === 'niemcy' || T.k === 'dziadek'; let val = 0; S.money -= T.cost; T.loot.sort((a, b) => (b.it.fake ? 0 : marketVal(b.it)) - (a.it.fake ? 0 : marketVal(a.it))); const rows = T.loot.map(l => { const it = l.it; if (T.hit) T.hit = Math.min(4, T.hit); if (T.hit && !it.fake) it.cond = Math.max(8, it.cond - T.hit * 5); const v = marketVal(it); val += v; it.paid = l.paid; it.tag = nice(Math.max(l.paid * 1.1, v * 1.05)); if (it.fake) it.tag = nice(Math.max(l.paid * 1.3, 5)); it.days = 0; it.bv = S.vc || 0; it.bt = Date.now(); let q = 'na półce'; if (S.shelf.length < slots()) { S.shelf.unshift(it); } else { if (NET.on) it.bw = kto(); it.bo = own ? 1 : 0; S.bus = bus().concat(it); q = 'czeka w busie'; } return { it, v, l, q }; });
     GOT = rows.map(q => q.it); const n = rows.length; S.stats.bought += n; S.dayLog.buy += n; S.dayLog.spent += T.cost; S.stats.trips = (S.stats.trips || 0) + 1; const all = T.fuel + T.cost, pr = Math.round(val - all + (T.cm || 0)); gainXP(50 + Math.max(0, Math.min(pr, T.M * 4)) * .15); save(); if (NET.on) try { netLog('buy', `wrócił(a) z wyjazdu: ${T.p.n}, rzeczy: ${n}`); } catch (e) { }
     if (n >= 3 || pr > T.M) { sfx('level'); if (window.RFX && !calm()) setTimeout(() => el && RFX.rain && RFX.rain(50, 1.6), 500); } else sfx('door');
     el.innerHTML = `<div class="jzt"><div></div><span class="jzc">${fmt(S.money)}</span></div><div class="jzy"><div class="jzw jze">${BUS()}<h2>${!n ? 'Pusty bus' : pr > T.M ? 'Świetny wyjazd!' : pr > 0 ? 'Udany wyjazd' : 'Tym razem średnio'}</h2><p style="margin-top:6px!important;color:#b9c4d6">${T.p.n}${T.hit ? ` · uszkodzenia po drodze: −${T.hit * 5}% stanu` : ' · droga bez jednej dziury'}</p>
 ${n ? `<ul class="jzf">${rows.map((r, i) => `<li style="--i:${i}">${itemArt(r.it, 'jze' + i)}<div><b>${esc(itemName(r.it))}</b><small>${r.it.fake ? 'to podróbka!' : condTxt(r.it.cond)} · ${r.q}</small></div><em class="${r.it.fake ? 'b' : ''}">${fmt(nice(r.v))}</em></li>`).join('')}</ul>` : '<p style="margin:26px 0!important">Nic nie przywiozłeś. Zdarza się najlepszym.</p>'}
-<div class="jzz"><div>Wydane<b>${fmt(all)}</b></div><div>Monety z drogi<b>${fmt(T.cm || 0)}</b></div><div>Na plus<b style="color:${pr >= 0 ? '#9af0b0' : '#ff9d8f'}">${pr < 0 ? '−' : '+'}${fmt(Math.abs(pr))}</b></div></div><button class="jzg" data-jz="done">Rozładuj busa</button></div></div>`; T = null;
+<div class="jzz"><div>Wydane<b>${fmt(all)}</b></div><div>Monety z drogi<b>${fmt(T.cm || 0)}</b></div><div>Na plus<b style="color:${pr >= 0 ? '#9af0b0' : '#ff9d8f'}">${pr < 0 ? '−' : '+'}${fmt(Math.abs(pr))}</b></div></div>${bus().length ? `<p class="jzn" style="margin:0 0 14px!important">${rows.filter(q => q.q !== 'na półce').length || bus().length} ${rz(bus().length)} nie ${bus().length === 1 ? 'zmieściła' : 'zmieściły'} się na półkach. Nic nie przepadło, ${bus().length === 1 ? 'czeka' : 'czekają'} w busie.</p>` : ''}<button class="jzg" data-jz="${bus().length ? 'rozd' : 'done'}">${bus().length ? 'Rozładuj resztę' : 'Na półki'}</button></div></div>`; T = null;
+  }
+  /* rozładunek: na półkę, gdy jest miejsce, albo od ręki do hurtownika */
+  function rozl() {
+    T = null; const B = bus(), w = wol(); if (!B.length) return map();
+    el.innerHTML = `<div class="jzt"><div><b>Rozładunek</b><small>${ms(w)}</small></div><span class="jzc">${fmt(S.money)}</span><button class="x" data-jz="x" aria-label="Zamknij">${icon('x')}</button></div><div class="jzy"><div class="jzw jze">${BUS()}<h2>W busie: ${B.length} ${rz(B.length)}</h2><p style="margin-top:6px!important;color:#b9c4d6">${w ? 'Wybierz, co trafi na półki.' : 'Półki są pełne. Sprzedaj coś i wróć, bus poczeka.'}</p><ul class="jzf jzro">${B.map((it, i) => { const v = marketVal(it), o = NET.on && it.bw && it.bw !== kto() && (NET.members || []).find(m => m.user_id === it.bw); return `<li style="--i:${i}">${itemArt(it, 'jzu' + i)}<div><b>${esc(itemName(it))}</b><small>${it.fake ? 'to podróbka!' : 'warte ' + fmt(nice(v))}${o ? ', przywiózł(a) ' + esc(o.nick) : ''}</small></div><p><button class="jzg g" data-jz="bp" data-v="${esc(it.uid)}" ${w ? '' : 'disabled'}>Na półkę</button><button class="jzg s" data-jz="bs" data-v="${esc(it.uid)}">Sprzedaj za ${fmt(nice(v * .5))}</button></p></li>`; }).join('')}</ul><button class="jzg s" data-jz="x">Zostaw w busie</button></div></div>`;
+  }
+  function busA(k, u) {
+    const it = bus().find(x => String(x.uid) === u); if (!it) { toast('Ktoś z ekipy już to rozładował', 'info'); return rozl(); }
+    if (k === 'bp') { if (!wol()) return toast('Brak miejsca na półkach', 'bad'); const x = Object.assign({}, it); delete x.bw; delete x.bo; x.days = 0; x.bt = Date.now(); x.bv = S.vc || 0; S.bus = bus().filter(q => q !== it); S.shelf.unshift(x); try { logSeen(x); } catch (e) { } sfx('check'); }
+    else { const g = nice(marketVal(it) * .5); S.bus = bus().filter(q => q !== it); S.money += g; S.dayLog.earned += g; S.dayLog.profit += g - (it.bo ? 0 : it.paid || 0); if (NET.on) try { netLog('sell', 'sprzedał(a) z busa: ' + itemName(it) + ' za ' + fmt(g)); } catch (e) { } sfx('cash'); toast('Hurtownik zapłacił ' + fmt(g), 'good'); }
+    save(); if (bus().length) rozl(); else { shut(); ui.tab = 'polki'; render(); toast('Bus rozładowany', 'good'); }
   }
   document.addEventListener('click', e => { if (!el) return; const b = e.target.closest('[data-jz]'); if (!b) return; const k = b.dataset.jz, v = b.dataset.v;
     if (k === 'x') { if (!T) return shut(); T.pause = 1; const d = document.createElement('div'); d.className = 'jzd'; d.innerHTML = `<div><h2>Wracasz już?</h2><p style="margin:8px 0 16px!important;color:#c5cfdf">${T.loot.length ? 'Zabierzesz to, co już masz.' : 'Paliwo przepadnie, a wyjazd się policzy.'}</p><div class="bt"><button class="jzg" data-jz="stay">Zostaję</button><button class="jzg s" data-jz="end">Wracam</button></div></div>`; el.append(d); return; }
-    if (k === 'stay') { T.pause = 0; b.closest('.jzd').remove(); return; } if (k === 'done') { const g = GOT; GOT = []; shut(); g.forEach(it => { try { logSeen(it); } catch (x) { } }); save(); ui.tab = 'polki'; render(); return; } sfx('tick');
+    if (k === 'stay') { T.pause = 0; b.closest('.jzd').remove(); return; } if (k === 'roz') { sfx('door'); return rozl(); } if (k === 'bp' || k === 'bs') return busA(k, v); if (k === 'rozd') { const g = GOT; GOT = []; g.filter(it => S.shelf.some(x => x.uid === it.uid)).forEach(it => { try { logSeen(it); } catch (x) { } }); save(); sfx('door'); return rozl(); } if (k === 'done') { const g = GOT; GOT = []; shut(); g.forEach(it => { try { logSeen(it); } catch (x) { } }); save(); ui.tab = 'polki'; render(); return; } sfx('tick');
     if (k === 'go') go(v); else if (!T) return; else if (k === 'end') end(); else if (k === 'gi') dlg(+v + 1); else if (k === 'back') dlg(0); else if (k === 'dig') T.dig(+v); else if (k === 'bid') T.bid(); else if (k === 'fold') T.fold();
     else if (k === 'hag') { const o = T.L[+v]; if (Math.random() < .55 + (S.rep || 0) / 500) { o.p = nice(o.p * R(.74, .88)); o.yes = 1; sfx('check'); } else { o.no = 1; sfx('bad'); } dlg(+v + 1); }
-    else if (k === 'buy') { const o = T.L[+v]; if (o.st || left() < o.p) return; T.cost += o.p; T.loot.push({ it: o.it, paid: o.p }); dlg(0); T.mark(+v, 'TWOJE'); if (T.hot === +v) T.hot = -1; sfx('cash'); cash(); buz(20); if (T.L.every(q => q.st)) setTimeout(() => T && end(), 600); } });
+    else if (k === 'buy') { const o = T.L[+v]; if (o.st || left() < o.p) return; if (room() <= 0) return toast('Brak miejsca na półkach', 'bad'); T.cost += o.p; T.loot.push({ it: o.it, paid: o.p }); dlg(0); T.mark(+v, 'TWOJE'); if (T.hot === +v) T.hot = -1; sfx('cash'); cash(); buz(20); { const q = $j('#jzs'), n = Math.max(0, room()); if (q) q.textContent = ms(n); if (!n) toast('Półki pełne. Czas wracać.', 'info'); } if (T.L.every(q => q.st)) setTimeout(() => T && end(), 600); } });
   document.addEventListener('keydown', e => { if (!el) return; if (T && T.key && /^(Arrow(Left|Right)|[ad])$/.test(e.key)) { e.preventDefault(); T.key(/Left|a/.test(e.key) ? -1 : 1); } if (e.key === 'Escape') { const s = $j('[data-jz=stay]') || $j('[data-jz=back]') || $j('[data-jz=x]'); if (s) s.click(); } }); addEventListener('resize', () => { if (el && T && T.size) T.size(); });
 
   window.__wyj = { open, go: k => { open(); if (el) go(k, true); }, place: k => { open(); if (!el) return; open.M = open.M || typ(); T = { k, p: PL[k], M: open.M, fuel: nice(open.M * PL[k].f), cost: 0, loot: [], hit: 0, coin: 0, t: 0 }; place(); }, BUS, get T() { return T; }, end };
   ACT.wyjOpen = () => { ui.info = null; open(); };
-  const ban = () => { if (S.challenge || S.level < 2) return ''; const u = lim() - used(); return `<button class="jzban" data-a="wyjOpen">${BUS()}<span><b>Wyjazdy po towar</b><small>${u > 0 ? 'Bus zatankowany. Gdzie dziś jedziesz?' : 'Na dziś koniec, bus rusza jutro'}</small></span><em>${u > 0 ? 'Jedź' : ''}</em></button>`; };
+  const ban = () => { if (S.challenge || S.level < 2) return ''; const u = lim() - used(); return `<button class="jzban" data-a="wyjOpen">${BUS()}<span><b>${bus().length ? 'W busie czeka ' + bus().length + ' ' + rz(bus().length) : 'Wyjazdy po towar'}</b><small>${bus().length ? 'Zrób miejsce na półkach i rozładuj' : u > 0 ? 'Bus zatankowany. Gdzie dziś jedziesz?' : 'Na dziś koniec, bus rusza jutro'}</small></span><em>${bus().length ? 'Rozładuj' : u > 0 ? 'Jedź' : ''}</em></button>`; };
   const _u = upHTML; upHTML = function () { return _u.apply(this, arguments).replace('<h2 class="sec">Wyposażenie</h2>', () => ban() + '<h2 class="sec">Wyposażenie</h2>'); };
   window.wyjBan = ban;
 })();
@@ -19843,7 +19860,7 @@ body:has(#zd) .klpo { display: none; }
   });
   const ask = () => setTimeout(() => window.__pow && __pow.offer(), 2600);
   /* co zapłaciłem i jaka była metka: wróci razem z rzeczą */
-  function hold(it) { S.trp = S.trp || {}; S.trp[it.uid] = { paid: it.paid, tag: it.tag, days: it.days || 0 }; const k = Object.keys(S.trp); if (k.length > 30) delete S.trp[k[0]]; S.shelf = S.shelf.filter(q => q.uid !== it.uid); if (S.wys === it.uid) S.wys = null; save(); }
+  function hold(it) { S.trp = S.trp || {}; S.trp[it.uid] = { paid: it.paid, tag: it.tag, days: it.days || 0 }; const k = Object.keys(S.trp).filter(q => q !== 'd' && q !== 'n'); if (k.length > 30) delete S.trp[k[0]]; S.shelf = S.shelf.filter(q => q.uid !== it.uid); if (S.wys === it.uid) S.wys = null; save(); }
   document.addEventListener('input', e => {
     if (e.target.id !== 'hnR' || !X.v) return; const n = Math.round(+e.target.value), g = id => document.getElementById(id);
     if (X.v === 'put') { const it = S.shelf.find(q => q.uid === X.uid); if (!it) return; X.price = n; const d = pct(n, marketVal(it)); g('hnP').textContent = fmt(n); g('hnI').style.left = clamp(50 + d / 2, 3, 97) + '%'; g('hnT').textContent = verd(d); g('hnG').textContent = 'Dostaniesz ' + fmt(keep(n)) + ' po prowizji 5%'; }
@@ -20076,6 +20093,29 @@ body.kr-lap .lapbtn, body.kr-lap [data-a="lapOpen"], body.kr-dom .vipb, body.kr-
   });
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && R.v && e.target && (e.target.id === 'nHas' || e.target.id === 'nHasM')) { e.preventDefault(); ACT[R.v === 'form' ? 'hasSave' : 'hasNew']('rec'); } });
   window.__has = { R, demo: v => { R.demo = 1; R.v = v; R.msg = ''; render(); } }; if (R.v) try { render(); } catch (e) { }
+})();
+</script>
+<script>
+/* ===== Wspólna kolejka: klienci, którzy wyszli, nie zajmują miejsca, a „ktoś był szybszy” pojawia się tylko, gdy to prawda ===== */
+(function () {
+  const MAX = 6;
+  const _ap = applyOp; applyOp = function (st, op) {
+    const add = (op.qadd || []).length; if (add && (st.door || []).length + add > MAX) { const now = Date.now(), tk = op.qtake || [], on = e => e.exp > now || tk.includes(e.id), A = st.door.filter(on), R = Math.max(0, MAX - add - A.length), old = st.door.filter(e => !on(e)), keep = new Set(R ? old.slice(-R).map(e => e.id) : []); st = Object.assign({}, st, { door: st.door.filter(e => on(e) || keep.has(e.id)) }); }
+    return _ap(st, op);
+  };
+  /* klient, którego wspólny zapis nie przyjął, znika też u mnie: nikt nie widzi kogoś, kogo nie da się obsłużyć */
+  const _nf = netFlush; netFlush = async function () {
+    const r = await _nf.apply(this, arguments); if (!NET.on || NET.pending.length || NET.busy || !NET.base || !NET.snap) return r;
+    const ids = new Set((NET.base.door || []).map(e => e.id)), sn = new Set((NET.snap.door || []).map(e => e.id)), bad = (S.door || []).filter(e => !ids.has(e.id) && sn.has(e.id)); if (bad.length) { const b = new Set(bad.map(e => e.id)); S.door = S.door.filter(e => !b.has(e.id)); NET.snap.door = NET.snap.door.filter(e => !b.has(e.id)); render(); }
+    return r;
+  };
+  /* zapis się nie udał, ale klienta nikt inny nie wziął: zostaje u mnie */
+  const _f = coopDoorFailed; coopDoorFailed = function (failed) {
+    const ids = failed.flatMap(o => o.qtake || []), c = S.cust, id = c && c.doorId; if (!id || !ids.includes(id) || c.done || failed.some(o => o.day)) return _f.apply(this, arguments);
+    const t = ((NET.base || {}).doorTook || {})[id]; if (t && t.by !== NET.user.id) return _f.apply(this, arguments);
+    if (c.kind === 'redeem' && !((NET.base || {}).pawns || []).some(p => p.item.uid === c.pid)) return _f.apply(this, arguments);
+    setTimeout(() => { if (!NET.on || S.cust !== c || c.done) return; S.door = (S.door || []).filter(e => e.id !== id); S.dvis = (S.dvis || 0) + 1; S.visit = S.dvis; save(); netFlushSoon(20); render(); }, 0); return true;
+  };
 })();
 </script>
 <style>

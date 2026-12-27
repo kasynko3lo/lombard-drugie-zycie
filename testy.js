@@ -142,6 +142,7 @@
       ['wyjazd-mapa', 'Wyjazd: mapa', 'Wybór miejsca i licznik wyjazdów.', () => { S.tut = 9; S.money = 60000; S.trp = null; save(); __wyj.open(); }],
       ['wyjazd-droga', 'Wyjazd: droga', 'Jazda busem: dziury, auta i monety.', () => { S.tut = 9; S.money = 60000; S.trp = null; save(); __wyj.go('gielda'); }],
       ['wyjazd-gielda', 'Wyjazd: giełda', 'Zakupy na czas i targowanie.', () => { S.tut = 9; S.money = 60000; S.trp = null; save(); __wyj.place('gielda'); }],
+      ['wyjazd-bus', 'Wyjazd: rozładunek busa', 'Półki pełne, a w busie czekają dwie rzeczy.', () => { S.tut = 9; while (S.shelf.length < slots()) { const it = genItem({ real: true }); it.paid = 50; it.tag = marketVal(it); it.days = 1; S.shelf.push(it); } S.bus = [0, 1].map(() => { const it = genItem({ real: true }); it.paid = 80; it.tag = marketVal(it); return it; }); S.shelf.pop(); save(); act('wyjOpen'); setTimeout(() => { const b = document.querySelector('[data-jz=roz]'); if (b) b.click(); }, 300); }],
       ['wyjazd-garaz', 'Wyjazd: garaż', 'Latarka, potem licytacja.', () => { S.tut = 9; S.money = 60000; S.trp = null; save(); __wyj.place('garaz'); }],
       ['wyjazd-dziadek', 'Wyjazd: dom po dziadku', 'Ciepło i zimno, 3 skarby.', () => { S.tut = 9; S.money = 60000; S.trp = null; save(); __wyj.place('dziadek'); }],
       ['wyjazd-niemcy', 'Wyjazd: wystawka', 'Układanie rzeczy w busie.', () => { S.tut = 9; S.money = 60000; S.trp = null; save(); __wyj.place('niemcy'); }],
@@ -159,6 +160,7 @@
       ['awatar-gif', 'Avatar jako GIF', 'Zakładka zdjęć z VIP-em. Wybierz GIF z telefonu.', async () => { await online(); act('awOpen'); setTimeout(() => act('awTab', 'p'), 700); }, 'vip=1'],
       ['awatar-ranking', 'Avatary w rankingu', 'Twarze graczy przy nickach.', async () => { await online(); ui.upTab = 'postepy'; act('tab', 'up'); act('rkTab', 'week'); setTimeout(() => { const e = document.querySelector('.rankbox'); if (e) e.scrollIntoView({ block: 'center' }); }, 900); }],
       ['ekipa-okno', 'Ekipa: klienci za oknem', 'Klienci podchodzą, wybierasz jednego i wpuszczasz.', queue],
+      ['ekipa-kolejka', 'Ekipa: kolejka pełna spóźnionych', 'Ty trzymasz klienta, a kolega bierze następnego. Wynik pokaże się na górze.', () => { queue(); setTimeout(() => { const n = Date.now(), c = (S.door || [])[0]; if (!c) return; const st = sharedOf(S); st.door = [0, 1, 2, 3, 4, 5].map(i => Object.assign(clone(c), { id: 'old' + i, at: n - 90000, exp: n - 15000 })); const nw = Object.assign(clone(c), { id: 'nowy', at: n, exp: n + 60000 }), A = Object.assign({}, st, { door: st.door.concat([nw]) }), a = applyOp(st, diffShared(st, A)), b = a && applyOp(a, diffShared(A, Object.assign({}, A, { door: st.door }))); toast(b ? 'Kolega może obsłużyć nowego klienta' : 'Błąd: nowy klient przepadł', b ? 'good' : 'bad'); }, 700); }],
       ['ekipa-zadyma', 'Ekipa: przejście do Zadymy i powrót', 'Wspólnik gra w Zadymę. Stuknij „Dołącz”, a potem „Wracam do lombardu”.', async () => { await queue(); NET.pres['t-1'][0].status = 'gra w Zadymę'; render(); }],
       ['ekipa-zabrany', 'Ekipa: ktoś bierze klienta', 'Pieczątka z avatarem i klient wchodzi do kogoś z ekipy.', async () => { await queue(); await wait(1600); const d = S.door.shift(); S.doorTook = { [d.id]: { by: 't-1', t: Date.now(), n: d.c.name, k: 'sell', sd: d.c.seed, ty: d.c.type } }; render(); }],
       ['ekipa-dzien', 'Ekipa: nowy dzień', 'Poranek i karta wydarzenia u każdego z ekipy.', async () => { await queue(); await wait(900); S.day++; S.event = { ic: 'sparkle', t: 'Festyn na osiedlu', d: 'Ludzie mają gotówkę i dobry humor. Dziś przyjdzie więcej osób.' }; doorShiftSync(); }],
@@ -273,7 +275,7 @@
     ['Wygląd i VIP', /^(studio|vip|ramki|awatar)/], ['Pierwsze dni i konto', /^(start-|haslo|otwarcie|zapros|bilet|ban)/], ['Odkryj', /^odkryj-/], ['Telefon i wiadomości', /^(pulpit|powiadomienia|ogloszenie|ankieta|prezent)/], ['Warsztat', /^naprawa-/], ['Inne', /./]
   ], cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   const ALL = G.flatMap(g => g[1]).map(t => ({ k: t[0], n: t[1], s: cap(t[1].replace(/^(Zadyma, zdarzenie|Zadyma, boss|Zadyma|Naprawa|Napad|Badanie|Ekipa|Wyjazd|Psikus|Handel|Kolekcja|Laptop|Odkryj|Sprawa|Skrzynka|Odblokowanie): /, '')), d: t[2], f: t[3], url: t[4] || '' })), ma = {};
-  window.TESTY = DZ.map(([n, r]) => ({ n, items: ALL.filter(t => !ma[t.k] && r.test(t.k) && (ma[t.k] = 1)) })).filter(g => g.items.length); window.TESTY_NEW = ['zad-kasa', 'haslo', 'haslo-stary'];
+  window.TESTY = DZ.map(([n, r]) => ({ n, items: ALL.filter(t => !ma[t.k] && r.test(t.k) && (ma[t.k] = 1)) })).filter(g => g.items.length); window.TESTY_NEW = ['wyjazd-bus', 'ekipa-kolejka', 'zad-kasa', 'haslo', 'haslo-stary'];
   if (!window.__TEST) return;
 
   /* ---------- w grze: zapis na niby i start wybranej sceny ---------- */
