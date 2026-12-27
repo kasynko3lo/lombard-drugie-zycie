@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<script>
+<script>window.__LNK = location.hash; /* link z maila: biblioteka logowania kasuje go z adresu, zanim gra zdąży go obejrzeć */
+
 /* Tryb testowy z panelu administratora (?test=…): osobna pamięć i udawany serwer, więc prawdziwy zapis i konto są nietknięte */
 (function () {
   const q = new URLSearchParams(location.search), k = q.get('test'); if (!k) return; let ok = false; try { ok = Date.now() - (+localStorage.getItem('lombix-test') || 0) < 432e5; } catch (e) { }
@@ -85,7 +86,7 @@
 })();
 </script>
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="1b6fddc0a6">
+<meta name="build" content="3a2789277e">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6778,7 +6779,7 @@ document.addEventListener('dblclick', e => e.preventDefault(), { passive: false 
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
 // po każdej zmianie w tym pliku nowy numer tu i w <meta name="build">, inaczej gra u graczy się nie zaktualizuje
-const BUILD = '1b6fddc0a6';
+const BUILD = '3a2789277e';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -20026,6 +20027,55 @@ body.kr-lap .lapbtn, body.kr-lap [data-a="lapOpen"], body.kr-dom .vipb, body.kr-
   const _a = authHTML; authHTML = function () { const h = _a.apply(this, arguments); return NET.form && NET.form.mode === 'register' && !NET.form.recovery ? h.replace('<div class="alinks">', `<p class="hint" style="margin:12px 2px 0;text-align:center">${T}</p><div class="alinks">`) : h; };
   const _o = overlayHTML; overlayHTML = function () { const h = _o.apply(this, arguments); return ui.settings && h.includes('data-a="reset"') ? h.replace(/(<button[^>]*data-a="reset"[\s\S]*?<\/button>(?:\s*<\/div>)?)/, `$1<p class="hint" style="margin:14px 4px 2px">${T}</p>`) : h; };
   window.__con = { ping };
+})();
+</script>
+<style>
+/* ===== Nowe hasło z maila ===== */
+.hsv .vst { width: auto !important; margin: 30px auto 8px !important; } .hsk { position: relative; width: 168px; height: 190px; margin: 0 auto; } .hsk::before { content: ''; position: absolute; inset: -36px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 214, 110, .42), transparent 66%); } .hsk svg { position: relative; display: block; width: 100%; height: 100%; filter: drop-shadow(0 18px 22px rgba(0, 0, 0, .5)); overflow: visible; } .hsk .sh { transition: transform .55s cubic-bezier(.3, 1.6, .4, 1); transform-origin: 128px 84px; } .hsk.op .sh { transform: translateY(-16px) rotate(24deg); } .hsk.no svg { animation: hsS .5s .3s; } @keyframes hsS { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } } .hsk.w .kn { transform-origin: 80px 128px; animation: hsR 1.5s linear infinite; } @keyframes hsR { to { transform: rotate(360deg); } }
+.hsf { position: relative; z-index: 2; display: grid; gap: 12px; margin-top: 16px; text-align: left; } .hsf label { display: block; } .hsf label > span { display: block; margin: 0 2px 7px; font: 600 14.5px/1.2 var(--bd); color: #d5dbe8; } .hsf .in { position: relative; } .hsf input { box-sizing: border-box; width: 100%; height: 58px; padding: 0 92px 0 17px; border: 0; border-radius: 15px; font: 600 18px/1 var(--bd); color: #fff; background: rgba(0, 0, 0, .36); box-shadow: inset 0 0 0 1.5px rgba(255, 224, 150, .38); outline: 0; } .hsf input:focus { box-shadow: inset 0 0 0 2.5px #ffd45c; } .hsf .in button { position: absolute; right: 7px; top: 7px; height: 44px; padding: 0 14px; border: 0; border-radius: 11px; font: 700 14.5px/1 var(--bd); color: #ffe7a6; background: rgba(255, 224, 150, .14); cursor: pointer; } .hsf .er { margin: 0; padding: 11px 14px; border-radius: 13px; font: 600 14.5px/1.4 var(--bd); color: #ffd9d2; background: rgba(214, 62, 44, .3); } .hsf .er.ok { color: #d2ffe3; background: rgba(40, 160, 92, .32); } .hsm { color: #fff; overflow-wrap: anywhere; }
+@media (max-height: 720px) and (max-width: 760px) { .hsk { width: 116px; height: 132px; } .hsv .vst { margin: 20px auto 4px !important; } } @media (prefers-reduced-motion: reduce) { .hsk *, .hsk svg { animation: none !important; transition: none; } }
+</style>
+<script>
+/* ===== Link z maila: zmiana hasła ma własny ekran i nic go nie przeskoczy ===== */
+(function () {
+  const H = window.__LNK || '', Q = new URLSearchParams(H.replace(/^#/, '')), K = 'lombix-haslo', get = k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, put = (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) { } };
+  const R = { v: '', uid: '', msg: '', ok: false, busy: false, show: false, t0: Date.now(), again: false }, sub = t => { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || ''; } catch (e) { return ''; } };
+  if (Q.get('type') === 'recovery' && Q.get('access_token')) { R.v = 'load'; R.uid = sub(Q.get('access_token')); put(K, JSON.stringify([Date.now(), R.uid])); }
+  else if (Q.get('error') || Q.get('error_code')) { R.v = 'bad'; put(K, null); }
+  else { try { const s = JSON.parse(get(K) || 'null'); if (s && Date.now() - s[0] < 36e5) { R.v = 'load'; R.uid = s[1]; } else if (s) put(K, null); } catch (e) { } if (Q.get('type') === 'signup') put('lombix-potw', '1'); }
+  if (get('lombix-potw')) { let n = 0; const t = setInterval(() => { if (++n > 40) clearInterval(t); if (!NET.user || R.v) return; clearInterval(t); put('lombix-potw', null); toast('Konto potwierdzone. Jesteś zalogowany', 'gold'); }, 500); }
+  if (get('lombix-haslo-ok')) { put('lombix-haslo-ok', null); setTimeout(() => { toast('Hasło zmienione. Jesteś zalogowany', 'gold'); sfx('level'); }, 1200); }
+  const clean = () => { if (location.hash) history.replaceState(null, '', location.pathname + location.search); };
+  /* póki ekran hasła jest otwarty, gra nie wchodzi do lombardu i nie podmienia zapisu */
+  const _e = netEnter; netEnter = function () { return R.v ? Promise.resolve() : _e.apply(this, arguments); }; const _c = cloudApply; cloudApply = function () { return R.v ? undefined : _c.apply(this, arguments); }; const _k = cloudCheck; cloudCheck = function () { return R.v ? Promise.resolve() : _k.apply(this, arguments); }; const _p = cloudPush; cloudPush = function () { return R.v ? Promise.resolve() : _p.apply(this, arguments); };
+  const wait = () => { let n = 0; const t = setInterval(() => { if (R.v !== 'load') return clearInterval(t); if (!NET.loading && !NET.ready && n++ < 2) netInit(); const u = NET.ready && NET.user; if (u && (!R.uid || u.id === R.uid)) { clearInterval(t); R.v = 'form'; NET.form.recovery = false; clean(); render(); setTimeout(() => { const i = document.getElementById('nHas'); if (i && innerWidth > 760) i.focus(); }, 500); } else if ((NET.ready && !NET.loading) || Date.now() - R.t0 > 26000) { clearInterval(t); R.v = 'bad'; R.net = !NET.ready; clean(); put(K, null); render(); } }, 300); };
+  if (R.v === 'load') wait(); if (R.v === 'bad') { clean(); setTimeout(() => { if (!NET.ready && !NET.loading) netInit(); render(); }, 60); }
+  const LOCK = c => `<div class="hsk ${c}"><svg viewBox="0 0 160 190" aria-hidden="true"><defs><linearGradient id="hsg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".45" stop-color="#e6ac34"/><stop offset="1" stop-color="#8a5f14"/></linearGradient><linearGradient id="hss" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8f98a8"/><stop offset=".4" stop-color="#f3f6fb"/><stop offset="1" stop-color="#6c7484"/></linearGradient></defs><path class="sh" d="M40 92V60a40 40 0 0 1 80 0v32" fill="none" stroke="url(#hss)" stroke-width="17" stroke-linecap="round"/><rect x="16" y="80" width="128" height="100" rx="22" fill="url(#hsg)" stroke="#6a460c" stroke-width="3"/><path d="M26 98q4-10 16-10h74" stroke="#fff8dc" stroke-width="5" stroke-linecap="round" fill="none" opacity=".8"/><g class="kn"><circle cx="80" cy="128" r="29" fill="#2b1c06"/><circle cx="80" cy="128" r="29" fill="none" stroke="#fff0b8" stroke-width="3" stroke-dasharray="2 9"/><circle cx="80" cy="121" r="8" fill="#ffd45c"/><path d="M76 124h8l4 20H72z" fill="#ffd45c"/></g></svg></div>`;
+  const wrap = (c, txt, bar) => `<div class="ov vov" data-keep="has-${R.v}"><div class="vw ifo hsv" style="--c:#ffd45c" role="dialog" aria-modal="true" aria-label="Nowe hasło">${R.v === 'bad' ? `<button class="x" data-a="hasX" aria-label="Zamknij">${icon('x')}</button>` : ''}<div class="vsc two"><div><div class="vst">${LOCK(c)}</div></div><div><div class="vt">${txt}</div></div></div><div class="vbar one">${bar}</div></div></div>`;
+  const er = () => R.msg ? `<p class="er ${R.ok ? 'ok' : ''}" role="alert">${esc(R.msg)}</p>` : '', spin = '<i class="bspin"></i> Chwileczkę…';
+  function view() {
+    if (R.v === 'load') return wrap('w', '<h2>Sprawdzam link z maila</h2><p>To potrwa kilka sekund.</p>', '<button class="vbuy" disabled>Chwileczkę…</button>');
+    if (R.v === 'ok') return wrap('op', '<h2>Hasło zmienione</h2><p>Otwieram Twój lombard.</p>', '<button class="vbuy" disabled>Wchodzę…</button>');
+    if (R.v === 'form') return wrap('', `<h2>Ustaw nowe hasło</h2><p>Konto: <b class="hsm">${esc(NET.user && NET.user.email || NET.nick || '')}</b></p><div class="hsf"><label><span>Nowe hasło</span><div class="in">${inp('nHas', `type="${R.show ? 'text' : 'password'}" autocomplete="new-password" placeholder="min. 6 znaków" maxlength="72"`)}<button data-a="hasEye">${R.show ? 'Ukryj' : 'Pokaż'}</button></div></label>${er()}</div>`, `<button class="vbuy" data-a="hasSave" ${R.busy ? 'disabled' : ''}>${R.busy ? spin : 'Zapisz hasło'}</button>`);
+    return wrap('no', `<h2>${R.net ? 'Brak połączenia' : 'Ten link już nie działa'}</h2><p>${R.net ? 'Nie udało się połączyć z serwerem. Sprawdź internet i otwórz link jeszcze raz.' : 'Link działa tylko raz i traci ważność. Wpisz e-mail, a wyślemy nowy.'}</p><div class="hsf"><label><span>E-mail</span><div class="in">${inp('nHasM', 'type="email" autocomplete="email" inputmode="email" autocapitalize="off" placeholder="twoj@email.pl" style="padding-right:17px"')}</div></label>${er()}</div>`, `<button class="vbuy" data-a="hasNew" data-v="rec" ${R.busy ? 'disabled' : ''}>${R.busy ? spin : 'Wyślij nowy link do hasła'}</button><button class="vlnk" data-a="hasNew" data-v="reg">To był link do potwierdzenia konta</button>`);
+  }
+  const _o = overlayHTML; overlayHTML = function () { return R.v ? view() : _o.apply(this, arguments); };
+  const say = (m, ok) => { R.msg = m; R.ok = !!ok; R.busy = false; if (!ok) sfx('bad'); render(); };
+  Object.assign(ACT, {
+    hasEye: () => { R.show = !R.show; render(); }, hasX: () => { R.v = ''; R.msg = ''; put(K, null); render(); },
+    hasSave: async () => {
+      if (R.busy || R.v !== 'form') return; const p = fv('nHas'); if (p.length < 6) return say('Hasło musi mieć co najmniej 6 znaków.'); R.busy = true; R.msg = ''; render();
+      if (R.demo) { R.v = 'ok'; R.busy = false; sfx('level'); return render(); }
+      try { const { error } = await NET.sb.auth.updateUser({ password: p }); if (error) throw error; } catch (e) { const m = String(e && e.message || e); if (/session missing|session_not_found|JWT|expired/i.test(m)) { R.v = 'bad'; R.busy = false; put(K, null); return render(); } return say(/different from the old|same_password/i.test(m) ? 'To jest Twoje obecne hasło. Wpisz inne albo po prostu wejdź do gry.' : /weak|pwned|at least/i.test(m) ? 'To hasło jest za słabe. Dodaj kilka znaków.' : plErr(e)); }
+      NET.form.f.nHas = ''; put(K, null); put('lombix-haslo-ok', '1'); R.v = 'ok'; R.busy = false; sfx('level'); render(); setTimeout(() => location.replace(location.pathname), 1300);
+    },
+    hasNew: async v => {
+      if (R.busy) return; const m = fv('nHasM').trim(); if (!/^\S+@\S+\.\S+$/.test(m)) return say('Wpisz adres e-mail, na który masz konto.'); R.busy = true; R.msg = ''; render(); if (R.demo) return say('Wysłane na ' + m + '. Otwórz najnowszy mail.', 1);
+      try { if (!NET.ready) await netInit(); if (!NET.sb) throw new Error('fetch'); const to = location.origin + location.pathname, { error } = v === 'reg' ? await NET.sb.auth.resend({ type: 'signup', email: m, options: { emailRedirectTo: to } }) : await NET.sb.auth.resetPasswordForEmail(m, { redirectTo: to }); if (error) throw error; say('Jeśli takie konto istnieje, mail już leci na ' + m + '. Otwórz najnowszy.', 1); } catch (e) { say(plErr(e)); }
+    }
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && R.v && e.target && (e.target.id === 'nHas' || e.target.id === 'nHasM')) { e.preventDefault(); ACT[R.v === 'form' ? 'hasSave' : 'hasNew']('rec'); } });
+  window.__has = { R, demo: v => { R.demo = 1; R.v = v; R.msg = ''; render(); } }; if (R.v) try { render(); } catch (e) { }
 })();
 </script>
 <style>

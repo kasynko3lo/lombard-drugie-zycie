@@ -127,6 +127,8 @@
       ['powiadomienia-tak', 'Powiadomienia: włączone', 'Przełączniki handlu i ekipy.', async () => { await online(); __pow.P.on = true; __pow.open('bell'); }]
     ]],
     ['Pierwsze dni gracza', [
+      ['haslo', 'Nowe hasło z maila', 'To widzi gracz po kliknięciu linku ze zmianą hasła.', async () => { await online(); __has.demo('form'); }],
+      ['haslo-stary', 'Nieważny link z maila', 'Link użyty drugi raz albo po terminie. Od razu wyśle nowy.', async () => { await online(); __has.demo('bad'); }],
       ['start-gracza', 'Pierwszy dzień', 'Kroki z nagrodami i kłódki na zakładkach.', () => nowy()],
       ['start-klodka', 'Zamknięta zakładka', 'Co widzi nowy gracz, gdy stuknie Rozwój.', () => { nowy(); act('kroNo', 'up'); }],
       ...[['polki', 'półki'], ['up', 'rozwój'], ['lap', 'laptop'], ['dom', 'wystrój i ulica']].map(q => ['start-' + q[0], 'Odblokowanie: ' + q[1], 'Kłódka spada i pokazuje się nowość.', () => { nowy(); setTimeout(() => __kro.show(q[0]), 400); }]),
@@ -268,10 +270,10 @@
   const DZ = [
     ['Zadyma', /^(zadyma|zad-|skrzynka-|ekipa-zadyma)/], ['Lada i klienci', /^(sprzedaje|podrobka|kradzione|skarb$|kupuje|zastaw|wykup|pudlo|zlecenie|gotowe|dowod-|pieczatka|terminal|blik|gotowka)/], ['Badanie rzeczy', /^bad-/], ['Napady i policja', /^(napad|rozmowa-|kontrola|skarbowka|nagranie|haracz|wlamanie|konkurencja)/],
     ['Ekipa', /^ekipa-/], ['Ulica i wyjazdy', /^(ulica|wizyta|zamkniete|zdjecie|wyjazd-)/], ['Psikusy', /^psikus-/], ['Handel i licytacje', /^(handel|licytacja|moja-licytacja|wyzwanie)/], ['Półki i kolekcja', /^(polki|kolekcja)/], ['Laptop', /^laptop/], ['Dzień i nagrody', /^(poranek|koniec|awans|ulepszenie|odznaka|zdarzenie)/], ['Pracownicy', /^prac-/],
-    ['Wygląd i VIP', /^(studio|vip|ramki|awatar)/], ['Pierwsze dni i konto', /^(start-|otwarcie|zapros|bilet|ban)/], ['Odkryj', /^odkryj-/], ['Telefon i wiadomości', /^(pulpit|powiadomienia|ogloszenie|ankieta|prezent)/], ['Warsztat', /^naprawa-/], ['Inne', /./]
+    ['Wygląd i VIP', /^(studio|vip|ramki|awatar)/], ['Pierwsze dni i konto', /^(start-|haslo|otwarcie|zapros|bilet|ban)/], ['Odkryj', /^odkryj-/], ['Telefon i wiadomości', /^(pulpit|powiadomienia|ogloszenie|ankieta|prezent)/], ['Warsztat', /^naprawa-/], ['Inne', /./]
   ], cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   const ALL = G.flatMap(g => g[1]).map(t => ({ k: t[0], n: t[1], s: cap(t[1].replace(/^(Zadyma, zdarzenie|Zadyma, boss|Zadyma|Naprawa|Napad|Badanie|Ekipa|Wyjazd|Psikus|Handel|Kolekcja|Laptop|Odkryj|Sprawa|Skrzynka|Odblokowanie): /, '')), d: t[2], f: t[3], url: t[4] || '' })), ma = {};
-  window.TESTY = DZ.map(([n, r]) => ({ n, items: ALL.filter(t => !ma[t.k] && r.test(t.k) && (ma[t.k] = 1)) })).filter(g => g.items.length); window.TESTY_NEW = ['zad-kasa'];
+  window.TESTY = DZ.map(([n, r]) => ({ n, items: ALL.filter(t => !ma[t.k] && r.test(t.k) && (ma[t.k] = 1)) })).filter(g => g.items.length); window.TESTY_NEW = ['zad-kasa', 'haslo', 'haslo-stary'];
   if (!window.__TEST) return;
 
   /* ---------- w grze: zapis na niby i start wybranej sceny ---------- */
