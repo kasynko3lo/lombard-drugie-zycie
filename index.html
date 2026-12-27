@@ -86,7 +86,7 @@
 })();
 </script>
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="27b3062049">
+<meta name="build" content="4f47f4f307">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6811,7 +6811,7 @@ document.addEventListener('dblclick', e => e.preventDefault(), { passive: false 
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
 // po każdej zmianie w tym pliku nowy numer tu i w <meta name="build">, inaczej gra u graczy się nie zaktualizuje
-const BUILD = '27b3062049';
+const BUILD = '4f47f4f307';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -19257,7 +19257,7 @@ ${n ? `<ul class="jzf">${rows.map((r, i) => `<li style="--i:${i}">${itemArt(r.it
   const _o = overlayHTML; overlayHTML = function () { if (ui.info && P[ui.info] && !ui.awt) return screen(); return _o.apply(this, arguments); };
   Object.assign(ACT, { infoOpen: v => { if (!P[v]) return; ui.info = v; opn = Date.now(); const s = seen(); if (!s.includes(v)) try { localStorage.setItem('lombix-odkryj', s.concat(v).filter(Boolean).join(',')); } catch (e) { } sfx('door'); render(); }, infoClose: () => { ui.info = null; render(); }, infoGo: () => { const p = P[ui.info]; ui.info = null; if (p) p.a(); render(); } });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && ui.info) ACT.infoClose(); });
-  const list = () => { const s = seen(); return `<h2 class="sec kr-odk">Odkryj Lombix</h2><div class="ifl" data-keep="ifl">${Object.entries(P).map(([k, p]) => `<button style="--c:${p.c};--b:${p.b}" data-a="infoOpen" data-v="${k}">${p.nw && !s.includes(k) ? '<span class="nw">Nowe</span>' : ''}<div class="ifk">${p.card()}</div><b>${p.n}</b><small>${p.s}</small></button>`).join('')}</div>`; }; let ch = '', ck = '';
+  const list = () => { const s = seen(); return `<h2 class="sec kr-odk">Odkryj Lombix</h2><div class="iflw"><button class="ifa l no" data-a="iflGo" data-v="-1" aria-label="Poprzednie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ifl" data-keep="ifl">${Object.entries(P).map(([k, p]) => `<button style="--c:${p.c};--b:${p.b}" data-a="infoOpen" data-v="${k}">${p.nw && !s.includes(k) ? '<span class="nw">Nowe</span>' : ''}<div class="ifk">${p.card()}</div><b>${p.n}</b><small>${p.s}</small></button>`).join('')}</div><button class="ifa r" data-a="iflGo" data-v="1" aria-label="Następne"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>`; }; let ch = '', ck = '';
   const _u = upHTML; upHTML = function () { const k = seen().join(); if (ck !== k || !ch) { ck = k; ch = list(); } return _u.apply(this, arguments).replace('<h2 class="sec">Wyposażenie</h2>', () => ch + '<h2 class="sec">Wyposażenie</h2>'); };
 })();
 </script>
@@ -20094,7 +20094,7 @@ body.kr-lap .lapbtn, body.kr-lap [data-a="lapOpen"], body.kr-dom .vipb, body.kr-
   if (Q.get('type') === 'recovery' && Q.get('access_token')) { R.v = 'load'; R.uid = sub(Q.get('access_token')); put(K, JSON.stringify([Date.now(), R.uid])); }
   else if (Q.get('error') || Q.get('error_code')) { R.v = 'bad'; put(K, null); }
   else { try { const s = JSON.parse(get(K) || 'null'); if (s && Date.now() - s[0] < 36e5) { R.v = 'load'; R.uid = s[1]; } else if (s) put(K, null); } catch (e) { } if (Q.get('type') === 'signup') put('lombix-potw', '1'); }
-  if (get('lombix-potw')) { let n = 0; const t = setInterval(() => { if (++n > 40) clearInterval(t); if (!NET.user || R.v) return; clearInterval(t); put('lombix-potw', null); toast('Konto potwierdzone. Jesteś zalogowany', 'gold'); }, 500); }
+  if (get('lombix-potw')) { let n = 0; const t = setInterval(() => { if (++n > 40) clearInterval(t); if (!NET.user || R.v) return; clearInterval(t); put('lombix-potw', null); const tt = () => toast('Konto potwierdzone. Jesteś zalogowany', 'gold'); window.__wjPlay ? __wjPlay('pieczec').then(tt) : tt(); }, 500); }
   if (get('lombix-haslo-ok')) { put('lombix-haslo-ok', null); setTimeout(() => { toast('Hasło zmienione. Jesteś zalogowany', 'gold'); sfx('level'); }, 1200); }
   const clean = () => { if (location.hash) history.replaceState(null, '', location.pathname + location.search); };
   /* póki ekran hasła jest otwarty, gra nie wchodzi do lombardu i nie podmienia zapisu */
@@ -20118,7 +20118,7 @@ body.kr-lap .lapbtn, body.kr-lap [data-a="lapOpen"], body.kr-dom .vipb, body.kr-
       if (R.busy || R.v !== 'form') return; const p = fv('nHas'); if (p.length < 6) return say('Hasło musi mieć co najmniej 6 znaków.'); R.busy = true; R.msg = ''; render();
       if (R.demo) { R.v = 'ok'; R.busy = false; sfx('level'); return render(); }
       try { const { error } = await NET.sb.auth.updateUser({ password: p }); if (error) throw error; } catch (e) { const m = String(e && e.message || e); if (/session missing|session_not_found|JWT|expired/i.test(m)) { R.v = 'bad'; R.busy = false; put(K, null); return render(); } return say(/different from the old|same_password/i.test(m) ? 'To jest Twoje obecne hasło. Wpisz inne albo po prostu wejdź do gry.' : /weak|pwned|at least/i.test(m) ? 'To hasło jest za słabe. Dodaj kilka znaków.' : plErr(e)); }
-      NET.form.f.nHas = ''; put(K, null); put('lombix-haslo-ok', '1'); R.v = 'ok'; R.busy = false; sfx('level'); render(); setTimeout(() => location.replace(location.pathname), 1300);
+      NET.form.f.nHas = ''; put(K, null); put('lombix-haslo-ok', '1'); R.v = 'ok'; R.busy = false; sfx('level'); render(); { const go = () => location.replace(location.pathname); if (window.__film && __film.on) __film.end('ok').then(go); else setTimeout(go, 1300); }
     },
     hasNew: async v => {
       if (R.busy) return; const m = fv('nHasM').trim(); if (!/^\S+@\S+\.\S+$/.test(m)) return say('Wpisz adres e-mail, na który masz konto.'); R.busy = true; R.msg = ''; render(); if (R.demo) return say('Wysłane na ' + m + '. Otwórz najnowszy mail.', 1);
@@ -20323,6 +20323,38 @@ body.kr-lap .lapbtn, body.kr-lap [data-a="lapOpen"], body.kr-dom .vipb, body.kr-
     if (!window.__mia) toast('Wychodzę na osiedle…'); load().then(() => { const go = () => __mia.open(); window.__TEST ? go() : __zadCur(go); }).catch(() => toast('Nie udało się wczytać osiedla. Sprawdź internet.', 'bad')); };
   const _bc = teamBcBind; teamBcBind = function (ch) { _bc.apply(this, arguments); ch.on('broadcast', { event: 'mia' }, m => invite(m && m.payload || {})); };
   let inT = 0; function invite(d) { if (document.getElementById('zd') || !NET.on || d.u === NET.user.id || Date.now() - inT < 60000) return; const m = NET.members.find(x => x.user_id === d.u); if (!m) return; inT = Date.now(); document.querySelectorAll('.zdin').forEach(e => e.remove()); const e = document.createElement('div'); e.className = 'zdin'; e.innerHTML = `${avHTML(m.user_id, m.nick)}<div><b>${esc(m.nick)} chodzi po osiedlu</b><small>Wyjdź i pochodźcie razem</small></div><div><button data-n>Nie teraz</button><button data-y>Idę!</button></div>`; e.addEventListener('click', q => { if (q.target.closest('[data-y]')) { e.remove(); ACT.miaOpen(); } else if (q.target.closest('[data-n]')) e.remove(); }); document.body.appendChild(e); sfx('door'); setTimeout(() => e.remove(), 20000); }
+})();
+</script>
+<style>
+/* ===== Rzędy przewijane w bok: strzałki, pasek i przeciąganie myszką ===== */
+.iflw { position: relative; } .iflw .ifa { display: none; } @media (hover: hover) and (pointer: fine) { .iflw .ifa { position: absolute; z-index: 4; top: calc(50% - 26px); display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; color: #2a1a06; background: linear-gradient(#ffe28a, #eba92c); box-shadow: 0 5px 16px rgba(0, 0, 0, .55); cursor: pointer; transition: transform .16s, opacity .2s; } .iflw .ifa:hover { transform: scale(1.1); } .iflw .ifa:active { transform: scale(.94); } .iflw .ifa svg { width: 22px; height: 22px; } .iflw .ifa.l { left: -4px; } .iflw .ifa.r { right: -4px; } .iflw .ifa.no { opacity: 0; pointer-events: none; } .ifl { scrollbar-width: thin !important; scrollbar-color: rgba(255, 214, 110, .55) transparent; cursor: grab; } .ifl::-webkit-scrollbar { display: block !important; height: 8px; } .ifl::-webkit-scrollbar-thumb { border-radius: 5px; background: rgba(255, 214, 110, .5); } .przec, .przec * { cursor: grabbing !important; scroll-snap-type: none !important; user-select: none !important; } }
+</style>
+<script>
+(function () {
+  const row = () => document.querySelector('.ifl'), arr = () => { const e = row(); if (!e) return; const a = document.querySelectorAll('.iflw .ifa'); if (a.length < 2) return; a[0].classList.toggle('no', e.scrollLeft < 8); a[1].classList.toggle('no', e.scrollLeft > e.scrollWidth - e.clientWidth - 8); };
+  ACT.iflGo = v => { const e = row(); if (!e) return; e.scrollBy({ left: +v * Math.max(180, e.clientWidth * .75), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+  document.addEventListener('scroll', e => { if (e.target.classList && e.target.classList.contains('ifl')) arr(); }, true); const _r = render; render = function () { const x = _r.apply(this, arguments); arr(); return x; };
+  /* przeciąganie myszką każdego rzędu, który da się przewinąć w bok */
+  let d = null; addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button || !e.target.closest || e.target.closest('input, textarea, select, canvas, [draggable="true"], #zd, .ifa')) return; let q = e.target; while (q && q !== document.body) { if (q.scrollWidth > q.clientWidth + 6 && /auto|scroll/.test(getComputedStyle(q).overflowX)) break; q = q.parentElement; } if (q && q !== document.body) d = { q, x: e.clientX, s: q.scrollLeft, m: 0, v: 0, l: e.clientX }; }, true);
+  addEventListener('pointermove', e => { if (!d) return; if (!(e.buttons & 1)) { d = null; return; } const x = e.clientX - d.x; if (!d.m && Math.abs(x) < 6) return; if (!d.m) { d.m = 1; d.q.classList.add('przec'); } d.v = d.v * .6 + (d.l - e.clientX) * .4; d.l = e.clientX; d.q.scrollLeft = d.s - x; e.preventDefault(); }, true);
+  const up = () => { if (!d) return; const { q, m, v } = d; d = null; if (!m) return; const st = e => { e.stopPropagation(); e.preventDefault(); }; addEventListener('click', st, { capture: true, once: true }); setTimeout(() => removeEventListener('click', st, true), 60); let s = v * 1.4; const f = () => { s *= .93; q.scrollLeft += s; if (Math.abs(s) > .4 && !d) requestAnimationFrame(f); else q.classList.remove('przec'); }; f(); }; addEventListener('pointerup', up, true); addEventListener('pointercancel', () => { if (d) d.q.classList.remove('przec'); d = null; }, true); addEventListener('dragstart', e => { if (d) e.preventDefault(); }, true);
+})();
+/* ===== Film po kliknięciu: logowanie, nowe konto, reset i zmiana hasła, potwierdzenie maila ===== */
+(function () {
+  let sc = null; const js = () => sc || (sc = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'wejscie/film.js?v=ca1d355b'; s.onload = ok; s.onerror = () => { sc = null; s.remove(); no(); }; document.head.appendChild(s); })), load = () => js().then(() => __film.load()), calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* film dociąga się w tle, gdy ktoś widzi formularz; samo logowanie nigdy na niego nie czeka */
+  let got = 0; const want = () => { if (got || calm() || (navigator.connection && navigator.connection.saveData)) return; got = 1; load().catch(() => { got = 0; }); }; setInterval(() => { if (!got && !document.hidden && document.querySelector('.nbox.auth, .hsv, [data-a="netAuth"]')) want(); }, 900);
+  const mid = a => { for (const k of a) { const b = document.querySelector(`[data-a="${k}"]`); if (b) { const r = b.getBoundingClientRect(); if (r.width) return [r.left + r.width / 2, r.top + r.height / 2]; } } return null; };
+  /* p: obietnica z gry, busy: czy formularz naprawdę wysłał, wynik: co pokazać */
+  function film(kind, xy, p, busy, res) { if (!busy()) return p; let on = false, over = false; const go = () => { if (!over && busy() && window.__film) on = __film.start(kind, xy); }; if (window.__film && __film.ready()) go(); else { want(); load().then(go).catch(() => { }); } return Promise.resolve(p).then(v => { over = true; if (!on) return v; const [r, o] = res(); return __film.end(r, o).then(() => v); }, e => { over = true; if (on) __film.end('bad'); throw e; }); }
+  const F = () => NET.form, bad = m => ['bad', { why: m || '', bt: /połącz|internet|serwer|fetch|sieci/i.test(m || '') ? 'Brak sieci' : /potwierd/i.test(m || '') ? 'Najpierw mail' : /ban/i.test(m || '') ? 'Stop' : '' }], K = ['netAuth', 'netResend', 'netNewPass'];
+  const _a = netAuth; netAuth = function () { const m = F().mode, xy = mid(K), p = _a.apply(this, arguments); return film(m === 'register' ? 'lombard' : m === 'forgot' ? 'koperta' : 'sejf', xy, p, () => F().busy, () => m === 'forgot' ? F().bad ? bad(F().msg) : ['ok', {}] : NET.user ? ['ok', {}] : m === 'register' && F().msg && !F().bad ? ['ok', { stay: 1, say: ['Sprawdź mail', 'Wysłaliśmy link. Kliknij go i wróć tutaj'] }] : bad(F().msg)); };
+  const _n = netNewPass; netNewPass = function () { const xy = mid(K), p = _n.apply(this, arguments); return film('klucz', xy, p, () => F().busy, () => F().recovery ? bad(F().msg) : ['ok', {}]); };
+  const _s = netResend; netResend = function () { const xy = mid(K), e = !!String(F().f.nEmail || '').trim(); let r = e; const p = _s.apply(this, arguments); return film('koperta', xy, p, () => r, () => { r = false; return F().bad ? bad(F().msg) : ['ok', {}]; }); };
+  const H = () => window.__has ? __has.R : {}, _h = ACT.hasSave, _w = ACT.hasNew;
+  if (_h) ACT.hasSave = function () { const xy = mid(['hasSave']), p = _h.apply(this, arguments); return film('klucz', xy, p, () => H().busy, () => H().v === 'ok' ? ['ok', {}] : bad(H().msg)); };
+  if (_w) ACT.hasNew = function () { const xy = mid(['hasNew']), p = _w.apply(this, arguments); return film('koperta', xy, p, () => H().busy, () => H().ok ? ['ok', {}] : bad(H().msg)); };
+  window.__wjPlay = (k, o) => calm() ? Promise.resolve(false) : load().then(() => __film.play(k, o)).catch(() => false); window.__wjLoad = load;
 })();
 </script>
 <style>
