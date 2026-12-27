@@ -116,12 +116,20 @@
       ['handel', 'Handel: oferty graczy', 'Lista ofert. Możesz kupić, zaproponować wymianę i wystawić swoje.', async () => { await targ(); act('hndOpen'); }],
       ['handel-waga', 'Handel: wymiana na wadze', 'Wybierz rzecz i przesuń dopłatę, waga się przechyli.', async () => { await targ(); act('hndOpen'); await wait(900); act('hndIt', __hnd.X.list[1].id); act('hndBid'); await wait(500); const it = S.shelf.find(q => !q.fake && !q.stolen); act('hndPick', it.uid); }],
       ['handel-propozycja', 'Handel: ktoś proponuje wymianę', 'Baner na ladzie, dwie propozycje do przyjęcia albo odrzucenia.', async () => { await targ(); const it = S.shelf[0]; __TR().g.push(it.uid); __TR().o = [{ id: 900, item: it, price: Math.round(marketVal(it)), ends: new Date(Date.now() + 2e8).toISOString(), bids: [] }]; __trBid(1, 350); __trBid(0, 900); await __hnd.me(); ui.tab = 'lada'; render(); }],
+      ['handel-ceny', 'Handel: historia cen', 'Wykres sprzedaży tej rzeczy. Stuknij punkt, żeby zobaczyć cenę i stan.', async () => { await targ(); act('hndOpen'); await wait(900); act('hndIt', __hnd.X.list[0].id); await see('.hnh2', 500); }],
       ['handel-sprzedane', 'Handel: ktoś kupił', 'Ekran dobitego targu z pieniędzmi.', async () => { await targ(); __hnd.party({ k: 'sold', it: null, was: S.shelf[0], nick: 'Kasia', m: 1425, cash: 0, price: 1500 }); }]
+    ]],
+    ['Pulpit i powiadomienia', [
+      ['pulpit', 'Dodaj do pulpitu', 'Ikona spada na telefon, pod spodem przycisk instalacji.', () => { __pow.P.fake = 1; __pow.open('inst'); }],
+      ['pulpit-kroki', 'Dodaj do pulpitu: instrukcja', 'Kroki dla telefonu, który nie ma przycisku instalacji.', () => __pow.open('inst')],
+      ['pulpit-pasek', 'Pasek „Dodaj grę do pulpitu”', 'Złoty pasek u góry gry.', () => { INST.show = true; render(); }],
+      ['powiadomienia', 'Powiadomienia: włączanie', 'Dzwonek i przykładowe wiadomości. Tu nic nie wysyła, to tylko podgląd.', async () => { await online(); __pow.open('bell'); }],
+      ['powiadomienia-tak', 'Powiadomienia: włączone', 'Przełączniki handlu i ekipy.', async () => { await online(); __pow.P.on = true; __pow.open('bell'); }]
     ]],
     ['Pierwsze dni gracza', [
       ['start-gracza', 'Pierwszy dzień', 'Kroki z nagrodami i kłódki na zakładkach.', () => nowy()],
       ['start-klodka', 'Zamknięta zakładka', 'Co widzi nowy gracz, gdy stuknie Rozwój.', () => { nowy(); act('kroNo', 'up'); }],
-      ...[['polki', 'półki'], ['up', 'rozwój'], ['lap', 'laptop'], ['ekipa', 'ekipa i Zadyma'], ['dom', 'wystrój i ulica']].map(q => ['start-' + q[0], 'Odblokowanie: ' + q[1], 'Kłódka spada i pokazuje się nowość.', () => { nowy(); setTimeout(() => __kro.show(q[0]), 400); }]),
+      ...[['polki', 'półki'], ['up', 'rozwój'], ['lap', 'laptop'], ['dom', 'wystrój i ulica']].map(q => ['start-' + q[0], 'Odblokowanie: ' + q[1], 'Kłódka spada i pokazuje się nowość.', () => { nowy(); setTimeout(() => __kro.show(q[0]), 400); }]),
       ['start-koniec', 'Wszystkie kroki zrobione', 'Puchar i premia 500 zł.', () => { nowy(); setTimeout(() => __kro.show('kon'), 400); }]
     ]],
     ['Ulica i znajomi', [
