@@ -264,12 +264,21 @@
       ['prezent', 'List z prezentem', 'Koperta z wiadomością, pieniędzmi i doświadczeniem.', async () => { await online(); __px.ok = true; __px.inbox = [{ id: 1, title: 'Dzięki, że grasz!', body: 'Tak wygląda list, który wysyłasz graczom z panelu.', money: 2000, xp: 150 }]; render(); act('xOpen', 'inbox'); }]
     ]]
   ];
-  window.TESTY = G.map(([n, L]) => ({ n, items: L.map(t => ({ k: t[0], n: t[1], d: t[2], f: t[3], url: t[4] || '' })) }));
+  /* działy w panelu: pierwszy pasujący początek klucza wygrywa */
+  const DZ = [
+    ['Zadyma', /^(zadyma|zad-|skrzynka-|ekipa-zadyma)/], ['Lada i klienci', /^(sprzedaje|podrobka|kradzione|skarb$|kupuje|zastaw|wykup|pudlo|zlecenie|gotowe|dowod-|pieczatka|terminal|blik|gotowka)/], ['Badanie rzeczy', /^bad-/], ['Napady i policja', /^(napad|rozmowa-|kontrola|skarbowka|nagranie|haracz|wlamanie|konkurencja)/],
+    ['Ekipa', /^ekipa-/], ['Ulica i wyjazdy', /^(ulica|wizyta|zamkniete|zdjecie|wyjazd-)/], ['Psikusy', /^psikus-/], ['Handel i licytacje', /^(handel|licytacja|moja-licytacja|wyzwanie)/], ['Półki i kolekcja', /^(polki|kolekcja)/], ['Laptop', /^laptop/], ['Dzień i nagrody', /^(poranek|koniec|awans|ulepszenie|odznaka|zdarzenie)/], ['Pracownicy', /^prac-/],
+    ['Wygląd i VIP', /^(studio|vip|ramki|awatar)/], ['Pierwsze dni i konto', /^(start-|otwarcie|zapros|bilet|ban)/], ['Odkryj', /^odkryj-/], ['Telefon i wiadomości', /^(pulpit|powiadomienia|ogloszenie|ankieta|prezent)/], ['Warsztat', /^naprawa-/], ['Inne', /./]
+  ], cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const ALL = G.flatMap(g => g[1]).map(t => ({ k: t[0], n: t[1], s: cap(t[1].replace(/^(Zadyma, zdarzenie|Zadyma, boss|Zadyma|Naprawa|Napad|Badanie|Ekipa|Wyjazd|Psikus|Handel|Kolekcja|Laptop|Odkryj|Sprawa|Skrzynka|Odblokowanie): /, '')), d: t[2], f: t[3], url: t[4] || '' })), ma = {};
+  window.TESTY = DZ.map(([n, r]) => ({ n, items: ALL.filter(t => !ma[t.k] && r.test(t.k) && (ma[t.k] = 1)) })).filter(g => g.items.length); window.TESTY_NEW = ['zad-kasa'];
   if (!window.__TEST) return;
 
   /* ---------- w grze: zapis na niby i start wybranej sceny ---------- */
   const q = new URLSearchParams(location.search), me = window.TESTY.flatMap(g => g.items).find(t => t.k === window.__TEST), say = (s, m) => { try { if (parent !== window) parent.postMessage({ lombixTest: s, k: window.__TEST, m: m || '' }, location.origin); } catch (e) { } };
   addEventListener('error', e => say('err', e.message)); addEventListener('unhandledrejection', e => say('err', String(e.reason && e.reason.message || e.reason)));
+  /* przyciski „Ustaw” w podglądzie */
+  addEventListener('message', e => { const d = e.data; if (e.origin !== location.origin || e.source !== parent || !d || !d.lombixSet) return; const v = Math.max(0, +d.v || 0); if (d.lombixSet === 'money') S.money = v; else if (d.lombixSet === 'level') { S.level = Math.max(1, Math.min(v, LVL_XP.length)); S.xp = LVL_XP[S.level - 1]; } else return; if (NET.on) { NET.snap = clone(S); } save(); render(); });
   function base() {
     S = fresh(); S.tut = 3; S.level = 8; S.xp = LVL_XP[7] + 100; S.money = 60000; S.day = 12; S.visit = 2; S.rep = 60; S.seen = { howto: 1, passa: 1 }; S.catDone = {}; S.market = {}; rollMarket(); newGoal(); S.napDay = S.workDay = S.biDay = S.cctvDay = S.boxDay = S.day;
     Object.assign(S.up, { loupe: 1, laptop: 1, shelf: 2, guard: 1, terminal: 1, s_seller: 1, s_buyer: 1, s_appr: 1, s_acc: 2, s_clean: 1, s_social: 1, m_seller: 2, m_clean: 1 }); S.deco = { on: { neon: 'n1', wall: 'w3', light: 'l1', prop: 'p1', sign: 't1', shape: 's1' }, own: { n1: 1, w3: 1, l1: 1, p1: 1, t1: 1, s1: 1 }, txt: 'TESTOWY' };

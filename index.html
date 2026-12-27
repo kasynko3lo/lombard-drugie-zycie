@@ -85,7 +85,7 @@
 })();
 </script>
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="bdd2aa2033">
+<meta name="build" content="1b6fddc0a6">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6778,7 +6778,7 @@ document.addEventListener('dblclick', e => e.preventDefault(), { passive: false 
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
 // po każdej zmianie w tym pliku nowy numer tu i w <meta name="build">, inaczej gra u graczy się nie zaktualizuje
-const BUILD = 'bdd2aa2033';
+const BUILD = '1b6fddc0a6';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -20007,6 +20007,25 @@ body.kr-lap .lapbtn, body.kr-lap [data-a="lapOpen"], body.kr-dom .vipb, body.kr-
   try { const q = new URLSearchParams(location.search), u = q.get('otworz'); if (u) { q.delete('otworz'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); if (/^(handel|zadyma)$/.test(u)) jump(u); } } catch (e) { }
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && P.v) ACT.powX(); });
   window.__pow = { P, open, offer, sub };
+})();
+</script>
+<script>
+/* ===== Połączenia: urządzenie i przybliżone miejsce dla panelu admina (supabase_polaczenia.sql) ===== */
+(function () {
+  const TEST = () => !!(window.__TEST || window.__SB_MOCK__) || !/(^|\.)lombix\.(pl|pages\.dev)$/.test(location.hostname), get = k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, put = (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) { } }; let off = 0, who = 0, at = 0, geo = null;
+  async function where() { if (geo) return geo; try { geo = JSON.parse(get('lombix-skad') || 'null'); } catch (e) { } if (geo) return geo; geo = {}; try { const r = await fetch('/skad', { cache: 'no-store' }); if (r.ok && /json/.test(r.headers.get('content-type') || '')) { const j = await r.json(); geo = { city: j.city, region: j.region, cc: j.cc, isp: j.isp }; put('lombix-skad', JSON.stringify(geo)); } } catch (e) { } return geo; }
+  async function model() { try { const u = navigator.userAgentData; if (u && u.getHighEntropyValues) { const h = await u.getHighEntropyValues(['model', 'platformVersion']); return h.model || ''; } } catch (e) { } return ''; }
+  async function ping(s) {
+    if (off || TEST() || document.hidden) return; let v = ''; try { v = localStorage.getItem('lombard-visitor') || ''; } catch (e) { } if (!v) return; at = Date.now(); const u = NET.user && NET.user.id || ''; who = u;
+    const i = Object.assign({}, await where(), { model: await model(), app: isStandalone() ? '1' : '0', t: navigator.maxTouchPoints > 1 ? '1' : '0', w: screen.width + 'x' + screen.height, host: location.hostname, s: s ? '1' : '0' });
+    try { const r = u && NET.sb ? await rpc('conn_ping', { p_visitor: v, p_info: i }) : await restRpc('conn_ping', { p_visitor: v, p_info: i }); if (r == null) off = 1; } catch (e) { off = 1; }
+  }
+  setTimeout(() => ping(1), 5000); setInterval(() => { if (who === 0) return; const u = NET.user && NET.user.id || ''; if (u !== who || Date.now() - at > 3e5) ping(0); }, 15000);
+  /* gracz wie, co jest zapisywane */
+  const T = 'Dla bezpieczeństwa kont zapisujemy przez 30 dni: urządzenie, przeglądarkę, przybliżone miasto i początek adresu IP.';
+  const _a = authHTML; authHTML = function () { const h = _a.apply(this, arguments); return NET.form && NET.form.mode === 'register' && !NET.form.recovery ? h.replace('<div class="alinks">', `<p class="hint" style="margin:12px 2px 0;text-align:center">${T}</p><div class="alinks">`) : h; };
+  const _o = overlayHTML; overlayHTML = function () { const h = _o.apply(this, arguments); return ui.settings && h.includes('data-a="reset"') ? h.replace(/(<button[^>]*data-a="reset"[\s\S]*?<\/button>(?:\s*<\/div>)?)/, `$1<p class="hint" style="margin:14px 4px 2px">${T}</p>`) : h; };
+  window.__con = { ping };
 })();
 </script>
 <style>
