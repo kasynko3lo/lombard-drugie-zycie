@@ -180,6 +180,8 @@
       ['kartka-godzina', 'Czat: godzina ciszy', 'Druga kara. Pole czatu jest zablokowane.', async () => { await crew(); ui.tab = 'ekipa'; __czat.C.until = Date.now() + 36e5; __czat.open('h1'); }],
       ['kartka-doba', 'Czat: doba ciszy', 'Trzecia i każda następna kara.', async () => { await crew(); ui.tab = 'ekipa'; __czat.C.until = Date.now() + 864e5; __czat.open('d1'); }],
       ['zglos-gracza', 'Zgłoś gracza', 'Wybór powodu i wysłanie zgłoszenia.', async () => { await crew(); ui.tab = 'ekipa'; act('czRep', 't-1'); }],
+      ['zglos-wiadomosc', 'Zgłoś wiadomość z czatu', 'Klikasz flagę przy wiadomości i od razu jest zaznaczona.', async () => { await crew(); ui.tab = 'ekipa'; NET.log = await rpc('get_log', {}); render(); await wait(200); const b = document.querySelector('.cflag'); if (!b) throw new Error('Nie ma flagi przy wiadomości'); b.click(); }],
+      ['zglos-odpowiedz', 'Odpowiedź na zgłoszenie', 'To widzi gracz, gdy admin ukarze zgłoszoną osobę.', async () => { await crew(); ui.tab = 'ekipa'; __czat.open('rep', { nick: 'MarekPL' }); }],
       ['zapis-cofniety', 'Cofnięty zapis', 'To widzi gracz, któremu admin przywrócił zapis.', () => { __czat.open('ok', { day: S.day }); }],
       ['przerwa', 'Przerwa techniczna', 'Ekran dla graczy, gdy zamkniesz grę. Przycisk pokazuje powrót.', () => { __mnt('Poprawiamy grę. Wróć za chwilę.'); }],
       ['nick-usuniety', 'Usunięty nick', 'To widzi gracz, któremu Guard skasował nick.', async () => { await online(); __nkw.demo(); }],

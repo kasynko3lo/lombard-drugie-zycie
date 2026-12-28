@@ -137,6 +137,7 @@ create table if not exists public.guard_chat (id bigint generated always as iden
 create index if not exists guard_chat_user on public.guard_chat(user_id, at desc);
 create table if not exists public.guard_mutes (user_id uuid primary key, until timestamptz not null, by_admin boolean not null default false);
 create table if not exists public.guard_reports (id bigint generated always as identity primary key, by_user uuid not null, target uuid not null, shop text, why text not null, text text not null default '', msgs jsonb not null default '[]', at timestamptz not null default now(), done_at timestamptz, done_by uuid);
+alter table public.guard_reports add column if not exists nick text, add column if not exists verdict text, add column if not exists act text;
 create index if not exists guard_reports_by on public.guard_reports(by_user, at desc);
 create table if not exists public.guard_snaps (id bigint generated always as identity primary key, user_id uuid not null, kind text not null, rule text, day numeric, level numeric, money numeric, xp numeric, state jsonb not null, at timestamptz not null default now());
 create index if not exists guard_snaps_user on public.guard_snaps(user_id, id desc);
@@ -176,7 +177,8 @@ drop trigger if exists guard_chat on public.shop_log; create trigger guard_chat 
 
 create or replace function public.chat_me() returns jsonb language sql stable security definer set search_path = public, pg_temp as
 $$ select jsonb_build_object('until', (select until from guard_mutes where user_id = auth.uid() and until > now()), 'admin', coalesce((select by_admin from guard_mutes where user_id = auth.uid() and until > now()), false),
-  'last', (select jsonb_build_object('id', id, 'act', act, 'at', at) from guard_chat where user_id = auth.uid() and not undone and act <> 'same' and at > now() - interval '2 days' order by id desc limit 1)) $$;
+  'last', (select jsonb_build_object('id', id, 'act', act, 'at', at) from guard_chat where user_id = auth.uid() and not undone and act <> 'same' and at > now() - interval '2 days' order by id desc limit 1),
+  'rep', (select jsonb_build_object('id', id, 'nick', coalesce(nick, adm_nick(target)), 'v', verdict, 'k', extract(epoch from done_at)::bigint) from guard_reports where by_user = auth.uid() and verdict is not null and done_at > now() - interval '5 days' order by done_at desc limit 1)) $$;
 
 /* ---------- nazwy lombardów ---------- */
 create or replace function public.guard_t_shopname() returns trigger language plpgsql security definer set search_path = public, pg_temp as
@@ -186,16 +188,21 @@ create or replace function public.guard_shop_sweep() returns int language plpgsq
 $$ declare r record; n int := 0; begin for r in select id from shops where guard_nick_bad(name) loop begin update shops set name = 'Lombard bez nazwy' where id = r.id; n := n + 1; exception when others then null; end; end loop; return n; end $$;
 
 /* ---------- zgłoś gracza ---------- */
-create or replace function public.report_player(p_user uuid, p_shop uuid, p_why text, p_text text default '') returns void language plpgsql security definer set search_path = public, pg_temp as
-$$ declare u uuid := auth.uid(); begin
-  if u is null then raise exception 'not_authenticated'; end if; if u = p_user then raise exception 'cannot_self'; end if; if p_why not in ('chat', 'cheat', 'nick', 'other') then raise exception 'bad_kind'; end if;
+drop function if exists public.report_player(uuid, uuid, text, text);
+/* ta nazwa gryzła się ze starszą funkcją panelu (trzy pola); znika tylko nowsza, z dwoma polami */
+drop function if exists public.admin_report_done(bigint, boolean);
+create or replace function public.report_player(p_user uuid, p_shop uuid, p_why text, p_text text default '', p_marks text[] default '{}') returns void language plpgsql security definer set search_path = public, pg_temp as
+$$ declare u uuid := auth.uid(); mk text[] := coalesce(p_marks[1:5], '{}'); begin
+  if u is null then raise exception 'not_authenticated'; end if; if u = p_user then raise exception 'cannot_self'; end if; if p_why is null or p_why not in ('chat', 'cheat', 'nick', 'shop', 'other') then raise exception 'bad_kind'; end if;
   if coalesce((select banned from profiles where id = u), false) then raise exception 'banned'; end if;
   if not exists (select 1 from shop_members where shop_id = p_shop and user_id = u) then raise exception 'not_member'; end if;
   if not exists (select 1 from shop_members where shop_id = p_shop and user_id = p_user) and not exists (select 1 from shop_log where shop_id = p_shop and user_id = p_user) then raise exception 'not_member'; end if;
   if exists (select 1 from guard_reports where by_user = u and target = p_user and at > now() - interval '12 hours') then raise exception 'report_dup'; end if;
   if (select count(*) from guard_reports where by_user = u and at > now() - interval '1 day') >= 5 then raise exception 'report_limit'; end if;
-  insert into guard_reports(by_user, target, shop, why, text, msgs) values (u, p_user, p_shop::text, p_why, left(trim(coalesce(p_text, '')), 300),
-    (select coalesce(jsonb_agg(jsonb_build_object('u', user_id, 'n', nick, 't', left(text, 200), 'at', created_at) order by id), '[]') from (select * from shop_log where shop_id = p_shop and kind = 'chat' order by id desc limit 30) q)); end $$;
+  insert into guard_reports(by_user, target, shop, why, text, nick, msgs) values (u, p_user, p_shop::text, p_why, left(trim(coalesce(p_text, '')), 300), left(adm_nick(p_user), 60),
+    (select coalesce(jsonb_agg(jsonb_build_object('u', user_id, 'n', nick, 't', left(text, 200), 'at', created_at, 'm', user_id = p_user and id::text = any(mk)) order by id), '[]') from (
+      select id, user_id, nick, text, created_at from (select * from shop_log where shop_id = p_shop and kind = 'chat' order by id desc limit 30) a
+      union select id, user_id, nick, text, created_at from (select * from shop_log where shop_id = p_shop and kind = 'chat' and user_id = p_user and id::text = any(mk) order by id desc limit 5) b) q)); end $$;
 
 /* ---------- powrót po banie: nowe konto na urządzeniu, z którego grał zablokowany ---------- */
 create or replace function public.guard_ban_back(p_visitor text, p_user uuid) returns void language plpgsql security definer set search_path = public, pg_temp as
@@ -235,12 +242,19 @@ do $$ declare t text := public.guard_solo_table(); begin if t is null then raise
 
 /* ---------- panel ---------- */
 create or replace function public.admin_chat() returns jsonb language plpgsql security definer set search_path = public, pg_temp as
-$$ begin perform adm_check(); return jsonb_build_object(
-  'reports', (select coalesce(jsonb_agg(to_jsonb(q)), '[]') from (select r.*, adm_nick(r.by_user) by_nick_, adm_nick(r.target) target_nick, (select count(*) from guard_reports x where x.target = r.target) n from guard_reports r order by (r.done_at is null) desc, r.id desc limit 100) q),
+$$ declare r jsonb; begin perform adm_check();
+  select coalesce(jsonb_agg(to_jsonb(q)), '[]') into r from (select g.*, adm_nick(g.by_user) by_nick_, adm_nick(g.target) target_nick, (select s.name from shops s where s.id::text = g.shop) shop_name from guard_reports g order by (g.done_at is null) desc, coalesce(g.done_at, g.at) desc limit 150) q;
+  return jsonb_build_object('v', 2, 'reports', r,
+  'people', (select coalesce(jsonb_object_agg(x.id, jsonb_build_object('banned', coalesce((select banned from profiles where id = x.id), false), 'strikes', (select count(*) from guard_chat where user_id = x.id and not undone and act <> 'same' and at > now() - interval '30 days'), 'mute', (select until from guard_mutes where user_id = x.id and until > now()),
+    'alarms', (select count(*) from guard_flags where user_id = x.id and status = 'open'), 'hit', (select count(*) from guard_reports where target = x.id and verdict = 'bad'), 'was', (select count(*) from guard_reports where target = x.id and done_at is not null), 'good', (select count(*) from guard_reports where by_user = x.id and verdict = 'bad'), 'miss', (select count(*) from guard_reports where by_user = x.id and verdict = 'no'))), '{}')
+    from (select (e->>'target')::uuid id from jsonb_array_elements(r) e union select (e->>'by_user')::uuid from jsonb_array_elements(r) e) x),
   'strikes', (select coalesce(jsonb_agg(to_jsonb(q)), '[]') from (select c.*, adm_nick(c.user_id) who from guard_chat c order by c.id desc limit 150) q),
   'mutes', (select coalesce(jsonb_agg(jsonb_build_object('user_id', user_id, 'who', adm_nick(user_id), 'until', until, 'by_admin', by_admin) order by until), '[]') from guard_mutes where until > now())); end $$;
-create or replace function public.admin_report_done(p_id bigint, p_done boolean default true) returns void language plpgsql security definer set search_path = public, pg_temp as
-$$ begin perform adm_check(); update guard_reports set done_at = case when p_done then now() end, done_by = case when p_done then auth.uid() end where id = p_id; end $$;
+create or replace function public.admin_zgl(p_ids bigint[], p_verdict text, p_act text default null) returns int language plpgsql security definer set search_path = public, pg_temp as
+$$ declare n int; t text; begin perform adm_check(); if p_verdict is null or p_verdict not in ('bad', 'no', 'open') then raise exception 'bad_kind'; end if;
+  update guard_reports set done_at = case when p_verdict <> 'open' then now() end, done_by = case when p_verdict <> 'open' then auth.uid() end, verdict = nullif(p_verdict, 'open'), act = case when p_verdict = 'bad' then left(p_act, 20) end where id = any(p_ids); get diagnostics n = row_count;
+  select string_agg(distinct adm_nick(target), ', ') into t from guard_reports where id = any(p_ids);
+  if n > 0 then perform adm_write(case p_verdict when 'bad' then 'Zgłoszenie: kara' when 'no' then 'Zgłoszenie: bez kary' else 'Zgłoszenie otwarte ponownie' end, coalesce(t, '?')); end if; return n; end $$;
 create or replace function public.admin_mute(p_user uuid, p_hours int) returns void language plpgsql security definer set search_path = public, pg_temp as
 $$ begin perform adm_check(); if p_hours not between 0 and 720 then raise exception 'bad_hours'; end if;
   if p_hours = 0 then delete from guard_mutes where user_id = p_user; else insert into guard_mutes(user_id, until, by_admin) values (p_user, now() + make_interval(hours => p_hours), true) on conflict (user_id) do update set until = excluded.until, by_admin = true; end if;
@@ -260,7 +274,7 @@ create or replace function public.admin_restore_cancel(p_user uuid) returns void
 $$ begin perform adm_check(); delete from guard_restores where user_id = p_user and applied_at is null; perform adm_write('Odwołane cofnięcie zapisu', adm_nick(p_user)); end $$;
 
 do $$ declare f record; begin
-  for f in select p.oid::regprocedure sig, p.proname n from pg_proc p where p.pronamespace = 'public'::regnamespace and (p.proname in ('guard_word_bad', 'guard_mask', 'guard_t_chat', 'guard_t_shopname', 'guard_shop_sweep', 'guard_ban_back', 'guard_t_device', 'guard_snap', 'guard_t_snap', 'guard_t_restored', 'chat_me', 'my_restore', 'report_player', 'admin_chat', 'admin_report_done', 'admin_mute', 'admin_strike_undo', 'admin_snaps', 'admin_restore', 'admin_restore_cancel')) loop
+  for f in select p.oid::regprocedure sig, p.proname n from pg_proc p where p.pronamespace = 'public'::regnamespace and (p.proname in ('guard_word_bad', 'guard_mask', 'guard_t_chat', 'guard_t_shopname', 'guard_shop_sweep', 'guard_ban_back', 'guard_t_device', 'guard_snap', 'guard_t_snap', 'guard_t_restored', 'chat_me', 'my_restore', 'report_player', 'admin_chat', 'admin_zgl', 'admin_mute', 'admin_strike_undo', 'admin_snaps', 'admin_restore', 'admin_restore_cancel')) loop
     execute format('revoke all on function %s from public, anon, authenticated', f.sig); if f.n not like 'guard%' then execute format('grant execute on function %s to authenticated', f.sig); end if;
   end loop; end $$;
 

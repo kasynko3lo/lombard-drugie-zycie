@@ -86,7 +86,7 @@
 })();
 </script>
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="da0877deb8">
+<meta name="build" content="b97cad5b36">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6674,7 +6674,7 @@ function feedHTML() {
   if (!NET.log.length) return '<p class="hint">Tu pojawią się wiadomości, zakupy, sprzedaże i awanse całej ekipy.</p>';
   return NET.log.slice(0, 40).map(l => {
     const mine = l.user_id === NET.user.id;
-    if (l.kind === 'chat') return `<div class="msg ${mine ? 'me' : ''}">${mine ? '' : avHTML(l.user_id, l.nick, 'xs')}<div class="bub">${mine ? '' : `<b class="${window.nkU ? nkU(l.user_id) : ''}">${esc(l.nick || '?')}</b>`}<p>${esc(l.text)}</p><time>${timeAgo(l.created_at)}</time></div></div>`;
+    if (l.kind === 'chat') return `<div class="msg ${mine ? 'me' : ''}">${mine ? '' : avHTML(l.user_id, l.nick, 'xs')}<div class="bub">${mine ? '' : `<b class="${window.nkU ? nkU(l.user_id) : ''}">${esc(l.nick || '?')}</b>`}<p>${esc(l.text)}</p><time>${timeAgo(l.created_at)}</time></div>${mine || String(l.id)[0] === 'p' ? '' : `<button class="cflag" data-a="czMsg" data-v="${esc(l.id)}" aria-label="Zgłoś tę wiadomość" title="Zgłoś"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4h11l-2 4 2 4H6"/></svg></button>`}</div>`;
     return `<div class="fl k-${esc(l.kind)}">${avHTML(l.user_id, l.nick, 'xs')}<p><b class="${window.nkU ? nkU(l.user_id) : ''}">${esc(l.nick || '?')}</b> ${esc(l.text)}</p><time>${timeAgo(l.created_at)}</time></div>`;
   }).join('');
 }
@@ -6811,7 +6811,7 @@ document.addEventListener('dblclick', e => e.preventDefault(), { passive: false 
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
 // po każdej zmianie w tym pliku nowy numer tu i w <meta name="build">, inaczej gra u graczy się nie zaktualizuje
-const BUILD = 'da0877deb8';
+const BUILD = 'b97cad5b36';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -20450,37 +20450,50 @@ body:has(#wjf) .rfx { z-index: 2450; }
 .czk h2 { margin: 0 0 9px; font: 800 27px/1.12 var(--hd); } .czk p { margin: 0 auto 12px; max-width: 34ch; font-size: 16px; line-height: 1.45; } .czk .t { display: inline-block; margin: 2px 0 14px; padding: 9px 18px; border-radius: 12px; background: rgba(0, 0, 0, .3); font: 800 21px/1.1 var(--hd); color: var(--k); } .cin input:disabled { opacity: .75; }
 .sheet h3 + .hint.left { margin-top: 9px; }
 .czr { display: grid; gap: 9px; margin: 14px 0; } .czr button { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 15px; border: 0; border-radius: 13px; background: rgba(255, 255, 255, .07); color: inherit; font: 600 16px/1.25 var(--bd); text-align: left; cursor: pointer; } .czr button::before { content: ''; flex: none; width: 19px; height: 19px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .45); } .czr button.on { background: rgba(255, 212, 92, .16); box-shadow: inset 0 0 0 2px #ffd45c; } .czr button.on::before { box-shadow: inset 0 0 0 6px #ffd45c; } .czt { width: 100%; box-sizing: border-box; min-height: 84px; padding: 12px 14px; border: 0; border-radius: 13px; background: rgba(0, 0, 0, .28); color: inherit; font: 500 16px/1.4 var(--bd); resize: vertical; }
-@media (prefers-reduced-motion: reduce) { .czk .kk, .czk .kk::after { animation: none; } }
+/* zgłaszanie */
+.bub:has(+ .cflag) { max-width: calc(78% - 44px); } .cflag { flex: none; width: 44px; height: 44px; margin: 0 0 -6px -8px; display: grid; place-items: center; border: 0; background: none; color: inherit; opacity: .42; cursor: pointer; border-radius: 12px; } .cflag:hover, .cflag:focus-visible { opacity: 1; } .cflag svg { width: 18px; }
+.zg .top { display: flex; align-items: center; gap: 13px; margin: 0 46px 16px 0; text-align: left; } .zg .top h3 { margin: 0; text-align: left; font-size: 22px; line-height: 1.15; overflow-wrap: anywhere; } .zg .top p { margin: 4px 0 0; font-size: 14.500px; color: var(--mut); line-height: 1.35; }
+.zg .zr { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; } .zg .zr button { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; min-height: 92px; padding: 13px 14px; border: 0; border-radius: 15px; background: rgba(255, 255, 255, .07); color: inherit; font: 650 16px/1.2 var(--bd); text-align: left; cursor: pointer; transition: background .15s, transform .12s; } .zg .zr button:active { transform: scale(.97); } .zg .zr button:last-child { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; align-items: center; min-height: 54px; } .zg .zr svg { width: 25px; color: var(--brass2); } .zg .zr .on { background: linear-gradient(180deg, #ffe08a, #e2a72f); color: #2a1a02; } .zg .zr .on svg { color: inherit; }
+.zg h4 { margin: 18px 0 9px; font: 700 16px/1.3 var(--bd); text-align: left; } .zg .zm { display: grid; gap: 7px; max-height: 232px; overflow: auto; overscroll-behavior: contain; } .zg .zm button { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 9px 13px; border: 0; border-radius: 13px; background: rgba(0, 0, 0, .28); color: inherit; font: 500 15.500px/1.35 var(--bd); text-align: left; overflow-wrap: anywhere; cursor: pointer; } .zg .zm button::before { content: ''; flex: none; width: 20px; height: 20px; border-radius: 6px; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .42); } .zg .zm .on { background: rgba(229, 85, 66, .24); } .zg .zm .on::before { box-shadow: none; background: #ff7a66 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23200a05' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5L19 7'/%3E%3C/svg%3E") center / 15px no-repeat; }
+.zg .czt { margin-top: 14px; } .zg.fin { text-align: center; } .zg.fin h3 { font-size: 25px; margin: 0 0 8px; } .zg.fin p { margin: 0 auto 18px; max-width: 34ch; font-size: 16px; line-height: 1.45; } .zg .st { width: 92px; height: 92px; margin: 8px auto 18px; border-radius: 50%; display: grid; place-items: center; color: #2a1a02; background: radial-gradient(circle at 35% 28%, #fff0bd, #f0bf4c 52%, #b97a16); box-shadow: 0 12px 28px rgba(0, 0, 0, .4), inset 0 0 0 5px rgba(120, 72, 6, .25); animation: zgS .5s cubic-bezier(.2, 1.4, .4, 1) both; } .zg .st svg { width: 46px; } @keyframes zgS { from { transform: scale(2.1) rotate(-22deg); opacity: 0; } }
+@media (max-width: 350px) { .zg .zr { grid-template-columns: 1fr; } .zg .zr button { min-height: 54px; flex-direction: row; justify-content: flex-start; align-items: center; } }
+@media (prefers-reduced-motion: reduce) { .zg .st { animation: none; } .czk .kk, .czk .kk::after { animation: none; } }
 </style>
 <script>
 (function () {
-  const C = { until: 0, admin: false, no: false, t: 0, u: '', card: null, why: '', busy: false }, K = 'lombix-kartka', NO = /could not find the function|does not exist|PGRST202|schema cache/i, mask = t => window.__mask ? __mask(t) : t;
+  const C = { until: 0, admin: false, no: false, t: 0, u: '', card: null, why: '', busy: false, mk: new Set(), fin: null }, K = 'lombix-kartka', NO = /could not find the function|does not exist|PGRST202|schema cache/i, mask = t => window.__mask ? __mask(t) : t;
   Object.assign(ERR_PL, { chat_mute: 'Masz teraz ciszę na czacie.', report_dup: 'Ten gracz jest już przez Ciebie zgłoszony. Sprawdzimy to.', report_limit: 'Wysłałeś dziś za dużo zgłoszeń. Spróbuj jutro.' });
   const muted = () => C.until > Date.now(), hm = t => { const d = new Date(t), s = d.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }); return d.toDateString() === new Date().toDateString() ? 'do ' + s : 'do jutra, ' + s; }, full = t => t - Date.now() > 864e5 + 6e4 ? 'do ' + new Date(t).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' }) : hm(t);
   async function me(show) {
     if (!NET.user || C.no) return; C.t = Date.now(); C.u = NET.user.id;
-    try { const r = await rpc('chat_me') || {}, was = muted(); C.until = r.until ? +new Date(r.until) : 0; C.admin = !!r.admin; const l = r.last; let seen = ''; try { seen = localStorage.getItem(K) || ''; } catch (e) { } if (l && l.id > (+seen || 0)) { try { localStorage.setItem(K, l.id); } catch (e) { } open(l.act); } else if (show && muted()) open('now'); else if (was !== muted()) render(); }
+    try { const r = await rpc('chat_me') || {}, was = muted(); C.until = r.until ? +new Date(r.until) : 0; C.admin = !!r.admin; const l = r.last; let seen = ''; try { seen = localStorage.getItem(K) || ''; } catch (e) { } if (l && l.id > (+seen || 0)) { try { localStorage.setItem(K, l.id); } catch (e) { } open(l.act); } else if (show && muted()) open('now'); else if (was !== muted()) render(); if (r.rep) news(r.rep); }
     catch (e) { if (NO.test(String(e && (e.code + ' ' + e.message)))) C.no = true; }
   }
-  function open(k, o) { C.card = Object.assign({ k }, o); sfx(k === 'ok' ? 'level' : k === 'warn' ? 'stamp' : 'bad'); render(); }
+  /* odpowiedź na zgłoszenie pokazuje się raz */
+  function news(p) { const k = p.id + '.' + p.k; let s = ''; try { s = localStorage.getItem('lombix-zgl') || ''; } catch (e) { } if (s === k || C.card) return; try { localStorage.setItem('lombix-zgl', k); } catch (e) { } if (p.v === 'bad') open('rep', { nick: p.nick }); else toast(`Sprawdziliśmy zgłoszenie: ${p.nick || 'gracz'}. Tym razem bez kary.`); }
+  function open(k, o) { C.card = Object.assign({ k }, o); sfx(k === 'ok' || k === 'rep' ? 'level' : k === 'warn' ? 'stamp' : 'bad'); render(); }
   const T = {
     warn: ['warn', 'Żółta kartka', 'W Twojej wiadomości było brzydkie słowo, więc ekipa widzi gwiazdki. To na razie ostrzeżenie. Następnym razem stracisz czat na godzinę.'],
     h1: ['h1', 'Godzina bez czatu', 'To już drugi raz w tym miesiącu. Grać możesz normalnie, ale nic nie napiszesz. Następna kara to cała doba.'],
     d1: ['d1', 'Doba bez czatu', 'To kolejny raz w tym miesiącu. Grać możesz normalnie, ale przez dobę nic nie napiszesz.'],
     now: ['h1', 'Masz ciszę na czacie', 'Grać możesz normalnie. Pisanie wróci samo, gdy kara się skończy.'],
-    ok: ['ok', 'Zapis cofnięty', '']
-  }, IC = { ok: '<path d="M4 12a8 8 0 1 0 2.600-5.900M4 4v5h5"/>', x: '<path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="m9.500 8 5 5m0-5-5 5"/>' };
-  const view = () => { const c = C.card, t = T[c.k] || T.now; return `<div class="ov czk ${t[0]}" role="alertdialog" aria-modal="true" aria-label="${t[1]}"><div class="card modal"><div class="kk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${c.k === 'ok' ? IC.ok : IC.x}</svg></div><h2>${t[1]}</h2><p>${c.k === 'ok' ? `Twórca gry przywrócił Twój lombard z dnia ${c.day}. Grasz dalej od tego miejsca.` : C.admin && c.k === 'now' ? 'Wyłączył Ci go admin. Grać możesz normalnie, a pisanie wróci samo.' : t[2]}</p>${c.k !== 'ok' && c.k !== 'warn' && muted() ? `<div class="t">Cisza ${full(C.until)}</div>` : ''}<button class="btn main wide" data-a="czOk">${c.k === 'warn' ? 'Rozumiem' : 'Gram dalej'}</button></div></div>`; };
+    ok: ['ok', 'Zapis cofnięty', ''],
+    rep: ['ok', 'Dzięki za zgłoszenie!', '']
+  }, IC = { ok: '<path d="M4 12a8 8 0 1 0 2.600-5.900M4 4v5h5"/>', y: '<path d="m5 12.500 4.500 4.500L19 7"/>', x: '<path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="m9.500 8 5 5m0-5-5 5"/>' };
+  const view = () => { const c = C.card, t = T[c.k] || T.now; return `<div class="ov czk ${t[0]}" role="alertdialog" aria-modal="true" aria-label="${t[1]}"><div class="card modal"><div class="kk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${c.k === 'ok' ? IC.ok : c.k === 'rep' ? IC.y : IC.x}</svg></div><h2>${t[1]}</h2><p>${c.k === 'ok' ? `Twórca gry przywrócił Twój lombard z dnia ${c.day}. Grasz dalej od tego miejsca.` : c.k === 'rep' ? `Sprawdziliśmy gracza <b>${esc(c.nick || 'z Twojego zgłoszenia')}</b> i zareagowaliśmy. Dzięki Tobie gra się tu spokojniej.` : C.admin && c.k === 'now' ? 'Wyłączył Ci go admin. Grać możesz normalnie, a pisanie wróci samo.' : t[2]}</p>${c.k !== 'ok' && c.k !== 'rep' && c.k !== 'warn' && muted() ? `<div class="t">Cisza ${full(C.until)}</div>` : ''}<button class="btn main wide" data-a="czOk">${c.k === 'warn' ? 'Rozumiem' : 'Gram dalej'}</button></div></div>`; };
   const _o = overlayHTML; overlayHTML = function () { return C.card && !(window.__nkw && __nkw.N.on) ? view() : _o.apply(this, arguments); };
   const _us = updateSafe; updateSafe = function () { return !C.card && _us.apply(this, arguments); };
 
+  /* wyciszeni tylko u mnie: ich wiadomości znikają z mojego czatu */
+  const HK = 'lombix-wycisz'; let H = {}; try { H = JSON.parse(localStorage.getItem(HK) || '{}') || {}; } catch (e) { } const hid = u => !!H[u], hide = (u, on) => { if (on) H[u] = 1; else delete H[u]; try { localStorage.setItem(HK, JSON.stringify(H)); } catch (e) { } };
+  const _to = toast; toast = function (t, k, w) { if (w && w.nick && !k && (NET.log || []).slice(0, 4).some(l => l && l.kind === 'chat' && hid(l.user_id) && l.nick === w.nick)) return; return _to.apply(this, arguments); };
   /* czat */
   /* własna wiadomość widać od razu, a dziennik dociąga się też bez kanału na żywo */
   const L = { t: 0, busy: false, n: 0, shop: '' }, tmp = l => l && l._p, real = () => (NET.log || []).filter(l => !tmp(l)), late = (p, ms) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error('Failed to fetch')), ms))]);
   function tidy() { if (!Array.isArray(NET.log)) NET.log = []; if (!NET.log.some(tmp)) return; const used = new Set(); NET.log = NET.log.filter(l => { if (!tmp(l)) return true; if (l._p === 2 && Date.now() - l._t > 20000) return false; const m = NET.log.find(r => !tmp(r) && !used.has(r.id) && r.user_id === l.user_id && r.kind === 'chat' && !l._k.has(r.id) && mask(r.text) === l.text); if (m) used.add(m.id); return !m; }); }
   async function pull() {
     if (L.busy || !NET.on || !NET.shop) return; L.busy = true; L.t = Date.now(); const id = NET.shop.id;
-    try { const x = await late(rpc('get_log', { p_shop: id }), 12000); if (Array.isArray(x) && NET.on && NET.shop && NET.shop.id === id) { const old = new Set(real().map(l => l.id)), nw = x.filter(l => l && !old.has(l.id)); if (nw.length || L.shop !== id) { if (L.shop === id && old.size) nw.filter(l => l.user_id !== NET.user.id && l.kind === 'chat').slice(0, 3).reverse().forEach(l => { toast(mask(l.text), '', { nick: l.nick || 'Ktoś', color: memberColor(l.user_id) }); sfx('tick'); }); const have = new Set(x.map(l => l.id)); NET.log = (NET.log || []).filter(tmp).concat(real().filter(l => !have.has(l.id) && x.length && +l.id > +x[0].id), x).slice(0, 60); tidy(); if (ui.tab === 'ekipa') renderFeed(); } L.shop = id; } } catch (e) { }
+    try { const x = await late(rpc('get_log', { p_shop: id }), 12000); if (Array.isArray(x) && NET.on && NET.shop && NET.shop.id === id) { const old = new Set(real().map(l => l.id)), nw = x.filter(l => l && !old.has(l.id)); if (nw.length || L.shop !== id) { if (L.shop === id && old.size) nw.filter(l => l.user_id !== NET.user.id && l.kind === 'chat' && !hid(l.user_id)).slice(0, 3).reverse().forEach(l => { toast(mask(l.text), '', { nick: l.nick || 'Ktoś', color: memberColor(l.user_id) }); sfx('tick'); }); const have = new Set(x.map(l => l.id)); NET.log = (NET.log || []).filter(tmp).concat(real().filter(l => !have.has(l.id) && x.length && +l.id > +x[0].id), x).slice(0, 60); tidy(); if (ui.tab === 'ekipa') renderFeed(); } L.shop = id; } } catch (e) { }
     L.busy = false;
   }
   setInterval(() => { if (!document.hidden && NET.on && NET.shop && Date.now() - L.t > (ui.tab === 'ekipa' ? 5000 : 30000)) pull(); }, 1000);
@@ -20492,7 +20505,7 @@ body:has(#wjf) .rfx { z-index: 2450; }
     catch (e) { NET.log = NET.log.filter(q => q !== l); if (own && !fv('chat')) { NET.form.f.chat = t; if (box()) box().value = t; } renderFeed(); const m = String(e && e.message || e); if (m.includes('chat_mute')) { C.no = false; return me(true); } toast('Wiadomość nie poszła. ' + plErr(e), 'bad'); return; }
     L.t = 0; pull(); if (C.no) { if (bad) toast('Bez brzydkich słów. Ekipa widzi gwiazdki.', 'bad'); return; } if (bad) await me(true);
   };
-  const _f = feedHTML; feedHTML = function () { tidy(); NET.log.forEach(l => { if (l && !l._m) { l.text = mask(l.text); l._m = 1; } }); return _f.apply(this, arguments); };
+  const _f = feedHTML; feedHTML = function () { tidy(); NET.log.forEach(l => { if (l && !l._m) { l.text = mask(l.text); l._m = 1; } }); const all = NET.log; NET.log = all.filter(l => !(l && l.kind === 'chat' && hid(l.user_id))); try { return _f.apply(this, arguments); } finally { NET.log = all; } };
   const _e = ekipaHTML; ekipaHTML = function () { const h = _e.apply(this, arguments); return muted() ? h.replace('placeholder="Napisz do ekipy…"', `placeholder="Cisza ${full(C.until)}" disabled`) : h; };
   setInterval(() => { if (document.hidden || !NET.ready || !NET.user) return; if (C.u !== NET.user.id) { if (C.u) C.until = 0; C.no = false; me(); } else if (NET.on && Date.now() - C.t > 12e4) me(); if (C.until && !muted()) { C.until = 0; if (ui.tab === 'ekipa' && NET.on) render(); } }, 2000);
 
@@ -20500,14 +20513,32 @@ body:has(#wjf) .rfx { z-index: 2450; }
   const _r = rpc; rpc = async function (n) { const x = await _r.apply(this, arguments), f = s => { if (s && typeof s.name === 'string' && isBadName(s.name)) s.name = 'Lombard bez nazwy'; }; if (n === 'my_shops' && Array.isArray(x)) x.forEach(f); if (n === 'get_shop') f(x); return x; };
 
   /* zgłoś gracza */
-  const WHY = [['chat', 'Wyzywa na czacie'], ['cheat', 'Oszukuje w grze'], ['nick', 'Ma brzydki nick albo avatar'], ['other', 'Coś innego']];
+  const G = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const WHY = [['chat', 'Wyzywa na czacie', '<path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M12 8v3M12 13.300v.1"/>'], ['cheat', 'Oszukuje w grze', '<circle cx="12" cy="12" r="8.500"/><path d="M9 9.500 12 12l3-2.500M12 12v5"/>'], ['nick', 'Brzydki nick albo zdjęcie', '<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.500" cy="11" r="2"/><path d="M5.500 16c.6-1.600 5.400-1.600 6 0M14.500 10h3.500M14.500 14h2.500"/>'], ['shop', 'Psuje nam lombard', '<path d="M4 10 5.500 5h13L20 10M5 10v9h14v-9M4 10h16M12.500 10l-2 3.500 3 1.500-2 4"/>'], ['other', 'Coś innego', '<path d="M6 12h.01M12 12h.01M18 12h.01"/>']];
+  const HI = { chat: 'Chcesz coś dodać?', cheat: 'Co zauważyłeś? Np. nagle miał milion', nick: 'Chcesz coś dodać?', shop: 'Co zrobił? Np. sprzedał wszystko za grosze', other: 'Napisz, co się stało' };
+  const said = v => (NET.log || []).filter(l => l && !tmp(l) && l.kind === 'chat' && l.user_id === v).slice(0, 12), who = s => (NET.members.find(x => x.user_id === s.v) || {}).nick || ((NET.log || []).find(l => l && l.user_id === s.v) || {}).nick || 'Gracz', can = () => C.why && !C.busy && (C.why !== 'other' || fv('czTxt').trim().length > 2);
+  const X = `<button class="x" data-a="closeNetSheet" aria-label="Zamknij">${icon('x')}</button>`, wrap = (c, h) => `<div class="ov low" data-a="closeNetSheet"><div class="sheet card zg ${c}">${X}${h}</div></div>`;
+  function sheet(s) {
+    const n = who(s), mu = hid(s.v);
+    if (C.fin) return wrap('fin', `<div class="st">${G('<path d="m5 12.500 4.500 4.500L19 7"/>')}</div><h3>Zgłoszenie wysłane</h3><p>Damy Ci znać w grze, gdy je sprawdzimy. ${esc(n)} nie dowie się, że to Ty.</p>${mu ? `<p class="hint" style="text-align:center">Ukryte. Możesz to cofnąć w profilu gracza.</p>` : `<button class="btn alt wide" data-a="czHide" data-v="${esc(s.v)}">Ukryj u mnie jego wiadomości</button>`}<button class="btn main wide" style="margin-top:9px" data-a="czEnd">Gotowe</button>`);
+    const L = said(s.v); return wrap('', `<div class="top">${avHTML(s.v, n, '')}<div><h3>Zgłoś: ${esc(n)}</h3><p>Nie dowie się, że to Ty.</p></div></div><div class="zr" role="radiogroup" aria-label="Powód">${WHY.map(w => `<button role="radio" aria-checked="${C.why === w[0]}" class="${C.why === w[0] ? 'on' : ''}" data-a="czWhy" data-v="${w[0]}">${G(w[2])}<span>${w[1]}</span></button>`).join('')}</div>${C.why === 'chat' && L.length ? `<h4>Zaznacz złe wiadomości</h4><div class="zm">${L.map(l => `<button role="checkbox" aria-checked="${C.mk.has(String(l.id))}" class="${C.mk.has(String(l.id)) ? 'on' : ''}" data-a="czMk" data-v="${esc(l.id)}">${esc(mask(l.text))}</button>`).join('')}</div>` : ''}${C.why ? `<textarea class="czt" id="czTxt" data-f="czTxt" maxlength="300" placeholder="${HI[C.why]}" aria-label="${HI[C.why]}">${esc(fv('czTxt'))}</textarea><button class="btn main wide" style="margin-top:12px" data-a="czSend" ${can() ? '' : 'disabled'}>${C.busy ? 'Wysyłam…' : 'Wyślij zgłoszenie'}</button>` : ''}`);
+  }
+  document.addEventListener('input', e => { if (e.target.id === 'czTxt') { const b = document.querySelector('[data-a=czSend]'); if (b) b.disabled = !can(); } });
   const _n = netSheetHTML; netSheetHTML = function () {
-    const s = NET.sheet; if (s && s.t === 'zglos') { const m = NET.members.find(x => x.user_id === s.v) || {}; return `<div class="ov low" data-a="closeNetSheet"><div class="sheet card"><button class="x" data-a="closeNetSheet" aria-label="Zamknij">${icon('x')}</button><h3>Zgłoś: ${esc(m.nick || 'Gracz')}</h3><p class="hint left">Admin dostanie zgłoszenie razem z ostatnimi wiadomościami z czatu. Ten gracz się o tym nie dowie.</p><div class="czr" role="radiogroup" aria-label="Powód">${WHY.map(w => `<button role="radio" aria-checked="${C.why === w[0]}" class="${C.why === w[0] ? 'on' : ''}" data-a="czWhy" data-v="${w[0]}">${w[1]}</button>`).join('')}</div><textarea class="czt" id="czTxt" data-f="czTxt" maxlength="300" placeholder="Chcesz coś dodać? (nie musisz)" aria-label="Opis">${esc(fv('czTxt'))}</textarea><button class="btn main wide" style="margin-top:12px" data-a="czSend" ${C.why && !C.busy ? '' : 'disabled'}>${C.busy ? 'Wysyłam…' : 'Wyślij zgłoszenie'}</button></div></div>`; }
-    const h = _n.apply(this, arguments); return s && s.t === 'member' && NET.user && s.v !== NET.user.id && h ? h.replace(/<\/div><\/div>\s*$/, `<button class="btn ghost wide" data-a="czRep" data-v="${esc(s.v)}">${icon('mega')} Zgłoś gracza</button></div></div>`) : h;
+    const s = NET.sheet; if (s && s.t === 'zglos') return sheet(s); C.fin = null;
+    const h = _n.apply(this, arguments); return s && s.t === 'member' && NET.user && s.v !== NET.user.id && h ? h.replace(/<\/div><\/div>\s*$/, `${hid(s.v) ? `<button class="btn ghost wide" data-a="czHide" data-v="${esc(s.v)}">Pokaż znów wiadomości</button>` : ''}<button class="btn ghost wide" data-a="czRep" data-v="${esc(s.v)}">${icon('mega')} Zgłoś gracza</button></div></div>`) : h;
   };
+  const repo = (v, why, mk) => { C.why = why; C.mk = new Set(mk); C.fin = null; NET.form.f.czTxt = ''; NET.sheet = { t: 'zglos', v }; sfx('tick'); render(); };
   Object.assign(ACT, {
-    czOk: () => { C.card = null; sfx('tick'); render(); }, czRep: v => { C.why = ''; NET.form.f.czTxt = ''; NET.sheet = { t: 'zglos', v }; sfx('tick'); render(); }, czWhy: v => { C.why = v; sfx('tick'); render(); },
-    czSend: async () => { if (!C.why || C.busy || !NET.sheet) return; const v = NET.sheet.v, x = fv('czTxt'); C.busy = true; render(); try { await rpc('report_player', { p_user: v, p_shop: NET.shop.id, p_why: C.why, p_text: x }); NET.sheet = null; toast('Zgłoszenie wysłane. Dzięki!', 'good'); } catch (e) { toast(NO.test(String(e && (e.code + ' ' + e.message))) ? 'Zgłaszanie jeszcze nie działa. Napisz w Pomoc i zgłoszenia.' : plErr(e), 'bad'); } C.busy = false; render(); }
+    czOk: () => { C.card = null; sfx('tick'); render(); }, czRep: v => repo(v, '', []), czMsg: id => { const l = (NET.log || []).find(q => q && String(q.id) === String(id)); if (l) repo(l.user_id, 'chat', [String(id)]); },
+    czWhy: v => { C.why = v; sfx('tick'); render(); }, czMk: v => { v = String(v); if (C.mk.has(v)) C.mk.delete(v); else if (C.mk.size < 5) C.mk.add(v); else toast('Możesz zaznaczyć 5 wiadomości.'); sfx('tick'); render(); },
+    czEnd: () => { NET.sheet = null; sfx('tick'); render(); },
+    czHide: v => { const on = !hid(v); hide(v, on); sfx('tick'); if (!C.fin) toast(on ? 'Ukryte. Zmienisz to w profilu gracza.' : 'Znów widzisz jego wiadomości.', 'good'); render(); },
+    czSend: async () => {
+      if (!can() || !NET.sheet) return; const s = NET.sheet, a = { p_user: s.v, p_shop: NET.shop.id, p_why: C.why, p_text: fv('czTxt') }, mk = C.why === 'chat' ? [...C.mk] : [], gone = e => NO.test(String(e && (e.code + ' ' + e.message))); C.busy = true; render();
+      try { try { await rpc('report_player', mk.length ? Object.assign({ p_marks: mk }, a) : a); } catch (e) { if (gone(e) && mk.length) await rpc('report_player', a); else if (/bad_kind/.test(e && e.message) && a.p_why === 'shop') await rpc('report_player', Object.assign({}, a, { p_why: 'other', p_text: ('Psuje lombard. ' + a.p_text).slice(0, 300) })); else throw e; } C.fin = 1; sfx('stamp'); }
+      catch (e) { toast(gone(e) ? 'Zgłaszanie jeszcze nie działa. Napisz w Pomoc i zgłoszenia.' : plErr(e), 'bad'); if (/report_(dup|limit)/.test(e && e.message)) NET.sheet = null; } C.busy = false; render();
+    }
   });
 
   /* cofnięty zapis: admin przywraca stan sprzed oszustwa */
@@ -20515,7 +20546,7 @@ body:has(#wjf) .rfx { z-index: 2450; }
   async function back() { if (bz || Date.now() < nx || !ready()) return; bz = true; nx = Date.now() + 45000; const u = NET.user.id; try { const r = await rpc('my_restore'); if (r && r.state && NET.user && NET.user.id === u) { if (!ready()) nx = Date.now() + 3000; else if ((S.rst || 0) >= r.id) cloudSoon(300); else apply(r); } } catch (e) { nx = Date.now() + (NO.test(String(e && (e.code + ' ' + e.message))) ? 36e5 : 6e4); } bz = false; }
   function apply(r) { const a = Math.max(S.adm || 0, r.state.adm || 0); cloudApply(Object.assign({}, r.state, { rst: r.id }, a ? { adm: a } : {})); save(); cloudSoon(300); open('ok', { day: S.day }); }
   setInterval(back, 2500);
-  window.__czat = { C, me, open, apply, muted, now: () => { nx = 0; return back(); } };
+  window.__czat = { C, news, hid, me, open, apply, muted, now: () => { nx = 0; return back(); } };
 })();
 </script>
 <style>
