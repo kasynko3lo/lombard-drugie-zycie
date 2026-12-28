@@ -263,7 +263,12 @@
       ['zad-zaproszenie', 'Zadyma: zaproszenie od kolegi', 'To widzi reszta ekipy, gdy ktoś otworzy Zadymę.', async () => { await online(); NET.base = clone(S); NET.snap = clone(S); NET.on = true; NET.shop = { id: 's1', name: 'Pod Złotym Zegarem', code: 'KRZ7X2', owner: 'test' }; NET.members = await rpc('shop_members_list', {}); NET.log = await rpc('get_log', {}); NET.pres = { test: [{ nick: 'Testowy', status: 'przy ladzie', visit: 2, max: 7, color: 0 }], 't-1': [{ nick: 'MarekPL', status: 'naprawia zegarek', visit: 4, max: 7, color: 1 }] }; S.contrib = { test: { profit: 4200, earned: 9100, sell: 12, buy: 9 }, 't-1': { profit: 6100, earned: 12000, sell: 17, buy: 11 }, 't-3': { profit: 900, earned: 1500, sell: 3, buy: 4 } }; ui.tab = 'lada'; render(); setTimeout(() => __zadIn({ u: 't-1' }), 900); }],
       ['ekipa-konto', 'Ekipa: zalogowany bez lombardu', 'Karta gracza, Twoje lombardy, kod i szyld, który zmienia się przy pisaniu.', async () => { await online(); NET.shops = [{ id: 's1', name: 'Pod Złotym Zegarem', members: 3, day: 12, money: 60000 }, { id: 's7', name: 'U Zenka', members: 2, day: 4, money: 2300 }]; ui.tab = 'ekipa'; ui.anim = 'enter'; render(); }],
       ['zapros', 'Zaproś znajomego', 'Drukarka biletów, samolot i ścieżka znajomych.', async () => { await online(); up(); act('invOpen'); }],
-      ['bilet', 'Wejście z zaproszenia', 'To widzi nowa osoba, która kliknie Twój link.', () => { }, 'ref=K7PQ4M']
+      ['bilet', 'Wejście z zaproszenia', 'To widzi nowa osoba, która kliknie Twój link.', async () => { await wait(1200); act('hiDemo', 'new'); }, 'ref=K7PQ4M'],
+      ['bilet-przyjety', 'Bilet przyjęty', 'To widzi nowy gracz zaraz po założeniu konta.', async () => { await online(); act('hiDemo', 'got'); }],
+      ['bilet-wlasny', 'Kliknięty własny link', 'Gdy ktoś otworzy link, który sam wysłał.', async () => { await online(); act('hiDemo', 'self'); }],
+      ['bilet-stary', 'Link u kogoś, kto już gra', 'Bilety są tylko dla nowych graczy.', async () => { await online(); act('hiDemo', 'old'); }],
+      ['bilet-zly', 'Zły link', 'Niepełny albo zmyślony kod.', async () => { await online(); act('hiDemo', 'bad'); }],
+      ['zaproszenie-ekipa', 'Link do lombardu ekipy', 'Zalogowany gracz klika link od znajomego.', async () => { await online(); NET.shops = []; NET.joinCode = 'KRZ7X2'; __dlj.take('KRZ7X2'); }]
     ]],
     ['Wygląd i VIP', [
       ['studio', 'Studio wystroju', 'Własny napis na neonie, ściany, światła i kot.', () => { up(); act('decoOpen'); }],
