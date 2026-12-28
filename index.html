@@ -86,7 +86,7 @@
 })();
 </script>
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="b5479e234a">
+<meta name="build" content="da0877deb8">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6811,7 +6811,7 @@ document.addEventListener('dblclick', e => e.preventDefault(), { passive: false 
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
 // po każdej zmianie w tym pliku nowy numer tu i w <meta name="build">, inaczej gra u graczy się nie zaktualizuje
-const BUILD = 'b5479e234a';
+const BUILD = 'da0877deb8';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -20475,8 +20475,24 @@ body:has(#wjf) .rfx { z-index: 2450; }
   const _us = updateSafe; updateSafe = function () { return !C.card && _us.apply(this, arguments); };
 
   /* czat */
-  const _c = netChat; netChat = async function (t) { t = String(t || fv('chat')).trim().slice(0, 140); if (!t) return; if (muted()) return open('now'); const bad = mask(t) !== t; await _c.call(this, t); if (C.no) { if (bad) toast('Bez brzydkich słów. Ekipa widzi gwiazdki.', 'bad'); return; } if (bad) await me(true); };
-  const _f = feedHTML; feedHTML = function () { (NET.log || []).forEach(l => { if (l && !l._m) { l.text = mask(l.text); l._m = 1; } }); return _f.apply(this, arguments); };
+  /* własna wiadomość widać od razu, a dziennik dociąga się też bez kanału na żywo */
+  const L = { t: 0, busy: false, n: 0, shop: '' }, tmp = l => l && l._p, real = () => (NET.log || []).filter(l => !tmp(l)), late = (p, ms) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error('Failed to fetch')), ms))]);
+  function tidy() { if (!Array.isArray(NET.log)) NET.log = []; if (!NET.log.some(tmp)) return; const used = new Set(); NET.log = NET.log.filter(l => { if (!tmp(l)) return true; if (l._p === 2 && Date.now() - l._t > 20000) return false; const m = NET.log.find(r => !tmp(r) && !used.has(r.id) && r.user_id === l.user_id && r.kind === 'chat' && !l._k.has(r.id) && mask(r.text) === l.text); if (m) used.add(m.id); return !m; }); }
+  async function pull() {
+    if (L.busy || !NET.on || !NET.shop) return; L.busy = true; L.t = Date.now(); const id = NET.shop.id;
+    try { const x = await late(rpc('get_log', { p_shop: id }), 12000); if (Array.isArray(x) && NET.on && NET.shop && NET.shop.id === id) { const old = new Set(real().map(l => l.id)), nw = x.filter(l => l && !old.has(l.id)); if (nw.length || L.shop !== id) { if (L.shop === id && old.size) nw.filter(l => l.user_id !== NET.user.id && l.kind === 'chat').slice(0, 3).reverse().forEach(l => { toast(mask(l.text), '', { nick: l.nick || 'Ktoś', color: memberColor(l.user_id) }); sfx('tick'); }); const have = new Set(x.map(l => l.id)); NET.log = (NET.log || []).filter(tmp).concat(real().filter(l => !have.has(l.id) && x.length && +l.id > +x[0].id), x).slice(0, 60); tidy(); if (ui.tab === 'ekipa') renderFeed(); } L.shop = id; } } catch (e) { }
+    L.busy = false;
+  }
+  setInterval(() => { if (!document.hidden && NET.on && NET.shop && Date.now() - L.t > (ui.tab === 'ekipa' ? 5000 : 30000)) pull(); }, 1000);
+  netChat = async function (t) {
+    t = String(t || fv('chat')).trim().slice(0, 140); if (!t || !NET.on || !NET.shop) return; if (muted()) return open('now');
+    const own = t === String(fv('chat')).trim().slice(0, 140), show = mask(t), bad = show !== t, box = () => document.getElementById('chatIn'); tidy(); const l = { id: 'p' + (++L.n), _p: 1, _t: Date.now(), _m: 1, _k: new Set(real().map(q => q.id)), user_id: NET.user.id, nick: NET.nick, kind: 'chat', text: show, created_at: new Date().toISOString() };
+    if (own) { NET.form.f.chat = ''; if (box()) box().value = ''; } NET.log.unshift(l); renderFeed();
+    try { await late(rpc('add_log', { p_shop: NET.shop.id, p_kind: 'chat', p_text: t }), 12000); l._p = 2; l._t = Date.now(); sfx('tick'); }
+    catch (e) { NET.log = NET.log.filter(q => q !== l); if (own && !fv('chat')) { NET.form.f.chat = t; if (box()) box().value = t; } renderFeed(); const m = String(e && e.message || e); if (m.includes('chat_mute')) { C.no = false; return me(true); } toast('Wiadomość nie poszła. ' + plErr(e), 'bad'); return; }
+    L.t = 0; pull(); if (C.no) { if (bad) toast('Bez brzydkich słów. Ekipa widzi gwiazdki.', 'bad'); return; } if (bad) await me(true);
+  };
+  const _f = feedHTML; feedHTML = function () { tidy(); NET.log.forEach(l => { if (l && !l._m) { l.text = mask(l.text); l._m = 1; } }); return _f.apply(this, arguments); };
   const _e = ekipaHTML; ekipaHTML = function () { const h = _e.apply(this, arguments); return muted() ? h.replace('placeholder="Napisz do ekipy…"', `placeholder="Cisza ${full(C.until)}" disabled`) : h; };
   setInterval(() => { if (document.hidden || !NET.ready || !NET.user) return; if (C.u !== NET.user.id) { if (C.u) C.until = 0; C.no = false; me(); } else if (NET.on && Date.now() - C.t > 12e4) me(); if (C.until && !muted()) { C.until = 0; if (ui.tab === 'ekipa' && NET.on) render(); } }, 2000);
 
