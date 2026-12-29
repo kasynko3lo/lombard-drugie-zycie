@@ -89,7 +89,7 @@
 })();
 </script>
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="954d384fd8">
+<meta name="build" content="0466d07017">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6814,7 +6814,7 @@ document.addEventListener('dblclick', e => e.preventDefault(), { passive: false 
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
 // po każdej zmianie w tym pliku nowy numer tu i w <meta name="build">, inaczej gra u graczy się nie zaktualizuje
-const BUILD = '954d384fd8';
+const BUILD = '0466d07017';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -19473,7 +19473,7 @@ body:has(#zd) .klpo { display: none; }
   const kasa = () => fmt(Math.round((S && S.money) || 0)), card = sm => sm ? `<button class="zdcard sm" data-a="zadOpen"><h3>Zadyma</h3><p>Szczyt dnia: dorzućcie do ${kasa()}</p><span>Gramy</span></button>` : `<button class="zdcard" data-a="zadOpen"><h3>Zadyma</h3><p>Szczyt dnia w Waszym lombardzie. Macie ${kasa()}, a wszystko, co zarobicie, zostaje w kasie.</p><span>Gramy</span></button>`;
   const _e = ekipaHTML; ekipaHTML = function () { const h = _e.apply(this, arguments); if (!NET.ready || !NET.user || NET.form.recovery) return h; return NET.on ? h.replace('<div class="eka eksp"', () => card() + '<div class="eka eksp"') : h; };
   const _t = teamGoalHTML; teamGoalHTML = function () { const h = _t.apply(this, arguments); return h && NET.on && ui.tab === 'lada' ? card(1) + h : h; };
-  let ld = null; const load = () => ld || (ld = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'zadyma/gra.js?v=bcd6a10b'; s.onload = ok; s.onerror = () => { ld = null; s.remove(); no(); }; document.head.appendChild(s); }));
+  let ld = null; const load = () => ld || (ld = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'zadyma/gra.js?v=ae8c21c0'; s.onload = ok; s.onerror = () => { ld = null; s.remove(); no(); }; document.head.appendChild(s); }));
   /* roleta między zwykłym lombardem a Zadymą: w dół, podmiana, w górę */
   const calm = () => (window.JUI && JUI.off()) || matchMedia('(prefers-reduced-motion: reduce)').matches; let cur = 0;
   window.__zadCur = (mid, end) => { if (cur) return; if (calm()) { mid(); if (end) end(); return; } cur = 1; const e = document.createElement('div'); e.className = 'rlt zrl'; e.innerHTML = '<b></b>'; document.body.append(e); for (let i = 0; i < 6; i++) tone(120 - i * 6, .05, 'square', .03, i * .05); const go = () => { sfx('stamp'); try { mid(); } catch (x) { console.error(x); } setTimeout(() => { const f = () => { e.remove(); cur = 0; if (end) end(); }; e.animate([{ transform: 'none' }, { transform: 'translateY(-105%)' }], { duration: 520, easing: 'cubic-bezier(.5,0,.7,.4)', fill: 'forwards' }).onfinish = f; for (let i = 0; i < 7; i++) tone(90 + i * 8, .05, 'square', .03, i * .06); }, 260); }; e.animate([{ transform: 'translateY(-105%)' }, { transform: 'none', offset: .86 }, { transform: 'translateY(-1.5%)', offset: .93 }, { transform: 'none' }], { duration: 430, easing: 'cubic-bezier(.5,0,.8,.6)' }).onfinish = go; };
@@ -20346,7 +20346,7 @@ body.kr-lap .lapbtn, body.kr-lap [data-a="lapOpen"], body.kr-dom .vipb, body.kr-
   const done = () => !!(S.seen || {})['wyp:' + (S.day || 1)];
   window.wypCard = () => !NET.on || S.challenge ? '' : `<button class="wycard" data-a="wypOpen">${ART}<div><h3>Wyprawa z ekipą</h3><p>${done() ? 'Dziś już byliście. Bus rusza znowu jutro.' : 'Jedziecie razem jednym busem na giełdę i razem dźwigacie zdobycze.'}</p><span>${done() ? 'Zajrzyj' : 'Wsiadamy'}</span></div></button>`;
   const _e = ekipaHTML; ekipaHTML = function () { const h = _e.apply(this, arguments); return NET.on && NET.ready && NET.user && !NET.form.recovery ? h.replace('<div class="eka eksp"', () => wypCard() + '<div class="eka eksp"') : h; };
-  let ld = null; const load = () => ld || (ld = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'wyprawa/gra.js?v=8658517f'; s.onload = ok; s.onerror = () => { ld = null; s.remove(); no(); }; document.head.appendChild(s); }));
+  let ld = null; const load = () => ld || (ld = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'wyprawa/gra.js?v=9d92d118'; s.onload = ok; s.onerror = () => { ld = null; s.remove(); no(); }; document.head.appendChild(s); }));
   ACT.wypOpen = () => {
     try { if (typeof ac === 'function') ac(); } catch (e) { } if (document.getElementById('zd')) return; if (!NET.on && !window.__TEST) { toast('Wyprawa jest dla ekipy. Załóż lombard albo dołącz do znajomych.', 'info'); return ACT.tab('ekipa'); } if (S.cust && !S.cust.done) return toast('Najpierw obsłuż klienta', 'bad'); if (S.challenge) return;
     if (!window.__wyp) toast('Odpalam busa…'); load().then(() => { const go = () => { if (window.__wyj && __wyj.shut) __wyj.shut(); __wyp.open(); }; window.__TEST ? go() : __zadCur(go); }).catch(() => toast('Nie udało się wczytać gry. Sprawdź internet.', 'bad')); };
@@ -20393,7 +20393,7 @@ body.kr-lap .lapbtn, body.kr-lap [data-a="lapOpen"], body.kr-dom .vipb, body.kr-
   window.miaCard = () => S.challenge || S.tut < 3 ? '' : `<button class="micard" data-a="miaOpen">${ART}<div><h3>Osiedle</h3><p>${NET.on ? 'Wyjdź z ekipą na miasto. Młyn, wyścigi i gorąca gęś.' : 'Wesołe miasteczko, staw, zadania i ukryty skarb.'}</p><span>Wychodzę</span></div></button>`;
   const _e = ekipaHTML; ekipaHTML = function () { const h = _e.apply(this, arguments); return NET.on && NET.ready && NET.user && !NET.form.recovery ? h.replace('<div class="eka eksp"', () => miaCard() + '<div class="eka eksp"') : h; };
   const _w = window.wyjBan; window.wyjBan = function () { const h = _w ? _w.apply(this, arguments) : ''; return S.challenge || S.tut < 3 ? h : `<button class="micard sm" data-a="miaOpen">${ART}<div><h3>Osiedle</h3><p>${NET.on ? 'Wyjdź z ekipą na miasto' : 'Zadania, gry i ukryty skarb'}</p></div></button>` + h; };
-  let ld = null; const load = () => ld || (ld = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'osiedle/gra.js?v=93bc34d7'; s.onload = ok; s.onerror = () => { ld = null; s.remove(); no(); }; document.head.appendChild(s); }));
+  let ld = null; const load = () => ld || (ld = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'osiedle/gra.js?v=2d2ba8fe'; s.onload = ok; s.onerror = () => { ld = null; s.remove(); no(); }; document.head.appendChild(s); }));
   ACT.miaOpen = () => {
     try { if (typeof ac === 'function') ac(); } catch (e) { } if (document.getElementById('zd')) return; if (S.cust && !S.cust.done) return toast('Najpierw obsłuż klienta', 'bad'); if (S.challenge) return;
     if (!window.__mia) toast('Wychodzę na osiedle…'); load().then(() => { const go = () => __mia.open(); window.__TEST ? go() : __zadCur(go); }).catch(() => toast('Nie udało się wczytać osiedla. Sprawdź internet.', 'bad')); };
@@ -21389,7 +21389,7 @@ window.W9 = { GAMES, st: () => A, finish: q => finish(q) };
 /* ===== Jedna postać w całej grze: szafa, avatar, właściciel za ladą, handel (rysuje skin/gra.js) ===== */
 (function () {
   const OK = /^[a-z0-9.]{9,60}$/, FV = /^s:([a-z0-9.]{9,60}):(\d{1,2})$/, NONE = '.........', M = new Map(), WI = '<svg class="ski" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c-1.500 2-6.500 2-8 0z"/></svg>';
-  let ld = null, rt = 0, cache = null; const load = () => window.__skin ? Promise.resolve(window.__skin) : ld || (ld = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'skin/gra.js?v=a54fd8d6'; s.onload = () => ok(window.__skin); s.onerror = () => { ld = null; s.remove(); no(Error('fetch')); }; document.head.appendChild(s); }));
+  let ld = null, rt = 0, cache = null; const load = () => window.__skin ? Promise.resolve(window.__skin) : ld || (ld = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'skin/gra.js?v=5738068c'; s.onload = () => ok(window.__skin); s.onerror = () => { ld = null; s.remove(); no(Error('fetch')); }; document.head.appendChild(s); }));
   const n = u => { let h = 7; u = String(u || 'ja'); for (let i = 0; i < u.length; i++) h = h * 31 + u.charCodeAt(i) | 0; h = Math.abs(h); return h % 4 + 4 * ((h >> 3) % 6) + 24 * ((h >> 5) % 4); };
   const ok = f => { f = String(f || ''); return OK.test(f) && f.split('.').length === 10 ? f : NONE; };
   /* co mam na sobie: ta sama zasada co w szafie, a bez wczytanej szafy prosto z zapisu */
@@ -21402,7 +21402,7 @@ window.W9 = { GAMES, st: () => A, finish: q => finish(q) };
   const SK = window.LUDZIK = {
     WI, n, ok, fit, src, img, load, live: null, mine: () => 's:' + fit() + ':' + n(NET.user && NET.user.id), face(v) { const m = FV.exec(v); if (!m || ok(m[1]) !== m[1]) return ''; const h = img(m[1], +m[2], 'g'); return h ? `<a-v class="awt skn">${h}</a-v>` : ''; },
     stoi: (f, m) => { const u = src(f, m, 'c'); return u ? `<img class="skst" src="${u}" alt="" draggable="false">` : ''; },
-    changed() { SK.ch = 1; }, closed() { if (SK.ch) { SK.ch = 0; try { if (NET.user && !NET.on) cloudSoon(200); } catch (e) { } if (window.awtSkin) awtSkin(1); if (SK.after) SK.after(); } }
+    changed() { SK.ch = 1; clearTimeout(SK.ct); SK.ct = setTimeout(() => { if (!(window.__skin && __skin.on)) SK.closed(); }, 1500); }, closed() { if (SK.ch) { SK.ch = 0; try { if (NET.user && !NET.on) cloudSoon(200); } catch (e) { } if (window.awtSkin) awtSkin(1); if (SK.after) SK.after(); } }
   };
   /* kto ma ustawiony wygląd w szafie, a stary avatar z losową twarzą, dostaje swoją postać */
   let jr = ''; setInterval(() => { const u = typeof NET !== 'undefined' && NET.user && NET.user.id; if (!u || jr === u || document.hidden) return; jr = u; setTimeout(() => { if (NET.user && NET.user.id === u && window.awtSkin && LUDZIK.fit() !== NONE) awtSkin(1); }, 9000); }, 5000);

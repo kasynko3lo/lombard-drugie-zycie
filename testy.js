@@ -159,7 +159,7 @@
       ['ban', 'Zablokowane konto', 'Blokada na 3 dni z powodem i odliczaniem.', async () => { await online(); banSync({ reason: 'Oszukiwanie w grze: dopisywanie pieniędzy', until: new Date(Date.now() + 2.6e8).toISOString() }); }],
       ['ban-stale', 'Blokada na stałe', 'Bez terminu i bez podanego powodu.', async () => { await online(); banSync({ reason: '', until: null }); }],
       ['ban-koniec', 'Koniec blokady', 'Po 5 sekundach blokada znika i lombard się otwiera.', async () => { await online(); banSync({ reason: 'Wyzwiska na czacie', until: new Date(Date.now() + 5000).toISOString() }); setTimeout(() => banSync(null, true), 5400); }],
-      ['szafa', 'Szafa: Twoja postać', 'Ta sama postać jest na avatarze, za ladą, na Osiedlu i w Zadymie.', async () => { await online(); act('szafa'); }],
+      ['szafa', 'Szafa: Twoja postać', 'Stuknięta rzecz od razu jest na postaci. To samo ma być na avatarze, za ladą, na Osiedlu i w Zadymie, solo i w ekipie.', async () => { await online(); act('szafa'); }],
       ['szafa-admin', 'Szafa admina', 'Na koncie admina wszystko jest za darmo.', async () => { await online(); NET.isAdmin = true; act('szafa'); }],
       ['awatar', 'Avatar', 'Postać z szafy, zdjęcie albo litera.', async () => { await online(); act('awOpen'); }],
       ['awatar-gif', 'Avatar jako GIF', 'Zakładka zdjęć z VIP-em. Wybierz GIF z telefonu.', async () => { await online(); act('awOpen'); setTimeout(() => act('awTab', 'p'), 700); }, 'vip=1'],
