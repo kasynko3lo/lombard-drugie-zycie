@@ -89,7 +89,7 @@
 })();
 </script>
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="2daea6fe74">
+<meta name="build" content="7137e6b5aa">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6814,7 +6814,7 @@ document.addEventListener('dblclick', e => e.preventDefault(), { passive: false 
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
 // po każdej zmianie w tym pliku nowy numer tu i w <meta name="build">, inaczej gra u graczy się nie zaktualizuje
-const BUILD = '2daea6fe74';
+const BUILD = '7137e6b5aa';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -20658,6 +20658,15 @@ body:has(#wjf) .rfx { z-index: 2450; }
 })();
 </script>
 <script>try { localStorage.removeItem('lombix-oko'); } catch (e) { } // sprząta zdjęcia po usuniętej wycenie z aparatu</script>
+<script>
+/* Ruch, który trwa cały czas (reflektory, monety, neon, kot), nie zaczyna się od nowa, gdy ekran się odświeży:
+   każda taka animacja liczy czas od startu strony, więc nowy rysunek wchodzi w tej samej chwili ruchu co stary. */
+(function () {
+  if (!document.getAnimations || !window.MutationObserver) return;
+  const done = new WeakSet(), sync = () => { try { const L = document.getAnimations().filter(a => a.animationName && !done.has(a) && a.effect && a.effect.target), fin = new Set(); const T = L.map(a => { const t = a.effect.getTiming(); if (t.iterations !== Infinity) fin.add(a.effect.target); return t; }); L.forEach((a, i) => { done.add(a); if (T[i].iterations !== Infinity || a.playState !== 'running' || T[i].delay > 0 && fin.has(a.effect.target)) return; a.startTime = 0; }); } catch (e) { } };
+  new MutationObserver(m => { for (const r of m) for (const n of r.addedNodes) if (n.nodeType === 1 && (n.childElementCount || n.ownerSVGElement)) return sync(); }).observe(document.body, { childList: true, subtree: true }); sync(); window.__plynnie = sync;
+})();
+</script>
 <style>
 /* ===== Warsztat: osobna minigra dla każdej kategorii, pełny ekran ===== */
 .ov.wgo { display: block; padding: 0; overflow: hidden; background: #17110c; backdrop-filter: none; -webkit-backdrop-filter: none; animation: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
