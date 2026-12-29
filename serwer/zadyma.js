@@ -22,8 +22,8 @@ export default {
     if (!UUID.test(shop) || name !== 'lombix' || !token || token.length > 6000) return new Response('', { status: 400 });
     const uid = await member(env, token, shop); if (!uid) return new Response('', { status: 401 });
     const h = new Headers(req.headers); h.set('x-gracz', uid); h.delete('Sec-WebSocket-Protocol');
-    /* wyprawa busem i osiedle mają własne pokoje, żeby nie mieszały się z Zadymą */
-    return env.POKOJ.get(env.POKOJ.idFromName(['w', 'm'].includes(u.searchParams.get('g')) ? shop + ':' + u.searchParams.get('g') : shop)).fetch(new Request('https://pokoj/gra', { headers: h }));
+    /* wyprawa busem, osiedle i stary dom mają własne pokoje, żeby nie mieszały się z Zadymą */
+    return env.POKOJ.get(env.POKOJ.idFromName(['w', 'm', 'd'].includes(u.searchParams.get('g')) ? shop + ':' + u.searchParams.get('g') : shop)).fetch(new Request('https://pokoj/gra', { headers: h }));
   }
 };
 
