@@ -89,7 +89,7 @@
 })();
 </script>
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="8f0a1ae283">
+<meta name="build" content="624b862fb2">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6814,7 +6814,7 @@ document.addEventListener('dblclick', e => e.preventDefault(), { passive: false 
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
 // po każdej zmianie w tym pliku nowy numer tu i w <meta name="build">, inaczej gra u graczy się nie zaktualizuje
-const BUILD = '8f0a1ae283';
+const BUILD = '624b862fb2';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -21464,7 +21464,7 @@ window.W9 = { GAMES, st: () => A, finish: q => finish(q) };
   function fit() { if (window.__skin) { try { return __skin.myFit(); } catch (e) { } } let z = null, l = null; try { z = (typeof NET !== 'undefined' && NET.on ? JSON.parse(localStorage.getItem(SAVE_KEY)) || {} : S).zsz; } catch (e) { } try { l = JSON.parse(localStorage.getItem('lombix-szafa')); if (l && l.u && NET.user && l.u !== NET.user.id) l = null; } catch (e) { } const a = l && (!z || (+l.n || 0) > (+z.n || 0)) ? l : z, p = String(a && a.on || '').split('.'); return ok(Array.from({ length: 10 }, (_, i) => p[i] || '').join('.')); }
   const redo = () => { clearTimeout(rt); rt = setTimeout(() => { try { render(); if (typeof renderFeed === 'function') renderFeed(); } catch (e) { } }, 60); };
   /* zdjęcie postaci: raz narysowane zostaje w pamięci urządzenia */
-  async function mk(key, f, m, k) { const url = location.origin + '/_skin/1/' + key; try { if (window.caches && !window.__TEST) { cache = cache || await caches.open('lombix-skin'); const h = await cache.match(url); if (h) { M.set(key, await h.text()); return redo(); } } } catch (e) { cache = null; } try { const u = await (await load()).snap(f, m, k); if (!u) return; M.set(key, u); if (cache) { const q = await cache.keys(); if (q.length > 160) await cache.delete(q[0]); await cache.put(url, new Response(u)); } redo(); } catch (e) { } }
+  async function mk(key, f, m, k) { const url = location.origin + '/_skin/2/' + key; try { if (window.caches && !window.__TEST) { cache = cache || await caches.open('lombix-skin'); const h = await cache.match(url); if (h) { M.set(key, await h.text()); return redo(); } } } catch (e) { cache = null; } try { const u = await (await load()).snap(f, m, k); if (!u) return; M.set(key, u); if (cache) { const q = await cache.keys(); if (q.length > 160) await cache.delete(q[0]); await cache.put(url, new Response(u)); } redo(); } catch (e) { } }
   const src = (f, m, k) => { f = ok(f); const key = k + '/' + m + '/' + f, v = M.get(key); if (v === undefined) { M.set(key, ''); if (M.size > 260) M.delete(M.keys().next().value); mk(key, f, m, k); } return v || ''; };
   const img = (f, m, k) => { const u = src(f, m, k); return u ? `<img src="${u}" alt="" draggable="false">` : ''; };
   const SK = window.LUDZIK = {
