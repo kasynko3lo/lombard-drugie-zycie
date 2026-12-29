@@ -89,7 +89,7 @@
 })();
 </script>
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="a556e1bc74">
+<meta name="build" content="2daea6fe74">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6814,7 +6814,7 @@ document.addEventListener('dblclick', e => e.preventDefault(), { passive: false 
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
 // po każdej zmianie w tym pliku nowy numer tu i w <meta name="build">, inaczej gra u graczy się nie zaktualizuje
-const BUILD = 'a556e1bc74';
+const BUILD = '2daea6fe74';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -7053,6 +7053,7 @@ function clFresh(s) { return s.day <= 1 && !(s.stats && (s.stats.bought || s.sta
 
 async function cloudPush() {
   if (!clOn() || CLOUD.busy || CLOUD.checkedFor !== NET.user.id || isCoopState(S)) return;
+  if (S.challenge) { cloudSoon(5000); return; } // stan z „Wyzwania dnia” jest na niby i nigdy nie trafia na konto
   CLOUD.busy = true;
   try { await rpc('save_solo', { p_state: S }); CLOUD.last = Date.now(); CLOUD.err = ''; }
   catch (e) { CLOUD.err = /save_solo|function|schema cache/i.test(e.message || '') ? 'Zapis na koncie nie jest jeszcze włączony na serwerze.' : 'Nie udało się zapisać na koncie (sprawdź internet).'; }
@@ -7062,13 +7063,16 @@ function cloudSoon(ms = 6000) { if (!clOn()) return; clearTimeout(CLOUD.t); CLOU
 
 async function cloudCheck() {
   if (!clOn() || CLOUD.busy) return;
+  if (S.challenge) { setTimeout(cloudCheck, 4000); return; }
   const uid = NET.user.id; CLOUD.busy = true; clFlag(true);
   let row = null;
   try { row = await rpc('load_solo'); }
   catch (e) { CLOUD.busy = false; if (!clOn()) return; CLOUD.checkedFor = uid; CLOUD.err = 'Zapis na koncie nie jest jeszcze włączony na serwerze.'; return; }
   CLOUD.busy = false;
   if (!clOn()) return; // w międzyczasie wszedłeś do ekipy – sprawdzimy po powrocie do solo
+  if (S.challenge) { setTimeout(cloudCheck, 4000); return; }
   CLOUD.checkedFor = uid;
+  if (row && row.state && row.state.challenge) row = null; // stary błąd: na koncie został stan z wyzwania, więc liczy się zapis z telefonu
   const mix = isCoopState(S);
   if (mix && (!row || !row.state || isCoopState(row.state))) return; // nie ma czystego zapisu solo – zapyta okno soloMix
   if (mix) { cloudApply(row.state); toast('Wczytano Twój lombard solo z konta (dzień ' + S.day + ')', 'gold'); return; }
@@ -7221,7 +7225,7 @@ async function dailyEnd() {
   const backup = DAILY.backup; DAILY = null;
   S = JSON.parse(backup); RNG = Math.random;
   ui.daily = { score, items: items.map(it => ({ n: itemName(it), paid: it.paid, mv: marketVal(it), fake: it.fake, stolen: it.stolen })), rank: null };
-  ui.tab = 'lada'; ui.phase = S.summ ? 'closed' : S.cust && !S.cust.done ? 'talk' : 'open'; render();
+  ui.tab = 'lada'; ui.phase = S.summ ? 'closed' : S.cust && !S.cust.done ? 'talk' : 'open'; render(); save();
   const d = await rankSubmit('daily', score); if (d && ui.daily) { ui.daily.rank = d.me; render(); }
 }
 function dailyResHTML() {
