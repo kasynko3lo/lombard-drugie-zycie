@@ -89,7 +89,7 @@
 })();
 </script>
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="624b862fb2">
+<meta name="build" content="6a8e9387b8">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6814,7 +6814,7 @@ document.addEventListener('dblclick', e => e.preventDefault(), { passive: false 
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
 // po każdej zmianie w tym pliku nowy numer tu i w <meta name="build">, inaczej gra u graczy się nie zaktualizuje
-const BUILD = '624b862fb2';
+const BUILD = '6a8e9387b8';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -19221,7 +19221,7 @@ ${bus().length ? `<button class="jzbus" data-jz="roz">${BUS()}<span><b>W busie $
 
   /* ---------- powrót ---------- */
   function end() {
-    if (!T || T.done) return; T.done = 1; T.tick = null; if (T.off) T.off(); if (T.k === 'niemcy') T.P.filter(p => p.x >= 0).forEach(p => T.loot.push({ it: p.it, paid: 0 })); if (T.k === 'niemcy') T.loot.forEach(l => { l.paid = Math.round(T.fuel / T.loot.length); });
+    if (!T || T.done) return; T.done = 1; T.tick = null; if (T.off) T.off(); if (T.k === 'niemcy') (T.P || []).filter(p => p.x >= 0).forEach(p => T.loot.push({ it: p.it, paid: 0 })); if (T.k === 'niemcy') T.loot.forEach(l => { l.paid = Math.round(T.fuel / T.loot.length); });
     const own = T.k === 'niemcy' || T.k === 'dziadek'; let val = 0; S.money -= T.cost; T.loot.sort((a, b) => (b.it.fake ? 0 : marketVal(b.it)) - (a.it.fake ? 0 : marketVal(a.it))); const rows = T.loot.map(l => { const it = l.it; if (T.hit) T.hit = Math.min(4, T.hit); if (T.hit && !it.fake) it.cond = Math.max(8, it.cond - T.hit * 5); const v = marketVal(it); val += v; it.paid = l.paid; it.tag = nice(Math.max(l.paid * 1.1, v * 1.05)); if (it.fake) it.tag = nice(Math.max(l.paid * 1.3, 5)); it.days = 0; it.bv = S.vc || 0; it.bt = Date.now(); let q = 'na półce'; if (S.shelf.length < slots()) { S.shelf.unshift(it); } else { if (NET.on) it.bw = kto(); it.bo = own ? 1 : 0; S.bus = bus().concat(it); q = 'czeka w busie'; } return { it, v, l, q }; });
     GOT = rows.map(q => q.it); const n = rows.length; S.stats.bought += n; S.dayLog.buy += n; S.dayLog.spent += T.cost; S.stats.trips = (S.stats.trips || 0) + 1; const all = T.fuel + T.cost, pr = Math.round(val - all + (T.cm || 0)); gainXP(50 + Math.max(0, Math.min(pr, T.M * 4)) * .15); save(); if (NET.on) try { netLog('buy', `wrócił(a) z wyjazdu: ${T.p.n}, rzeczy: ${n}`); } catch (e) { }
     if (n >= 3 || pr > T.M) { sfx('level'); if (window.RFX && !calm()) setTimeout(() => el && RFX.rain && RFX.rain(50, 1.6), 500); } else sfx('door');
@@ -19477,7 +19477,7 @@ body:has(#zd) .klpo { display: none; }
   const kasa = () => fmt(Math.round((S && S.money) || 0)), card = sm => sm ? `<button class="zdcard sm" data-a="zadOpen"><h3>Zadyma</h3><p>Szczyt dnia: dorzućcie do ${kasa()}</p><span>Gramy</span></button>` : `<button class="zdcard" data-a="zadOpen"><h3>Zadyma</h3><p>Szczyt dnia w Waszym lombardzie. Macie ${kasa()}, a wszystko, co zarobicie, zostaje w kasie.</p><span>Gramy</span></button>`;
   const _e = ekipaHTML; ekipaHTML = function () { const h = _e.apply(this, arguments); if (!NET.ready || !NET.user || NET.form.recovery) return h; return NET.on ? h.replace('<div class="eka eksp"', () => card() + '<div class="eka eksp"') : h; };
   const _t = teamGoalHTML; teamGoalHTML = function () { const h = _t.apply(this, arguments); return h && NET.on && ui.tab === 'lada' ? card(1) + h : h; };
-  (window.__m3 = window.__m3 || []).push('zadyma/gra.js?v=0ad98084'); let ld = null; const load = () => ld || (ld = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'zadyma/gra.js?v=%%V%%'; s.onload = ok; s.onerror = () => { ld = null; s.remove(); no(); }; document.head.appendChild(s); }));
+  (window.__m3 = window.__m3 || []).push('zadyma/gra.js?v=9c3dfee2'); let ld = null; const load = () => ld || (ld = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'zadyma/gra.js?v=%%V%%'; s.onload = ok; s.onerror = () => { ld = null; s.remove(); no(); }; document.head.appendChild(s); }));
   /* roleta między zwykłym lombardem a Zadymą: w dół, podmiana, w górę */
   const calm = () => (window.JUI && JUI.off()) || matchMedia('(prefers-reduced-motion: reduce)').matches; let cur = 0;
   window.__zadCur = (mid, end) => { if (cur) return; if (calm()) { mid(); if (end) end(); return; } cur = 1; const e = document.createElement('div'); e.className = 'rlt zrl'; e.innerHTML = '<b></b>'; document.body.append(e); for (let i = 0; i < 6; i++) tone(120 - i * 6, .05, 'square', .03, i * .05); const go = () => { sfx('stamp'); try { mid(); } catch (x) { console.error(x); } setTimeout(() => { const f = () => { e.remove(); cur = 0; if (end) end(); }; e.animate([{ transform: 'none' }, { transform: 'translateY(-105%)' }], { duration: 520, easing: 'cubic-bezier(.5,0,.7,.4)', fill: 'forwards' }).onfinish = f; for (let i = 0; i < 7; i++) tone(90 + i * 8, .05, 'square', .03, i * .06); }, 260); }; e.animate([{ transform: 'translateY(-105%)' }, { transform: 'none', offset: .86 }, { transform: 'translateY(-1.5%)', offset: .93 }, { transform: 'none' }], { duration: 430, easing: 'cubic-bezier(.5,0,.8,.6)' }).onfinish = go; };
@@ -20400,7 +20400,7 @@ body.kr-lap .lapbtn, body.kr-lap [data-a="lapOpen"], body.kr-dom .vipb, body.kr-
   window.miaCard = () => S.challenge || S.tut < 3 ? '' : `<button class="micard" data-a="miaOpen">${ART}<div><h3>Osiedle</h3><p>${NET.on ? 'Wyjdź z ekipą na miasto. Młyn, wyścigi i gorąca gęś.' : 'Wesołe miasteczko, staw, zadania i ukryty skarb.'}</p><span>Wychodzę</span></div></button>`;
   const _e = ekipaHTML; ekipaHTML = function () { const h = _e.apply(this, arguments); return NET.on && NET.ready && NET.user && !NET.form.recovery ? h.replace('<div class="eka eksp"', () => miaCard() + '<div class="eka eksp"') : h; };
   const _w = window.wyjBan; window.wyjBan = function () { const h = _w ? _w.apply(this, arguments) : ''; return S.challenge || S.tut < 3 ? h : `<button class="micard sm" data-a="miaOpen">${ART}<div><h3>Osiedle</h3><p>${NET.on ? 'Wyjdź z ekipą na miasto' : 'Zadania, gry i ukryty skarb'}</p></div></button>` + h; };
-  (window.__m3 = window.__m3 || []).push('osiedle/gra.js?v=0c7646f8'); let ld = null; const load = () => ld || (ld = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'osiedle/gra.js?v=%%V%%'; s.onload = ok; s.onerror = () => { ld = null; s.remove(); no(); }; document.head.appendChild(s); }));
+  (window.__m3 = window.__m3 || []).push('osiedle/gra.js?v=915babeb'); let ld = null; const load = () => ld || (ld = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'osiedle/gra.js?v=%%V%%'; s.onload = ok; s.onerror = () => { ld = null; s.remove(); no(); }; document.head.appendChild(s); }));
   ACT.miaOpen = () => {
     try { if (typeof ac === 'function') ac(); } catch (e) { } if (document.getElementById('zd')) return; if (S.cust && !S.cust.done) return toast('Najpierw obsłuż klienta', 'bad'); if (S.challenge) return;
     if (!window.__mia) toast('Wychodzę na osiedle…'); load().then(() => { const go = () => __mia.open(); window.__TEST ? go() : __zadCur(go); }).catch(() => toast('Nie udało się wczytać osiedla. Sprawdź internet.', 'bad')); };
@@ -20710,7 +20710,7 @@ body:has(#wjf) .rfx { z-index: 2450; }
 /* ===== Lada 3D: kiedy ją włączyć (scena jest w kasa/gra.js) ===== */
 (function () {
   let st = 0; const calm = () => PAY.calm(), can = () => st !== -1 && !calm() && !window.__k3no && !(window.__k3 && __k3.failed);
-  const src = () => new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'kasa/gra.js?v=cbd73b05'; s.onload = ok; s.onerror = () => { s.remove(); no(); }; document.head.appendChild(s); });
+  const src = () => new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'kasa/gra.js?v=57b0076f'; s.onload = ok; s.onerror = () => { s.remove(); no(); }; document.head.appendChild(s); });
   let ld = null; const load = () => ld || (ld = src().then(() => { st = 2; return __k3; }).catch(e => { ld = null; st = -1; throw e; }));
   const T3 = () => !!ui.term && ui.term.cs !== 'frz' && !ui.bn && can(), C3 = () => { const k = ui.ctr; return !!k && k.step === 'pay' && k.price <= 2000 && !k.k3off && !k.tx && can(); };
   const EMP = '<div class="ov mini noanim k3ph"></div>', _t = termHTML; termHTML = function () { return T3() ? EMP : _t.apply(this, arguments); };
@@ -20727,6 +20727,40 @@ body:has(#wjf) .rfx { z-index: 2450; }
   setTimeout(async () => { try { if (navigator.connection && navigator.connection.saveData || window.__TEST) return; for (const u of (window.__m3 || [])) { while (document.hidden || document.getElementById('zd') || (window.__k3 && __k3.on)) await new Promise(r => setTimeout(r, 4000)); await fetch(u, { priority: 'low' }).then(r => r.arrayBuffer()); await new Promise(r => setTimeout(r, 1200)); } } catch (e) { } }, 15000);
 })();
 </script>
+<style>
+/* ===== Porządki po przeglądzie całej gry (30.12) ===== */
+/* komunikaty nad oknem idą na górę: na dole zasłaniały główny przycisk */
+body.has-over #toast { top: calc(68px + env(safe-area-inset-top, 0px)); bottom: auto; flex-direction: column; }
+body:has(.klpo) #toast { top: calc(150px + env(safe-area-inset-top, 0px)); }
+body:has(.klfe) .klpo { display: none; }
+/* strona nie jeździ na boki o 2 piksele */
+#main { overflow-x: clip; }
+/* zasady Zadymy: tytuł nie chowa się pod przyciskiem powrotu */
+#zd:has(.zpz) .zbk { visibility: hidden; }
+</style>
+<style>
+/* małe i niskie telefony */
+@media (max-width: 380px) { .mit { gap: 5px; padding-left: 7px; padding-right: 7px; } .mic { padding: 4px 8px 4px 4px; } .mika { flex: 1 0 auto !important; padding: 4px 9px; } .mika b { overflow: visible !important; text-overflow: clip !important; } .htag { scale: .84; transform-origin: 0 50%; margin-right: 12px; } }
+@media (max-height: 660px) and (max-width: 600px) { .mi .zdi { top: calc(206px + env(safe-area-inset-top, 0px)); bottom: auto; } .dm .zdi, .wy[data-ph="market"] .zdi { top: calc(114px + env(safe-area-inset-top, 0px)); bottom: auto; } }
+/* podpowiedź przy płaceniu pod wyświetlaczem kasy, a nie na monetach */
+@media (max-height: 700px) and (max-width: 600px) { .k3h { position: fixed; top: calc(98px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px); } .k3s:not(.no) ~ .k3f .k3h { opacity: 0; } }
+@media (max-height: 620px) and (max-width: 600px) { .k3h { top: calc(72px + env(safe-area-inset-top, 0px)); } }
+</style>
+<style>
+.jzh { left: 50%; right: auto; width: max-content; max-width: calc(100% - 28px); box-sizing: border-box; margin: 0; padding: 8px 15px; border-radius: 16px; background: rgba(12, 16, 28, .78); transform: translateX(-50%); text-wrap: balance; }
+</style>
+<style>
+/* droga: podpowiedź na górze, żeby nie leżała na busie */
+.jzh { bottom: auto; top: 14px; }
+@media (max-height: 660px) and (max-width: 600px) { .dm .zdi, .wy[data-ph="market"] .zdi { top: calc(136px + env(safe-area-inset-top, 0px)); } }
+/* komputer: jeden przycisk na środku, podpowiedź nad matą */
+@media (min-width: 900px) { .ifo .vbar:not(.one):not(:has(> :nth-child(2))) { display: block; } .ifo .vbar:not(.one):not(:has(> :nth-child(2))) > * { display: block; width: 100%; max-width: 460px; margin: 0 auto; } .k3h { position: fixed; top: 26px; left: 50%; transform: translateX(-50%); width: max-content; } }
+@media (min-width: 900px) and (max-height: 780px) { .ov.nq.sc { zoom: .9; } }
+</style>
+<style>
+/* telefon poziomo: kasa po lewej, przyciski po prawej, mata i telefon klienta odsłonięte */
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 1000px) { .k3t { top: 14px; left: calc(14px + env(safe-area-inset-left, 0px)); right: auto; width: 226px; margin: 0; } .k3n { display: block !important; } .k3l b { font-size: 25px; } .k3s { top: 104px; left: calc(14px + env(safe-area-inset-left, 0px)); translate: 0 0; max-width: 232px; } .k3f { left: auto; right: calc(14px + env(safe-area-inset-right, 0px)); bottom: 16px; width: 214px; justify-items: stretch; } .k3b { flex-direction: column; } .k3h { position: static !important; transform: none !important; width: auto !important; border-radius: 16px; white-space: normal; } .wy[data-ph="zat"] .wyk { display: none; } .wy[data-ph="zat"] .wym { left: 74px !important; top: 10px !important; } }
+</style>
 <style>
 /* ===== Warsztat: osobna minigra dla każdej kategorii, pełny ekran ===== */
 .ov.wgo { display: block; padding: 0; overflow: hidden; background: #17110c; backdrop-filter: none; -webkit-backdrop-filter: none; animation: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -21457,7 +21491,7 @@ window.W9 = { GAMES, st: () => A, finish: q => finish(q) };
 /* ===== Jedna postać w całej grze: szafa, avatar, właściciel za ladą, handel (rysuje skin/gra.js) ===== */
 (function () {
   const OK = /^[a-z0-9.]{9,60}$/, FV = /^s:([a-z0-9.]{9,60}):(\d{1,2})$/, NONE = '.........', M = new Map(), WI = '<svg class="ski" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c-1.500 2-6.500 2-8 0z"/></svg>';
-  let ld = null, rt = 0, cache = null; const load = () => window.__skin ? Promise.resolve(window.__skin) : ld || (ld = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'skin/gra.js?v=cc09dd52'; s.onload = () => ok(window.__skin); s.onerror = () => { ld = null; s.remove(); no(Error('fetch')); }; document.head.appendChild(s); }));
+  let ld = null, rt = 0, cache = null; const load = () => window.__skin ? Promise.resolve(window.__skin) : ld || (ld = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'skin/gra.js?v=f202a071'; s.onload = () => ok(window.__skin); s.onerror = () => { ld = null; s.remove(); no(Error('fetch')); }; document.head.appendChild(s); }));
   const n = u => { let h = 7; u = String(u || 'ja'); for (let i = 0; i < u.length; i++) h = h * 31 + u.charCodeAt(i) | 0; h = Math.abs(h); return h % 4 + 4 * ((h >> 3) % 6) + 24 * ((h >> 5) % 4); };
   const ok = f => { f = String(f || ''); return OK.test(f) && f.split('.').length === 10 ? f : NONE; };
   /* co mam na sobie: ta sama zasada co w szafie, a bez wczytanej szafy prosto z zapisu */
