@@ -89,7 +89,7 @@
 })();
 </script>
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="792c469f37">
+<meta name="build" content="18b5ce3497">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6814,7 +6814,7 @@ document.addEventListener('dblclick', e => e.preventDefault(), { passive: false 
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
 // po każdej zmianie w tym pliku nowy numer tu i w <meta name="build">, inaczej gra u graczy się nie zaktualizuje
-const BUILD = '792c469f37';
+const BUILD = '18b5ce3497';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -21565,7 +21565,7 @@ window.W9 = { GAMES, st: () => A, finish: q => finish(q) };
 </script>
 <style>
 /* ===== Postać gracza (skin) ===== */
-.skl { left: 40%; bottom: 13%; width: 47%; aspect-ratio: 1; } .skl > canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .skl > img { position: absolute; inset: 0; width: 100%; height: 100%; } .skl.zyw > img { visibility: hidden; }
+.skl { left: 40%; bottom: 13%; width: 47%; aspect-ratio: 1; } .skl > canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .skl > img { position: absolute; inset: 0; width: 100%; height: 100%; } .skl.zyw > img, .skl:has(> canvas) > img { visibility: hidden; }
 .tok > .av { width: 100% !important; height: 100% !important; margin: 0 !important; font-size: 17px; } .sfr { position: relative; } .skst { position: absolute; z-index: 2; left: 58%; bottom: -3%; width: 27%; aspect-ratio: 1; pointer-events: none; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .45)); transform-origin: 50% 96%; animation: skod 3.4s calc(var(--i, 0) * -.9s) ease-in-out infinite; } @keyframes skod { 50% { transform: scale(1.03, .975); } }
 .awt.skn { background: radial-gradient(circle at 50% 30%, #ffe2a0, #c07a2c 75%); } .sasv .mjb { display: grid !important; grid-template-columns: repeat(3, 1fr); } .sasv .mjb .sbt { padding: 0 8px; min-width: 0; } .btn > svg.ski, .sbt > svg.ski { width: 20px; height: 20px; flex: none; }
 .sknop body { overflow: hidden; } #zd .szh { min-width: 0; }
@@ -21575,7 +21575,7 @@ window.W9 = { GAMES, st: () => A, finish: q => finish(q) };
 /* ===== Jedna postać w całej grze: szafa, avatar, właściciel za ladą, handel (rysuje skin/gra.js) ===== */
 (function () {
   const OK = /^[a-z0-9.]{9,60}$/, FV = /^s:([a-z0-9.]{9,60}):(\d{1,2})$/, NONE = '.........', M = new Map(), WI = '<svg class="ski" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c-1.500 2-6.500 2-8 0z"/></svg>';
-  let ld = null, rt = 0, cache = null; const load = () => window.__skin ? Promise.resolve(window.__skin) : ld || (ld = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'skin/gra.js?v=f202a071'; s.onload = () => ok(window.__skin); s.onerror = () => { ld = null; s.remove(); no(Error('fetch')); }; document.head.appendChild(s); }));
+  let ld = null, rt = 0, cache = null; const load = () => window.__skin ? Promise.resolve(window.__skin) : ld || (ld = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'skin/gra.js?v=167dbb88'; s.onload = () => ok(window.__skin); s.onerror = () => { ld = null; s.remove(); no(Error('fetch')); }; document.head.appendChild(s); }));
   const n = u => { let h = 7; u = String(u || 'ja'); for (let i = 0; i < u.length; i++) h = h * 31 + u.charCodeAt(i) | 0; h = Math.abs(h); return h % 4 + 4 * ((h >> 3) % 6) + 24 * ((h >> 5) % 4); };
   const ok = f => { f = String(f || ''); return OK.test(f) && f.split('.').length === 10 ? f : NONE; };
   /* co mam na sobie: ta sama zasada co w szafie, a bez wczytanej szafy prosto z zapisu */
