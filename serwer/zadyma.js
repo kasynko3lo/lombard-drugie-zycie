@@ -23,7 +23,7 @@ export default {
     const uid = await member(env, token, shop); if (!uid) return new Response('', { status: 401 });
     const h = new Headers(req.headers); h.set('x-gracz', uid); h.delete('Sec-WebSocket-Protocol');
     /* wyprawa busem, osiedle i stary dom mają własne pokoje, żeby nie mieszały się z Zadymą */
-    return env.POKOJ.get(env.POKOJ.idFromName(['w', 'm', 'd'].includes(u.searchParams.get('g')) ? shop + ':' + u.searchParams.get('g') : shop)).fetch(new Request('https://pokoj/gra', { headers: h }));
+    return env.POKOJ.get(env.POKOJ.idFromName(['w', 'm', 'd', 'k'].includes(u.searchParams.get('g')) ? shop + ':' + u.searchParams.get('g') : shop)).fetch(new Request('https://pokoj/gra', { headers: h }));
   }
 };
 
