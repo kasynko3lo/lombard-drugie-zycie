@@ -161,6 +161,8 @@
       ['ban-stale', 'Blokada na stałe', 'Bez terminu i bez podanego powodu.', async () => { await online(); banSync({ reason: '', until: null }); }],
       ['ban-koniec', 'Koniec blokady', 'Po 5 sekundach blokada znika i lombard się otwiera.', async () => { await online(); banSync({ reason: 'Wyzwiska na czacie', until: new Date(Date.now() + 5000).toISOString() }); setTimeout(() => banSync(null, true), 5400); }],
       ['szafa', 'Szafa: Twoja postać', 'Stuknięta rzecz od razu jest na postaci. To samo ma być na avatarze, za ladą, na Osiedlu i w Zadymie, solo i w ekipie.', async () => { await online(); act('szafa'); }],
+      ['szafa-typy', 'Szafa: 10 różnych postaci', 'Stuknij kolejne postacie. Każda ma inną sylwetkę, twarz i strój, i od razu przebiera całą postać.', async () => { await online(); act('szafa'); }],
+      ['szafa-twarze', 'Szafa: rysy twarzy', 'Na samej górze są rysy twarzy: nosy, oczy, brwi, zarost i piegi. Zmieniają się bez ruszania stroju.', async () => { await online(); act('szafa'); for (let i = 0; i < 40; i++) { await new Promise(r => setTimeout(r, 250)); const b = document.querySelector('#zd [data-zb="wt"][data-v="z"]'); if (b) { b.click(); break; } } }],
       ['szafa-admin', 'Szafa admina', 'Na koncie admina wszystko jest za darmo.', async () => { await online(); NET.isAdmin = true; act('szafa'); }],
       ['awatar', 'Avatar', 'Postać z szafy, zdjęcie albo litera.', async () => { await online(); act('awOpen'); }],
       ['awatar-gif', 'Avatar jako GIF', 'Zakładka zdjęć z VIP-em. Wybierz GIF z telefonu.', async () => { await online(); act('awOpen'); setTimeout(() => act('awTab', 'p'), 700); }, 'vip=1'],
