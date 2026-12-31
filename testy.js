@@ -364,6 +364,7 @@
 
   /* ---------- w grze: zapis na niby i start wybranej sceny ---------- */
   const q = new URLSearchParams(location.search), me = window.TESTY.flatMap(g => g.items).find(t => t.k === window.__TEST), say = (s, m) => { try { if (parent !== window) parent.postMessage({ lombixTest: s, k: window.__TEST, m: m || '' }, location.origin); } catch (e) { } };
+  const ce_ = console.error; console.error = (...a) => { ce_.apply(console, a); say('err', a.map(x => x && x.message || String(x)).join(' ').slice(0, 200)); };
   addEventListener('error', e => say('err', e.message)); addEventListener('unhandledrejection', e => say('err', String(e.reason && e.reason.message || e.reason)));
   /* przyciski „Ustaw” w podglądzie */
   addEventListener('message', e => { const d = e.data; if (e.origin !== location.origin || e.source !== parent || !d || !d.lombixSet) return; const v = Math.max(0, +d.v || 0); if (d.lombixSet === 'money') S.money = v; else if (d.lombixSet === 'level') { S.level = Math.max(1, Math.min(v, LVL_XP.length)); S.xp = LVL_XP[S.level - 1]; } else return; if (NET.on) { NET.snap = clone(S); } save(); render(); });
