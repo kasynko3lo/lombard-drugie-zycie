@@ -89,7 +89,7 @@
 })();
 </script>
 <meta name="theme-color" content="#14120f">
-<meta name="build" content="a735ba64ef">
+<meta name="build" content="793da1422a">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -6814,7 +6814,7 @@ document.addEventListener('dblclick', e => e.preventDefault(), { passive: false 
 
 /* ===== Aktualizacje i przypinanie do ekranu głównego ===== */
 // po każdej zmianie w tym pliku nowy numer tu i w <meta name="build">, inaczej gra u graczy się nie zaktualizuje
-const BUILD = 'a735ba64ef';
+const BUILD = '793da1422a';
 const UPD = { pending: null, busy: false, last: 0 };
 async function checkUpdate(force) {
   if (location.protocol === 'file:' || UPD.busy) return;
@@ -20836,6 +20836,8 @@ ${on < 9 ? '' : `<g class="tw">${p('M195 40l6 16 17 1-13 11 4 17-14-9-14 9 4-17-
     T.show = () => { if (T.ids.length !== 3) return; const its = T.ids.map(u => S.shelf.find(x => x.uid === u)).filter(Boolean); if (its.length < 3) { toast('Ktoś z ekipy właśnie sprzedał jedną z tych rzeczy', 'bad'); return salonV(); } KM().gn = (KM().gd === S.day ? KM().gn || 0 : 0) + 1; KM().gd = S.day; save(); stage(G, its); };
     draw(1); sfx('door');
   }
+  /* po zapłacie wracamy do salonu, a nie do następnego klienta przy ladzie */
+  let payQ = null; const _gn = goNext; goNext = function () { if (payQ) { const f = payQ; payQ = null; setTimeout(f, 80); return; } return _gn.apply(this, arguments); };
   const SAY = { top: ['Biorę oddech… To jest TO!', 'Proszę nikomu nie pokazywać. Nigdy!', 'Mamo, patrz! Znaleźli!'], cat: ['No, no. Jesteśmy blisko.', 'Ładne. Bardzo ładne.', 'To już coś mówi do mnie.'], atr: ['Hm. Niby dobre, ale nie moje.', 'Do toalety dla gości by pasowało.'], no: ['Mam tak wyglądać na urodzinach?', 'Mój pies ma lepszy gust.', 'Proszę to zabrać, zanim się przyzwyczaję.'], fake: ['To podróbka! Obrażacie mnie?!'] };
   function stage(G, its) {
     stop(); const L = lv('sal'), sc = its.map(it => { if (it.fake) return { it, s: -1 }; const a = G.t.c.includes(it.cat), b = G.a.f(it, G.md); return { it, s: a && b ? 3 : a ? 2 : b ? 1 : 0 }; }), K = [.8, .95, 1.25, 1.5]; T = { k: 'stage', G, sc, n: -1 }; const me = T;
@@ -20849,7 +20851,9 @@ ${on < 9 ? '' : `<g class="tw">${p('M195 40l6 16 17 1-13 11 4 17-14-9-14 9 4-17-
     const offer = () => { const q = sc.slice().sort((a, b) => b.s - a.s || marketVal(b.it) - marketVal(a.it))[0], v = marketVal(q.it), k = K[q.s] + (q.s > 1 ? L * .05 : 0), ex = v * (k - 1), cp = 6000 * S.level, p0 = nice(ex > 0 ? v + cp * (1 - Math.exp(-ex / cp)) : v * k); Object.assign(me, { q, v, p0, p: p0, n: 0, rk: .12 }); deal(q.s > 2 ? `„Muszę to mieć. Daję ${fmt(p0)}!”` : q.s > 1 ? `„Wezmę to. ${fmt(p0)} i jesteśmy dogadani.”` : q.s ? `„No niech będzie. ${fmt(p0)}, na pamiątkę.”` : `„Z grzeczności dam ${fmt(p0)}.”`, q.s > 1 ? 1 : 0); };
     const deal = (tx, mood) => { view(3, mood, tx); const { q, v, p: P, rk } = me, d = P - v; foot(`<div class="of"><span>${art(q.it, 'of')}</span><div><small>${esc(itemName(q.it))}</small><b>${fmt(P)}</b><em class="${d >= 0 ? 'gup' : 'gdn'}">${d >= 0 ? '+' : '−'}${fmt(Math.abs(nice(Math.abs(d))))} ${d >= 0 ? 'ponad cenę rynkową' : 'poniżej ceny rynkowej'}</em></div></div>${me.last ? '' : `<div class="gpt"><span>Cierpliwość gościa</span><u><i style="width:${Math.round(100 - Math.min(.9, rk) * 100)}%"></i></u></div>`}<div class="bt"><button class="kmb0" data-km="sell">Sprzedaję</button>${me.last ? '' : `<button class="kmb0 s" data-km="push">Trochę więcej?</button>`}</div><button class="kmln" data-km="nos">Nie sprzedaję</button>`); };
     me.push = () => { if (me.last) return; if (Math.random() < me.rk) { me.last = 1; me.p = nice(me.p0 * .9); sfx('fail'); buz([40, 40, 40]); return deal(`„Przesadziliście. ${fmt(me.p)} albo wychodzę.”`, -1); } me.n++; me.rk += .13 + me.n * .03; me.p = nice(me.p * 1.07); sfx('cash'); buz(15); deal(['„Niech będzie.” Poprawia kołnierz.', '„Zaczynam się pocić.”', '„To już naprawdę dużo…”', G.w[2] ? '„Żona mnie zabije.”' : '„Mąż mnie zabije.”'][Math.min(3, me.n - 1)], me.n > 2 ? 0 : 1); };
-    me.sell = () => { const it = S.shelf.find(x => x.uid === me.q.it.uid); if (!it) { toast('Ktoś z ekipy już to sprzedał', 'bad'); return main(); } S.shelf = S.shelf.filter(x => x !== it); if (S.wys === it.uid) S.wys = null; const pr = cashIn(it, me.p, 'sprzedał(a) w salonie'); S.rep = clamp(S.rep + 2, 0, 100); S.stats.salon = (S.stats.salon || 0) + 1; save(); sfx('cash'); setTimeout(() => sfx('level'), 250); view(3, 1, '„Interesy z Wami to przyjemność!”'); const m = $k('.kmt .mn'); if (m) m.textContent = fmt(S.money); foot(`<p class="wn">Sprzedane za <b>${fmt(me.p)}</b>. ${pr >= 0 ? 'Zysk' : 'Strata'}: <b>${fmt(Math.abs(pr))}</b></p><button class="kmb0" data-km="back">Świetnie</button>`); me.last = 2; if (!calm()) coinBurst(16); };
+    me.sell = () => { const it = S.shelf.find(x => x.uid === me.q.it.uid); if (!it) { toast('Ktoś z ekipy już to sprzedał', 'bad'); return main(); } S.shelf = S.shelf.filter(x => x !== it); if (S.wys === it.uid) S.wys = null; const pr = cashIn(it, me.p, 'sprzedał(a) w salonie'); S.rep = clamp(S.rep + 2, 0, 100); S.stats.salon = (S.stats.salon || 0) + 1; save(); me.last = 2; const end = () => { if (!el || T !== me) return; el.style.visibility = ''; sfx('level'); view(3, 1, '„Interesy z Wami to przyjemność!”'); const m = $k('.kmt .mn'); if (m) m.textContent = fmt(S.money); foot(`<p class="wn">Sprzedane za <b>${fmt(me.p)}</b>. ${pr >= 0 ? 'Zysk' : 'Strata'}: <b>${fmt(Math.abs(pr))}</b></p><button class="kmb0" data-km="back">Świetnie</button>`); if (!calm()) coinBurst(16); };
+      if (!docsOn()) return end(); const card = me.p > 15000 || Math.random() < .5, w = G.w; payQ = end; el.style.visibility = 'hidden';
+      ui.term = { name: itemName(it), cat: it.cat, price: me.p, st: 'pay', need: card ? 'card' : 'cash', give: [], face: rich(w[1], 1), say: card ? ['Płacę kartą. Nawet nie patrzę na kwotę.', 'Karta. Ta cięższa, z metalu.', 'Kartą, bo drobnych nie noszę.'][me.n % 3] : ['Gotówka. Reszta mnie interesuje co do złotówki.', 'Mam tu plik banknotów. Proszę odliczyć resztę.', 'Gotówką, prosto z sejfu.'][me.n % 3] }; render(); };
     me.nos = () => { sfx('tick'); view(3, -1, '„Wielka szkoda. Dobrego wieczoru.”'); foot('<button class="kmb0" data-km="back">Do widzenia</button>'); me.last = 2; };
   }
   /* ---------- sterowanie ---------- */
@@ -21153,7 +21157,7 @@ body:has(#wjf) .rfx { z-index: 2450; }
 /* ===== Lada 3D: kiedy ją włączyć (scena jest w kasa/gra.js) ===== */
 (function () {
   let st = 0; const calm = () => PAY.calm(), can = () => st !== -1 && !calm() && !window.__k3no && !(window.__k3 && __k3.failed);
-  const src = () => new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'kasa/gra.js?v=c18b3a69'; s.onload = ok; s.onerror = () => { s.remove(); no(); }; document.head.appendChild(s); });
+  const src = () => new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'kasa/gra.js?v=a5ee2c0d'; s.onload = ok; s.onerror = () => { s.remove(); no(); }; document.head.appendChild(s); });
   let ld = null; const load = () => ld || (ld = src().then(() => { st = 2; return __k3; }).catch(e => { ld = null; st = -1; throw e; }));
   const T3 = () => !!ui.term && ui.term.cs !== 'frz' && !ui.bn && can(), C3 = () => { const k = ui.ctr; return !!k && k.step === 'pay' && k.price <= 2000 && !k.k3off && !k.tx && can(); };
   const EMP = '<div class="ov mini noanim k3ph"></div>', _t = termHTML; termHTML = function () { return T3() ? EMP : _t.apply(this, arguments); };
