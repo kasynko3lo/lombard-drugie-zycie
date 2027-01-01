@@ -23,6 +23,8 @@
   // półki z różnym towarem: za drogie, zakurzone, podróbka, coś na wystawie
   const regal = () => { S.tut = 9; S.money = 60000; if (S.shelf.length < 7) throw new Error('Za mało towaru'); S.shelf.forEach((it, i) => { it.fake = it.stolen = false; it.days = [0, 1, 3, 8, 2, 12, 4][i % 7]; it.tag = Math.max(1, Math.round(marketVal(it) * [1.05, 1.2, 1.6, 1, 1.1, 1.3, .9][i % 7])); it.paid = Math.max(1, Math.round(marketVal(it) * [.6, .5, .7, 1.2, .4, .8, .6][i % 7])); }); S.shelf[6].fake = true; S.wys = S.shelf[1].uid; save(); };
   // kolekcja w połowie drogi: różne gabloty, kilka świeżych rzeczy pod płótnem
+  const kam = (a, b, c) => { regal(); S.shelf.forEach(it => { it.fake = false; }); S.level = Math.max(8, S.level); S.money = 90000; S.cust = null; S.km = {}; S.vault = []; Object.assign(S.up, { k_top: a, k_ska: b, k_sal: c }); ['jewelry', 'goldsilver', 'coins'].forEach((k, i) => { const it = S.shelf[i], m = CAT_ITEMS[k] && CAT_ITEMS[k].find(x => /złot|gold|srebr/i.test(x.model)) || (CAT_ITEMS[k] || [])[0]; if (!it || !m) return; Object.assign(it, { cat: k, brand: m.brand || '', model: m.model, rar: m.rar || 1, base: m.base, note: m.note || '', paid: Math.round(m.base * .5), tag: Math.round(m.base * 1.1) }); }); save(); };
+  const tyg = () => { S.km.lot = S.day; return S.km.m = { g: 14, m: 'au', pd: 1900, L: 2 }; };
   const zbior = () => { S.tut = 9; S.level = Math.max(S.level, 8); S.seen = Object.assign({}, S.seen); S.catDone = {}; S.kol = { rec: {}, nw: {}, hunt: null, hn: 0 }; const P = { phones: .55, consoles: .3, watches: .56, cameras: .2, toys: .8, coins: .4, jewelry: .12, tools: .27 }; Object.keys(P).forEach(c => CAT_ITEMS[c].slice().sort((a, b) => a.rar - b.rar || a.base - b.base).forEach((m, i, a) => { if (i / a.length > P[c]) return; const k = c + ':' + m.model; S.seen[k] = 1; S.kol.rec[k] = { d: 1 + i % 11, n: 1 + i % 3, p: Math.round(m.base * .5), s: Math.round(m.base * 1.1) }; if (c === 'watches' && i > a.length * P[c] - 4) S.kol.nw[k] = 1; })); S.kol.hunt = 'cameras:' + CAT_ITEMS.cameras.filter(m => !S.seen['cameras:' + m.model])[0].model; save(); };
   // laptop pełen danych: tydzień operacji, faktury, opinie, stali klienci i sprzedaż w internecie
   const laptop = () => {
@@ -69,6 +71,21 @@
       ['naprawa-toys', 'Naprawa: zabawka', 'Łapanie części.', () => { napraw('toys'); }],
       ['naprawa-vintage', 'Naprawa: vintage', 'Maszyna do pisania.', () => { napraw('vintage'); }],
       ['naprawa-zlom', 'Naprawa: złom', 'Wyklepywanie.', () => { napraw('zlom'); }],
+    ]],
+    ['Kamienica', [
+      ['kam-pusta', 'Kamienica: początek', 'Działa tylko lombard, reszta okien zabita deskami. Stuknij pokój i kup go.', () => { kam(0, 0, 0); __kam.open(); }],
+      ['kam-kupno', 'Kamienica: kupno pokoju', 'Deski odpadają, meble spadają na miejsce i zapala się światło.', () => { kam(0, 0, 0); __kam.open('top'); setTimeout(() => __kam.buy('top'), 1500); }],
+      ['kam-srodek', 'Kamienica: trzy pokoje', 'Topialnia, skarbiec i salon na pierwszym poziomie.', () => { kam(1, 1, 1); __kam.open(); }],
+      ['kam-pelna', 'Kamienica: najwyższy poziom', 'Wszystkie pokoje rozbudowane do końca, na dachu świeci gwiazda.', () => { kam(3, 3, 3); __kam.open(); }],
+      ['kam-topialnia', 'Kamienica: co topimy', 'Wiadro złomu od pana Heńka albo złoto i srebro z półki.', () => { kam(2, 1, 1); __kam.open(); __kam.smelt(); }],
+      ['kam-magnes', 'Kamienica: magnes i kwas', 'Magnesem łapiesz żelazo, kroplą kwasu sprawdzasz resztę.', () => { kam(2, 1, 1); __kam.open(); __kam.tray(tyg()); }],
+      ['kam-piec', 'Kamienica: piec', 'Trzymaj palec, żeby dmuchać miechem, i pilnuj zielonego pola.', () => { kam(2, 1, 1); __kam.open(); __kam.furnace(tyg()); }],
+      ['kam-wlewanie', 'Kamienica: wlewanie do formy', 'Przechyl tygiel i zatrzymaj się na kresce.', () => { kam(2, 1, 1); __kam.open(); __kam.pour(tyg()); }],
+      ['kam-pieczec', 'Kamienica: pieczęć', 'Stuknij, gdy stempel jest nad środkiem sztabki.', () => { kam(2, 1, 1); __kam.open(); __kam.stamp(tyg()); }],
+      ['kam-sztabka', 'Kamienica: gotowa sztabka', 'Gwiazdki, próba złota i co z nią zrobić.', () => { kam(2, 1, 1); __kam.open(); const m = tyg(); __kam.done(m, null, [1, .9, .95, .9]); }],
+      ['kam-skarbiec', 'Kamienica: skarbiec', 'Drzwi się otwierają, w środku rzeczy, które drożeją.', () => { kam(1, 2, 1); S.vault = S.shelf.slice(2, 6).map((it, i) => ({ it, d: S.day - [3, 9, 60, 1][i], g: 0 })); S.shelf = S.shelf.filter(it => !S.vault.some(v => v.it === it)); save(); __kam.open(); __kam.vaultV(1); }],
+      ['kam-salon', 'Kamienica: salon, wybór', 'Gość zdradza gust. Wybierz trzy rzeczy, które mu pokażesz.', () => { kam(1, 1, 2); __kam.open(); __kam.salonV(); }],
+      ['kam-pokaz', 'Kamienica: salon, pokaz', 'Klosze idą w górę, gość reaguje i składa ofertę.', () => { kam(1, 1, 2); __kam.open(); __kam.stage(); }],
     ]],
     ['Nowości', [
       ['polki', 'Półki', 'Regał z towarem, wystawa, filtry i ceny naraz.', () => { regal(); act('tab', 'polki'); }],
@@ -331,12 +348,12 @@
   ];
   /* działy w panelu: pierwszy pasujący początek klucza wygrywa */
   const DZ = [
-    ['Zadyma', /^(zadyma|zad-|skrzynka-|ekipa-zadyma)/], ['Lada i klienci', /^(sprzedaje|podrobka|kradzione|skarb$|kupuje|zastaw|wykup|pudlo|zlecenie|gotowe|dowod-|pieczatka|terminal|blik|gotowka)/], ['Badanie rzeczy', /^bad-/], ['Napady i policja', /^(napad|rozmowa-|kontrola|skarbowka|nagranie|haracz|wlamanie|konkurencja)/],
+    ['Kamienica', /^kam-/], ['Zadyma', /^(zadyma|zad-|skrzynka-|ekipa-zadyma)/], ['Lada i klienci', /^(sprzedaje|podrobka|kradzione|skarb$|kupuje|zastaw|wykup|pudlo|zlecenie|gotowe|dowod-|pieczatka|terminal|blik|gotowka)/], ['Badanie rzeczy', /^bad-/], ['Napady i policja', /^(napad|rozmowa-|kontrola|skarbowka|nagranie|haracz|wlamanie|konkurencja)/],
     ['Ekipa', /^ekipa-/], ['Ulica i wyjazdy', /^(ulica|wizyta|zamkniete|zdjecie|wyjazd-)/], ['Psikusy', /^psikus-/], ['Handel i licytacje', /^(handel|licytacja|moja-licytacja|wyzwanie)/], ['Półki i kolekcja', /^(polki|kolekcja)/], ['Laptop', /^laptop/], ['Dzień i nagrody', /^(poranek|koniec|awans|ulepszenie|odznaka|zdarzenie)/], ['Pracownicy', /^prac-/],
     ['Wygląd i VIP', /^(studio|vip|ramki|awatar)/], ['Pierwsze dni i konto', /^(start-|haslo|otwarcie|zapros|bilet|ban)/], ['Odkryj', /^odkryj-/], ['Telefon i wiadomości', /^(pulpit|powiadomienia|ogloszenie|ankieta|prezent)/], ['Warsztat', /^naprawa-/], ['Inne', /./]
   ], cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-  const ALL = G.flatMap(g => g[1]).map(t => ({ k: t[0], n: t[1], s: cap(t[1].replace(/^(Zadyma, zdarzenie|Zadyma, boss|Zadyma|Naprawa|Napad|Badanie|Ekipa|Wyjazd|Psikus|Handel|Kolekcja|Laptop|Odkryj|Sprawa|Skrzynka|Odblokowanie): /, '')), d: t[2], f: t[3], url: t[4] || '' })), ma = {};
-  window.TESTY = DZ.map(([n, r]) => ({ n, items: ALL.filter(t => !ma[t.k] && r.test(t.k) && (ma[t.k] = 1)) })).filter(g => g.items.length); window.TESTY_NEW = ['terminal', 'blik', 'gotowka', 'wyplata', 'ekipa-lada3d', 'ekipa-dom', 'ekipa-dom-demolka', 'ekipa-dom-solo', 'ekipa-dom-ciezkie', 'ekipa-dom-szop', 'ekipa-dom-buldozer', 'ekipa-dom-wynik', 'ekipa-wyprawa', 'ekipa-wyprawa-droga', 'ekipa-wyprawa-gielda', 'ekipa-wyprawa-wynik', 'ekipa-siec', 'ekipa-raz', 'ekipa-podsumowanie', 'ekipa-wyjscie', 'ekipa-powrot', 'ekipa-wystroj', 'wyjazd-bus', 'ekipa-kolejka', 'zad-kasa', 'haslo', 'haslo-stary'];
+  const ALL = G.flatMap(g => g[1]).map(t => ({ k: t[0], n: t[1], s: cap(t[1].replace(/^(Zadyma, zdarzenie|Zadyma, boss|Zadyma|Naprawa|Napad|Badanie|Ekipa|Wyjazd|Psikus|Handel|Kolekcja|Laptop|Odkryj|Sprawa|Skrzynka|Odblokowanie|Kamienica): /, '')), d: t[2], f: t[3], url: t[4] || '' })), ma = {};
+  window.TESTY = DZ.map(([n, r]) => ({ n, items: ALL.filter(t => !ma[t.k] && r.test(t.k) && (ma[t.k] = 1)) })).filter(g => g.items.length); window.TESTY_NEW = ['kam-pusta', 'kam-kupno', 'kam-srodek', 'kam-pelna', 'kam-topialnia', 'kam-magnes', 'kam-piec', 'kam-wlewanie', 'kam-pieczec', 'kam-sztabka', 'kam-skarbiec', 'kam-salon', 'kam-pokaz', 'terminal', 'blik', 'gotowka', 'wyplata', 'ekipa-lada3d', 'ekipa-dom', 'ekipa-dom-demolka', 'ekipa-dom-solo', 'ekipa-dom-ciezkie', 'ekipa-dom-szop', 'ekipa-dom-buldozer', 'ekipa-dom-wynik', 'ekipa-wyprawa', 'ekipa-wyprawa-droga', 'ekipa-wyprawa-gielda', 'ekipa-wyprawa-wynik', 'ekipa-siec', 'ekipa-raz', 'ekipa-podsumowanie', 'ekipa-wyjscie', 'ekipa-powrot', 'ekipa-wystroj', 'wyjazd-bus', 'ekipa-kolejka', 'zad-kasa', 'haslo', 'haslo-stary'];
   if (!window.__TEST) return;
 
   /* ---------- w grze: zapis na niby i start wybranej sceny ---------- */
