@@ -169,7 +169,7 @@
       ['start-koniec', 'Wszystkie kroki zrobione', 'Puchar i premia 500 zł.', () => { nowy(); setTimeout(() => __kro.show('kon'), 400); }]
     ]],
     ['Ulica i znajomi', [
-      ['ulica', 'Ulica lombardów', 'Nowi przechodnie 3D, psy, pościg, śnieżki, auta i medale. Gracze są tu zmyśleni.', () => street()],
+      ['ulica', 'Ulica lombardów', 'Rysowani przechodnie, psy, sanki, policja, śnieżki, auta i medale. Gracze są tu zmyśleni.', () => street()],
       ['ulica-poscig', 'Ulica: złodziej i policja', 'Stuknij złodzieja śnieżką, a policjant go złapie.', async () => { street(); for (let i = 0; i < 60 && !(window.__ul && __ul.W[0] && __ul.W[0].w); i++) await wait(100); __ul.W[0].ev = 0; }],
       ['wizyta', 'Wizyta u gracza', 'Drzwi, właściciel, kot, neon, półki i serce.', () => street('Kasia')],
       ['zamkniete', 'Zamknięty lombard', 'Gracz, który nie wpuszcza gości.', () => street('Bolo')],
@@ -322,7 +322,7 @@
       ['otwarcie', 'Pierwsze wejście do gry', 'Neon, metki z radami i podnoszona roleta.', () => { }, 'nowy=1']
     ]],
     ['Klienci', [
-      ['sprzedaje', 'Klient sprzedaje', 'Badanie, targowanie, umowa i płatność.', () => sell(c => !c.pawn && !c.item.fake && !c.item.stolen)],
+      ['sprzedaje', 'Klient sprzedaje', 'Badanie, targowanie, umowa i płatność. Na komputerze po prawej jest kartka „Co już wiesz”.', () => sell(c => !c.pawn && !c.item.fake && !c.item.stolen)],
       ['podrobka', 'Klient z podróbką', 'Sprawdź, czy badanie ją wykryje.', () => sell(c => c.item.fake)],
       ['kradzione', 'Klient z kradzionym', 'Towar jest kradziony.', () => sell(c => c.item.stolen)],
       ['skarb', 'Skarb przy ladzie', 'Rzadki przedmiot za ułamek ceny.', () => guest(c => c.treasure || c.item.rar >= 3, null, () => makeSeller({ treasure: true }))],
@@ -396,7 +396,7 @@
   const rest = ALL.filter(t => !ma[t.k]); if (rest.length) window.TESTY[window.TESTY.length - 1].g.push({ n: 'Pozostałe', items: rest });
   window.TESTY.forEach(d => { d.items = d.g.flatMap(x => (x.items.forEach(t => { t.g = x.n; t.z = d.n; }), x.items)); });
   /* tylko ostatnio dodane albo mocno zmienione */
-  window.TESTY_NEW = ['sprzedaje', 'kupuje', 'wraca-zly', 'wraca-drogi', 'wraca-falsz', 'wraca-dobry', 'wraca-rano', 'ulica', 'wyjazd-mapa', 'kam-rzutki', 'kam-kawiarnia', 'kam-dach'];
+  window.TESTY_NEW = ['sprzedaje', 'kupuje', 'wraca-zly', 'wraca-drogi', 'wraca-falsz', 'wraca-dobry', 'wraca-rano', 'ulica', 'ulica-poscig', 'wyjazd-mapa', 'kam-rzutki', 'kam-kawiarnia', 'kam-dach'];
   if (!window.__TEST) return;
 
   /* ---------- w grze: zapis na niby i start wybranej sceny ---------- */
