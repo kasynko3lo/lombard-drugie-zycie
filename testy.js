@@ -366,14 +366,37 @@
       ['prezent', 'List z prezentem', 'Koperta z wiadomością, pieniędzmi i doświadczeniem.', async () => { await online(); __px.ok = true; __px.inbox = [{ id: 1, title: 'Dzięki, że grasz!', body: 'Tak wygląda list, który wysyłasz graczom z panelu.', money: 2000, xp: 150 }]; render(); act('xOpen', 'inbox'); }]
     ]]
   ];
-  /* działy w panelu: pierwszy pasujący początek klucza wygrywa */
-  const DZ = [
-    ['Nowe zakładki', /^zak-/], ['Kamienica', /^kam-/], ['Zadyma', /^(zadyma|zad-|skrzynka-|ekipa-zadyma)/], ['Lada i klienci', /^(wraca-|sprzedaje|podrobka|kradzione|skarb$|kupuje|zastaw|wykup|pudlo|zlecenie|gotowe|dowod-|pieczatka|terminal|blik|gotowka)/], ['Badanie rzeczy', /^bad-/], ['Napady i policja', /^(napad|rozmowa-|kontrola|skarbowka|nagranie|haracz|wlamanie|konkurencja)/],
-    ['Ekipa', /^ekipa-/], ['Ulica i wyjazdy', /^(ulica|wizyta|zamkniete|zdjecie|wyjazd-)/], ['Psikusy', /^psikus-/], ['Handel i licytacje', /^(handel|licytacja|moja-licytacja|wyzwanie)/], ['Półki i kolekcja', /^(polki|kolekcja)/], ['Laptop', /^laptop/], ['Dzień i nagrody', /^(poranek|koniec|awans|ulepszenie|odznaka|zdarzenie)/], ['Pracownicy', /^prac-/],
-    ['Wygląd i VIP', /^(studio|vip|ramki|awatar)/], ['Pierwsze dni i konto', /^(start-|haslo|otwarcie|zapros|bilet|ban)/], ['Odkryj', /^odkryj-/], ['Telefon i wiadomości', /^(pulpit|powiadomienia|ogloszenie|ankieta|prezent)/], ['Warsztat', /^naprawa-/], ['Inne', /./]
+  /* panel: kilka działów, w każdym parę testów, a podobne sceny są wersjami jednego testu */
+  const GR = [
+    ['Lada i towar', [
+      ['Klient sprzedaje', 'sprzedaje podrobka kradzione skarb pudlo'], ['Klient kupuje', 'kupuje terminal blik gotowka wyplata'], ['Zastaw', 'zastaw wykup'], ['Wracający klienci', 'wraca-zly wraca-drogi wraca-falsz wraca-dobry wraca-rano'],
+      ['Dowód i umowa', 'dowod-ok dowod-zly dowod-twarz pieczatka'], ['Badanie rzeczy', 'bad-web bad-cond bad-perla bad-auth bad-auth-ok bad-metal bad-dzwiek'], ['Zlecenia', 'zlecenie gotowe'], ['Poranek i koniec dnia', 'zak-lada poranek koniec zdarzenie awans ulepszenie odznaka'],
+      ['Półki', 'polki polki-karta polki-pusto'], ['Kolekcja', 'kolekcja kolekcja-gablota kolekcja-karta kolekcja-nowy kolekcja-komplet kolekcja-polowanie'], ['Naprawy w warsztacie', /^naprawa-/]]],
+    ['Policja i kłopoty', [
+      ['Rozmowa z podejrzanym', 'rozmowa-zl rozmowa-ok'], ['Napad', 'napad napad-pol napad-put napad-esc'], ['Policja i kontrole', 'kontrola skarbowka nagranie'], ['Haracz i włamanie', 'haracz wlamanie konkurencja']]],
+    ['Rozwój i kamienica', [
+      ['Zakładka Rozwój', 'zak-rozwoj zak-karta zak-ludzie zak-imperium zak-postepy'], ['Kamienica', 'kam-srodek kam-pusta kam-kupno kam-pelna'], ['Topialnia', 'kam-topialnia kam-magnes kam-piec kam-wlewanie kam-pieczec kam-sztabka'], ['Skarbiec i salon', 'kam-skarbiec kam-salon kam-pokaz'], ['Rzutki z załogą', 'kam-rzutki kam-pracownicy'], ['Kawiarnia na dachu', 'kam-kawiarnia kam-dach'],
+      ['Laptop', 'laptop laptop-dane laptop-bank laptop-faktury laptop-hurt'], ['Sprawy pracowników', /^prac-/], ['Wystrój i VIP', 'studio vip vip-on']]],
+    ['Miasto i handel', [
+      ['Ulica lombardów', 'ulica ulica-poscig wizyta zamkniete'], ['Wyjazdy po towar', 'wyjazd-mapa wyjazd-karta wyjazd-droga wyjazd-gielda wyjazd-garaz wyjazd-dziadek wyjazd-niemcy wyjazd-bus'], ['Handel z graczami', /^handel/], ['Licytacje i wyzwanie', 'licytacja moja-licytacja wyzwanie'], ['Zdjęcie i film', 'zdjecie']]],
+    ['Ekipa', [
+      ['Zakładka Ekipa', 'zak-ekipa ekipa-lombard ekipa-konto ekipa-powrot ekipa-wyjscie ekipa-wystroj'], ['Wspólna zmiana', 'ekipa-okno ekipa-kolejka ekipa-zabrany ekipa-dzien ekipa-cel ekipa-pasek ekipa-lada3d ekipa-koniec ekipa-podsumowanie'], ['Kłopoty w ekipie', 'ekipa-napad ekipa-napad-ja ekipa-wlamanie ekipa-siec ekipa-raz'],
+      ['Wyprawa', /^ekipa-wyprawa/], ['Stary dom', /^ekipa-dom/], ['Kanciarze', /^kanciarze/], ['Psikusy', /^psikus-/]]],
+    ['Zadyma', [
+      ['Zmiany', /^zadyma(-\d)?$/], ['Bossowie', /^zadyma-boss/], ['Moce i klienci', 'zadyma-moc zadyma-szal zadyma-ulepszenia zadyma-klienci'], ['Okna przed i po grze', 'zad-zaproszenie ekipa-zadyma zadyma-zasady zadyma-koniec zad-kasa zadyma-szafa skrzynka-z skrzynka-baner'], ['Zdarzenia', /^zad-/]]],
+    ['Konto i wiadomości', [
+      ['Pierwsze dni', 'otwarcie start-gracza start-klodka start-polki start-up start-lap start-dom start-koniec'], ['Odkryj', /^odkryj-/], ['Logowanie i hasło', 'film-logowanie film-zle-haslo film-rejestracja film-mail film-reset film-nowe-haslo haslo haslo-stary'], ['Zaproszenia', 'zapros bilet bilet-przyjety bilet-wlasny bilet-stary bilet-zly zaproszenie-ekipa'], ['Postać i avatar', /^(szafa|awatar|ramki)/],
+      ['Blokady i kary', 'ban ban-stale ban-koniec kartka-zolta kartka-godzina kartka-doba nick-usuniety zapis-cofniety'], ['Zgłoszenia', /^zglos-/], ['Telefon', /^(pulpit|powiadomienia)/], ['Wiadomości', 'ogloszenie ankieta prezent przerwa']]]
   ], cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-  const ALL = G.flatMap(g => g[1]).map(t => ({ k: t[0], n: t[1], s: cap(t[1].replace(/^(Zadyma, zdarzenie|Zadyma, boss|Zadyma|Naprawa|Napad|Badanie|Ekipa|Wyjazd|Psikus|Handel|Kolekcja|Laptop|Odkryj|Sprawa|Skrzynka|Odblokowanie|Kamienica): /, '')), d: t[2], f: t[3], url: t[4] || '' })), ma = {};
-  window.TESTY = DZ.map(([n, r]) => ({ n, items: ALL.filter(t => !ma[t.k] && r.test(t.k) && (ma[t.k] = 1)) })).filter(g => g.items.length); window.TESTY_NEW = ['sprzedaje', 'kupuje', 'zastaw', 'wraca-zly', 'wraca-drogi', 'wraca-falsz', 'wraca-dobry', 'wraca-rano', 'ulica', 'wyjazd-mapa', 'wyjazd-karta', 'kam-pracownicy', 'kam-rzutki', 'kam-dach', 'kam-kawiarnia', 'zak-lada', 'zak-rozwoj', 'zak-karta', 'zak-ludzie', 'zak-imperium', 'zak-postepy', 'zak-ekipa', 'kam-pusta', 'kam-kupno', 'kam-srodek', 'kam-pelna', 'kam-topialnia', 'kam-magnes', 'kam-piec', 'kam-wlewanie', 'kam-pieczec', 'kam-sztabka', 'kam-skarbiec', 'kam-salon', 'kam-pokaz', 'terminal', 'blik', 'gotowka', 'wyplata', 'ekipa-lada3d', 'ekipa-dom', 'ekipa-dom-demolka', 'ekipa-dom-solo', 'ekipa-dom-ciezkie', 'ekipa-dom-szop', 'ekipa-dom-buldozer', 'ekipa-dom-wynik', 'ekipa-wyprawa', 'ekipa-wyprawa-droga', 'ekipa-wyprawa-gielda', 'ekipa-wyprawa-wynik', 'ekipa-siec', 'ekipa-raz', 'ekipa-podsumowanie', 'ekipa-wyjscie', 'ekipa-powrot', 'ekipa-wystroj', 'wyjazd-bus', 'ekipa-kolejka', 'zad-kasa', 'haslo', 'haslo-stary'];
+  /* krótsze nazwy wersji tam, gdzie pełna powtarza nazwę testu */
+  const NZ = { sprzedaje: 'Zwykła rzecz', podrobka: 'Podróbka', kradzione: 'Kradzione', skarb: 'Skarb', kupuje: 'Przy ladzie', zastaw: 'Oddaje rzecz', wykup: 'Wykupuje', 'dowod-ok': 'Wszystko gra', 'dowod-zly': 'Z haczykiem', polki: 'Pełne', kolekcja: 'Katalog', zlecenie: 'Nowe', gotowe: 'Wykonane', 'rozmowa-zl': 'Ze złodziejem', 'rozmowa-ok': 'Z uczciwym', napad: 'Początek', laptop: 'Pulpit', 'kam-rzutki': 'Gra', 'kam-dach': 'Widok dachu', ulica: 'Cała ulica', licytacja: 'Rzadka rzecz', 'moja-licytacja': 'Własna', 'pulpit-pasek': 'Pasek na dole', powiadomienia: 'Powiadomienia: włączanie', 'powiadomienia-tak': 'Powiadomienia: włączone', 'ekipa-zadyma': 'Przejście i powrót' };
+  const ALL = G.flatMap(g => g[1]).map(t => ({ k: t[0], n: t[1], s: NZ[t[0]] || cap(t[1].replace(/^[^:]{2,22}: /, '')), d: t[2], f: t[3], url: t[4] || '' })), ma = {}, take = t => { if (!t || ma[t.k]) return null; ma[t.k] = 1; return t; };
+  window.TESTY = GR.map(([n, L]) => ({ n, g: L.map(([m, r]) => ({ n: m, items: (typeof r === 'string' ? r.split(' ').map(k => ALL.find(t => t.k === k)) : ALL.filter(t => r.test(t.k))).map(take).filter(Boolean) })).filter(x => x.items.length) }));
+  /* scena bez miejsca na liście nie może zniknąć z panelu */
+  const rest = ALL.filter(t => !ma[t.k]); if (rest.length) window.TESTY[window.TESTY.length - 1].g.push({ n: 'Pozostałe', items: rest });
+  window.TESTY.forEach(d => { d.items = d.g.flatMap(x => (x.items.forEach(t => { t.g = x.n; t.z = d.n; }), x.items)); });
+  /* tylko ostatnio dodane albo mocno zmienione */
+  window.TESTY_NEW = ['sprzedaje', 'kupuje', 'wraca-zly', 'wraca-drogi', 'wraca-falsz', 'wraca-dobry', 'wraca-rano', 'ulica', 'wyjazd-mapa', 'kam-rzutki', 'kam-kawiarnia', 'kam-dach'];
   if (!window.__TEST) return;
 
   /* ---------- w grze: zapis na niby i start wybranej sceny ---------- */
